@@ -14,7 +14,6 @@ package com.peco2282.bcreborn.robotics.ai;
 
 import com.peco2282.bcreborn.api.robots.AIRobot;
 import com.peco2282.bcreborn.api.robots.DockingStation;
-import com.peco2282.bcreborn.api.robots.ResourceIdBlock;
 import com.peco2282.bcreborn.api.robots.RobotEntityBase;
 import com.peco2282.bcreborn.robotics.RoboticsAIType;
 import net.minecraft.core.BlockPos;
@@ -49,9 +48,9 @@ public class AIRobotGotoStation extends AIRobot<AIRobotGotoStation> {
       setSuccess(true);
       terminate();
     } else {
-      ResourceIdBlock resourceId = new ResourceIdBlock(station.pos());
-      resourceId.side = station.side();
-      if (robot.getRegistry().take(resourceId, robot)) {
+      // Original: the robot takes the station itself; undock() releases it when the robot leaves again. (A block
+      // reservation here was never released, so a robot could reach each station only once.)
+      if (station.take(robot)) {
         startDelegateAI(new AIRobotGotoBlock(robot,
           station.x() + station.side().getStepX(),
           station.y() + station.side().getStepY(),

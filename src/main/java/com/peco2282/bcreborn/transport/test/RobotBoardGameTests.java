@@ -481,6 +481,243 @@ public class RobotBoardGameTests {
     });
   }
 
+  /** Every iron ingot of a delivery test: in chests, the requester, robots and on the ground. */
+  private static int ironEverywhere(GameTestHelper helper, Container[] containers, RobotEntity... robots) {
+    int count = 0;
+    for (Container container : containers) {
+      for (int i = 0; i < container.getContainerSize(); i++) {
+        if (container.getItem(i).is(Items.IRON_INGOT)) count += container.getItem(i).getCount();
+      }
+    }
+    for (RobotEntity robot : robots) {
+      if (robot != null && !robot.isRemoved()) count += carried(robot, Items.IRON_INGOT);
+    }
+    for (var entity : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+      new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)), helper.absolutePos(new BlockPos(13, 8, 13))))) {
+      if (entity.getItem().is(Items.IRON_INGOT)) count += entity.getItem().getCount();
+    }
+    return count;
+  }
+
+  /**
+   * Two delivery robots, each with its own home station and chest, and one request: the request is reserved by one
+   * robot only, so it is delivered once, and no ingot is lost or duplicated at any tick.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void twoDeliveryRobotsDeliverOneRequestOnce(GameTestHelper helper) {
+    BlockPos home2Pos = new BlockPos(3, 3, 7);
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    helper.setBlock(home2Pos.south(), Blocks.CHEST.defaultBlockState());
+    Container chest1 = (Container) helper.getBlockEntity(HOME.south());
+    Container chest2 = (Container) helper.getBlockEntity(home2Pos.south());
+    chest1.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+    chest2.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+    Container[] containers = {chest1, chest2, requester};
+
+    DockingStation<?> home1 = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    DockingStation<?> home2 = placeStation(helper, home2Pos, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    ResourceIdRequest request = new ResourceIdRequest(target, 0);
+
+    RobotEntity[] robots = new RobotEntity[2];
+    helper.runAfterDelay(20, () -> {
+      robots[0] = placeRobot(helper, home1, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY);
+      robots[1] = placeRobot(helper, home2, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY);
+    });
+    helper.onEachTick(() -> {
+      if (robots[0] == null) return;
+      int total = ironEverywhere(helper, containers, robots);
+      check(helper, total == 16, "No ingot may be lost or duplicated, counted " + total + " at tick " + helper.getTick());
+      check(helper, requester.getItem(0).getCount() <= 3, "The request must not be delivered twice, requester has " + requester.getItem(0));
+      int loaded = (carried(robots[0], Items.IRON_INGOT) > 0 ? 1 : 0) + (carried(robots[1], Items.IRON_INGOT) > 0 ? 1 : 0);
+      check(helper, loaded <= 1, "Only the robot that reserved the request may load for it, owner " + registry.robotIdTaking(request));
+      if (helper.getTick() == TIMEOUT - 10) {
+        for (RobotEntity robot : robots) robot.discard();
+      }
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(robots[0] != null, "The robots are not placed yet");
+      helper.assertTrue(requester.isFulfilled(0) && requester.getItem(0).getCount() == 3,
+        "The request must be delivered, requester has " + requester.getItem(0));
+      helper.assertTrue(chest1.getItem(0).getCount() + chest2.getItem(0).getCount() == 13,
+        "Exactly one robot loads the three ingots, chests " + chest1.getItem(0) + " / " + chest2.getItem(0));
+      helper.assertTrue(!robots[0].containsItems() && !robots[1].containsItems(), "Neither robot keeps ingots");
+      helper.assertTrue(!registry.isTaken(request) && !target.isTaken(), "The finished request and station are released");
+      for (RobotEntity robot : robots) robot.discard();
+    });
+  }
+
+  /**
+   * A delivery robot that has delivered one request and dies carrying the next one drops what it carries and
+   * releases that request, which another robot then delivers; no ingot or gold is lost or created.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother(GameTestHelper helper) {
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+    chest.setItem(1, new ItemStack(Items.GOLD_INGOT, 8));
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+    requester.setRequest(1, new ItemStack(Items.GOLD_INGOT, 2));
+
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+
+    RobotEntity[] robots = new RobotEntity[2];
+    boolean[] killed = new boolean[1];
+    helper.runAfterDelay(20, () -> robots[0] = placeRobot(helper, home, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY));
+    helper.onEachTick(() -> {
+      RobotEntity first = robots[0];
+      if (first == null) return;
+      boolean oneDone = requester.isFulfilled(0) != requester.isFulfilled(1);
+      if (!killed[0] && first.isAlive() && oneDone && first.containsItems()) {
+        first.kill();
+        killed[0] = true;
+      }
+      if (killed[0] && robots[1] == null && first.isRemoved()) {
+        check(helper, !registry.isTaken(new ResourceIdRequest(target, 0)) && !registry.isTaken(new ResourceIdRequest(target, 1)),
+          "A dead robot must release the request it was carrying");
+        check(helper, !target.isTaken() && !home.isTaken(), "A dead robot must release its stations");
+        // The ingots it carried lie on the ground now; pick them up so the second robot works from the chest.
+        for (var entity : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+          new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(0, 0, 0)), helper.absolutePos(new BlockPos(13, 8, 13))))) {
+          ItemStack stack = entity.getItem();
+          int slot = stack.is(Items.IRON_INGOT) ? 0 : stack.is(Items.GOLD_INGOT) ? 1 : -1;
+          if (slot < 0) continue;
+          chest.getItem(slot).grow(stack.getCount());
+          entity.discard();
+        }
+        robots[1] = placeRobot(helper, home, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY);
+      }
+      if (helper.getTick() == TIMEOUT - 10) {
+        for (RobotEntity robot : robots) {
+          if (robot != null) robot.discard();
+        }
+      }
+    });
+    helper.succeedWhen(() -> {
+      RobotEntity second = robots[1];
+      helper.assertTrue(second != null, "The first robot has not died carrying the second request yet");
+      helper.assertTrue(requester.isFulfilled(0) && requester.isFulfilled(1),
+        "The second robot must deliver the rest, requester has " + requester.getItem(0) + " / " + requester.getItem(1));
+      helper.assertTrue(chest.getItem(0).getCount() + requester.getItem(0).getCount() == 8
+          && chest.getItem(1).getCount() + requester.getItem(1).getCount() == 8 && !second.containsItems(),
+        "Nothing may be lost or created, chest " + chest.getItem(0) + " / " + chest.getItem(1));
+      second.discard();
+    });
+  }
+
+  /**
+   * Original RobotRegistry.removeStation() / EntityRobot.update(): a robot whose main station is broken loses it,
+   * the station leaves the registry, and the robot shuts down where it is ("no docking station") with its load
+   * still on board, so nothing is lost.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void robotShutsDownWhenItsMainStationIsBroken(GameTestHelper helper) {
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+
+    RobotEntity[] robots = new RobotEntity[1];
+    boolean[] broken = new boolean[1];
+    helper.runAfterDelay(20, () -> robots[0] = placeRobot(helper, home, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY));
+    helper.onEachTick(() -> {
+      RobotEntity robot = robots[0];
+      if (robot == null) return;
+      if (!broken[0] && robot.containsItems()) {
+        // The robot has loaded: break its home pipe (the station pluggable drops with it).
+        helper.getLevel().destroyBlock(helper.absolutePos(HOME), false);
+        broken[0] = true;
+      }
+      if (helper.getTick() == TIMEOUT - 10) robot.discard();
+    });
+    helper.succeedWhen(() -> {
+      RobotEntity robot = robots[0];
+      helper.assertTrue(robot != null && broken[0], "The robot has not loaded yet");
+      helper.assertTrue(robot.mainAI.getDelegateAI() instanceof com.peco2282.bcreborn.robotics.ai.AIRobotShutdown,
+        "Without its main station the robot must shut down, " + describe(robot));
+      helper.assertTrue(robot.isAlive(), "Losing the main station must not kill the robot");
+      helper.assertTrue(robot.getLinkedStation() == null, "The robot must lose its broken main station");
+      helper.assertTrue(registry.getStation(helper.absolutePos(HOME), Direction.UP) == null, "The broken station must leave the registry");
+      helper.assertTrue(carried(robot, Items.IRON_INGOT) + chest.getItem(0).getCount() + requester.getItem(0).getCount() == 8,
+        "The robot keeps its load, nothing is lost, carries " + carried(robot, Items.IRON_INGOT) + ", chest " + chest.getItem(0));
+      robot.discard();
+    });
+  }
+
+  /**
+   * Long running: one delivery robot serves the same request five times in a row (the requester's stock is taken
+   * away after each delivery). Every round delivers exactly the requested amount, the reservation never leaks, and
+   * no ingot is lost or created.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 6000)
+  public void deliveryRobotServesTheSameRequestRoundAfterRound(GameTestHelper helper) {
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    chest.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+
+    // Between two rounds nothing is requested and the board goes to sleep for 60 s (original AIRobotSleep);
+    // the original "wake up" action on the home station ends that sleep at once.
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems,
+      RoboticsStatements.actionRobotWakeUp);
+    DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    ResourceIdRequest request = new ResourceIdRequest(target, 0);
+
+    RobotEntity[] robots = new RobotEntity[1];
+    int[] rounds = new int[1];
+    int[] consumed = new int[1];
+    helper.runAfterDelay(20, () -> robots[0] = placeRobot(helper, home, RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY));
+    helper.onEachTick(() -> {
+      RobotEntity robot = robots[0];
+      if (robot == null || robot.isRemoved()) return;
+      int total = ironEverywhere(helper, new Container[]{chest, requester}, robot) + consumed[0];
+      check(helper, total == 64, "No ingot may be lost or created, counted " + total + " in round " + rounds[0]);
+      check(helper, requester.getItem(0).getCount() <= 3, "A round must not deliver more than requested, has " + requester.getItem(0));
+      if (requester.isFulfilled(0) && rounds[0] < 5) {
+        // The machine behind the requester uses the ingots, so the request opens again.
+        consumed[0] += requester.getItem(0).getCount();
+        requester.setItem(0, ItemStack.EMPTY);
+        rounds[0]++;
+        // After the fifth round the machine needs nothing more.
+        if (rounds[0] == 5) requester.setRequest(0, ItemStack.EMPTY);
+      }
+      check(helper, robot.getEnergy() > 0, "The robot must keep running, energy " + robot.getEnergy());
+      if (helper.getTick() == 6000 - 10) robot.discard();
+    });
+    helper.succeedWhen(() -> {
+      RobotEntity robot = robots[0];
+      helper.assertTrue(robot != null && rounds[0] >= 5, "Five rounds expected, done " + rounds[0]
+        + (robot == null ? "" : ", " + describe(robot) + ", request taken by " + registry.robotIdTaking(request)
+        + ", target taken by " + target.robotIdTaking()));
+      helper.assertTrue(consumed[0] == 15 && chest.getItem(0).getCount() == 49, "Five rounds of three ingots, chest " + chest.getItem(0));
+      helper.assertTrue(!registry.isTaken(request) || registry.robotIdTaking(request) == robot.getRobotId(),
+        "The request may only be held by the robot");
+      robot.discard();
+    });
+  }
+
   private static int carried(RobotEntity robot, net.minecraft.world.item.Item item) {
     int count = 0;
     for (int i = 0; i < robot.getContainerSize(); i++) {

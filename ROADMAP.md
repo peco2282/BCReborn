@@ -26,7 +26,7 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
 1.  **実装**（上から順に進める）
     1.  前回の実機確認で見つかった不具合（8-1）: 満水の液体パイプの描画が白い塊状に途切れる（`FluidPipeRenderer`、原因未特定で再現時の情報待ち）。Integration Table の × は原作どおりと確認済み。
     2.  ~~原作にあって未実装のもの（6-2）~~: 2026-11-27 にパイプのツールチップ、`/buildcraft` コマンド、Pump の対象ディメンション設定、Gate Copier の設定 `gateCopier` を実装。
-    3.  回帰テストの残り（8-2「残り」）: Delivery ロボット 2 台の取り合い、一部を届けたあとの死亡、メインステーションの破壊、長時間運転。
+    3.  ~~回帰テストの残り（8-2「残り」）~~: 2026-11-27 に 4 件を追加。連続運転のテストで、ロボットが同じステーションへ 2 回目以降行けない不具合（`AIRobotGotoStation`）を見つけて修正。
     4.  実機で触って決める調整: エンジンの爆発・オーバーヒートのバランス。
 2.  **実機での確認**: 画面と描画は GameTest では検証できない。8 章のチェックリストを `runClient` で確認し、問題がなければ該当行の 🔧 を ✅ にする。
 
@@ -314,6 +314,10 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotBoardGameTests.deliveryResumesAfterReload` | 要求の 3 個を積んだ Delivery ロボットを保存してアンロードし、読み込み直すと、荷物と要求を保ったまま 1 回だけ届ける（チェスト 5 個、要求先 3 個） | 一部を届けたあとの保存、ワールドの再起動そのもの |
 | `RobotGameTests.killedRobotDropsWhatItCarries` | `kill()` したロボットが持っていた鉄 5 個を落とし、ステーションを解放する | 道具・装備品のドロップ |
 | `RobotGameTests.fullRobotLeavesPowerToMachine` | 満充電のロボットのステーションは電力を受け取らず、隣の Refinery が満タンになる | 有限の電源 |
+| `RobotBoardGameTests.twoDeliveryRobotsDeliverOneRequestOnce` | 2 台の Delivery ロボット（それぞれのホームとチェスト）と 1 つの要求: 予約した 1 台だけが積み、要求は 1 回だけ届き、毎 tick 鉄の総数が変わらない、終わると要求とステーションが解放される | 3 台以上、要求が複数のとき |
+| `RobotBoardGameTests.deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother` | 2 つの要求の片方を届けたあと、もう片方を積んだまま死んだロボットは荷物を落として要求とステーションを解放し、2 台目が残りを届ける、鉄・金とも増減しない | 落とした荷物を自動で拾い直すこと（テストで箱に戻している） |
+| `RobotBoardGameTests.robotShutsDownWhenItsMainStationIsBroken` | 積んだあとにホームのパイプを壊すと、ステーションは登録から消え、ロボットはリンクを失って原作どおりその場で停止（no docking station）、生きたまま荷物を保持 | 停止後に新しいステーションへ付け直す操作 |
+| `RobotBoardGameTests.deliveryRobotServesTheSameRequestRoundAfterRound` | 同じ要求を 5 回続けて届ける（毎回要求側の在庫を消費、ホームに「起こす」アクション）、各回ちょうど 3 個、毎 tick 総数が変わらず、電力切れしない。これで `AIRobotGotoStation` が原作と違いブロック資源を予約して解放せず、同じステーションへ 2 回目以降行けなかった不具合を見つけて修正 | 数万 tick の運転、チャンクのアンロードをまたぐ運転 |
 | `RobotBoardGameTests.pumpTakesFluidSource` | 水源 1 個を汲んでタンクに 1000 mB、水源が消える | 液体がない・フィルタ不一致・タンクの残り容量不足 |
 | `RobotBoardGameTests.planterPlantsSeed` | 耕地に小麦の種を植える | 種でないもの、植えられない地面、植える場所がふさがっている |
 | `RobotBoardGameTests.deliveryBringsRequestedItems` | 要求 3 個を届け、要求が満たされ、チェストから 3 個だけ減る | 要求の保存・復元、2 台が同じ要求を取り合う、要求先の消失 |
@@ -332,7 +336,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotEdgeCaseGameTests.shutDownRobotKeepsItsLoad` / `lowRobotRechargesThenWorks` | 電力切れで停止しても荷物と液体を保つ。安全量を下回ったロボットは電力ステーションで充電してから植える | 停止したロボットはその場では再開しない（原作どおり、回収して充電する） |
 
 ### 残り
-上の表の「確認していないこと」のうち、Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、長時間の連続運転は未対応。
+2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
 
