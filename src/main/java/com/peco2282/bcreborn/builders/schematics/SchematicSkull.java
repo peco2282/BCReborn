@@ -18,11 +18,9 @@ public class SchematicSkull extends SchematicBlockEntity {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    int rot = tileNBT.getByte("Rot");
-
-    rot = (rot + 4) % 16;
-
-    tileNBT.putByte("Rot", (byte) rot);
+    // The original turned the tile's "Rot" by four sixteenths; 1.20 keeps the rotation (floor skulls) or the facing
+    // (wall skulls) in the block state.
+    state = state.rotate(net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90);
   }
 
 }

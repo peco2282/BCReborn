@@ -16,7 +16,6 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -28,7 +27,8 @@ public class SchematicBed extends SchematicBlock {
   @Override
   public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
     if (state.getValue(BedBlock.PART) == BedPart.FOOT) {
-      requirements.add(new ItemStack(Items.WHITE_BED));
+      // The bed of this colour.
+      requirements.add(new ItemStack(state.getBlock().asItem()));
     }
   }
 
@@ -44,7 +44,11 @@ public class SchematicBed extends SchematicBlock {
 
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    context.world().setBlock(new BlockPos(x, y, z), state, 3);
+    // Original SchematicBed: the foot is built and places the head too (the head itself is never built).
+    BlockPos foot = new BlockPos(x, y, z);
+    context.world().setBlock(foot, state, 3);
+    BlockPos head = foot.relative(state.getValue(BedBlock.FACING));
+    context.world().setBlock(head, state.setValue(BedBlock.PART, BedPart.HEAD), 3);
   }
 
   @Override

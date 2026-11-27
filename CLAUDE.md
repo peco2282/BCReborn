@@ -35,6 +35,8 @@ Tests use the **Forge GameTest** framework, not JUnit directly.
 - Only the `bcreborntransport` GameTest namespace is enabled, so every test class uses `@GameTestHolder(BCRebornTransport.MODID)` and lives under `transport/test/`, whatever module it covers.
 - Templates live in `src/main/resources/data/bcreborntransport/gameteststructures/` (`empty_3x3`, `quarry_13x8x13`); `build.gradle` stages them into `run/` before `runGameTestServer`.
 - The GameTest world in `run/` is reused between runs, so blocks from an earlier (aborted) run can still be there. Tests that search an area (e.g. landmarks, 64 blocks) must not depend on the surroundings being empty.
+- The GameTest world has natural terrain around and above the test area (caves with water, dripstone), and `quarry_13x8x13` is open at the top: a test that checks blocks inside it can get water falling in, so roof it (`RobotEdgeCaseGameTests.roof`). Adding tests moves every test to another spot, so such failures show up after unrelated changes.
+- Block entities of a far test can tick a few ticks late: wait for the state you need (e.g. `onEachTick` until the Architect is in COPY mode) instead of a fixed short delay.
 - The IntelliJ `runGameTestServer` configuration needs "Build and run using: IntelliJ IDEA" and a Java 17 SDK; with Gradle delegation the module path is dropped and the launch fails.
 
 ## Module Structure

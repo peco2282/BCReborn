@@ -135,7 +135,11 @@ public class ArchitectGameTests {
     ArchitectBlockEntity architect = placeArchitect(helper, ARCHITECT, SOURCE, SOURCE.offset(1, 0, 1));
     placeArchitect(helper, SUB_ARCHITECT, SUB_SOURCE, SUB_SOURCE);
 
-    helper.runAfterDelay(3, () -> {
+    // The tables enter COPY mode on their first tick, which can come a few ticks late; link once they have.
+    boolean[] linked = new boolean[1];
+    helper.onEachTick(() -> {
+      if (linked[0] || architect.mode != ArchitectBlockEntity.Mode.COPY) return;
+      linked[0] = true;
       // Original ItemConstructionMarker.link(): first click on the parent table, second on the sub table.
       ItemStack marker = new ItemStack(Items.STICK);
       ConstructionMarkerBlockItem.link(marker, helper.getLevel(), helper.absolutePos(ARCHITECT));

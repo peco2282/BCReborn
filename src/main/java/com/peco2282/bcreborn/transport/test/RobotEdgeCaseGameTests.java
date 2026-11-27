@@ -599,10 +599,23 @@ public class RobotEdgeCaseGameTests {
     helper.setBlock(JOB, Blocks.WATER.defaultBlockState());
   }
 
+  /**
+   * The GameTest world has natural terrain above the test area: a cave's water can fall through the open top of the
+   * structure onto the job. The planter tests check the block above the job, so they get a roof.
+   */
+  private static void roof(GameTestHelper helper) {
+    for (int x = 0; x < 13; x++) {
+      for (int z = 0; z < 13; z++) {
+        helper.setBlock(new BlockPos(x, 7, z), Blocks.STONE.defaultBlockState());
+      }
+    }
+  }
+
   /** Original AIRobotPlant: seeds are only planted on a block that sustains them, and are kept otherwise. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
   public void planterKeepsSeedsWithoutSoil(GameTestHelper helper) {
+    roof(helper);
     helper.setBlock(JOB, Blocks.STONE.defaultBlockState());
     helper.setBlock(JOB.above().south(), Blocks.GLOWSTONE.defaultBlockState());
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
@@ -619,6 +632,7 @@ public class RobotEdgeCaseGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
   public void planterPlacesNothingThatIsNotASeed(GameTestHelper helper) {
+    roof(helper);
     helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
     helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState());
     helper.setBlock(JOB.above().south(), Blocks.GLOWSTONE.defaultBlockState());

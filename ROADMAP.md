@@ -354,14 +354,14 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | レシピ | 原作の作業台・Assembly・Integration・Refinery・Programming のレシピ | 下の「実装の抜け」の 3。ゲートのエネルギー（10 万〜120 万 RF）は原作と一致 |
 | ゲートの条件・動作 | 原作の Trigger / Action クラス | すべてあり。ただしエネルギー多い / 少ないは候補に出ない（下の 5） |
 | 設定項目 | 原作の設定キー | すべて定義済み。ただし多くは読まれていない（下の 10） |
-| 設計図のスキーマ | 原作の registerSchematicBlock / Entity | 下の「実装の抜け」の 2 |
+| 設計図のスキーマ | 原作の registerSchematicBlock / Entity | 一致（下の「実装の抜け」の 2 で追加） |
 | 燃料・冷却液 | 原作の addFuel / addCoolant | 一致（燃料の設定値は読まれていない） |
 
 ### 実装の抜け（サーバー側、後半のクライアント作業の前に片付ける）
 | # | 項目 | 内容 |
 |---|---|---|
 | 1 | ~~Flood Gate~~ | ✅ 2026-11-27 に原作 TileFloodGate どおり実装: 16 tick ごとに 1 バケツを、ゲートか置いた液体の隣で一番低い層へ置く（上方向と横 64 ブロック超は除く）、置き場がないと探し直しを 128〜16384 tick に延ばす、レッドストーンで停止し信号が消えると探し直す、レンチで面を塞ぐ / 開く（上面は探し直し）、ネザーの水は消える、液体の受け口（取り出しは不可）。あわせて Pump のレッドストーン停止も効いていなかった（ブロックから通知していなかった）ため修正。FloodGateGameTests・PumpRegressionGameTests で検証、弁のテクスチャは実機確認待ち |
-| 2 | 設計図のスキーマ | BC のブロックが未登録: パイプ（SchematicPipe）、Tank・Flood Gate（状態を無視）、精製機・Pump・自動作業台、Filtered Buffer・Requester・BC ホッパー（中身ごと）、Plain Pipe、ランドマーク・経路マーカー（記録しない）。クラスはあるが登録がない。バニラ: ベッド・看板・頭・シルバーフィッシュ入りの石・カボチャ・木のドア・背の高い花、チェストなど中身のあるブロック（原作 SchematicTile は中身も要求する）が汎用の回転だけで扱われる |
+| 2 | ~~設計図のスキーマ~~ | ✅ 2026-11-27 に原作の登録どおり `SchematicRegistry` に追加: 全パイプ（SchematicPipe）、Tank・Flood Gate（状態を無視）、精製機・Pump・自動作業台、Filtered Buffer・Requester・BC ホッパー（中身ごと）、Laser・Mining Well・Architect・Blueprint Library（向きと中身）、Plain Pipe（無料）、ランドマーク・経路マーカー（記録しない）。バニラは 1.20 で種類ごとに分かれたブロック群をクラスで登録: ベッド（足側だけ素材を要求し頭側も置く）、看板（その木の看板を要求）、頭（ブロックステートで回転）、シルバーフィッシュ入りの石、ジャック・オ・ランタン、木のドア、背の高い花（記録しない）、色付き板ガラス、葉・苗木、チェスト・かまど・ディスペンサー・ドロッパー・ホッパー、はしご。`SchematicBlockEntity` は原作 SchematicTile どおり中身も材料として要求する。SchematicRegistrationGameTests で検証
 | 3 | レシピ | OR ゲート（6 素材、原作は同じ材料で AND / OR の両方）。プラグは原作では作業台で構造パイプ → 4 個（こちらは Assembly Table）。ファサードの穴あき 6 個・穴あき⇄穴なし（160 RF）・向きの切替（作業台）。BC ホッパーの「バニラのホッパー＋石の歯車」。粘着玉 → Pipe Sealant（設定 `slimeballWaterproofRecipe`、既定は無効） |
 | 4 | 油・燃料の液体ブロック | 原作 BlockBuildCraftFluid の性質がない: 燃える・火元（`oilCanBurn`）、中で動きが重い（`oilIsDense`）、ネザーで爆発 |
 | 5 | エネルギーのトリガー | エネルギー多い / 少ない（TriggerEnergy）がゲートの候補に出ない（DefaultTriggerProvider でコメントアウト） |

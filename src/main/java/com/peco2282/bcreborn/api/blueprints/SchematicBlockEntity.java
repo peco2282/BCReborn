@@ -71,6 +71,23 @@ public class SchematicBlockEntity extends SchematicBlock {
     }
   }
 
+  /**
+   * Original {@code SchematicTile.storeRequirements()}: an inventory's contents are needed too, so a blueprint never
+   * copies them for free.
+   */
+  @Override
+  public void storeRequirements(IBuilderContext context, int x, int y, int z) {
+    super.storeRequirements(context, x, y, z);
+    if (context.world().getBlockEntity(new BlockPos(x, y, z)) instanceof net.minecraft.world.Container inventory) {
+      java.util.List<ItemStack> requirements = new java.util.ArrayList<>(java.util.Arrays.asList(storedRequirements));
+      for (int i = 0; i < inventory.getContainerSize(); i++) {
+        ItemStack stack = inventory.getItem(i);
+        if (!stack.isEmpty()) requirements.add(stack.copy());
+      }
+      storedRequirements = requirements.toArray(new ItemStack[0]);
+    }
+  }
+
   @Override
   public void writeSchematicToNBT(CompoundTag nbt, MappingRegistry registry) {
     super.writeSchematicToNBT(nbt, registry);
