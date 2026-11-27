@@ -68,6 +68,20 @@ public class PumpRegressionGameTests {
     helper.succeed();
   }
 
+  /** Original BlockPump.onNeighborBlockChange(): a redstone signal stops the pump. */
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void redstoneStopsThePump(GameTestHelper helper) {
+    PumpBlockEntity pump = setup(helper);
+    pump.getBattery().setEnergy(1000);
+    helper.setBlock(MACHINE.above(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    for (int i = 0; i < 100; i++) tick(helper, pump);
+    check(helper, pump.tank.isEmpty() && helper.getBlockState(SOURCE).is(Blocks.WATER), "A powered pump must not pump");
+    helper.setBlock(MACHINE.above(), Blocks.AIR.defaultBlockState());
+    for (int i = 0; i < 100 && pump.tank.isEmpty(); i++) tick(helper, pump);
+    check(helper, pump.tank.getFluidAmount() == 1000, "Without the signal the pump works again");
+    helper.succeed();
+  }
+
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void insufficientEnergyRetainsSourceAndResumes(GameTestHelper helper) {
     PumpBlockEntity pump = ready(helper);

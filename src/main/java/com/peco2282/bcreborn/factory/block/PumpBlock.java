@@ -85,4 +85,14 @@ public class PumpBlock extends BuildCraftBlock {
   public boolean isHorizontalRotatable() {
     return true;
   }
+
+  /** Original BlockPump.onNeighborBlockChange(): a redstone signal stops the pump. */
+  @Override
+  @SuppressWarnings("deprecation")
+  public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+    if (!level.isClientSide && level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
+      pump.onNeighborBlockChange(block);
+    }
+  }
 }

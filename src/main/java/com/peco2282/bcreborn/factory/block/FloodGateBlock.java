@@ -68,11 +68,29 @@ public class FloodGateBlock extends BuildCraftBlock {
     if (!held.isEmpty()) {
       Item equipped = held.getItem();
       if (equipped instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+        // Original BlockFloodGate: the top restarts the search, any other side is blocked or opened.
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof FloodGateBlockEntity gate) {
+          if (hit.getDirection() == Direction.UP) {
+            gate.rebuildQueue();
+          } else {
+            gate.switchSide(hit.getDirection());
+          }
+        }
         wrench.wrenchUsed(player, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
       }
     }
-    return InteractionResult.sidedSuccess(level.isClientSide);
+    return InteractionResult.PASS;
+  }
+
+  /** Original onNeighborBlockChange(): a redstone signal stops the gate. */
+  @Override
+  @SuppressWarnings("deprecation")
+  public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    super.neighborChanged(state, level, pos, block, fromPos, isMoving);
+    if (!level.isClientSide && level.getBlockEntity(pos) instanceof FloodGateBlockEntity gate) {
+      gate.onNeighborBlockChange();
+    }
   }
 
   @Override
