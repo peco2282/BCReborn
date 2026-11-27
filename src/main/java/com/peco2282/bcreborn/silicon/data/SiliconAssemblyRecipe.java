@@ -45,13 +45,7 @@ public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {
     addWireRecipe("green_pipe_wire", Tags.Items.DYES_GREEN, TransportItems.PIPE_WIRE_GREEN.get());
     addWireRecipe("yellow_pipe_wire", Tags.Items.DYES_YELLOW, TransportItems.PIPE_WIRE_YELLOW.get());
 
-    // Original TransportSiliconRecipes: 10000 RF each; a plug is made from a cobblestone structure pipe.
-    addRecipe(
-      AssemblyRecipeBuilder.create(loc("pipe_plug"))
-        .addIngredient(new ItemStack(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get()))
-        .setEnergy(10000)
-        .setResult(new ItemStack(TransportItems.PIPE_PLUG.get(), 8))
-    );
+    // Original TransportSiliconRecipes: lenses and filters, 10000 RF each. (Plugs are crafted, see TransportRecipe.)
     for (DyeColor color : DyeColor.values()) {
       addLensRecipe("pipe_lens_" + color.getName(), color, false);
       addLensRecipe("pipe_filter_" + color.getName(), color, true);
@@ -123,7 +117,8 @@ public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {
     );
 
     // Original TransportSiliconRecipes: a chipset and one pipe wire per wire colour the gate can emit, at the
-    // chipset's own cost. Every gate is made with AND logic; the Integration Table switches it to OR.
+    // chipset's own cost. The simple (redstone) gate is AND only; every other material has an AND and an OR recipe
+    // with the same ingredients.
     addGateRecipe(GateDefinition.GateMaterial.REDSTONE, SiliconItems.REDSTONE_CHIPSET.get(), 100000);
     addGateRecipe(GateDefinition.GateMaterial.IRON, SiliconItems.IRON_CHIPSET.get(), 200000);
     addGateRecipe(GateDefinition.GateMaterial.GOLD, SiliconItems.GOLD_CHIPSET.get(), 400000);
@@ -158,11 +153,15 @@ public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {
   private void addGateRecipe(GateDefinition.GateMaterial material, Item chipset, int energy) {
     Item[] wires = {TransportItems.PIPE_WIRE_RED.get(), TransportItems.PIPE_WIRE_BLUE.get(),
       TransportItems.PIPE_WIRE_GREEN.get(), TransportItems.PIPE_WIRE_YELLOW.get()};
-    AssemblyRecipeBuilder builder = AssemblyRecipeBuilder.create(loc(material.getTag() + "_gate")).addIngredient(chipset);
-    for (int i = 0; i < material.maxWireColor; i++) {
-      builder.addIngredient(wires[i]);
+    for (GateDefinition.GateLogic logic : GateDefinition.GateLogic.values()) {
+      if (logic == GateDefinition.GateLogic.OR && material == GateDefinition.GateMaterial.REDSTONE) continue;
+      String name = material.getTag() + (logic == GateDefinition.GateLogic.AND ? "_gate" : "_or_gate");
+      AssemblyRecipeBuilder builder = AssemblyRecipeBuilder.create(loc(name)).addIngredient(chipset);
+      for (int i = 0; i < material.maxWireColor; i++) {
+        builder.addIngredient(wires[i]);
+      }
+      addRecipe(builder.setEnergy(energy).setResult(ItemGate.makeGateItem(material, logic)));
     }
-    addRecipe(builder.setEnergy(energy).setResult(ItemGate.makeGateItem(material, GateDefinition.GateLogic.AND)));
   }
 
   private void addWireRecipe(String name, TagKey<Item> dye, Item wire) {

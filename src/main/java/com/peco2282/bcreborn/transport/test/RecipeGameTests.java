@@ -61,6 +61,12 @@ public class RecipeGameTests {
 
   /** The crafting grid result for the given items, or empty. */
   private static ItemStack craft(GameTestHelper helper, ItemLike... items) {
+    ItemStack[] stacks = new ItemStack[items.length];
+    for (int i = 0; i < items.length; i++) stacks[i] = new ItemStack(items[i]);
+    return craft(helper, stacks);
+  }
+
+  private static ItemStack craft(GameTestHelper helper, ItemStack... items) {
     AbstractContainerMenu menu = new AbstractContainerMenu(null, -1) {
       @Override
       public ItemStack quickMoveStack(Player player, int slot) {
@@ -74,7 +80,7 @@ public class RecipeGameTests {
     };
     TransientCraftingContainer grid = new TransientCraftingContainer(menu, 3, 3);
     for (int i = 0; i < items.length; i++) {
-      grid.setItem(i, new ItemStack(items[i]));
+      grid.setItem(i, items[i]);
     }
     Optional<CraftingRecipe> recipe = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel());
     return recipe.map(r -> r.assemble(grid, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
@@ -205,6 +211,80 @@ public class RecipeGameTests {
     check(helper, facades == FacadeAssemblyRecipes.FACADES_PER_CRAFT, "One craft must make six facades, made " + facades);
     check(helper, table.getItem(0).isEmpty() && table.getItem(1).getCount() == 1,
       "Three structure pipes and one stone must be used, left " + table.getItem(0) + " and " + table.getItem(1));
+    helper.succeed();
+  }
+
+  /** Original TransportSiliconRecipes: every gate but the simple one also has an OR recipe with the same ingredients. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void gatesHaveOrRecipesExceptTheSimpleGate(GameTestHelper helper) {
+    for (GateDefinition.GateMaterial material : GateDefinition.GateMaterial.VALUES) {
+      ResourceLocation id = ResourceLocation.parse("bcrebornsilicon:" + material.getTag() + "_or_gate");
+      AssemblyRecipe recipe = BuildcraftRecipeRegistry.assembly().getRecipe(id);
+      if (material == GateDefinition.GateMaterial.REDSTONE) {
+        check(helper, recipe == null, "The simple gate is AND only");
+        continue;
+      }
+      AssemblyRecipe and = BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:" + material.getTag() + "_gate"));
+      check(helper, recipe != null, "Missing OR gate recipe " + id);
+      check(helper, ItemGate.getMaterial(recipe.result()) == material && ItemGate.getLogic(recipe.result()) == GateDefinition.GateLogic.OR,
+        id + " must make an OR gate of its material, makes " + recipe.result().getTag());
+      check(helper, recipe.ingredients().size() == and.ingredients().size() && recipe.energy() == and.energy(),
+        id + " must cost what the AND gate costs");
+    }
+    helper.succeed();
+  }
+
+  /** Original crafting recipes: structure pipe -> 4 plugs, vanilla hopper + stone gear -> BC hopper; slimeball off. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void plugHopperAndSlimeballRecipes(GameTestHelper helper) {
+    ItemStack plugs = craft(helper, TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get());
+    check(helper, plugs.is(TransportItems.PIPE_PLUG.get()) && plugs.getCount() == 4, "A structure pipe must make 4 plugs, got " + plugs);
+    check(helper, BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:pipe_plug")) == null,
+      "Plugs have no Assembly Table recipe in the original");
+    ItemStack hopper = craft(helper, Items.HOPPER, CoreItems.STONE_GEAR.get());
+    check(helper, hopper.is(com.peco2282.bcreborn.factory.FactoryBlocks.HOPPER.get().asItem()), "Hopper + stone gear must make the BC hopper, got " + hopper);
+    ItemStack slime = craft(helper, Items.SLIME_BALL);
+    check(helper, slime.isEmpty() == !com.peco2282.bcreborn.transport.TransportConfig.isSlimeballWaterproofRecipe(),
+      "The slimeball sealant follows slimeballWaterproofRecipe, got " + slime);
+    helper.succeed();
+  }
+
+  /** Original ItemFacade.FacadeRecipe: a facade alone turns its pillar block; a block without an axis does not turn. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void facadeTurnsInTheCraftingGrid(GameTestHelper helper) {
+    FacadeItem item = TransportItems.FACADE.get();
+    ItemStack log = item.getFacadeForBlock(Blocks.OAK_LOG.defaultBlockState());
+    ItemStack turned = craft(helper, log);
+    check(helper, turned.is(item) && FacadeItem.getStates(turned)[0].state().getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)
+      == net.minecraft.core.Direction.Axis.Z, "A Y oak log facade must turn to Z, got " + turned.getTag());
+    check(helper, craft(helper, item.getFacadeForBlock(Blocks.STONE.defaultBlockState())).isEmpty(), "Stone cannot turn");
+    check(helper, craft(helper, log, log.copy()).isEmpty(), "Two facades do not turn");
+    helper.succeed();
+  }
+
+  /** Original ItemFacade.addFacade(): hollow facades (6 for 8000 RF) and turning one hollow or back (160 RF). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void assemblyTableMakesHollowFacades(GameTestHelper helper) {
+    AssemblyRecipe six = BuildcraftRecipeRegistry.assembly().getRecipe(FacadeAssemblyRecipes.suffixed(Blocks.STONE, "hollow"));
+    check(helper, six != null && six.result().getCount() == 6 && FacadeItem.getStates(six.result())[0].hollow(),
+      "Structure pipes and stone must also make 6 hollow facades");
+    ResourceLocation id = FacadeAssemblyRecipes.suffixed(Blocks.STONE, "to_hollow");
+    AssemblyTableBlockEntity table = table(helper);
+    table.setItem(0, TransportItems.FACADE.get().getFacadeForBlock(Blocks.STONE.defaultBlockState()));
+    check(helper, table.getPotentialOutputs().stream().anyMatch(r -> r.id().equals(id)), "A stone facade can be made hollow");
+    check(helper, table.getPotentialOutputs().stream().noneMatch(r -> r.id().equals(FacadeAssemblyRecipes.suffixed(Blocks.DIRT, "to_hollow"))),
+      "A stone facade is not a dirt facade");
+    table.planOutput(id);
+    table.receiveLaserEnergy(FacadeAssemblyRecipes.TURN_ENERGY);
+    tick(helper, table);
+    List<ItemEntity> made = dropped(helper).stream().filter(e -> e.getItem().is(TransportItems.FACADE.get())).toList();
+    check(helper, made.size() == 1 && FacadeItem.getStates(made.get(0).getItem())[0].hollow()
+      && FacadeItem.getStates(made.get(0).getItem())[0].state().is(Blocks.STONE), "The table must make one hollow stone facade");
+    check(helper, table.getItem(0).isEmpty(), "The facade must be used");
     helper.succeed();
   }
 }

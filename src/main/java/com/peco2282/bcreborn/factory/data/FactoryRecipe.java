@@ -93,6 +93,13 @@ public class FactoryRecipe extends BCRecipeHelper {
       .unlockedBy("has_stone_gear", inventoryTrigger(get(CoreItems.STONE_GEAR.get())))
       .save(p_251297_);
 
+    // Original BuildCraftFactory: a vanilla hopper and a stone gear make the BuildCraft hopper too.
+    shapeless(RecipeCategory.MISC, FactoryBlocks.HOPPER)
+      .requires(Items.HOPPER)
+      .requires(CoreItems.STONE_GEAR.get())
+      .unlockedBy("has_hopper", inventoryTrigger(get(Items.HOPPER)))
+      .save(p_251297_, com.peco2282.bcreborn.BCRebornFactory.location("hopper_from_vanilla_hopper"));
+
     shaped(RecipeCategory.MISC, FactoryBlocks.FLOOD_GATE)
       .pattern("IGI")
       .pattern("BTB")

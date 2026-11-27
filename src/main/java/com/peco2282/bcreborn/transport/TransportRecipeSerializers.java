@@ -24,6 +24,14 @@ public final class TransportRecipeSerializers {
     BCRebornTransport.getRegistry().registerRecipeSerializer("pipe_coloring",
       () -> new SimpleCraftingRecipeSerializer<>(PipeColoringRecipe::new));
 
+  public static final RegistryObject<SimpleCraftingRecipeSerializer<com.peco2282.bcreborn.transport.recipes.FacadeTurningRecipe>> FACADE_TURNING =
+    BCRebornTransport.getRegistry().registerRecipeSerializer("facade_turning",
+      () -> {
+        // Registered with the serializers: Forge reads recipe conditions through CraftingHelper.
+        net.minecraftforge.common.crafting.CraftingHelper.register(com.peco2282.bcreborn.transport.recipes.TransportConfigCondition.SERIALIZER);
+        return new SimpleCraftingRecipeSerializer<>(com.peco2282.bcreborn.transport.recipes.FacadeTurningRecipe::new);
+      });
+
   private TransportRecipeSerializers() {
   }
 }

@@ -1,0 +1,27 @@
+{
+  "crafting_time": 0,
+  "energy": 600000,
+  "id": "bcrebornsilicon:quartz_or_gate",
+  "ingredients": [
+    {
+      "item": "bcrebornsilicon:quartz_chipset"
+    },
+    {
+      "item": "bcreborntransport:pipe_wire_red"
+    },
+    {
+      "item": "bcreborntransport:pipe_wire_blue"
+    },
+    {
+      "item": "bcreborntransport:pipe_wire_green"
+    }
+  ],
+  "result": {
+    "Count": 1,
+    "id": "bcreborntransport:gate",
+    "tag": {
+      "logic": 1,
+      "mat": 5
+    }
+  }
+}

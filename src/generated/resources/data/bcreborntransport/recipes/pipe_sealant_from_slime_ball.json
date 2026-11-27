@@ -1,0 +1,25 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "bcreborntransport:config",
+          "key": "slimeballWaterproofRecipe"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shapeless",
+        "category": "misc",
+        "ingredients": [
+          {
+            "tag": "forge:slimeballs"
+          }
+        ],
+        "result": {
+          "item": "bcreborntransport:pipe_waterproof"
+        }
+      }
+    }
+  ]
+}

@@ -26,6 +26,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.common.crafting.StrictNBTIngredient;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -37,6 +38,8 @@ public final class FacadeAssemblyRecipes {
   public static final int ENERGY = 8000;
   public static final int FACADES_PER_CRAFT = 6;
   public static final int STRUCTURE_PIPES = 3;
+  /** Original: turning one facade hollow or back costs 160 RF. */
+  public static final int TURN_ENERGY = 160;
 
   private FacadeAssemblyRecipes() {
   }
@@ -44,6 +47,19 @@ public final class FacadeAssemblyRecipes {
   public static ResourceLocation id(Block block) {
     ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
     return BCRebornTransport.location("facade/" + key.getNamespace() + "/" + key.getPath());
+  }
+
+  /** The recipe {@code facade/<block>/<suffix>} of the original {@code <recipeId>:<suffix>}. */
+  public static ResourceLocation suffixed(Block block, String suffix) {
+    ResourceLocation base = id(block);
+    return new ResourceLocation(base.getNamespace(), base.getPath() + "/" + suffix);
+  }
+
+  /** One hollow facade of the block. */
+  public static ItemStack hollow(BlockState state) {
+    ItemStack stack = new ItemStack(TransportItems.FACADE.get());
+    TransportItems.FACADE.get().setFacadeStates(stack, new FacadeItem.FacadeState[]{new FacadeItem.FacadeState(state, null, true)});
+    return stack;
   }
 
   public static Collection<AssemblyRecipe> create() {
@@ -61,8 +77,12 @@ public final class FacadeAssemblyRecipes {
       }
       ingredients.add(Ingredient.of(block));
       ItemStack result = facade.getFacadeForBlock(state);
-      result.setCount(FACADES_PER_CRAFT);
-      recipes.add(new AssemblyRecipe(id(block), ingredients, result, ENERGY, 0));
+      ItemStack hollow = hollow(state);
+      recipes.add(new AssemblyRecipe(id(block), ingredients, result.copyWithCount(FACADES_PER_CRAFT), ENERGY, 0));
+      // Original ":hollow", ":toHollow" and ":fromHollow".
+      recipes.add(new AssemblyRecipe(suffixed(block, "hollow"), ingredients, hollow.copyWithCount(FACADES_PER_CRAFT), ENERGY, 0));
+      recipes.add(new AssemblyRecipe(suffixed(block, "to_hollow"), List.of(StrictNBTIngredient.of(result)), hollow, TURN_ENERGY, 0));
+      recipes.add(new AssemblyRecipe(suffixed(block, "from_hollow"), List.of(StrictNBTIngredient.of(hollow)), result, TURN_ENERGY, 0));
     }
     return recipes;
   }

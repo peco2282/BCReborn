@@ -22,6 +22,7 @@ import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
@@ -44,6 +45,14 @@ public class TransportRecipe extends BCRecipeHelper {
       .define('b', com.peco2282.bcreborn.core.CoreItems.STONE_GEAR.get())
       .define('a', Items.REDSTONE)
       .unlockedBy("has_stone_gear", has(com.peco2282.bcreborn.core.CoreItems.STONE_GEAR.get()))
+      .save(consumer);
+    // Original ItemFacade.FacadeRecipe: a facade alone in the grid turns its block.
+    net.minecraft.data.recipes.SpecialRecipeBuilder.special(com.peco2282.bcreborn.transport.TransportRecipeSerializers.FACADE_TURNING.get())
+      .save(consumer, com.peco2282.bcreborn.BCRebornTransport.location("facade_turning").toString());
+    // Original BuildCraftTransport: a cobblestone structure pipe makes 4 pipe plugs.
+    shapeless(RecipeCategory.MISC, TransportItems.PIPE_PLUG, 4)
+      .requires(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get())
+      .unlockedBy("has_structure_pipe", has(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get()))
       .save(consumer);
     // Original TransportSiliconRecipes: a wrench and a redstone chipset make a gate copier.
     shapeless(RecipeCategory.TOOLS, TransportItems.GATE_COPIER)
@@ -89,6 +98,16 @@ public class TransportRecipe extends BCRecipeHelper {
       .requires(Tags.Items.DYES_GREEN)
       .unlockedBy("has_green_dye", has(Tags.Items.DYES_GREEN))
       .save(consumer);
+    // Original: a slimeball makes sealant too when slimeballWaterproofRecipe is on (off by default).
+    ResourceLocation slime = com.peco2282.bcreborn.BCRebornTransport.location("pipe_sealant_from_slime_ball");
+    net.minecraftforge.common.crafting.ConditionalRecipe.builder()
+      .addCondition(new com.peco2282.bcreborn.transport.recipes.TransportConfigCondition(
+        com.peco2282.bcreborn.transport.recipes.TransportConfigCondition.SLIMEBALL_SEALANT))
+      .addRecipe(c -> shapeless(RecipeCategory.MISC, TransportItems.PIPE_SEALANT)
+        .requires(Tags.Items.SLIMEBALLS)
+        .unlockedBy("has_slime_ball", has(Tags.Items.SLIMEBALLS))
+        .save(c, slime))
+      .build(consumer, slime);
   }
 
   private static void convertItemPipe(Consumer<FinishedRecipe> consumer, PipeMaterial material, ItemLike result,
