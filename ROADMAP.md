@@ -28,6 +28,7 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
     2.  ~~原作にあって未実装のもの（6-2）~~: 2026-11-27 にパイプのツールチップ、`/buildcraft` コマンド、Pump の対象ディメンション設定、Gate Copier の設定 `gateCopier` を実装。
     3.  ~~回帰テストの残り（8-2「残り」）~~: 2026-11-27 に 4 件を追加。連続運転のテストで、ロボットが同じステーションへ 2 回目以降行けない不具合（`AIRobotGotoStation`）を見つけて修正。
     4.  実機で触って決める調整: エンジンの爆発・オーバーヒートのバランス。
+    5.  **原作との網羅チェック（8-3）で見つかった抜け**: Flood Gate（未実装）、設計図のスキーマの登録、レシピ（OR ゲート・プラグ・ファサードなど）、油の液体ブロックの性質、エネルギーのトリガー、自動作業台の容器、Packager・Advanced Crafting Table の隣接インベントリ、設計図の液体、読まれていない設定項目。クライアント側の作業の前にこれを片付ける。
 2.  **実機での確認**: 画面と描画は GameTest では検証できない。8 章のチェックリストを `runClient` で確認し、問題がなければ該当行の 🔧 を ✅ にする。
 
 ---
@@ -339,6 +340,44 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
+
+---
+
+## 8-3. 原作 7.1.x との網羅チェック (2026-11-27)
+原作（BuildCraft 7.1.x ブランチ、本体 843 クラス + API 188 クラス）のソースを取得し、次の観点で突き合わせた。
+
+| 観点 | 方法 | 結果 |
+|---|---|---|
+| クラス | 命名の対応（`TileX`→`XBlockEntity`、`BlockX`→`XBlock`、`GuiX`→`XScreen`、`ContainerX`→`XMenu`、`RenderX`→`XRenderer`）で照合 | 1031 クラス中 735 に同名・対応名あり。残り 296 の大半は 1.20 で不要か別の形（プロキシ、GUI ハンドラー、独自パケット、描画ライブラリ、設定マネージャー、CoFH API、Tablet、更新確認、IMC）、または名前を変えて実装済み（パイプ 34 種は種類×素材の振る舞いとしてすべて登録済み、エンジン、油田など） |
+| 中身 | 対応するクラスの行数を比べ、原作の 45% 未満のものを確認、コード中の TODO・Placeholder・簡略化の印を確認 | 下の「実装の抜け」 |
+| ブロック・アイテム | 原作の registerBlock / registerItem | すべてあり（`red_plasma` は原作でも開発者モード用） |
+| レシピ | 原作の作業台・Assembly・Integration・Refinery・Programming のレシピ | 下の「実装の抜け」の 3。ゲートのエネルギー（10 万〜120 万 RF）は原作と一致 |
+| ゲートの条件・動作 | 原作の Trigger / Action クラス | すべてあり。ただしエネルギー多い / 少ないは候補に出ない（下の 5） |
+| 設定項目 | 原作の設定キー | すべて定義済み。ただし多くは読まれていない（下の 10） |
+| 設計図のスキーマ | 原作の registerSchematicBlock / Entity | 下の「実装の抜け」の 2 |
+| 燃料・冷却液 | 原作の addFuel / addCoolant | 一致（燃料の設定値は読まれていない） |
+
+### 実装の抜け（サーバー側、後半のクライアント作業の前に片付ける）
+| # | 項目 | 内容 |
+|---|---|---|
+| 1 | Flood Gate | **未実装**。tick に「Placeholder logic for placing fluids」とあるだけで液体を置かない（原作 TileFloodGate: 層ごとのキュー、面のブロック、レッドストーン、隣の変化で作り直し） |
+| 2 | 設計図のスキーマ | BC のブロックが未登録: パイプ（SchematicPipe）、Tank・Flood Gate（状態を無視）、精製機・Pump・自動作業台、Filtered Buffer・Requester・BC ホッパー（中身ごと）、Plain Pipe、ランドマーク・経路マーカー（記録しない）。クラスはあるが登録がない。バニラ: ベッド・看板・頭・シルバーフィッシュ入りの石・カボチャ・木のドア・背の高い花、チェストなど中身のあるブロック（原作 SchematicTile は中身も要求する）が汎用の回転だけで扱われる |
+| 3 | レシピ | OR ゲート（6 素材、原作は同じ材料で AND / OR の両方）。プラグは原作では作業台で構造パイプ → 4 個（こちらは Assembly Table）。ファサードの穴あき 6 個・穴あき⇄穴なし（160 RF）・向きの切替（作業台）。BC ホッパーの「バニラのホッパー＋石の歯車」。粘着玉 → Pipe Sealant（設定 `slimeballWaterproofRecipe`、既定は無効） |
+| 4 | 油・燃料の液体ブロック | 原作 BlockBuildCraftFluid の性質がない: 燃える・火元（`oilCanBurn`）、中で動きが重い（`oilIsDense`）、ネザーで爆発 |
+| 5 | エネルギーのトリガー | エネルギー多い / 少ない（TriggerEnergy）がゲートの候補に出ない（DefaultTriggerProvider でコメントアウト） |
+| 6 | 自動作業台 | バケツなどの容器（レシピの残り物）を返さず消す |
+| 7 | Packager | 原作の「何でもよい」パターン枠と、隣のインベントリから材料を集める処理がない |
+| 8 | Advanced Crafting Table | 原作の、隣のインベントリから材料を集める処理がない |
+| 9 | 設計図の液体 | Builder が液体を置く処理が簡略化されたまま |
+| 10 | 設定項目 | 定義だけで読まれていない: 燃料の燃焼量・時間の倍率、`oilCanBurn` / `oilIsDense`（4 と一緒に）、`baseFluidRate`、`pipes.hardness`、ファサードのブラックリストをホワイトリストに、`facadeNoLaserRecipe`、`gateCostMultiplier` / `chipsetCostMultiplier`、`kinesisPowerLossOnTravel`（原作でも実験的）、`pumpsNeedRealPower`、`markerRange`、`builderMaxIterationsPerItemFactor`、`miningBreaksPlayerProtectedBlocks`、`dropBrokenBlocks`、`useServerDataOnClient` / `clientDatabaseDirectory`、`longUpdateFactor`、デバッグ出力 2 つ。ブロック・アイテムごとの有効 / 無効（原作 objects.cfg、約 60 項目）は 1.20 では登録が設定より先のため同じ形では効かせられない |
+| 11 | 小さな違い | 精製機の液体の受け入れ（原作はレシピの材料ごと）、Pump がゲートへ常に稼働中と伝える、`ActionPipeDirection` の回転 |
+| 12 | 要再確認（行数が原作の半分以下） | FacadeItem（原作 470 行 / 190 行）、BuildingSlotBlock（164 / 73）、TankBlock（155 / 54、バケツの操作など）、ListMatchHandlerOreDictionary（117 / 27、タグでの照合）。中身を原作と照合して、抜けがあれば上に足す |
+
+### 後半（クライアント側）に回すもの
+Quarry のアームとドリルの描画（今は箱、原作 EntityMechanicalArm）、機械の LED（RenderLEDTile）、油のしずく・ロボットの電力・Obsidian パイプの吸い込みのパーティクル、Builder の画面で必要数を出すツールチップ（BuilderTooltipHandler）、ブロックの選択枠（BlockHighlightHandler）、液体ゲージの描画、Stamping Table の点滅、ゲートのパラメータのアイコン、ロボットのアイテムの電力表示、List の液体の例示。加えて 8 章のチェックリスト。
+
+### 対象外（原作にあるが移植しない）
+Tablet と red plasma（原作でも開発者モード用）、更新確認と `/buildcraft changelog`、他 MOD 連携の IMC、1.7.10 の仕組み（プロキシ、独自パケット・描画ライブラリ、CoFH の RF API）。
 
 ---
 
