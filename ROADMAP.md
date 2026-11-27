@@ -25,7 +25,7 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
 
 1.  **実装**（上から順に進める）
     1.  前回の実機確認で見つかった不具合（8-1）: 満水の液体パイプの描画が白い塊状に途切れる（`FluidPipeRenderer`、原因未特定で再現時の情報待ち）。Integration Table の × は原作どおりと確認済み。
-    2.  原作にあって未実装のもの（6-2）: パイプのツールチップ（PipeToolTipManager）、`/buildcraft` コマンド、Pump の対象ディメンション設定（PumpDimensionList）、Gate Copier の設定 `gateCopier` を効かせる。
+    2.  ~~原作にあって未実装のもの（6-2）~~: 2026-11-27 にパイプのツールチップ、`/buildcraft` コマンド、Pump の対象ディメンション設定、Gate Copier の設定 `gateCopier` を実装。
     3.  回帰テストの残り（8-2「残り」）: Delivery ロボット 2 台の取り合い、一部を届けたあとの死亡、メインステーションの破壊、長時間運転。
     4.  実機で触って決める調整: エンジンの爆発・オーバーヒートのバランス。
 2.  **実機での確認**: 画面と描画は GameTest では検証できない。8 章のチェックリストを `runClient` で確認し、問題がなければ該当行の 🔧 を ✅ にする。
@@ -135,7 +135,7 @@ BC を象徴する大型マシン。
 | 流体・動力パイプのレシピ | ✅ | アイテムパイプ＋Pipe Sealant（緑の染料から作る、ID `pipe_waterproof`）→ 液体パイプ、アイテムパイプ＋レッドストーン → 動力パイプ（不定形）。原作どおり、液体・動力パイプ単体でアイテムパイプに戻せる。RecipeGameTests で検証 |
 | ゲート本体のレシピ | ✅ | Assembly Table: チップセット＋ワイヤー（赤→青→緑→黄の順に `maxWireColor` 本）→ AND ゲート、10 万〜120 万 RF。エネルギーの値は原作と未照合。RecipeGameTests で検証 |
 | ファサードの基本レシピ | ✅ | 原作 ItemFacade.addFacade: Assembly Table で構造パイプ 3 個＋ブロック → 6 個、8000 RF。`FacadeAssemblyRecipes` がリロードのたびにファサードにできるブロックごとに作る（`AssemblyRecipeManager.addDynamicSource`、同じ ID はデータパック優先）。RecipeGameTests で検証 |
-| Gate Copier | ✅ | 原作 ItemGateCopier 準拠: 右クリックでゲートの条件・動作・素材・論理をコピー、Shift＋右クリックで貼り付け。ゲート以外をコピーすると消去。スロットやパラメーターが少ないゲート、論理の違うゲートには警告を出して入る分だけ貼る。コピー済みはアイコンが変わる。レシピはレンチ＋レッドストーンチップセット（不定形）。設定 `gateCopier` は未使用。TransportExtrasGameTests で検証、アイコンは実機確認待ち |
+| Gate Copier | ✅ | 原作 ItemGateCopier 準拠: 右クリックでゲートの条件・動作・素材・論理をコピー、Shift＋右クリックで貼り付け。ゲート以外をコピーすると消去。スロットやパラメーターが少ないゲート、論理の違うゲートには警告を出して入る分だけ貼る。コピー済みはアイコンが変わる。レシピはレンチ＋レッドストーンチップセット（不定形）。設定 `gateCopier`（原作にはない）を false にすると使えなくなる。TransportExtrasGameTests で検証、アイコンは実機確認待ち |
 | Filtered Buffer | ✅ | 原作 TileFilteredBuffer / BlockFilteredBuffer / ContainerFilteredBuffer 準拠: 9 スロットそれぞれが上のフィルターと同じアイテムだけを入れる（耐久値のあるものは損耗度を問わない）、どの面からも全スロット、フィルターはスロットが空のときだけ変えられる。Shift か パイプを持っているときは GUI を開かない。コンパレーターはフィルターのあるスロットだけ数える。壊すと中身を落とす。レシピは板材・ダイヤモンドパイプ・チェスト・ピストン。TransportExtrasGameTests で検証、GUI は実機確認待ち |
 | Power Adapter | ✅ | 原作 PowerAdapterPluggable 準拠のプラガブル: 付けた面をふさぎ、そこから 1 回 40 RF までをパイプ自身のバッテリー（木・ストライプなど）へ渡す（自分では貯めない）。隣の動力パイプはアダプターに機械のように接続する（プラガブルの付け外しで隣のパイプの接続も更新）。レシピは構造パイプ 6・金インゴット・石の歯車・レッドストーン → 4 個。TransportExtrasGameTests で検証、描画は実機確認待ち |
 
@@ -153,9 +153,9 @@ BC を象徴する大型マシン。
 | エンジン用ゲート条件 | ✅ | 原作 EnergyStatementProvider / TriggerEngineHeat / TriggerFuelBelowThreshold / TriggerCoolantBelowThreshold: エンジンの隣のゲートに熱段階 5 種（青・緑・黄・赤・過熱）、燃焼エンジンなら燃料・冷却液が 25% / 50% 未満。以前はクラスがなく出てこなかった。GameTest で確認 |
 | パイプの塗装（ガラス色） | ✅ | 原作 TileGenericPipe.glassColor / PipeColoringRecipe / BlockGenericPipe.recolourBlock 準拠（2026-11-24）: 同じ種類のパイプ 8 本＋染料 → 8 本の色付きパイプ（色付きでも塗り直せる）、同じ種類のパイプ＋水バケツ → 色落とし（バケツは空で戻る）。色の違うパイプ同士はつながらない（片方が無色ならつながる）。ペイントブラシで塗る、無色のブラシで落とす（プラグ・ファサードでふさいだ面からは塗れない）。色は Lapis / Daizuli の色（`pipeColor`）とは別の値 `GlassColor`。アイテムでは `BlockEntityTag.GlassColor`（原作はダメージ値）で、壊すとルートテーブルの copy_nbt で色付きのまま落ち、置くと色を引き継いで接続を計算し直す。ピックブロックも色付き。描画は原作の `pipe_stained_overlay` を色で染めて全面に重ねる（`StainedPipeModel`）、ツールチップに色。以前はペイントブラシがブロックではなくブロックエンティティの `IColoredBlock` を探していたため、パイプには何も起きなかった。StainedPipeGameTests で検証、見た目は実機確認待ち。材料の数・水バケツでの色落としは原作と未照合 |
 | エンジンの設計図対応 | ✅ | 原作 SchematicEngine 準拠（2026-11-24、`SchematicEngine`）: 木・石・鉄のエンジンは向きだけを記録し、停止状態で置く。原作は tile NBT から進捗・エネルギー・熱・タンクを消していたが、本実装の向きはブロックステートの `FACING` なので、ブロックエンティティのデータは持ち込まない（燃料も複製されない）。必要素材はエンジン 1 個。クリエイティブエンジンはクリエイティブ専用のまま。`EngineBlock` に `rotate` / `mirror` を追加し、設計図の回転で横向きのエンジンも回る（上下向きはそのまま）。以前はブロックエンティティを持つため自動登録でクリエイティブ専用になり、サバイバルの Builder では建てられなかった。BuilderGameTests（`builderBuildsEngineWithItsOrientation` / `engineSchematicRotatesAndKeepsCreativeOnly`）で検証 |
-| パイプのツールチップ | ⬜ | 原作 PipeToolTipManager: 流量・速度・接続の説明 |
-| `/buildcraft` コマンド | ⬜ | 原作 core/command（バージョン表示など）。ロボット用のコマンドだけある |
-| Pump の対象ディメンション設定 | ⬜ | 原作 PumpDimensionList（設定でディメンションごとに汲み上げ可否） |
+| パイプのツールチップ | ✅ | 原作 PipeToolTipManager 準拠（2026-11-27、`PipeToolTips`）: `tip.<原作のクラス名>` の説明（原作の英語と日本語訳）、動力パイプは `%d RF/t`・液体パイプは `%d mB/t`（表示設定 hidePowerValues / hideFluidValues で隠す）、Shift 中は `tip.shift.<クラス名>`。OriginalExtrasGameTests で行の組み立てを検証、表示は実機確認待ち |
+| `/buildcraft` コマンド | ✅ | 原作 RootCommand("buildcraft") 準拠（別名 `/bc`）: `version`（MOD と Minecraft の版）、`op` / `deop`（サーバー管理者のみ、機械やロボットが使う `[BuildCraft]` のプレイヤーに OP 権限を付ける / 外す）。原作の `changelog` は Web から取得するため実装しない。OriginalExtrasGameTests で検証 |
+| Pump の対象ディメンション設定 | ✅ | 原作 PumpDimensionList 準拠（`pumpDimensionControl`、既定 `+/*/*,+/-1/lava`）: `+/` 許可・`-/` 禁止、`*` は何でも、後の項目が優先、どれにも当たらなければ禁止。ディメンションは ID か原作の番号（-1 / 0 / 1）、液体は ID か原作の名前。書式が誤っていれば既定値で動きエラーを記録（原作は起動に失敗）。OriginalExtrasGameTests で検証 |
 
 ## 7. スタブ・原作と異なる実装 (未対応)
 10 章の「意図的な差異」とは別で、原作に合わせる余地があるもの。
@@ -277,6 +277,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | 対象 | 確認すること |
 |---|---|
 | Gate Copier | コピー済みでアイコンが変わる、チャットのメッセージ |
+| パイプのツールチップ | 説明・RF/t・mB/t の行、Shift で追加の行、日本語表示 |
 | 進捗（原作の実績） | 進捗画面のタブと 20 個の配置、クラフトで達成されトーストが出る、名前と説明の翻訳 |
 | 油田バイオーム | Desert / Ocean Oil Field が出る（新しいチャンク）、空・水・草の色、F3 のバイオーム名（翻訳） |
 

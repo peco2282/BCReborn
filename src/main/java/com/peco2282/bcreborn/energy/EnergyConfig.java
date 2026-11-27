@@ -114,7 +114,7 @@ public class EnergyConfig {
         "Allows admins to whitelist or blacklist pumping of specific fluids in specific dimensions.",
         "Eg. \"-/-1/Lava\" will disable lava in the nether. \"-/*/Lava\" will disable lava in any dimension. \"+/0/*\" will enable any fluid in the overworld.",
         "Entries are comma separated, banned fluids have precedence over allowed ones.")
-      .define("pumpDimensionControl", "+/*/*,+/-1/lava");
+      .define("pumpDimensionControl", com.peco2282.bcreborn.factory.PumpDimensionList.DEFAULT);
     builder.pop();
 
     builder.comment("World generation settings").push("worldgen");

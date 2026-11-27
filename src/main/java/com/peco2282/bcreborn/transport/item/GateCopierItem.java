@@ -62,8 +62,13 @@ public class GateCopierItem extends Item {
 
   private static InteractionResult use(UseOnContext context) {
     Level level = context.getLevel();
-    if (level.isClientSide) return InteractionResult.SUCCESS;
     Player player = context.getPlayer();
+    // The gateCopier setting (not in the original) turns the copier off.
+    if (!com.peco2282.bcreborn.silicon.SiliconConfig.isGateCopier()) {
+      if (!level.isClientSide) message(player, "disabled");
+      return InteractionResult.PASS;
+    }
+    if (level.isClientSide) return InteractionResult.SUCCESS;
     ItemStack stack = context.getItemInHand();
     BlockPos pos = context.getClickedPos();
     PipeBlockEntity pipe = level.getBlockEntity(pos) instanceof PipeBlockEntity p ? p : null;

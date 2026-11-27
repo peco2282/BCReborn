@@ -374,8 +374,10 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     }
   }
 
+  /** Original: the pumpDimensionControl setting decides which fluids may be pumped in which dimension. */
   private boolean isFluidAllowed(Fluid fluid) {
-    return true;
+    return getLevel() != null && com.peco2282.bcreborn.factory.PumpDimensionList
+      .current(com.peco2282.bcreborn.energy.EnergyConfig.getPumpDimensionControl()).isFluidAllowed(fluid, getLevel().dimension());
   }
 
 

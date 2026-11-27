@@ -92,6 +92,9 @@ public class BCRebornCore implements BCReborn {
 
     // Register ourselves for server apply other game events we are interested in
     MinecraftForge.EVENT_BUS.register(this);
+    // Original /buildcraft (alias /bc).
+    MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.RegisterCommandsEvent event) ->
+      com.peco2282.bcreborn.core.command.BuildCraftCommand.register(event.getDispatcher()));
     processor.initRegister();
     processor.packetRegister(CHANNEL);
 //    REGISTRY
