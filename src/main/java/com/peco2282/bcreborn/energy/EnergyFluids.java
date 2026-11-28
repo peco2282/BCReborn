@@ -133,13 +133,16 @@ public class EnergyFluids {
     () -> new OilFluid.Flowing(oilProperties()));
 
 
+  /** Original: oil burns (flammability 0, so it is a fire source) and is dense, both by config. */
   public static final RegistryObject<LiquidBlock> OIL_BLOCK = REGISTRY.registerBlock("oil",
-    () -> new LiquidBlock(OIL_SOURCE, BlockBehaviour.Properties.of()
+    () -> new com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock(OIL_SOURCE, BlockBehaviour.Properties.of()
       .mapColor(MapColor.COLOR_BLACK)
       .noCollission()
       .strength(100.0F)
       .noLootTable()
-    ));
+      .replaceable()
+      .liquid(),
+      EnergyConfig::isOilBurn, 0, EnergyConfig::isOilDense));
 
 
   public static final RegistryObject<BucketItem> OIL_BUCKET = REGISTRY.registerItem("oil_bucket",
@@ -157,13 +160,16 @@ public class EnergyFluids {
   public static final RegistryObject<FuelFluid.Flowing> FUEL_FLOWING = REGISTRY.registerFluid("flowing_fuel",
     () -> new FuelFluid.Flowing(fuelProperties()));
 
+  /** Original: fuel burns (flammability 5) and is not dense. */
   public static final RegistryObject<LiquidBlock> FUEL_BLOCK = REGISTRY.registerBlock("fuel",
-    () -> new LiquidBlock(FUEL_SOURCE, BlockBehaviour.Properties.of()
+    () -> new com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock(FUEL_SOURCE, BlockBehaviour.Properties.of()
       .mapColor(MapColor.GOLD)
       .noCollission()
       .strength(100.0F)
       .noLootTable()
-    ));
+      .replaceable()
+      .liquid(),
+      () -> true, 5, () -> false));
 
   public static final RegistryObject<BucketItem> FUEL_BUCKET = REGISTRY.registerItem("fuel_bucket",
     () -> new BucketItem(FUEL_SOURCE, new Item.Properties()

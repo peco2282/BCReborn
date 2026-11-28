@@ -1,0 +1,102 @@
+/*
+ * BC Reborn
+ *
+ * Copyright (c) 2011-2017, SpaceToad and the BuildCraft Team
+ * Copyright (c) 2025-2026 peco2282
+ *
+ * Contains original work and code derived from BuildCraft.
+ *
+ * Licensed under the Minecraft Mod Public License 1.0 (MMPL).
+ * See LICENSE for details.
+ */
+package com.peco2282.bcreborn.transport.test;
+
+import com.peco2282.bcreborn.BCRebornTransport;
+import com.peco2282.bcreborn.energy.EnergyConfig;
+import com.peco2282.bcreborn.energy.EnergyFluids;
+import com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** Original {@code BlockBuildCraftFluid}: oil and fuel burn, oil drags entities down, burning fluids explode in the Nether. */
+@GameTestHolder(BCRebornTransport.MODID)
+public class FluidBlockGameTests {
+  private static final BlockPos POS = new BlockPos(1, 1, 1);
+
+  private static void check(GameTestHelper helper, boolean condition, String message) {
+    if (!condition) helper.fail(message);
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void oilAndFuelBurnLikeTheOriginal(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(POS);
+    BlockState oil = EnergyFluids.OIL_BLOCK.get().defaultBlockState();
+    BlockState fuel = EnergyFluids.FUEL_BLOCK.get().defaultBlockState();
+    boolean oilBurns = EnergyConfig.isOilBurn();
+    check(helper, oil.isFlammable(level, pos, Direction.UP) == oilBurns, "Oil burns when oilCanBurn is on");
+    check(helper, oil.isFireSource(level, pos, Direction.UP) == oilBurns, "Burning oil never burns away (flammability 0): a fire source");
+    check(helper, oil.getFireSpreadSpeed(level, pos, Direction.UP) == (oilBurns ? BuildCraftFluidBlock.FIRE_SPREAD_SPEED : 0), "Oil fire spread speed");
+    check(helper, fuel.isFlammable(level, pos, Direction.UP) && fuel.getFlammability(level, pos, Direction.UP) == 5
+      && fuel.getFireSpreadSpeed(level, pos, Direction.UP) == BuildCraftFluidBlock.FIRE_SPREAD_SPEED, "Fuel burns (flammability 5)");
+    check(helper, !fuel.isFireSource(level, pos, Direction.UP), "Fuel burns away, so it is no fire source");
+    check(helper, oil.canBeReplaced(Fluids.WATER), "Oil is replaceable like water");
+    helper.succeed();
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void denseOilDragsEntitiesDown(GameTestHelper helper) {
+    Pig pig = helper.spawn(EntityType.PIG, POS);
+    BlockPos pos = helper.absolutePos(POS);
+    pig.setDeltaMovement(0.4, 0.3, -0.4);
+    EnergyFluids.OIL_BLOCK.get().entityInside(EnergyFluids.OIL_BLOCK.get().defaultBlockState(), helper.getLevel(), pos, pig);
+    Vec3 oil = pig.getDeltaMovement();
+    if (EnergyConfig.isOilDense()) {
+      check(helper, oil.y < 0 && Math.abs(oil.x) <= 0.05 && Math.abs(oil.z) <= 0.05, "Dense oil must hold the pig and pull it down, motion " + oil);
+    }
+    pig.setDeltaMovement(0.4, 0.3, -0.4);
+    EnergyFluids.FUEL_BLOCK.get().entityInside(EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), helper.getLevel(), pos, pig);
+    check(helper, pig.getDeltaMovement().y > 0, "Fuel is not dense, motion " + pig.getDeltaMovement());
+    pig.discard();
+    helper.succeed();
+  }
+
+  /** Original updateTick(): fuel explodes in the Nether; in the overworld it only flows. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void fuelExplodesInTheNether(GameTestHelper helper) {
+    helper.setBlock(POS, EnergyFluids.FUEL_BLOCK.get());
+    check(helper, !helper.getLevel().getBlockTicks().hasScheduledTick(helper.absolutePos(POS), EnergyFluids.FUEL_BLOCK.get()),
+      "Fuel must not explode in the overworld");
+    ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+    check(helper, nether != null, "The Nether must exist");
+    // Far from anything; the chunk is loaded only for this test.
+    BlockPos pos = new BlockPos(30000, 120, 30000);
+    nether.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+    try {
+      nether.setBlock(pos.below(), Blocks.NETHERRACK.defaultBlockState(), 3);
+      nether.setBlock(pos, EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), 3);
+      check(helper, nether.getBlockTicks().hasScheduledTick(pos, EnergyFluids.FUEL_BLOCK.get()), "Fuel placed in the Nether must schedule its explosion");
+      EnergyFluids.FUEL_BLOCK.get().tick(nether.getBlockState(pos), nether, pos, nether.random);
+      check(helper, !nether.getBlockState(pos).is(EnergyFluids.FUEL_BLOCK.get()), "The fuel must be gone after exploding");
+      check(helper, !nether.getBlockState(pos.below()).is(Blocks.NETHERRACK), "The explosion must break the netherrack below");
+    } finally {
+      nether.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
+    }
+    helper.succeed();
+  }
+}
