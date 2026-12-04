@@ -149,6 +149,41 @@ public class BuilderGameTests {
   }
 
   /**
+   * Original BptBuilderBlueprint: a fluid source block costs a bucket's worth from the builder's tanks (filled by
+   * pipes) or a full bucket. Before, a fluid block had no item and was built for free.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 600)
+  public void builderPlacesWaterFromItsTank(GameTestHelper helper) {
+    clearTarget(helper);
+    helper.setBlock(SOURCE, Blocks.WATER.defaultBlockState());
+    helper.setBlock(SOURCE.offset(1, 0, 0), Blocks.STONE_BRICKS.defaultBlockState());
+    helper.setBlock(SOURCE.offset(0, 0, 1), Blocks.STONE_BRICKS.defaultBlockState());
+    helper.setBlock(SOURCE.offset(1, 0, 1), Blocks.STONE_BRICKS.defaultBlockState());
+    BuilderBlockEntity builder = placeBuilder(helper);
+    ItemStack stack = record(helper, new Blueprint(2, 1, 2), "gametest_water", builder);
+    var water = new java.util.LinkedList<ItemStack>();
+    new com.peco2282.bcreborn.api.blueprints.SchematicFluid(Blocks.WATER).getRequirementsForPlacement(null, water);
+    check(helper, water.size() == 1 && water.get(0).is(Items.WATER_BUCKET), "A water source costs a water bucket, got " + water);
+
+    var tanks = builder.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, Direction.UP)
+      .orElseThrow(IllegalStateException::new);
+    check(helper, tanks.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 2000),
+      net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE) == 2000, "The builder's tanks take water");
+    check(helper, tanks.drain(1000, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE).isEmpty(),
+      "Nothing can be drained from a builder");
+    builder.setItem(1, new ItemStack(Items.STONE_BRICKS, 3));
+    builder.setItem(0, stack);
+
+    helper.succeedWhen(() -> {
+      helper.assertBlockPresent(Blocks.STONE_BRICKS, TARGET.offset(1, 0, 1));
+      helper.assertTrue(helper.getLevel().getFluidState(helper.absolutePos(TARGET)).isSource(), "The water source must be built");
+      helper.assertTrue(builder.getFluidTanks().stream().mapToInt(t -> t.getFluidAmount()).sum() == 1000,
+        "One bucket's worth must come from the tank");
+    });
+  }
+
+  /**
    * Original SchematicEngine: a survival builder builds a running, fuelled engine as an idle engine facing the same
    * way, for one engine item and without the fuel. Before, engines were creative only (generic block entity schematic).
    */

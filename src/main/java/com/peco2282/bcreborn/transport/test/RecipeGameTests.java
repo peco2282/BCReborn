@@ -133,6 +133,8 @@ public class RecipeGameTests {
   }
 
   private static AssemblyTableBlockEntity table(GameTestHelper helper) {
+    // The GameTest world is reused: items an earlier run dropped here are still lying around.
+    dropped(helper).forEach(ItemEntity::discard);
     helper.setBlock(TABLE, SiliconBlocks.ASSEMBLY_TABLE.get().defaultBlockState());
     return (AssemblyTableBlockEntity) helper.getBlockEntity(TABLE);
   }

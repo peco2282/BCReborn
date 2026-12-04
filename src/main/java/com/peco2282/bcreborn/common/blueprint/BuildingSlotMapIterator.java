@@ -17,7 +17,6 @@ import com.peco2282.bcreborn.common.builder.BuilderItemMetaPair;
 import com.peco2282.bcreborn.common.builder.BuildingSlotBlock;
 import com.peco2282.bcreborn.energy.fluids.Tank;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,7 +55,8 @@ public class BuildingSlotMapIterator {
       }
       for (Tank t : builder.getFluidTanks()) {
         if (!t.getFluid().isEmpty() && t.getFluid().getFluid() != null) {
-          availablePairs.add(new BuilderItemMetaPair(new ItemStack(Items.BUCKET)));
+          // A fluid source block is keyed by the bucket of its fluid (SchematicFluid's requirement).
+          availablePairs.add(new BuilderItemMetaPair(new ItemStack(t.getFluid().getFluid().getBucket())));
         }
       }
     }

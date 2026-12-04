@@ -502,9 +502,11 @@ public class BptBuilderBlueprint extends BptBuilderBase {
     Container invCopy = new InventoryCopy(builder);
 
     for (ItemStack reqStk : tmpReq) {
-      boolean itemBlock = reqStk.getItem() instanceof BlockItem;
-      // Fluid handling simplified for now
-      Fluid fluid = null;
+      // Original: a fluid is paid with a bucket's worth from the builder's tanks, or with a full container.
+      Fluid fluid = requiredFluid(reqStk);
+      if (fluid != null && builder.drainBuild(new FluidStack(fluid, FluidType.BUCKET_VOLUME), false)) {
+        continue;
+      }
 
       for (IInvSlot slotInv : InventoryIterator.getIterable(invCopy, Direction.UP)) {
         if (!builder.isBuildingMaterialSlot(slotInv.getIndex())) {
@@ -516,10 +518,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
           continue;
         }
 
-//        FluidStack fluidStack = null;
-//        boolean compatibleContainer = false;
-
-        if (slot.isItemMatchingRequirement(invStk, reqStk)) {
+        if (slot.isItemMatchingRequirement(invStk, reqStk) || holdsBucketOf(invStk, fluid)) {
           try {
             stacksUsed.add(slot.useItem(context, reqStk, slotInv));
           } catch (Throwable t) {
@@ -576,8 +575,12 @@ public class BptBuilderBlueprint extends BptBuilderBase {
       boolean smallStack = reqStk.getCount() == 1;
       ItemStack usedStack = reqStk;
 
-      boolean itemBlock = reqStk.getItem() instanceof BlockItem;
-      Fluid fluid = null;
+      Fluid fluid = requiredFluid(reqStk);
+      if (fluid != null && inv instanceof AbstractBuilderBlockEntity builderTile
+        && builderTile.drainBuild(new FluidStack(fluid, FluidType.BUCKET_VOLUME), true)) {
+        slot.addStackConsumed(reqStk.copy());
+        continue;
+      }
 
       for (IInvSlot slotInv : InventoryIterator.getIterable(inv, Direction.UP)) {
         if (inv instanceof AbstractBuilderBlockEntity &&
@@ -591,12 +594,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
           continue;
         }
 
-        FluidStack fluidStack = null;
-        //noinspection ConstantValue
-        boolean fluidFound = fluidStack != null && fluidStack.getFluid() == fluid && fluidStack.getAmount() >= FluidType.BUCKET_VOLUME;
-
-        //noinspection ConstantValue
-        if (fluidFound || slot.getSchematic().isItemMatchingRequirement(invStk, reqStk)) {
+        if (holdsBucketOf(invStk, fluid) || slot.getSchematic().isItemMatchingRequirement(invStk, reqStk)) {
           try {
             usedStack = slot.getSchematic().useItem(context, reqStk, slotInv);
             slot.addStackConsumed(usedStack);
@@ -619,6 +617,23 @@ public class BptBuilderBlueprint extends BptBuilderBase {
         itr.set(usedStack); // set to the actual item used.
       }
     }
+  }
+
+  /** The fluid a requirement stands for: a filled bucket (the requirement of a fluid source block). */
+  @Nullable
+  private static Fluid requiredFluid(ItemStack requirement) {
+    if (requirement.getItem() instanceof net.minecraft.world.item.BucketItem bucket
+      && bucket.getFluid() != net.minecraft.world.level.material.Fluids.EMPTY) {
+      return bucket.getFluid();
+    }
+    return null;
+  }
+
+  /** Original {@code compatibleContainer}: a container that holds at least a bucket of the fluid. */
+  private static boolean holdsBucketOf(ItemStack stack, @Nullable Fluid fluid) {
+    if (fluid == null) return false;
+    return net.minecraftforge.fluids.FluidUtil.getFluidContained(stack.copyWithCount(1))
+      .map(contained -> contained.getFluid().isSame(fluid) && contained.getAmount() >= FluidType.BUCKET_VOLUME).orElse(false);
   }
 
   public List<RequirementItemStack> getNeededItems() {

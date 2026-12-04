@@ -43,6 +43,12 @@ import com.peco2282.bcreborn.common.internal.ILEDProvider;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import com.peco2282.bcreborn.energy.fluids.Tank;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -480,6 +486,10 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       box.initialize(nbt.getCompound("box"));
     }
     done = nbt.getBoolean("done");
+    for (Tank tank : fluidTanks) {
+      tank.setFluid(FluidStack.EMPTY);
+      tank.readTag(nbt);
+    }
     if (nbt.contains("path", Tag.TAG_LIST)) {
       path = new ArrayList<>();
       ListTag list = nbt.getList("path", Tag.TAG_COMPOUND);
@@ -499,6 +509,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       nbt.put("box", boxTag);
     }
     nbt.putBoolean("done", done);
+    for (Tank tank : fluidTanks) tank.writeTag(nbt);
     if (path != null) {
       ListTag list = new ListTag();
       for (BlockPos pos : path) list.add(NbtUtils.writeBlockPos(pos));
@@ -526,6 +537,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     data.writeBoolean(done);
     data.writeBoolean(isBuilding);
     box.writeData(data);
+    for (Tank tank : fluidTanks) data.writeFluidStack(tank.getFluid());
   }
 
   @Override
@@ -534,6 +546,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     done = data.readBoolean();
     isBuilding = data.readBoolean();
     box.readData(data);
+    for (Tank tank : fluidTanks) tank.setFluid(data.readFluidStack());
     if (box.isInitialized()) {
       box.createLaserData();
     }
@@ -626,6 +639,103 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   @Override
   public Component getName() {
     return getDisplayName();
+  }
+
+  /** Original {@code fluidTanks}: four tanks of 8 buckets for the fluids a blueprint places. */
+  private final List<Tank> fluidTanks = List.of(new Tank("fluid1", 8 * FluidType.BUCKET_VOLUME), new Tank("fluid2", 8 * FluidType.BUCKET_VOLUME),
+    new Tank("fluid3", 8 * FluidType.BUCKET_VOLUME), new Tank("fluid4", 8 * FluidType.BUCKET_VOLUME));
+
+  /** Original {@code fill()}: into the tank of that fluid, else the first empty one; the builder is never drained. */
+  private final IFluidHandler fluidHandler = new IFluidHandler() {
+    @Override
+    public int getTanks() {
+      return fluidTanks.size();
+    }
+
+    @Override
+    public FluidStack getFluidInTank(int tank) {
+      return fluidTanks.get(tank).getFluid();
+    }
+
+    @Override
+    public int getTankCapacity(int tank) {
+      return fluidTanks.get(tank).getCapacity();
+    }
+
+    @Override
+    public boolean isFluidValid(int tank, FluidStack stack) {
+      return true;
+    }
+
+    @Override
+    public int fill(FluidStack resource, FluidAction action) {
+      if (resource.isEmpty()) return 0;
+      Tank empty = null;
+      for (Tank tank : fluidTanks) {
+        if (!tank.isEmpty() && tank.getFluid().isFluidEqual(resource)) {
+          return fillTank(tank, resource, action);
+        } else if (empty == null && tank.isEmpty()) {
+          empty = tank;
+        }
+      }
+      return empty == null ? 0 : fillTank(empty, resource, action);
+    }
+
+    private int fillTank(Tank tank, FluidStack resource, FluidAction action) {
+      int used = tank.fill(resource, action);
+      if (used > 0 && action.execute()) setChanged();
+      return used;
+    }
+
+    @Override
+    public FluidStack drain(FluidStack resource, FluidAction action) {
+      return FluidStack.EMPTY;
+    }
+
+    @Override
+    public FluidStack drain(int maxDrain, FluidAction action) {
+      return FluidStack.EMPTY;
+    }
+  };
+  private LazyOptional<IFluidHandler> fluidCapability = LazyOptional.of(() -> fluidHandler);
+
+  @Override
+  public List<Tank> getFluidTanks() {
+    return fluidTanks;
+  }
+
+  /** Original {@code drainBuild()}: the whole amount from the tank of that fluid, or nothing. */
+  @Override
+  public boolean drainBuild(FluidStack stack, boolean doDrain) {
+    for (Tank tank : fluidTanks) {
+      if (!tank.isEmpty() && tank.getFluid().isFluidEqual(stack)) {
+        if (tank.getFluidAmount() < stack.getAmount()) return false;
+        if (doDrain) {
+          tank.drain(stack.getAmount(), IFluidHandler.FluidAction.EXECUTE);
+          setChanged();
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Override
+  public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+    if (cap == ForgeCapabilities.FLUID_HANDLER) return fluidCapability.cast();
+    return super.getCapability(cap, side);
+  }
+
+  @Override
+  public void invalidateCaps() {
+    super.invalidateCaps();
+    fluidCapability.invalidate();
+  }
+
+  @Override
+  public void reviveCaps() {
+    super.reviveCaps();
+    fluidCapability = LazyOptional.of(() -> fluidHandler);
   }
 
   public void eraseTank(int tankId) {

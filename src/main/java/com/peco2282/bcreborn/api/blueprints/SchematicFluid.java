@@ -23,19 +23,23 @@ public class SchematicFluid extends SchematicBlock {
 
   private final ItemStack fluidItem;
 
+  /**
+   * A fluid block has no item in 1.20, so a source block costs a bucket of its fluid (the original asked for the
+   * block's item, which the builder paid with a bucket or 1000 mB from its tanks).
+   */
   public SchematicFluid(Block fluidBlock) {
     this.state = fluidBlock.defaultBlockState();
-    this.fluidItem = new ItemStack(fluidBlock);
+    this.fluidItem = new ItemStack(this.state.getFluidState().getType().getBucket());
   }
 
   public SchematicFluid(FluidState state) {
     this.state = state.createLegacyBlock();
-    this.fluidItem = new ItemStack(this.state.getBlock());
+    this.fluidItem = new ItemStack(state.getType().getBucket());
   }
 
   @Override
   public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
-    if (state.hasProperty(LiquidBlock.LEVEL) && state.getValue(LiquidBlock.LEVEL) == 0) {
+    if (state.hasProperty(LiquidBlock.LEVEL) && state.getValue(LiquidBlock.LEVEL) == 0 && !fluidItem.isEmpty()) {
       requirements.add(fluidItem.copy());
     }
   }
