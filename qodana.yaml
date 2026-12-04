@@ -4,7 +4,12 @@
 
 version: "1.0"
 linter: qodana-jvm-community
-projectJDK: "17"
+# The Qodana container runs on JDK 25 and has no JDK named "17", so importing the Gradle project failed with
+# "Invalid Gradle JDK configuration found" (Gradle 8.8 cannot run on JDK 25). Install JDK 17 in the container and
+# point the project (and so the Gradle JVM) at it.
+bootstrap: |
+  apt-get update -qq && apt-get install -y -qq openjdk-17-jdk-headless
+projectJDK: "/usr/lib/jvm/java-17-openjdk-amd64"
 profile:
   name: qodana.recommended
 include:
