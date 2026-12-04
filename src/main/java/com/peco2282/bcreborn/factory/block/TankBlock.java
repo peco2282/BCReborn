@@ -39,14 +39,21 @@ import org.jetbrains.annotations.Nullable;
 
 public class TankBlock extends BuildCraftBlock {
   public static final BooleanProperty IS_STACKED = BooleanProperty.create("is_stacked");
+  /**
+   * Original BlockTank.getLightValue(): the light of the fluid inside. Light is computed off the main thread from
+   * the block state, so the tank keeps it there (an appearance value, set by TankBlockEntity).
+   */
+  public static final net.minecraft.world.level.block.state.properties.IntegerProperty LIGHT =
+    net.minecraft.world.level.block.state.properties.IntegerProperty.create("light", 0, 15);
 
   public TankBlock() {
     super(Properties.of()
       .mapColor(MapColor.NONE)
       .sound(SoundType.GLASS)
       .strength(0.5F)
+      .lightLevel(state -> state.getValue(LIGHT))
       .noOcclusion());
-    this.registerDefaultState(this.getStateDefinition().any().setValue(IS_STACKED, false));
+    this.registerDefaultState(this.getStateDefinition().any().setValue(IS_STACKED, false).setValue(LIGHT, 0));
   }
 
   @Override
@@ -72,7 +79,7 @@ public class TankBlock extends BuildCraftBlock {
 
   @Override
   public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-    builder.add(IS_STACKED);
+    builder.add(IS_STACKED, LIGHT);
   }
 
   @Override

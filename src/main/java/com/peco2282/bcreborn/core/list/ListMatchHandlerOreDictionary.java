@@ -18,46 +18,89 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * Original {@code ListMatchHandlerOreDictionary}, with item tags for the ore dictionary. A tag such as
+ * {@code forge:ingots/iron} has a type ({@code ingots}, the original "ingot") and a material ({@code iron}). TYPE
+ * matches items of the same type, MATERIAL items of the same material (from the item's most specific tag, as the
+ * original took the ore name with the most words), CLASS items sharing any tag.
+ */
 public class ListMatchHandlerOreDictionary extends ListMatchHandler {
+
+  /** A tag split as {@code type/material}, or null if it has no material part. */
+  private record Parts(String type, String material) {
+    @Nullable
+    static Parts of(TagKey<Item> tag) {
+      String path = tag.location().getPath();
+      int slash = path.indexOf('/');
+      if (slash <= 0 || slash == path.length() - 1) return null;
+      return new Parts(path.substring(0, slash), path.substring(slash + 1));
+    }
+
+    String key(Type type) {
+      return type == Type.MATERIAL ? material : this.type;
+    }
+  }
+
+  /** The most specific tag (the longest path with a type and a material), like the original's longest ore name. */
+  @Nullable
+  private static Parts best(ItemStack stack) {
+    return stack.getTags().map(Parts::of).filter(java.util.Objects::nonNull)
+      .max(java.util.Comparator.comparingInt(parts -> parts.type().length() + parts.material().length())).orElse(null);
+  }
+
   @Override
   public boolean matches(Type type, ItemStack stack, ItemStack target, boolean precise) {
-    Stream<TagKey<Item>> tags = stack.getTags();
-
-    if (tags.findAny().isEmpty()) {
-      if (type == Type.TYPE) {
-        return StackHelper.isMatchingItem(stack, target, false, false);
+    List<TagKey<Item>> stackTags = stack.getTags().toList();
+    if (stackTags.isEmpty()) {
+      // Original: no ore names, so TYPE falls back to the same item.
+      return type == Type.TYPE && StackHelper.isMatchingItem(stack, target, false, false);
+    }
+    if (type == Type.CLASS) {
+      List<TagKey<Item>> targetTags = target.getTags().toList();
+      for (TagKey<Item> tag : stackTags) {
+        if (targetTags.contains(tag)) return true;
       }
       return false;
     }
-
-    // Re-fetch tags as stream is consumed
-    List<TagKey<Item>> stackTags = stack.getTags().toList();
-    List<TagKey<Item>> targetTags = target.getTags().toList();
-
-    for (TagKey<Item> tag : stackTags) {
-      if (targetTags.contains(tag)) {
-        return true;
-      }
-    }
-
-    return false;
+    Parts parts = best(stack);
+    if (parts == null) return false;
+    String key = parts.key(type);
+    return target.getTags().map(Parts::of).anyMatch(other -> other != null && other.key(type).equals(key));
   }
 
   @Override
   public boolean isValidSource(Type type, ItemStack stack) {
-    return stack.getTags().findAny().isPresent();
+    if (stack.getTags().findAny().isPresent()) return true;
+    // Original: TYPE also works on items with subtypes (here: items with variants by NBT are not listed, so only
+    // tags count).
+    return false;
   }
 
   @Override
   public List<ItemStack> getClientExamples(Type type, ItemStack stack) {
     List<ItemStack> stacks = new ArrayList<>();
-    stack.getTags().forEach(tag -> BuiltInRegistries.ITEM.getTag(tag).ifPresent(t -> t.forEach(holder -> stacks.add(new ItemStack(holder.value())))));
-
+    if (type == Type.CLASS) {
+      stack.getTags().forEach(tag -> BuiltInRegistries.ITEM.getTag(tag).ifPresent(t -> t.forEach(holder -> stacks.add(new ItemStack(holder.value())))));
+      return stacks;
+    }
+    Parts parts = best(stack);
+    if (parts == null) return stacks;
+    String key = parts.key(type);
+    BuiltInRegistries.ITEM.getTags().forEach(pair -> {
+      Parts other = Parts.of(pair.getFirst());
+      if (other != null && other.key(type).equals(key)) {
+        pair.getSecond().forEach(holder -> {
+          ItemStack example = new ItemStack(holder.value());
+          if (stacks.stream().noneMatch(existing -> existing.is(example.getItem()))) stacks.add(example);
+        });
+      }
+    });
     return stacks;
   }
 }

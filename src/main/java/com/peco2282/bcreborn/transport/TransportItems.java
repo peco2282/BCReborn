@@ -27,6 +27,9 @@ import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import java.util.List;
 import net.minecraftforge.registries.RegistryObject;
 import com.peco2282.bcreborn.api.transport.PipeWire;
 import com.peco2282.bcreborn.transport.item.PipeWireItem;
@@ -38,6 +41,8 @@ import com.peco2282.bcreborn.transport.gates.ItemGate;
 public class TransportItems {
   private static final BCRegistry REGISTRY = BCRebornTransport.getRegistry();
 
+  /** Original RANDOM_FACADE_ID: the random facade shown in the creative tab, fixed for the session. */
+  private static int randomFacade = -1;
   public static final RegistryObject<FacadeItem> FACADE = REGISTRY.registerItem("facade", FacadeItem::new);
   public static final RegistryObject<ItemGate> GATE =
     REGISTRY.registerItem("gate", ItemGate::new);
@@ -105,13 +110,27 @@ public class TransportItems {
         output.accept(gate);
       }
     }
-    // 全ての有効なブロックのFacadeを追加
+    // Original ItemFacade.getSubItems(): every facade and every hollow facade, or (by default) planks, stone bricks,
+    // glass and one random facade, each also hollow.
+    //noinspection deprecation
+    List<BlockState> all = BuiltInRegistries.BLOCK.stream()
+      .map(Block::defaultBlockState)
+      .filter(FacadeItem::isBlockValidForCreativeTab)
+      .toList();
+    List<BlockState> shown;
     if (TransportConfig.isFacadeShowAllInCreative()) {
-      //noinspection deprecation
-      BuiltInRegistries.BLOCK.stream()
-        .map(Block::defaultBlockState)
-        .filter(FacadeItem::isBlockValidForCreativeTab)
-        .forEach(state -> output.accept(FACADE.get().getFacadeForBlock(state)));
+      shown = all;
+    } else {
+      shown = new java.util.ArrayList<>();
+      for (Block block : new Block[]{Blocks.OAK_PLANKS, Blocks.STONE_BRICKS, Blocks.GLASS}) {
+        if (FacadeItem.isBlockValidForCreativeTab(block.defaultBlockState())) shown.add(block.defaultBlockState());
+      }
+      if (!all.isEmpty()) {
+        if (randomFacade < 0) randomFacade = new java.util.Random().nextInt(all.size());
+        shown.add(all.get(Math.min(randomFacade, all.size() - 1)));
+      }
     }
+    shown.forEach(state -> output.accept(FACADE.get().getFacadeForBlock(state)));
+    shown.forEach(state -> output.accept(com.peco2282.bcreborn.transport.recipes.FacadeAssemblyRecipes.hollow(state)));
   }
 }

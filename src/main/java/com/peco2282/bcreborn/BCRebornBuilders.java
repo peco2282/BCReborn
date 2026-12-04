@@ -90,6 +90,13 @@ public class BCRebornBuilders implements BCReborn {
     LibraryAPI.registerHandler(new LibraryBlueprintTypeHandler(true));
     LibraryAPI.registerHandler(new LibraryBookTypeHandler());
     // Original: the standard schematics (preInit) and HeuristicBlockDetection.start() (postInit).
+    // Original BuildCraftBuilders.preInit(): the factories that save schematics in the world (flying building items).
+    com.peco2282.bcreborn.api.blueprints.SchematicFactory.registerSchematicFactory(
+      com.peco2282.bcreborn.api.blueprints.SchematicBlock.class, new com.peco2282.bcreborn.builders.schematics.SchematicFactoryBlock());
+    com.peco2282.bcreborn.api.blueprints.SchematicFactory.registerSchematicFactory(
+      com.peco2282.bcreborn.api.blueprints.SchematicMask.class, new com.peco2282.bcreborn.builders.schematics.SchematicFactoryMask());
+    com.peco2282.bcreborn.api.blueprints.SchematicFactory.registerSchematicFactory(
+      com.peco2282.bcreborn.api.blueprints.SchematicEntity.class, new com.peco2282.bcreborn.builders.schematics.SchematicFactoryEntity());
     event.enqueueWork(() -> {
       SchematicRegistry.init();
       HeuristicBlockDetection.start();

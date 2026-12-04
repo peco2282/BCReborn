@@ -76,6 +76,49 @@ public class BuildingSlotBlock extends BuildingSlot {
 
     try {
       getSchematic().placeInWorld(context, x, y, z, stackConsumed == null ? new LinkedList<>() : stackConsumed);
+
+      // Original: a placed block that does not match the schematic is removed (a bug in a schematic or a mod).
+      if (!getSchematic().isAlreadyBuilt(context, x, y, z)) {
+        net.minecraft.world.level.block.state.BlockState placed = context.world().getBlockState(pos);
+        if (placed.isAir()) {
+          return false;
+        } else if (!(getSchematic() instanceof SchematicBlock block) || placed.is(block.state.getBlock())) {
+          BCLog.logger.warn("Placed block does not match expectations! Most likely a bug in BuildCraft or a supported mod. Removed mismatched block.");
+          BCLog.logger.warn("Location: {} - Block: {}", pos, placed);
+          context.world().removeBlockEntity(pos);
+          context.world().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+          return true;
+        } else {
+          return false;
+        }
+      }
+
+      // Original anti-cheat check: what the placed block would require must be among what the blueprint stored, or
+      // the blueprint was corrupted / edited and the block is removed.
+      if (!context.world().getBlockState(pos).isAir() && getSchematic().getBuildingPermission() == BuildingPermission.ALL
+        && getSchematic() instanceof SchematicBlock block) {
+        ItemStack[] stored = block.storedRequirements;
+        block.storedRequirements = new ItemStack[0];
+        block.storeRequirements(context, x, y, z);
+        ItemStack[] actual = block.storedRequirements;
+        block.storedRequirements = stored;
+        for (ItemStack needed : actual) {
+          boolean contains = false;
+          for (ItemStack old : stored) {
+            if (getSchematic().isItemMatchingRequirement(needed, old)) {
+              contains = true;
+              break;
+            }
+          }
+          if (!contains) {
+            BCLog.logger.warn("Blueprint has MISMATCHING REQUIREMENTS! Potential corrupted/hacked blueprint! Removed mismatched block.");
+            BCLog.logger.warn("Location: {} - ItemStack: {}", pos, needed);
+            context.world().removeBlockEntity(pos);
+            context.world().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            return true;
+          }
+        }
+      }
       return true;
     } catch (Throwable t) {
       BCLog.logger.error("Failed to place a building slot at {}; setting it to air", pos, t);
@@ -113,6 +156,21 @@ public class BuildingSlotBlock extends BuildingSlot {
     nbt.putInt("z", z);
     nbt.putByte("mode", (byte) mode.ordinal());
     nbt.putInt("buildStage", buildStage);
+    // Original: the schematic and the consumed stacks travel with a flying building item through a save.
+    if (schematic != null) {
+      @SuppressWarnings("unchecked")
+      SchematicFactory<SchematicBlockBase> factory = (SchematicFactory<SchematicBlockBase>) SchematicFactory.getFactory(schematic.getClass());
+      if (factory != null) {
+        CompoundTag schematicNBT = new CompoundTag();
+        factory.saveSchematicToWorldNBT(schematicNBT, schematic, registry);
+        nbt.put("schematic", schematicNBT);
+      }
+    }
+    net.minecraft.nbt.ListTag stacks = new net.minecraft.nbt.ListTag();
+    if (stackConsumed != null) {
+      for (ItemStack stack : stackConsumed) stacks.add(stack.save(new CompoundTag()));
+    }
+    nbt.put("stackConsumed", stacks);
   }
 
   @Override
@@ -122,6 +180,19 @@ public class BuildingSlotBlock extends BuildingSlot {
     z = nbt.getInt("z");
     mode = Mode.values()[nbt.getByte("mode")];
     buildStage = nbt.getInt("buildStage");
+    if (nbt.contains("schematic")) {
+      schematic = (SchematicBlockBase) SchematicFactory.createSchematicFromWorldNBT(nbt.getCompound("schematic"), registry);
+    }
+    stackConsumed = new LinkedList<>();
+    net.minecraft.nbt.ListTag stacks = nbt.getList("stackConsumed", net.minecraft.nbt.Tag.TAG_COMPOUND);
+    for (int i = 0; i < stacks.size(); i++) stackConsumed.add(ItemStack.of(stacks.getCompound(i)));
+  }
+
+  /** Original: a clearing slot shows what it removed, a building slot what its schematic displays. */
+  @Override
+  public java.util.List<ItemStack> getStacksToDisplay() {
+    return mode == Mode.ClearIfInvalid ? (stackConsumed == null ? new LinkedList<>() : stackConsumed)
+      : getSchematic().getStacksToDisplay(stackConsumed);
   }
 
   @Override

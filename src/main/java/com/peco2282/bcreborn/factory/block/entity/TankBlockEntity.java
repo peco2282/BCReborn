@@ -32,6 +32,12 @@ import org.jetbrains.annotations.Nullable;
 public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHandler {
   public final FluidTank tank = new FluidTank(16000);
   public boolean hasUpdate = false;
+
+  /** Original {@code getFluidLightLevel()}: the light level of the fluid inside, 0 when empty. */
+  public int getFluidLightLevel() {
+    var fluid = tank.getFluid();
+    return fluid.isEmpty() ? 0 : fluid.getFluid().getFluidType().getLightLevel(fluid);
+  }
   public boolean hasNetworkUpdate = false;
   public SafeTimeTracker tracker = new SafeTimeTracker(20); // Placeholder
   private int cachedComparatorOverride = 0;
@@ -99,6 +105,13 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
 
     if (tank.getFluidAmount() > 0) {
       moveFluidBelow();
+    }
+
+    // Original: the tank glows with its fluid (lava).
+    int light = Math.max(0, Math.min(15, getFluidLightLevel()));
+    if (state.hasProperty(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT)
+      && state.getValue(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT) != light) {
+      level.setBlock(pos, state.setValue(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT, light), 3);
     }
 
     if (hasUpdate) {
