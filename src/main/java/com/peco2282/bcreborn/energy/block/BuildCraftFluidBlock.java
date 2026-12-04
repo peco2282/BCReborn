@@ -45,6 +45,32 @@ public class BuildCraftFluidBlock extends LiquidBlock {
   private final BooleanSupplier flammable;
   private final int flammability;
   private final BooleanSupplier dense;
+  /** Original setParticleColor(): the colour of the drops under the fluid (oil kept the default black). */
+  private float particleRed, particleGreen, particleBlue;
+
+  public BuildCraftFluidBlock setParticleColor(float red, float green, float blue) {
+    this.particleRed = red;
+    this.particleGreen = green;
+    this.particleBlue = blue;
+    return this;
+  }
+
+  /**
+   * Original {@code randomDisplayTick()}: now and then a drop falls from under the block below the fluid, when that
+   * block has a solid top and the one under it is open.
+   */
+  @Override
+  @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
+  public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+    super.animateTick(state, level, pos, random);
+    if (random.nextInt(10) == 0
+      && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+      && !level.getBlockState(pos.below(2)).blocksMotion()) {
+      net.minecraft.client.Minecraft.getInstance().particleEngine.add(new FluidDripParticle(
+        (net.minecraft.client.multiplayer.ClientLevel) level, pos.getX() + random.nextFloat(), pos.getY() - 1.05D,
+        pos.getZ() + random.nextFloat(), particleRed, particleGreen, particleBlue));
+    }
+  }
 
   public BuildCraftFluidBlock(Supplier<? extends FlowingFluid> fluid, Properties properties,
                               BooleanSupplier flammable, int flammability, BooleanSupplier dense) {

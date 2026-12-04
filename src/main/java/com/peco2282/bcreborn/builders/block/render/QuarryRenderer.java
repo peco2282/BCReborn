@@ -23,19 +23,27 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import com.peco2282.bcreborn.transport.block.render.BoxQuads;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
-  private static final ResourceLocation DRILL_TEXTURE = ResourceBuilder.builder("quarry_block/drill.png").build(ResourceBuilder.ResourceType.BLOCK);
-  private static final ResourceLocation DRILL_HEAD_TEXTURE = ResourceBuilder.builder("quarry_block/drill_head.png").build(ResourceBuilder.ResourceType.BLOCK);
-  private static final ResourceLocation DRILL_XZ_TEXTURE = ResourceBuilder.builder("quarry_block/drill_xz.png").build(ResourceBuilder.ResourceType.BLOCK);
+  /** Block atlas sprites (textures/block/quarry_block/...). */
+  private static final ResourceLocation DRILL_TEXTURE = com.peco2282.bcreborn.BCRebornBuilders.location("block/quarry_block/drill");
+  private static final ResourceLocation DRILL_HEAD_TEXTURE = com.peco2282.bcreborn.BCRebornBuilders.location("block/quarry_block/drill_head");
+  private static final ResourceLocation DRILL_XZ_TEXTURE = com.peco2282.bcreborn.BCRebornBuilders.location("block/quarry_block/drill_xz");
 
   public QuarryRenderer(BlockEntityRendererProvider.Context context) {
   }
 
   @Override
   public void render(QuarryBlockEntity quarry, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    com.peco2282.bcreborn.core.block.render.LedRenderer.render(quarry, poseStack, buffer);
     // Render the box (lasers)
     Box box = quarry.getBox();
     if (box.isInitialized() && box.lasersData != null) {
@@ -50,121 +58,91 @@ public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
       poseStack.popPose();
     }
 
-    // Render the drill
-    if (quarry.getStage() != QuarryBlockEntity.Stage.BUILDING && quarry.getStage() != QuarryBlockEntity.Stage.DONE) {
-      double headX = quarry.getHeadPosX(partialTicks) - quarry.getBlockPos().getX();
-      double headY = quarry.getHeadPosY(partialTicks) - quarry.getBlockPos().getY();
-      double headZ = quarry.getHeadPosZ(partialTicks) - quarry.getBlockPos().getZ();
-
-      poseStack.pushPose();
-      poseStack.translate(headX, headY, headZ);
-
-      // BuildCraft's drill head rendering logic
-      // For now, let's render a simple box for the drill head
-      renderDrillHead(poseStack, buffer, combinedLight, combinedOverlay);
-
-      poseStack.popPose();
-
-      // Render the frame that connects to the quarry block
-      renderDrillFrame(quarry, headX, headY, headZ, poseStack, buffer, combinedLight, combinedOverlay);
+    // Original EntityMechanicalArm: once the frame is built, two beams along the top of the frame, a column down to
+    // the drill and the drill head.
+    if (quarry.getStage() != QuarryBlockEntity.Stage.BUILDING && quarry.getStage() != QuarryBlockEntity.Stage.DONE && box.isInitialized()) {
+      renderArm(quarry, box, partialTicks, poseStack, buffer, combinedLight);
     }
   }
 
-  private void renderDrillHead(PoseStack poseStack, MultiBufferSource buffer, int light, int overlay) {
-    VertexConsumer builder = buffer.getBuffer(RenderType.entityCutout(DRILL_HEAD_TEXTURE));
+  /** Half the width of the beams and the column (original 0.5 wide). */
+  private static final float ARM = 0.25F;
+  /** Half the width of the drill head (original 0.2 wide). */
+  private static final float HEAD = 0.1F;
 
-    poseStack.pushPose();
-    poseStack.translate(-0.125, -0.25, -0.125);
-    poseStack.scale(0.25f, 0.25f, 0.25f);
+  private static void renderArm(QuarryBlockEntity quarry, Box box, float partialTicks, PoseStack poseStack,
+                                MultiBufferSource buffer, int light) {
+    var atlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+    TextureAtlasSprite drill = atlas.apply(DRILL_TEXTURE);
+    TextureAtlasSprite drillSide = atlas.apply(DRILL_XZ_TEXTURE);
+    TextureAtlasSprite drillHead = atlas.apply(DRILL_HEAD_TEXTURE);
+    VertexConsumer consumer = buffer.getBuffer(RenderType.cutout());
+    BlockPos origin = quarry.getBlockPos();
 
-    // Simple cube for drill head
-    addBox(poseStack, builder, 0, 0, 0, 1, 1, 1, light, overlay);
+    // The head is the centre of the column above the block being dug (the original kept its corner).
+    double headX = quarry.getHeadPosX(partialTicks) - origin.getX();
+    double headY = quarry.getHeadPosY(partialTicks) - origin.getY();
+    double headZ = quarry.getHeadPosZ(partialTicks) - origin.getZ();
+    // Original roots: 0.75 inside the frame corner, a quarter above the top of the frame.
+    double rootX = box.xMin + 0.75 - origin.getX();
+    double rootY = box.yMax + 0.25 - origin.getY();
+    double rootZ = box.zMin + 0.75 - origin.getZ();
+    double lengthX = box.sizeX() - 2 + 0.5;
+    double lengthZ = box.sizeZ() - 2 + 0.5;
 
-    poseStack.popPose();
+    int topBottom = BoxQuads.mask(Direction.UP) | BoxQuads.mask(Direction.DOWN);
+    int sides = BoxQuads.ALL_FACES & ~topBottom;
+    // X beam: drill texture on top and bottom, the side texture on the sides (original newDrill(xz = true)).
+    tiled(poseStack, consumer, drill, drillSide, topBottom, sides, Direction.Axis.X,
+      rootX, rootY, headZ - ARM, rootX + lengthX, rootY + 2 * ARM, headZ + ARM, light);
+    // Z beam.
+    tiled(poseStack, consumer, drill, drillSide, topBottom, sides, Direction.Axis.Z,
+      headX - ARM, rootY, rootZ, headX + ARM, rootY + 2 * ARM, rootZ + lengthZ, light);
+    // Column from above the head up to the beams, all faces in the drill texture.
+    if (rootY > headY + 1) {
+      tiled(poseStack, consumer, drill, drill, BoxQuads.ALL_FACES, 0, Direction.Axis.Y,
+        headX - ARM, headY + 1, headZ - ARM, headX + ARM, rootY, headZ + ARM, light);
+    }
+    // Drill head, one block tall.
+    tiled(poseStack, consumer, drillHead, drillHead, BoxQuads.ALL_FACES, 0, Direction.Axis.Y,
+      headX - HEAD, headY, headZ - HEAD, headX + HEAD, headY + 1, headZ + HEAD, light);
   }
 
-  private void renderDrillFrame(QuarryBlockEntity quarry, double headX, double headY, double headZ, PoseStack poseStack, MultiBufferSource buffer, int light, int overlay) {
-    Box box = quarry.getBox();
-    if (!box.isInitialized()) return;
-
-    double xMin = box.xMin - quarry.getBlockPos().getX() + 0.5;
-    double xMax = box.xMax - quarry.getBlockPos().getX() + 0.5;
-    double yMax = box.yMax - quarry.getBlockPos().getY() + 0.5;
-    double zMin = box.zMin - quarry.getBlockPos().getZ() + 0.5;
-    double zMax = box.zMax - quarry.getBlockPos().getZ() + 0.5;
-
-    VertexConsumer drillX = buffer.getBuffer(RenderType.entityCutout(DRILL_XZ_TEXTURE));
-    VertexConsumer drillY = buffer.getBuffer(RenderType.entityCutout(DRILL_TEXTURE));
-    VertexConsumer drillZ = buffer.getBuffer(RenderType.entityCutout(DRILL_XZ_TEXTURE));
-
-    // Y Frame (Vertical)
-    poseStack.pushPose();
-    poseStack.translate(headX, headY, headZ);
-    addBox(poseStack, drillY, -0.0625f, 0, -0.0625f, 0.0625f, (float) (yMax - headY), 0.0625f, light, overlay);
-    poseStack.popPose();
-
-    // X Frame (Horizontal)
-    poseStack.pushPose();
-    poseStack.translate(xMin, yMax, headZ);
-    addBox(poseStack, drillX, 0, -0.0625f, -0.0625f, (float) (xMax - xMin), 0.0625f, 0.0625f, light, overlay);
-    poseStack.popPose();
-
-    // Z Frame (Horizontal)
-    poseStack.pushPose();
-    poseStack.translate(headX, yMax, zMin);
-    addBox(poseStack, drillZ, -0.0625f, -0.0625f, 0, 0.0625f, 0.0625f, (float) (zMax - zMin), light, overlay);
-    poseStack.popPose();
-  }
-
-  private void addBox(PoseStack poseStack, VertexConsumer builder, float x0, float y0, float z0, float x1, float y1, float z1, int light, int overlay) {
-    Matrix4f matrix4f = poseStack.last().pose();
-    Matrix3f matrix3f = poseStack.last().normal();
-
-    // Bottom
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z0, 0, 0, 0, -1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z0, 1, 0, 0, -1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z1, 1, 1, 0, -1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z1, 0, 1, 0, -1, 0, light, overlay);
-
-    // Top
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z1, 0, 0, 0, 1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z1, 1, 0, 0, 1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z0, 1, 1, 0, 1, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z0, 0, 1, 0, 1, 0, light, overlay);
-
-    // North
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z0, 0, 1, 0, 0, -1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z0, 0, 0, 0, 0, -1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z0, 1, 0, 0, 0, -1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z0, 1, 1, 0, 0, -1, light, overlay);
-
-    // South
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z1, 0, 1, 0, 0, 1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z1, 0, 0, 0, 0, 1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z1, 1, 0, 0, 0, 1, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z1, 1, 1, 0, 0, 1, light, overlay);
-
-    // West
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z1, 0, 1, -1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z1, 0, 0, -1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y1, z0, 1, 0, -1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x0, y0, z0, 1, 1, -1, 0, 0, light, overlay);
-
-    // East
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z0, 0, 1, 1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z0, 0, 0, 1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y1, z1, 1, 0, 1, 0, 0, light, overlay);
-    addVertex(builder, matrix4f, matrix3f, x1, y0, z1, 1, 1, 1, 0, 0, light, overlay);
-  }
-
-  private void addVertex(VertexConsumer builder, Matrix4f matrix4f, Matrix3f matrix3f, float x, float y, float z, float u, float v, float nx, float ny, float nz, int light, int overlay) {
-    builder.vertex(matrix4f, x, y, z)
-      .color(255, 255, 255, 255)
-      .uv(u, v)
-      .overlayCoords(overlay)
-      .uv2(light)
-      .normal(matrix3f, nx, ny, nz)
-      .endVertex();
+  /**
+   * Draws a box whose texture repeats every block along {@code axis}, like the original RenderEntityBlock, which
+   * drew an entity block one unit at a time.
+   */
+  private static void tiled(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite first, TextureAtlasSprite second,
+                            int firstFaces, int secondFaces, Direction.Axis axis,
+                            double x0, double y0, double z0, double x1, double y1, double z1, int light) {
+    double start = axis == Direction.Axis.X ? x0 : axis == Direction.Axis.Y ? y0 : z0;
+    double end = axis == Direction.Axis.X ? x1 : axis == Direction.Axis.Y ? y1 : z1;
+    for (double from = start; from < end - 1.0E-4; from += 1.0) {
+      double to = Math.min(end, from + 1.0);
+      // Each unit is drawn in its own block space, so the texture lays out from 0 to 1 within it.
+      double ox = Math.floor(x0), oy = Math.floor(y0), oz = Math.floor(z0);
+      switch (axis) {
+        case X -> ox = from;
+        case Y -> oy = from;
+        case Z -> oz = from;
+      }
+      float ax0 = (float) ((axis == Direction.Axis.X ? from : x0) - ox), ax1 = (float) ((axis == Direction.Axis.X ? to : x1) - ox);
+      float ay0 = (float) ((axis == Direction.Axis.Y ? from : y0) - oy), ay1 = (float) ((axis == Direction.Axis.Y ? to : y1) - oy);
+      float az0 = (float) ((axis == Direction.Axis.Z ? from : z0) - oz), az1 = (float) ((axis == Direction.Axis.Z ? to : z1) - oz);
+      poseStack.pushPose();
+      poseStack.translate(ox, oy, oz);
+      PoseStack.Pose pose = poseStack.last();
+      int keep = BoxQuads.ALL_FACES;
+      if (from > start + 1.0E-4) keep &= ~BoxQuads.mask(Direction.get(Direction.AxisDirection.NEGATIVE, axis));
+      if (to < end - 1.0E-4) keep &= ~BoxQuads.mask(Direction.get(Direction.AxisDirection.POSITIVE, axis));
+      if ((firstFaces & keep) != 0) {
+        BoxQuads.box(pose, consumer, first, ax0, ay0, az0, ax1, ay1, az1, 1, 1, 1, 1, light, firstFaces & keep);
+      }
+      if ((secondFaces & keep) != 0) {
+        BoxQuads.box(pose, consumer, second, ax0, ay0, az0, ax1, ay1, az1, 1, 1, 1, 1, light, secondFaces & keep);
+      }
+      poseStack.popPose();
+    }
   }
 
   @Override

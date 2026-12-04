@@ -204,6 +204,10 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
     ItemStack contained = itemEntity.getItem();
     if (contained.isEmpty()) return;
 
+    // Original obsidianPipePickup(): nearby clients see the item fly into the pipe (sent before it is removed).
+    com.peco2282.bcreborn.common.packet.BCNetworkManager.sendToNear(net.minecraft.world.phys.Vec3.atCenterOf(pos), level.dimension(),
+      new com.peco2282.bcreborn.common.packet.s2c.PipePickupPacket(itemEntity.getId(), pos), 64);
+
     // originalと同様: 10 * stackSize * distance のエネルギーを消費
     int energyCost = Math.min(ENERGY_PER_ITEM * contained.getCount() * distance, availableEnergy);
     int itemsCanSuck = (distance == 0) ? contained.getCount() : energyCost / distance / ENERGY_PER_ITEM;

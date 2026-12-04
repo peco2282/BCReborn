@@ -57,7 +57,7 @@ import java.util.*;
  * Stages: BUILDING (frame) -> IDLE (pick the next column) -> MOVING (head travels) -> DIGGING (BlockMiner)
  * -> IDLE ... -> DONE. Accepts the Off / On / Loop control modes from gates.
  */
-public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBoxProvider, IControllable {
+public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBoxProvider, IControllable, com.peco2282.bcreborn.common.internal.ILEDProvider {
   private final SimpleInventory inv = new SimpleInventory(18, "Quarry", 64);
   private final Deque<int[]> visitList = new LinkedList<>();
   private final Deque<BlockPos> frameList = new LinkedList<>();
@@ -685,6 +685,18 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     data.writeInt(targetX);
     data.writeInt(targetY);
     data.writeInt(targetZ);
+    // Original: green while it works and receives energy, red by the stored energy.
+    ledState = (stage != Stage.DONE && getControlMode() != Mode.Off && getTicksSinceEnergyReceived() < 12 ? 16 : 0)
+      | (getBattery() == null || getBattery().getMaxEnergyStored() == 0 ? 0 : getBattery().getEnergyStored() * 15 / getBattery().getMaxEnergyStored());
+    data.writeByte(ledState);
+  }
+
+  private int ledState;
+
+  /** Original {@code getLEDLevel()}: LED 0 (red) the energy, LED 1 (green) working. */
+  @Override
+  public int getLEDLevel(int led) {
+    return led == 0 ? ledState & 15 : (ledState >> 4) > 0 ? 15 : 0;
   }
 
   @Override
@@ -702,6 +714,7 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     targetX = data.readInt();
     targetY = data.readInt();
     targetZ = data.readInt();
+    ledState = data.readUnsignedByte();
     if (level != null && level.isClientSide) {
       if (box.isInitialized()) {
         box.createLaserData();

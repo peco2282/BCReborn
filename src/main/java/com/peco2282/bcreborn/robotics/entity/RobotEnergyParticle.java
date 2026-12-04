@@ -47,6 +47,18 @@ public class RobotEnergyParticle extends TextureSheetParticle {
     this.lifetime = (int) (16.0D / (Math.random() * 0.8D + 0.2D));
     this.lifetime = (int) (this.lifetime * size);
     this.hasPhysics = true;
+    pickSprite();
+  }
+
+  /**
+   * Original {@code setParticleTextureIndex(7 - age * 8 / maxAge)}: the vanilla smoke frames (generic_7 to
+   * generic_0). The particle used to have no sprite at all.
+   */
+  private void pickSprite() {
+    int frame = Mth.clamp(7 - this.age * 8 / Math.max(1, this.lifetime), 0, 7);
+    setSprite(net.minecraft.client.Minecraft.getInstance()
+      .getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES)
+      .apply(new net.minecraft.resources.ResourceLocation("minecraft", "generic_" + frame)));
   }
 
   @Override
@@ -71,10 +83,7 @@ public class RobotEnergyParticle extends TextureSheetParticle {
       this.remove();
     }
 
-    // this.setParticleTextureIndex(7 - this.age * 8 / this.lifetime);
-    // 1.20.1 では ParticleOptions / SpritePicker を使うのが一般的だが、
-    // 最小限の変更で済ませるためにここでは super.tick() を呼ぶ。
-    // 本来は SpritePicker をコンストラクタで受け取り、ここで選択する。
+    pickSprite();
 
     this.move(this.xd, this.yd, this.zd);
 

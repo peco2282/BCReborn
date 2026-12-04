@@ -35,6 +35,7 @@ public class PumpTubeRenderer implements BlockEntityRenderer<PumpBlockEntity> {
 
   @Override
   public void render(PumpBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    com.peco2282.bcreborn.core.block.render.LedRenderer.render(blockEntity, poseStack, bufferSource);
     double tubeHeight = blockEntity.getTubeHeight();
     if (Double.isNaN(tubeHeight) || tubeHeight <= 0) {
       return;

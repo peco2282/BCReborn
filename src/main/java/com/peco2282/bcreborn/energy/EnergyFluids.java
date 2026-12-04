@@ -169,7 +169,7 @@ public class EnergyFluids {
       .noLootTable()
       .replaceable()
       .liquid(),
-      () -> true, 5, () -> false));
+      () -> true, 5, () -> false).setParticleColor(0.7F, 0.7F, 0.0F));
 
   public static final RegistryObject<BucketItem> FUEL_BUCKET = REGISTRY.registerItem("fuel_bucket",
     () -> new BucketItem(FUEL_SOURCE, new Item.Properties()
