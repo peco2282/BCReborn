@@ -177,10 +177,10 @@ public class ColorPipeGameTests {
     gate.setAction(0, TransportStatements.ACTION_PIPE_COLOR.get(DyeColor.CYAN).get());
     gate.setTrigger(1, TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.empty).get());
     gate.setAction(1, TransportStatements.ACTION_PIPE_DIRECTION.get(Direction.EAST).get());
-    helper.runAfterDelay(3, () -> {
-      check(helper, daizuli.getPipeColor() == DyeColor.CYAN, "The colour action must recolour the pipe, got " + daizuli.getPipeColor());
-      check(helper, daizuli.getIronPipeOutput() == Direction.EAST, "The direction action must set the output, got " + daizuli.getIronPipeOutput());
-      helper.succeed();
+    // The gate acts on the pipe's tick, which can come a few ticks late for a far test.
+    helper.succeedWhen(() -> {
+      helper.assertTrue(daizuli.getPipeColor() == DyeColor.CYAN, "The colour action must recolour the pipe, got " + daizuli.getPipeColor());
+      helper.assertTrue(daizuli.getIronPipeOutput() == Direction.EAST, "The direction action must set the output, got " + daizuli.getIronPipeOutput());
     });
   }
 

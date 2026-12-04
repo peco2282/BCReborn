@@ -330,8 +330,7 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
     if (!result.isEmpty()) {
       ItemStack resultInto = resultInv.getItem(0);
 
-      // In 1.20.1 we should probably use a better way to handle remaining items
-      // For now, let's just consume the items
+      // Recipes with container ingredients are never found (findRecipe), so nothing is left over.
       for (int i = 0; i < 9; i++) {
         if (bindings[i] >= 0) {
           inputInv.removeItem(bindings[i], 1);
@@ -359,9 +358,15 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
     return SLOTS;
   }
 
+  /** Original {@code isItemValidForSlot()}: never the result slot, never an item that leaves a container. */
+  @Override
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    return slot != SLOT_RESULT && !stack.hasCraftingRemainingItem();
+  }
+
   @Override
   public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-    if (slot >= 9) {
+    if (slot >= 9 || !canPlaceItem(slot, stack)) {
       return false;
     }
     ItemStack slotStack = inv.getItem(slot);
@@ -385,6 +390,8 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
   public class LocalInventoryCrafting implements CraftingContainer, StackedContentsCompatible {
     public CraftingRecipe currentRecipe;
     public boolean useBindings, isOutputJammed, isInputMissing;
+    /** The recipe pattern (original: the InventoryCrafting this class extended). */
+    private final NonNullList<ItemStack> pattern = NonNullList.withSize(9, ItemStack.EMPTY);
 
     @Override
     public int getWidth() {
@@ -427,26 +434,26 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
           return ItemStack.EMPTY;
         }
       } else {
-        // We don't have a backing inventory for the matrix, it's just a phantom inventory
-        // In 1.7.10 it was extending InventoryCrafting which had a field.
-        // Let's use a SimpleInventory internally or just mirror the 1.7.10 behavior.
-        // For now let's assume it was using DummyMenu which is empty.
-        return ItemStack.EMPTY;
+        return slot >= 0 && slot < 9 ? pattern.get(slot) : ItemStack.EMPTY;
       }
     }
 
     @Override
-    public ItemStack removeItem(int p_18942_, int p_18943_) {
-      return ItemStack.EMPTY;
+    public ItemStack removeItem(int slot, int amount) {
+      ItemStack removed = net.minecraft.world.ContainerHelper.removeItem(pattern, slot, amount);
+      if (!removed.isEmpty()) scheduledCacheRebuild = true;
+      return removed;
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int p_18951_) {
-      return ItemStack.EMPTY;
+    public ItemStack removeItemNoUpdate(int slot) {
+      scheduledCacheRebuild = true;
+      return net.minecraft.world.ContainerHelper.takeItem(pattern, slot);
     }
 
     @Override
     public void setItem(int slot, ItemStack stack) {
+      if (slot >= 0 && slot < 9) pattern.set(slot, stack);
       scheduledCacheRebuild = true;
     }
 
@@ -457,6 +464,8 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
 
     @Override
     public void clearContent() {
+      pattern.clear();
+      scheduledCacheRebuild = true;
     }
 
     @Override
@@ -474,9 +483,16 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
       return currentRecipe.assemble(this, level.registryAccess());
     }
 
+    /**
+     * Original {@code findRecipe()}: a recipe with an ingredient that leaves a container (a bucket of milk, ...) is
+     * never made, so the container is not lost.
+     */
     @Nullable
     private CraftingRecipe findRecipe() {
       if (level == null) return null;
+      for (int i = 0; i < getContainerSize(); i++) {
+        if (getItem(i).hasCraftingRemainingItem()) return null;
+      }
       return level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, this, level).orElse(null);
     }
 

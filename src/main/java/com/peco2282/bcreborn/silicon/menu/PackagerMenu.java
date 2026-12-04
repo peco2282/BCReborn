@@ -49,6 +49,17 @@ public class PackagerMenu extends BuildCraftMenu<PackagerMenu> {
     }
 
     // addSlot(new Slot(tile, 10, 108, 31));
+    addDataSlot(new net.minecraft.world.inventory.DataSlot() {
+      @Override
+      public int get() {
+        return tile.getPatternsSet();
+      }
+
+      @Override
+      public void set(int value) {
+        tile.setPatternsSet(value);
+      }
+    });
     addSlot(new SlotOutput(tile, 11, 123, 59));
 
     for (int y = 0; y < 3; y++) {
@@ -66,10 +77,21 @@ public class PackagerMenu extends BuildCraftMenu<PackagerMenu> {
   public void clicked(int slotNum, int mouseButton, ClickType clickType, Player player) {
     Slot slot = slotNum < 0 || slotNum >= slots.size() ? null : getSlot(slotNum);
     if (slot instanceof SlotPackager) {
+      // Original ContainerPackager.slotClick(): an empty hand toggles the slot's use (an empty used slot takes any
+      // item), an item sets the slot's pattern and uses it.
+      boolean emptyHand = getCarried().isEmpty();
       slotClickPhantom(slot, slotNum, mouseButton, clickType, player);
+      if (clickType == ClickType.PICKUP) {
+        int index = slot.getSlotIndex();
+        tile.setPatternSlot(index, emptyHand ? !tile.isPatternSlotSet(index) : true);
+      }
       return;
     }
     super.clicked(slotNum, mouseButton, clickType, player);
+  }
+
+  public PackagerBlockEntity getTile() {
+    return tile;
   }
 
   @Override

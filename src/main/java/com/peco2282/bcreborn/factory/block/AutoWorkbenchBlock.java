@@ -71,6 +71,15 @@ public class AutoWorkbenchBlock extends BuildCraftBlock {
     return new AutoWorkbenchBlockEntity(p_153215_, p_153216_);
   }
 
+  /** The workbench never ticked before, so it never crafted anything. */
+  @Nullable
+  @Override
+  public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+    net.minecraft.world.level.Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+    return createTickerHelper(type, com.peco2282.bcreborn.factory.FactoryBlockEntityTypes.AUTO_WORKBENCH.get(),
+      com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity.ticker());
+  }
+
   @Override
   public boolean isHorizontalRotatable() {
     return true;

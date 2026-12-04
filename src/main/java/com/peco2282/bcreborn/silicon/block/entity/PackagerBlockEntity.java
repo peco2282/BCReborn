@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.MenuProvider;
@@ -36,6 +37,11 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuProvider, WorldlyContainer {
   protected SimpleInventory inv = new SimpleInventory(12, "inv", 64);
@@ -64,33 +70,143 @@ public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuPr
     super(SiliconBlockEntityTypes.PACKAGER.get(), pos, state);
   }
 
+  /** Original {@code patternsSet}: which pattern slots are used; a used slot without an item takes any item. */
+  private int patternsSet;
+  private int updateTime;
+
+  public boolean isPatternSlotSet(int slot) {
+    return (patternsSet & (1 << slot)) != 0;
+  }
+
+  public void setPatternSlot(int slot, boolean set) {
+    if (set) {
+      patternsSet |= 1 << slot;
+    } else {
+      patternsSet &= ~(1 << slot);
+    }
+    setChanged();
+  }
+
+  public int getPatternsSet() {
+    return patternsSet;
+  }
+
+  public void setPatternsSet(int patternsSet) {
+    this.patternsSet = patternsSet;
+  }
+
+  /** One slot that can give items: this packager's slots 0-8 or a neighbour's inventory. */
+  private record Source(IItemHandler handler, int slot) {
+    ItemStack stack() {
+      return handler.getStackInSlot(slot);
+    }
+  }
+
+  /** The inventories next to the packager on the four horizontal sides (original: sides 2 to 5). */
+  private List<IItemHandler> neighbours() {
+    List<IItemHandler> list = new ArrayList<>();
+    if (level == null) return list;
+    for (Direction side : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST}) {
+      BlockEntity neighbour = level.getBlockEntity(worldPosition.relative(side));
+      if (neighbour != null) {
+        neighbour.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).ifPresent(list::add);
+      }
+    }
+    return list;
+  }
+
+  private List<Source> sources(IItemHandler local, List<IItemHandler> neighbours) {
+    List<Source> list = new ArrayList<>();
+    for (int slot = 0; slot < 9; slot++) list.add(new Source(local, slot));
+    for (IItemHandler handler : neighbours) {
+      for (int slot = 0; slot < handler.getSlots(); slot++) {
+        ItemStack stack = handler.getStackInSlot(slot);
+        if (!stack.isEmpty() && !handler.extractItem(slot, 1, true).isEmpty()) list.add(new Source(handler, slot));
+      }
+    }
+    return list;
+  }
+
+  /** Original {@code validMissing()}: enough of an item that no filtered pattern slot asks for. */
+  private boolean validMissing(ItemStack stack, int missing) {
+    if (stack.isEmpty() || stack.getCount() < missing) return false;
+    for (int i = 0; i < 9; i++) {
+      if (isPatternSlotSet(i) && !pattern.getItem(i).isEmpty() && ItemStack.isSameItem(stack, pattern.getItem(i))) return false;
+    }
+    return true;
+  }
+
   @Override
   protected void tick(Level level, BlockPos pos, BlockState state) {
-    if (level.isClientSide || level.getGameTime() % 5 != 0 || !getItem(11).isEmpty()) return;
-    ItemStack wrapper = getItem(9);
-    boolean extending = wrapper.getItem() instanceof PackageItem;
-    if (!extending && !wrapper.is(Items.PAPER)) return;
-    ItemStack result = extending ? wrapper.copyWithCount(1)
-      : new ItemStack(SiliconItems.PACKAGE_ITEM.get());
-    var next = MachineInventory.copy(this);
-    boolean filled = false;
-    for (int i = 0; i < 9; i++) {
-      ItemStack wanted = pattern.getItem(i);
-      if (wanted.isEmpty()) continue;
-      if (result.getOrCreateTag().contains("item" + i)) return;
-      int found = -1;
-      for (int slot = 0; slot < 9; slot++) {
-        if (!next[slot].isEmpty() && ItemStack.isSameItemSameTags(wanted, next[slot])) { found = slot; break; }
+    if (level.isClientSide || updateTime++ % 5 != 0 || patternsSet == 0) return;
+    attemptCrafting();
+  }
+
+  /**
+   * Original {@code attemptCrafting()}: fills every used pattern slot from this packager's slots or the
+   * inventories next to it. A slot with an item takes that item; the empty used slots all take one item that no
+   * other slot asks for, from a single stack with enough of it. Paper makes a new package, a package gets the
+   * missing slots added.
+   */
+  public boolean attemptCrafting() {
+    ItemStack input = getItem(9);
+    if (!getItem(11).isEmpty() || input.isEmpty()) return false;
+    boolean extending = input.getItem() instanceof PackageItem;
+    if (!extending && !input.is(Items.PAPER)) return false;
+    if (extending) {
+      CompoundTag tag = input.getTag();
+      for (int i = 0; i < 9; i++) {
+        if (isPatternSlotSet(i) && tag != null && tag.contains("item" + i)) return false;
       }
-      if (found < 0) return;
-      result.getOrCreateTag().put("item" + i, next[found].copyWithCount(1).save(new CompoundTag()));
-      next[found].shrink(1);
-      filled = true;
     }
-    if (!filled) return;
-    next[9].shrink(1);
-    next[11] = result;
-    MachineInventory.commit(this, next);
+
+    IItemHandler local = new net.minecraftforge.items.wrapper.InvWrapper(this);
+    List<Source> sources = sources(local, neighbours());
+    Map<Source, Integer> used = new HashMap<>();
+    Source[] requirements = new Source[9];
+    int missing = 0;
+    for (int i = 0; i < 9; i++) {
+      if (!isPatternSlotSet(i)) continue;
+      ItemStack wanted = pattern.getItem(i);
+      if (wanted.isEmpty()) {
+        missing++;
+        continue;
+      }
+      for (Source source : sources) {
+        ItemStack stack = source.stack();
+        if (!stack.isEmpty() && stack.getCount() > used.getOrDefault(source, 0) && ItemStack.isSameItem(wanted, stack)) {
+          requirements[i] = source;
+          used.merge(source, 1, Integer::sum);
+          break;
+        }
+      }
+      if (requirements[i] == null) return false;
+    }
+    if (missing > 0) {
+      Source any = null;
+      for (Source source : sources) {
+        if (!used.containsKey(source) && validMissing(source.stack(), missing)) {
+          any = source;
+          break;
+        }
+      }
+      if (any == null) return false;
+      for (int i = 0; i < 9; i++) {
+        if (isPatternSlotSet(i) && pattern.getItem(i).isEmpty()) requirements[i] = any;
+      }
+    }
+
+    ItemStack result = extending ? input.copyWithCount(1) : new ItemStack(SiliconItems.PACKAGE_ITEM.get());
+    CompoundTag tag = result.getOrCreateTag();
+    for (int i = 0; i < 9; i++) {
+      if (requirements[i] == null) continue;
+      ItemStack taken = requirements[i].handler().extractItem(requirements[i].slot(), 1, false);
+      if (taken.isEmpty()) return false;
+      tag.put("item" + i, taken.save(new CompoundTag()));
+    }
+    removeItem(9, 1);
+    setItem(11, result);
+    return true;
   }
 
   @Override
@@ -98,9 +214,22 @@ public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuPr
     return new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11};
   }
 
+  /**
+   * Original {@code canInsertItem()}: from the top and bottom only the paper / package slot; from the sides an item
+   * that is already in the slot or that a used pattern slot takes.
+   */
   @Override
   public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-    return canPlaceItem(slot, stack);
+    if (side == null || side.getAxis() == Direction.Axis.Y) {
+      return slot == 9 && canPlaceItem(slot, stack);
+    }
+    if (slot >= 9) return false;
+    ItemStack slotStack = getItem(slot);
+    if (!slotStack.isEmpty() && ItemStack.isSameItemSameTags(stack, slotStack)) return true;
+    for (int i = 0; i < 9; i++) {
+      if (isPatternSlotSet(i) && (pattern.getItem(i).isEmpty() || ItemStack.isSameItem(pattern.getItem(i), stack))) return true;
+    }
+    return false;
   }
 
   @Override
@@ -162,6 +291,7 @@ public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuPr
     super.load(nbt);
     inv.readTag(nbt);
     pattern.readTag(nbt.getCompound("pattern"));
+    patternsSet = nbt.contains("patternSet") ? nbt.getShort("patternSet") : legacyPatternsSet();
   }
 
   @Override
@@ -171,6 +301,16 @@ public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuPr
     CompoundTag savedPattern = new CompoundTag();
     pattern.writeTag(savedPattern);
     nbt.put("pattern", savedPattern);
+    nbt.putShort("patternSet", (short) patternsSet);
+  }
+
+  /** Packagers saved before the pattern set existed used every slot that held an item. */
+  private int legacyPatternsSet() {
+    int set = 0;
+    for (int i = 0; i < 9; i++) {
+      if (!pattern.getItem(i).isEmpty()) set |= 1 << i;
+    }
+    return set;
   }
 
   @Override

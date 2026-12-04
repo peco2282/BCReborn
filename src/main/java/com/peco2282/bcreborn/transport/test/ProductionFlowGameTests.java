@@ -159,22 +159,24 @@ public class ProductionFlowGameTests {
     var table = (PackagerBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
     table.pattern.setItem(0, new ItemStack(Items.DIAMOND));
     table.pattern.setItem(1, new ItemStack(Items.DIAMOND));
+    table.setPatternSlot(0, true);
+    table.setPatternSlot(1, true);
     table.setItem(0, new ItemStack(Items.DIAMOND));
     table.setItem(9, new ItemStack(Items.PAPER));
     table.load(table.saveWithFullMetadata());
+    check(helper, table.isPatternSlotSet(0) && table.isPatternSlotSet(1) && !table.isPatternSlotSet(2), "The used pattern slots must persist");
     helper.succeedWhen(() -> {
-      if (helper.getLevel().getGameTime() % 5 != 0) helper.fail("Waiting for packaging interval");
-      tick(helper, table);
+      table.attemptCrafting();
       check(helper, table.getItem(11).isEmpty() && table.getItem(9).is(Items.PAPER), "Missing duplicate ingredient must not consume paper");
       table.setItem(0, new ItemStack(Items.DIAMOND, 2));
-      tick(helper, table);
+      table.attemptCrafting();
       ItemStack result = table.getItem(11);
       check(helper, result.getItem() instanceof PackageItem && PackageItem.getStack(result, 0).is(Items.DIAMOND)
         && PackageItem.getStack(result, 1).is(Items.DIAMOND) && table.getItem(0).isEmpty()
         && table.getItem(9).isEmpty(), "Packaging must use two real diamonds and one paper");
       table.setItem(0, new ItemStack(Items.DIAMOND, 2));
       table.setItem(9, new ItemStack(Items.PAPER));
-      tick(helper, table);
+      table.attemptCrafting();
       check(helper, table.getItem(0).getCount() == 2 && table.getItem(9).getCount() == 1,
         "Full package output must stop consumption");
     });
@@ -250,6 +252,13 @@ public class ProductionFlowGameTests {
     packagerMenu.clicked(10, 0, ClickType.PICKUP, player);
     check(helper, packager.pattern.getItem(0).is(Items.GOLD_INGOT) && packager.getItem(0).isEmpty(),
       "Packager filters must not overwrite the real input inventory");
+    check(helper, packager.isPatternSlotSet(0), "Setting a pattern uses the slot");
+    packagerMenu.setCarried(ItemStack.EMPTY);
+    packagerMenu.clicked(11, 0, ClickType.PICKUP, player);
+    check(helper, packager.isPatternSlotSet(1) && packager.pattern.getItem(1).isEmpty(),
+      "An empty hand on an unused slot uses it for any item (original ContainerPackager)");
+    packagerMenu.clicked(11, 0, ClickType.PICKUP, player);
+    check(helper, !packager.isPatternSlotSet(1), "A second click frees it again");
     for (var slot : packagerMenu.slots) slot.getItem();
     helper.succeed();
   }

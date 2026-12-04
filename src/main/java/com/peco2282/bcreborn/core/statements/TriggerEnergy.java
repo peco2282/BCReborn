@@ -25,6 +25,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import java.util.function.Function;
+import org.jetbrains.annotations.Nullable;
 
 public class TriggerEnergy extends BCStatement implements ITriggerInternal {
 
@@ -41,18 +42,39 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
     return StringUtils.localize("gate.trigger.machine.energyStored." + (high ? "high" : "low"));
   }
 
-  protected boolean isActive(BlockEntity tile, Direction side) {
+  /** Original {@code isActive()}: above 95% (high) or below 5% (low) of the storage seen from {@code side}. */
+  protected boolean isActive(@Nullable BlockEntity tile, @Nullable Direction side) {
+    if (tile == null) return false;
     return tile.getCapability(ForgeCapabilities.ENERGY, side).map(storage -> {
       if (storage.getMaxEnergyStored() > 0) {
         float level = (float) storage.getEnergyStored() / (float) storage.getMaxEnergyStored();
-        if (high) {
-          return level > 0.95F;
-        } else {
-          return level < 0.05F;
-        }
+        return high ? level > 0.95F : level < 0.05F;
       }
       return false;
     }).orElse(false);
+  }
+
+  /**
+   * Original {@code isTriggeringPipe()}: the gate sits on a power pipe that stores energy. Other pipes (a wooden
+   * pipe's extraction battery) and machines only count as neighbours.
+   */
+  public static boolean isTriggeringPipe(@Nullable BlockEntity tile) {
+    return tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity pipe
+      && pipe.getPipeType() == com.peco2282.bcreborn.transport.pipe.PipeType.ENERGY
+      && tile.getCapability(ForgeCapabilities.ENERGY, null).map(storage -> storage.getMaxEnergyStored() > 0).orElse(false);
+  }
+
+  /** Original {@code getTriggeringNeighbor()}: the first neighbour that has an energy storage towards the gate. */
+  @Nullable
+  public static Direction getTriggeringNeighbor(@Nullable BlockEntity parent) {
+    if (parent == null || parent.getLevel() == null) return null;
+    for (Direction side : Direction.values()) {
+      BlockEntity tile = parent.getLevel().getBlockEntity(parent.getBlockPos().relative(side));
+      if (tile != null && tile.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).isPresent()) {
+        return side;
+      }
+    }
+    return null;
   }
 
   @Override
@@ -64,17 +86,10 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
   @Override
   public boolean isTriggerActive(IStatementContainer source, IStatementParameter[] parameters) {
     BlockEntity tile = source.getTile();
-    if (tile == null) return false;
-
-    // Check the tile itself first
-    if (isActive(tile, null)) return true;
-
-    // Check neighbors
-    for (Direction side : Direction.values()) {
-      BlockEntity neighbor = tile.getLevel().getBlockEntity(tile.getBlockPos().relative(side));
-      if (isActive(neighbor, side.getOpposite())) return true;
+    if (isTriggeringPipe(tile)) {
+      return isActive(tile, null);
     }
-
-    return false;
+    Direction side = getTriggeringNeighbor(tile);
+    return side != null && isActive(tile.getLevel().getBlockEntity(tile.getBlockPos().relative(side)), side.getOpposite());
   }
 }

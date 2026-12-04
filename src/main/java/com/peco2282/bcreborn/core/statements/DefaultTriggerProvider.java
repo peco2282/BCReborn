@@ -48,6 +48,9 @@ public class DefaultTriggerProvider implements ITriggerProvider {
   public static ITriggerInternal triggerRedstoneActive = new TriggerRedstoneInput(true);
   public static ITriggerInternal triggerRedstoneInactive = new TriggerRedstoneInput(false);
 
+  public static ITriggerInternal triggerEnergyHigh = new TriggerEnergy(true);
+  public static ITriggerInternal triggerEnergyLow = new TriggerEnergy(false);
+
   @Override
   public Collection<ITriggerExternal> getExternalTriggers(Direction side, BlockEntity tile) {
     LinkedList<ITriggerExternal> res = new LinkedList<>();
@@ -97,13 +100,11 @@ public class DefaultTriggerProvider implements ITriggerProvider {
       res.add(triggerRedstoneInactive);
     }
 
-    // TriggerEnergy is still problematic, skipping for now as it depends on complex pipe logic
-		/*
-		if (TriggerEnergy.isTriggeringPipe(container.getTile()) || TriggerEnergy.getTriggeringNeighbor(container.getTile()) != null) {
-			res.add((ITriggerInternal) BuildCraftCore.triggerEnergyHigh);
-			res.add((ITriggerInternal) BuildCraftCore.triggerEnergyLow);
-		}
-		*/
+    // Original: energy high / low when the gate's block or a neighbour stores energy.
+    if (TriggerEnergy.isTriggeringPipe(container.getTile()) || TriggerEnergy.getTriggeringNeighbor(container.getTile()) != null) {
+      res.add(triggerEnergyHigh);
+      res.add(triggerEnergyLow);
+    }
 
     return res;
   }

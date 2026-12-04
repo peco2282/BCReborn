@@ -48,8 +48,13 @@ public class PackagerScreen extends BuildCraftScreen<PackagerMenu> {
     int y = (height - imageHeight) / 2;
     guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-    // 1.7.10 のベンチ固有の描画ロジック (patternSlotSet) を再現する場合
-    // ただし、現在の PackagerBlockEntity にはそのフラグがないため、今は描画のみ
-    // 本来は bench.isPatternSlotSet(i) で判定する
+    // Original GuiPackager: a used pattern slot is highlighted.
+    for (int row = 0; row < 3; row++) {
+      for (int col = 0; col < 3; col++) {
+        if (menu.getTile().isPatternSlotSet(row * 3 + col)) {
+          guiGraphics.blit(TEXTURE, x + 29 + col * 18, y + 16 + row * 18, imageWidth, 0, 18, 18);
+        }
+      }
+    }
   }
 }

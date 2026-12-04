@@ -162,4 +162,32 @@ public class GateGameTests {
       helper.succeed();
     });
   }
+
+  /** Original TriggerEnergy: offered next to an energy storage, high above 95%, low below 5%. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void energyTriggersFollowTheNeighboursStorage(GameTestHelper helper) {
+    PipeBlockEntity lonely = placePipe(helper, PipeMaterial.WOOD);
+    Gate alone = new Gate(lonely.getPipe(), GateDefinition.GateMaterial.REDSTONE, GateDefinition.GateLogic.AND, Direction.UP);
+    check(helper, !alone.getAllValidTriggers().contains(com.peco2282.bcreborn.core.statements.DefaultTriggerProvider.triggerEnergyHigh),
+      "A wooden pipe's own extraction battery must not offer energy triggers");
+    helper.setBlock(PIPE.east(), BuildersBlock.QUARRY.get().defaultBlockState()
+      .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.EAST));
+    PipeBlockEntity pipe = placePipe(helper, PipeMaterial.IRON);
+    Gate gate = new Gate(pipe.getPipe(), GateDefinition.GateMaterial.REDSTONE, GateDefinition.GateLogic.AND, Direction.UP);
+    var high = com.peco2282.bcreborn.core.statements.DefaultTriggerProvider.triggerEnergyHigh;
+    var low = com.peco2282.bcreborn.core.statements.DefaultTriggerProvider.triggerEnergyLow;
+    check(helper, gate.getAllValidTriggers().contains(high) && gate.getAllValidTriggers().contains(low),
+      "A gate next to a quarry must offer energy high / low");
+    var storage = helper.getBlockEntity(PIPE.east()).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, Direction.WEST)
+      .orElseThrow(IllegalStateException::new);
+    var params = new com.peco2282.bcreborn.api.statements.IStatementParameter[0];
+    check(helper, low.isTriggerActive(gate, params) && !high.isTriggerActive(gate, params), "An empty quarry is low");
+    storage.receiveEnergy(Integer.MAX_VALUE, false);
+    while (storage.getEnergyStored() < storage.getMaxEnergyStored() && storage.receiveEnergy(Integer.MAX_VALUE, false) > 0) {
+    }
+    check(helper, high.isTriggerActive(gate, params) && !low.isTriggerActive(gate, params),
+      "A full quarry is high, stored " + storage.getEnergyStored() + " of " + storage.getMaxEnergyStored());
+    helper.succeed();
+  }
 }

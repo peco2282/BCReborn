@@ -11,6 +11,10 @@
  */
 package com.peco2282.bcreborn.silicon.block.entity;
 
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction;
 import com.peco2282.bcreborn.silicon.menu.AdvancedCraftingTableMenu;
 import com.peco2282.bcreborn.silicon.SiliconBlockEntityTypes;
 import net.minecraft.core.BlockPos;
@@ -106,6 +110,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     var preview = recipe == null ? ItemStack.EMPTY : recipe.assemble(grid, level.registryAccess());
     if (!ItemStack.matches(getItem(PREVIEW), preview)) setItem(PREVIEW, preview);
     clientRequiredEnergy = preview.isEmpty() ? 0 : ENERGY_PER_CRAFT;
+    if (recipe != null) searchNeighborsForIngredients(recipe);
     if (getEnergy() < ENERGY_PER_CRAFT) return;
     var next = plan();
     if (next == null) return;
@@ -113,6 +118,75 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     subtractEnergy(ENERGY_PER_CRAFT);
     setChanged();
   }
+  /** Original {@code SEARCH_SIDES}: every side but the top. */
+  private static final Direction[] SEARCH_SIDES = {Direction.DOWN, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+
+  /**
+   * Original {@code CraftingFilter}: the same item, or an item the recipe accepts in the same place (the original
+   * used the ore dictionary; here the recipe's ingredient, which covers tags).
+   */
+  private static boolean craftingEquivalent(CraftingRecipe recipe, ItemStack pattern, ItemStack candidate) {
+    if (candidate.isEmpty()) return false;
+    if (ItemStack.isSameItem(pattern, candidate)) return true;
+    for (var ingredient : recipe.getIngredients()) {
+      if (ingredient.test(pattern) && ingredient.test(candidate)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Original {@code searchNeighborsForIngredients()}: when the input slots hold fewer of a pattern ingredient than
+   * the pattern uses, one item is pulled from an inventory below or beside the table (at most one per tick).
+   */
+  private void searchNeighborsForIngredients(CraftingRecipe recipe) {
+    if (level == null) return;
+    for (int p = 0; p < 9; p++) {
+      ItemStack pattern = getItem(PATTERN_START + p);
+      if (pattern.isEmpty()) continue;
+      int needed = 0;
+      for (int i = 0; i < 9; i++) {
+        if (craftingEquivalent(recipe, pattern, getItem(PATTERN_START + i))) needed++;
+      }
+      int have = 0;
+      for (int slot = 0; slot < 15; slot++) {
+        ItemStack stack = getItem(slot);
+        if (craftingEquivalent(recipe, pattern, stack)) have += stack.getCount();
+      }
+      if (have >= needed) continue;
+      for (Direction side : SEARCH_SIDES) {
+        BlockEntity neighbour = level.getBlockEntity(worldPosition.relative(side));
+        if (neighbour == null) continue;
+        IItemHandler handler = neighbour.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).orElse(null);
+        if (handler == null) continue;
+        for (int slot = 0; slot < handler.getSlots(); slot++) {
+          if (!craftingEquivalent(recipe, pattern, handler.getStackInSlot(slot))) continue;
+          ItemStack one = handler.extractItem(slot, 1, true);
+          if (one.isEmpty() || !insertInput(one, true)) continue;
+          insertInput(handler.extractItem(slot, 1, false), false);
+          return;
+        }
+      }
+    }
+  }
+
+  /** Puts a stack into the input slots (0-14), merging first. */
+  private boolean insertInput(ItemStack stack, boolean simulate) {
+    for (int pass = 0; pass < 2; pass++) {
+      for (int slot = 0; slot < 15; slot++) {
+        ItemStack current = getItem(slot);
+        boolean fits = pass == 0
+          ? !current.isEmpty() && ItemStack.isSameItemSameTags(current, stack) && current.getCount() + stack.getCount() <= current.getMaxStackSize()
+          : current.isEmpty();
+        if (!fits) continue;
+        if (!simulate) {
+          setItem(slot, pass == 0 ? current.copyWithCount(current.getCount() + stack.getCount()) : stack.copy());
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   public AdvancedCraftingTableBlockEntity(BlockPos pos, BlockState state) {
     super(SiliconBlockEntityTypes.ADVANCED_CRAFTING_TABLE.get(), pos, state);
   }
