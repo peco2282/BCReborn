@@ -132,29 +132,7 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
   }
 
   private void drawFluid(GuiGraphics graphics, FluidStack fluid, int x, int y, int width, int height, int maxCapacity) {
-    if (fluid.isEmpty()) {
-      return;
-    }
-
-    IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
-    ResourceLocation stillTexture = extensions.getStillTexture(fluid);
-    if (stillTexture == null) {
-      return;
-    }
-
-    TextureAtlasSprite icon = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(stillTexture);
-
-    int level = (int) (fluid.getAmount() * height / (float) maxCapacity);
-    int color = extensions.getTintColor(fluid);
-
-    float r = ((color >> 16) & 0xFF) / 255f;
-    float g = ((color >> 8) & 0xFF) / 255f;
-    float b = (color & 0xFF) / 255f;
-    float a = ((color >> 24) & 0xFF) / 255f;
-
-    RenderSystem.setShaderColor(r, g, b, a);
-    graphics.blit(x, y + height - level, 0, width, level, icon);
-    RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+    com.peco2282.bcreborn.common.gui.FluidGuiRenderer.drawFluid(graphics, fluid, x, y, width, height, maxCapacity);
   }
 
   @Override

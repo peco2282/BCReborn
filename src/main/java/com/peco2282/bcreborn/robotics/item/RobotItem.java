@@ -62,6 +62,31 @@ public class RobotItem extends BuildCraftItem {
     return getEnergy(getNBT(stack));
   }
 
+  /**
+   * Original {@code ItemRobot.addInformation()}: the board's description and how charged the robot is, coloured from
+   * green (80% and more) to dark red.
+   */
+  @Override
+  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
+    CompoundTag cpt = getNBT(stack);
+    RedstoneBoardRobotNBT board = getRobotNBT(cpt);
+    if (board instanceof RedstoneBoardRobotEmptyNBT) return;
+    board.addInformation(stack, level, tooltip, flag);
+    int energy = getEnergy(cpt);
+    int pct = energy * 100 / RobotEntityBase.MAX_ENERGY;
+    Component info;
+    if (energy >= RobotEntityBase.MAX_ENERGY) {
+      info = Component.translatable("tip.gate.fullcharge");
+    } else if (energy <= 0) {
+      info = Component.translatable("tip.gate.nocharge");
+    } else {
+      info = Component.literal(pct + "% ").append(Component.translatable("tip.gate.charged"));
+    }
+    net.minecraft.ChatFormatting colour = pct >= 80 ? net.minecraft.ChatFormatting.GREEN : pct >= 50 ? net.minecraft.ChatFormatting.YELLOW
+      : pct >= 30 ? net.minecraft.ChatFormatting.GOLD : pct >= 20 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.DARK_RED;
+    tooltip.add(info.copy().withStyle(colour));
+  }
+
   public static ItemStack createRobotStack(RedstoneBoardRobotNBT board, int energy) {
     ItemStack robot = new ItemStack(RoboticsItems.ROBOT.get());
     CompoundTag boardCpt = new CompoundTag();
@@ -174,20 +199,6 @@ public class RobotItem extends BuildCraftItem {
       return 1;
     } else {
       return 16;
-    }
-  }
-
-  @Override
-  public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    CompoundTag cpt = getNBT(stack);
-    RedstoneBoardRobotNBT boardNBT = getRobotNBT(cpt);
-
-    if (!(boardNBT instanceof RedstoneBoardRobotEmptyNBT)) {
-      boardNBT.addInformation(stack, level, tooltip, flag);
-
-      int energy = getEnergy(cpt);
-      // TODO: Add energy information when MAX_ENERGY is available
-      tooltip.add(Component.literal("Energy: " + energy));
     }
   }
 

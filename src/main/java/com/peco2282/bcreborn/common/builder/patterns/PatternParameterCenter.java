@@ -54,7 +54,7 @@ public class PatternParameterCenter implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
-    return (TextureAtlasSprite) ICONS[direction];
+    return (TextureAtlasSprite) ICONS[direction % 9];
   }
 
   @Override
@@ -66,7 +66,7 @@ public class PatternParameterCenter implements IStatementParameter {
   @OnlyIn(Dist.CLIENT)
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
     for (int i = 0; i < 9; i++) {
-      ICONS[i] = textureGetter.apply(BCRebornCore.location("item/filler_parameter/center_" + i + ".png"));
+      ICONS[i] = textureGetter.apply(BCRebornCore.location("item/filler_parameter/center_" + i));
     }
   }
 

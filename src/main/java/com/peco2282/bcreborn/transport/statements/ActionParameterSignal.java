@@ -44,7 +44,7 @@ public class ActionParameterSignal implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
-    if (color == null) {
+    if (color == null || icons == null) {
       return null;
     } else {
       return icons[color.ordinal()];
@@ -109,7 +109,12 @@ public class ActionParameterSignal implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-    // TODO: Register icons
+    // Original: the active pipe signal icon of each colour.
+    icons = new TextureAtlasSprite[]{
+      textureGetter.apply(BCRebornTransport.location("triggers/trigger_pipesignal_red_active")),
+      textureGetter.apply(BCRebornTransport.location("triggers/trigger_pipesignal_blue_active")),
+      textureGetter.apply(BCRebornTransport.location("triggers/trigger_pipesignal_green_active")),
+      textureGetter.apply(BCRebornTransport.location("triggers/trigger_pipesignal_yellow_active"))};
   }
 
   @Override

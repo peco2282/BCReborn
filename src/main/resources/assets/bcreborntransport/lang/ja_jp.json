@@ -144,5 +144,9 @@
   "tip.shift.PipeItemsObsidian": "エンジンで動力を与える\n動力が多いほど遠くまで吸う",
   "tip.shift.PipePowerIron": "レンチかゲートで上限を変える",
   "command.bcreborn.version": "BCReborn %s（Minecraft %s）",
-  "chat.bcreborntransport.gate_copier.disabled": "このサーバーではゲートコピー機は無効です"
+  "chat.bcreborntransport.gate_copier.disabled": "このサーバーではゲートコピー機は無効です",
+  "gui.bcrebornbuilders.builder.needed": "必要数: %s",
+  "tip.gate.charged": "充電済み",
+  "tip.gate.fullcharge": "フル充電",
+  "tip.gate.nocharge": "充電なし"
 }

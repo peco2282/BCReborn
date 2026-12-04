@@ -40,18 +40,20 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 public abstract class EngineBlock extends BuildCraftBlock {
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+  // Original BlockEngineBase boxes (ICustomHighlight / collisionRayTrace): a half-block base and the trunk towards the
+  // output. They are the outline and what the player aims at; the collision stays a full block like the original.
   public static final VoxelShape SHAPE_UP =
-    Shapes.or(box(0, 0, 0, 16, 4, 16), box(4, 4, 4, 12, 16, 12));
+    Shapes.or(box(0, 0, 0, 16, 8, 16), box(4, 8, 4, 12, 16, 12));
   public static final VoxelShape SHAPE_DOWN =
-    Shapes.or(box(0, 12, 0, 16, 16, 16), box(4, 0, 4, 12, 12, 12));
+    Shapes.or(box(0, 8, 0, 16, 16, 16), box(4, 0, 4, 12, 8, 12));
   public static final VoxelShape SHAPE_SOUTH =
-    Shapes.or(box(0, 0, 0, 16, 16, 4), box(4, 4, 4, 12, 12, 16));
+    Shapes.or(box(0, 0, 0, 16, 16, 8), box(4, 4, 8, 12, 12, 16));
   public static final VoxelShape SHAPE_NORTH =
-    Shapes.or(box(4, 4, 0, 12, 12, 12), box(0, 0, 12, 16, 16, 16));
+    Shapes.or(box(0, 0, 8, 16, 16, 16), box(4, 4, 0, 12, 12, 8));
   public static final VoxelShape SHAPE_EAST =
-    Shapes.or(box(0, 0, 0, 4, 16, 16), box(4, 4, 4, 16, 12, 12));
+    Shapes.or(box(0, 0, 0, 8, 16, 16), box(8, 4, 4, 16, 12, 12));
   public static final VoxelShape SHAPE_WEST =
-    Shapes.or(box(0, 4, 4, 12, 12, 12), box(12, 0, 0, 16, 16, 16));
+    Shapes.or(box(8, 0, 0, 16, 16, 16), box(0, 4, 4, 8, 12, 12));
 
   public EngineBlock(Properties p_49795_) {
     super(p_49795_);
@@ -73,6 +75,11 @@ public abstract class EngineBlock extends BuildCraftBlock {
       case WEST -> SHAPE_WEST;
       case EAST -> SHAPE_EAST;
     };
+  }
+
+  @Override
+  public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    return Shapes.block();
   }
 
   @Override

@@ -43,10 +43,8 @@ public class FluidGaugeWidget extends Widget {
       return;
     }
 
-    // Simplified for now, complex fluid rendering needs specialized helper
-    int scale = (int) (h * (Math.min(fluidStack.getAmount(), tank.getCapacity()) / (float) tank.getCapacity()));
-    // gui.drawFluid(guiGraphics, guiX + x, guiY + y + h - scale, fluidStack, w, scale);
-
+    // Original: the fluid, then the gauge's scale lines over it.
+    com.peco2282.bcreborn.common.gui.FluidGuiRenderer.drawFluid(guiGraphics, fluidStack, guiX + x, guiY + y, w, h, tank.getCapacity());
     gui.drawTexturedModalRect(guiGraphics, guiX + x, guiY + y, u, v, w, h);
   }
 

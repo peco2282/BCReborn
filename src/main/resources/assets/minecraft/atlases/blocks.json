@@ -9,6 +9,11 @@
       "type": "directory",
       "source": "item/filler_pattern",
       "prefix": "item/filler_pattern/"
+    },
+    {
+      "type": "directory",
+      "source": "item/filler_parameter",
+      "prefix": "item/filler_parameter/"
     }
   ]
 }

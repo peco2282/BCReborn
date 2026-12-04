@@ -53,7 +53,7 @@ public class PatternParameterXZDir implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
-    return null;
+    return ICONS == null ? null : ICONS[direction & 3];
   }
 
   @Override
@@ -64,7 +64,15 @@ public class PatternParameterXZDir implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
+    // Original: an arrow per direction (west, east, north, south).
+    ICONS = new TextureAtlasSprite[]{
+      textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/arrow_left")),
+      textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/arrow_right")),
+      textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/arrow_up")),
+      textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/arrow_down"))};
   }
+
+  private static TextureAtlasSprite[] ICONS;
 
   @Override
   public String getDescription() {

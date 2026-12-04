@@ -34,7 +34,8 @@ public class PatternParameterHollow implements IStatementParameter {
     Codec.BOOL.fieldOf("filled").forGetter(p -> p.filled)
   ).apply(instance, PatternParameterHollow::new));
   public boolean filled = false;
-  private TextureAtlasSprite icon;
+  private static TextureAtlasSprite iconFilled;
+  private static TextureAtlasSprite iconHollow;
 
   public PatternParameterHollow() {
   }
@@ -51,7 +52,8 @@ public class PatternParameterHollow implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
-    return this.icon;
+    // Original: the filled or the hollow icon.
+    return filled ? iconFilled : iconHollow;
   }
 
   @Override
@@ -62,7 +64,8 @@ public class PatternParameterHollow implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-    this.icon = textureGetter.apply(BCRebornCore.location("item/filler_parameter/hollow.png"));
+    iconFilled = textureGetter.apply(BCRebornCore.location("item/filler_parameter/filled"));
+    iconHollow = textureGetter.apply(BCRebornCore.location("item/filler_parameter/hollow"));
   }
 
   @Override

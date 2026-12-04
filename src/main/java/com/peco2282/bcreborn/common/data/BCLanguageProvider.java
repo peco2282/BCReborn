@@ -146,6 +146,9 @@ public class BCLanguageProvider extends LanguageProvider {
     add("direction.center.6", "South-West");
     add("direction.center.7", "South");
     add("direction.center.8", "South-East");
+    add("tip.gate.charged", "Charged");
+    add("tip.gate.fullcharge", "Full Charge");
+    add("tip.gate.nocharge", "No Charge");
     add("tip.filler.excavate.on", "Excavate");
     add("tip.filler.excavate.off", "Do Not Excavate");
 
@@ -551,6 +554,7 @@ public class BCLanguageProvider extends LanguageProvider {
     add("gate.trigger.robot.in.station", "Robot In Station");
     add("gate.trigger.robot.linked", "Station Linked");
     add("gate.trigger.robot.reserved", "Station Reserved");
+    add("gui.bcrebornbuilders.builder.needed", "Needed: %s");
     add("gate.trigger.machine.energyStored.high", "High Energy Stored");
     add("gate.trigger.machine.energyStored.low", "Low Energy Stored");
     add("gate.trigger.machine.energyStored.below25", "Energy < 25%");

@@ -231,6 +231,7 @@
   "gate.trigger.time.18": "Evening",
   "gate.trigger.time.6": "Morning",
   "gate.trigger.timer": "%s Sec Timer",
+  "gui.bcrebornbuilders.builder.needed": "Needed: %s",
   "gui.currentOutput": "Current Output",
   "gui.energy": "Energy",
   "gui.heat": "Heat",
@@ -571,5 +572,8 @@
   "screen.stored": "Stored",
   "screen.unlock": "Unlock",
   "tip.filler.excavate.off": "Do Not Excavate",
-  "tip.filler.excavate.on": "Excavate"
+  "tip.filler.excavate.on": "Excavate",
+  "tip.gate.charged": "Charged",
+  "tip.gate.fullcharge": "Full Charge",
+  "tip.gate.nocharge": "No Charge"
 }

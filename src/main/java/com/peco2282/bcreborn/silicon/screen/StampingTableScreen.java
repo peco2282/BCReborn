@@ -41,8 +41,24 @@ public class StampingTableScreen extends LaserTableScreen<StampingTableMenu> {
     guiGraphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
     if (table.getEnergy() > 0) {
       int progress = table.getProgressScaled(98);
-      // フラッシュアニメーションのロジックは簡略化
-      guiGraphics.blit(TEXTURE, x + 36, y + 14, 0, 221, progress, 24);
+      // Original GuiStampingTable: the progress bar flashes between two textures.
+      guiGraphics.blit(TEXTURE, x + 36, y + 14, 0, flash ? 197 : 221, progress, 24);
+    }
+  }
+
+  /** Original FLASH_DELAY: the bar switches every four screen ticks. */
+  private static final int FLASH_DELAY = 3;
+  private boolean flash;
+  private int flashDelay;
+
+  @Override
+  protected void containerTick() {
+    super.containerTick();
+    if (flashDelay <= 0) {
+      flashDelay = FLASH_DELAY;
+      flash = !flash;
+    } else {
+      flashDelay--;
     }
   }
 }

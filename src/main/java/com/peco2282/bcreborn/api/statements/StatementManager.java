@@ -188,6 +188,11 @@ public final class StatementManager {
     for (Parameter<?> parameter : PARAMETERS.values()) {
       parameter.parameter().registerIcons(textureGetter);
     }
+    // The gate parameters (direction, wire signals, redstone side, items) are only registered as factories; their
+    // icons are static, so one instance loads them for all (they were never loaded before).
+    for (Supplier<? extends IStatementParameter> factory : PARAMETER_FACTORIES.values()) {
+      factory.get().registerIcons(textureGetter);
+    }
   }
 
   private record Parameter<P extends IStatementParameter>(P parameter, Codec<P> codec) {

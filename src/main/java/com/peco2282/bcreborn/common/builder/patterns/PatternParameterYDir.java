@@ -49,7 +49,7 @@ public class PatternParameterYDir implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
-    return null;
+    return up ? iconUp : iconDown;
   }
 
   @Override
@@ -60,7 +60,13 @@ public class PatternParameterYDir implements IStatementParameter {
   @Override
   @OnlyIn(Dist.CLIENT)
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
+    // Original: stairs going up or down.
+    iconUp = textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/stairs_ascend"));
+    iconDown = textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/filler_parameter/stairs_descend"));
   }
+
+  private static TextureAtlasSprite iconUp;
+  private static TextureAtlasSprite iconDown;
 
   @Override
   public String getDescription() {

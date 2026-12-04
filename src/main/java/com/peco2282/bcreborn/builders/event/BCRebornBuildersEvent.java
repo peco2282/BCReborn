@@ -45,6 +45,13 @@ public class BCRebornBuildersEvent {
     for (FillerPattern pattern : FillerPattern.patterns.values()) {
       pattern.registerIcons(loc -> event.getAtlas().getSprite(loc));
     }
+    // Original: the filler pattern parameters' icons (static, so one instance of each loads them).
+    java.util.function.Function<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites =
+      loc -> event.getAtlas().getSprite(loc);
+    new com.peco2282.bcreborn.common.builder.patterns.PatternParameterCenter(0).registerIcons(sprites);
+    new com.peco2282.bcreborn.common.builder.patterns.PatternParameterHollow(false).registerIcons(sprites);
+    new com.peco2282.bcreborn.common.builder.patterns.PatternParameterXZDir(0).registerIcons(sprites);
+    new com.peco2282.bcreborn.common.builder.patterns.PatternParameterYDir(false).registerIcons(sprites);
   }
 
   @SubscribeEvent
