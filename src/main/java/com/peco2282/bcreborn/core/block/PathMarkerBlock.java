@@ -38,6 +38,21 @@ public class PathMarkerBlock extends MarkerBlock {
       com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity.ticker());
   }
 
+  /** Original BlockMarker.onBlockActivated(): a click makes the path marker look for the nearest free one. */
+  @Override
+  public net.minecraft.world.InteractionResult use(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                                                   net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
+                                                   net.minecraft.world.phys.BlockHitResult hit) {
+    if (player.isShiftKeyDown()) {
+      return net.minecraft.world.InteractionResult.PASS;
+    }
+    if (level.getBlockEntity(pos) instanceof PathMarkerBlockEntity marker) {
+      marker.tryConnection();
+      return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+    }
+    return net.minecraft.world.InteractionResult.PASS;
+  }
+
   @Override
   public @Nullable BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
     return new PathMarkerBlockEntity(p_153215_, p_153216_);

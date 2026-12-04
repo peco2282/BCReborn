@@ -374,8 +374,9 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | 12 | ~~要再確認（行数が原作の半分以下）~~ | ✅ 2026-12-04 に照合して補った: TankBlock は液体の明るさで光る（ブロックステート `light`、溶岩で 15。バケツ操作・コンパレーターは揃っていた）。ListMatchHandlerOreDictionary はタグ `種類/素材`（`forge:ingots/iron`）で原作の TYPE / MATERIAL / CLASS を区別（以前は全部「同じタグ」）。BuildingSlotBlock は原作どおり、置いたブロックが違えば取り除く・保存された材料と合わなければ取り除く（改ざん対策）・飛行中の建材が保存を挟んでもスキーマと消費アイテムを保つ（SchematicFactory が 1 つも登録されていなかったので Block / Mask / Entity を登録）。BuildingSlotEntity は何も建てない空実装だったので原作どおり実装（設計図の額縁・絵画・トロッコなど）。FacadeItem はクリエイティブタブを原作どおり（既定で板材・石レンガ・ガラス・ランダム 1 種とその穴あき版）。RecheckGameTests で検証 |
 
 ### 後半（クライアント側）に回すもの
-2026-12-04 の時点で上の「実装の抜け」1〜12 はすべて片付いた。ここで足した画面・見た目のうち未確認のもの: Packager の使う枠の強調表示、Builder の画面のタンク表示、光るタンク、ファサードのクリエイティブタブ。
-Quarry のアームとドリルの描画（今は箱、原作 EntityMechanicalArm）、機械の LED（RenderLEDTile）、油のしずく・ロボットの電力・Obsidian パイプの吸い込みのパーティクル、Builder の画面で必要数を出すツールチップ（BuilderTooltipHandler）、ブロックの選択枠（BlockHighlightHandler）、液体ゲージの描画、Stamping Table の点滅、ゲートのパラメータのアイコン、ロボットのアイテムの電力表示、List の液体の例示。加えて 8 章のチェックリスト。
+2026-12-04 の時点で上の「実装の抜け」1〜12 はすべて片付き、ここに挙げていたクライアント側の項目も実装した（実機確認待ち）: Quarry のアームとドリル（原作 EntityMechanicalArm の梁 2 本・柱・ヘッド、テクスチャはブロックごとに繰り返す）、機械の LED（RenderLEDTile、Filler / Quarry / Architect / Mining Well / Pump）、油・燃料のしずく、ロボットの電力パーティクル（スプライトが無く見えなかった）、Obsidian パイプの吸い込み（パケットで近くのクライアントへ）、Builder の必要数のツールチップ、エンジンの選択枠（原作の箱、当たり判定は 1 ブロック）、液体ゲージ（16 ピクセルずつ並べて上端を切る）、Stamping Table の点滅、ゲートのパラメータのアイコン（ファクトリ登録のパラメータは一度も読み込まれていなかった、ワイヤー信号の動作は未登録だった）とフィラーのパラメータのアイコン、ロボットのツールチップ（ボードと充電量）、List の液体の例示。あわせて経路マーカーは右クリックで接続を試みる処理と ticker が無く、つながらなかったので修正。ほかに Packager の使う枠の強調表示、Builder の画面のタンク、光るタンク、ファサードのクリエイティブタブ。
+
+実機での確認手順は `docs/client-verification.md`（8 章のチェックリストとここに挙げた項目を、手順と合格の基準にしたもの）。
 
 ### 対象外（原作にあるが移植しない）
 Tablet と red plasma（原作でも開発者モード用）、更新確認と `/buildcraft changelog`、他 MOD 連携の IMC、1.7.10 の仕組み（プロキシ、独自パケット・描画ライブラリ、CoFH の RF API）。
