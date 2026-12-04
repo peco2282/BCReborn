@@ -64,6 +64,8 @@ public final class FacadeAssemblyRecipes {
 
   public static Collection<AssemblyRecipe> create() {
     List<AssemblyRecipe> recipes = new ArrayList<>();
+    // Original: with facadeNoLaserRecipe the facades are crafted instead (FacadeCraftingRecipe).
+    if (FacadeCraftingRecipe.enabled()) return recipes;
     FacadeItem facade = TransportItems.FACADE.get();
     Ingredient structurePipe = Ingredient.of(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get());
     for (Block block : BuiltInRegistries.BLOCK) {
@@ -77,6 +79,10 @@ public final class FacadeAssemblyRecipes {
       }
       ingredients.add(Ingredient.of(block));
       ItemStack result = facade.getFacadeForBlock(state);
+      // Original debug.printFacadeList.
+      if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.common.GeneralConfig::isPrintFacadeList, false)) {
+        com.peco2282.bcreborn.api.core.BCLog.logger.info("Facade: {}", BuiltInRegistries.BLOCK.getKey(block));
+      }
       ItemStack hollow = hollow(state);
       recipes.add(new AssemblyRecipe(id(block), ingredients, result.copyWithCount(FACADES_PER_CRAFT), ENERGY, 0));
       // Original ":hollow", ":toHollow" and ":fromHollow".

@@ -104,6 +104,20 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
   private final PipeType transportType;
   private final PipeMaterial material;
 
+  /**
+   * Original {@code BlockGenericPipe.getBlockHardness()}: pipes.hardness (0.25 by default). The 1.20 hardness is
+   * fixed when the block is registered, before the config is read, so the mining speed is worked out here with the
+   * vanilla formula.
+   */
+  @Override
+  public float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
+                                  net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+    float hardness = (float) (double) com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getPipeHardness, 0.25);
+    if (hardness <= 0.0F) return 1.0F;
+    int divisor = net.minecraftforge.common.ForgeHooks.isCorrectToolForDrops(state, player) ? 30 : 100;
+    return player.getDigSpeed(state, pos) / hardness / divisor;
+  }
+
   public PipeBlock(PipeType transportType, PipeMaterial material, Properties properties) {
     super(properties);
     this.transportType = transportType;

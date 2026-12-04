@@ -55,8 +55,10 @@ public class BCRebornBuildersEvent {
       MenuScreens.register(BuildersMenuTypes.FILLER.get(), FillerScreen::new);
       MenuScreens.register(BuildersMenuTypes.BLUEPRINT_LIBRARY.get(), BlueprintLibraryScreen::new);
     });
-    // Original: the player's own library is the "blueprints" folder next to the game (it was never opened).
-    Path library = FMLPaths.GAMEDIR.get().resolve("blueprints");
+    // Original blueprints.clientDatabaseDirectory: the player's own library ("$MINECRAFT/blueprints" by default).
+    String configured = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(
+      com.peco2282.bcreborn.builders.BuildersConfig::getClientDatabaseDirectory, "");
+    Path library = configured.isBlank() ? FMLPaths.GAMEDIR.get().resolve("blueprints") : Path.of(configured);
     BCRebornBuilders.getClientDB().init(library, library);
   }
 

@@ -85,7 +85,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
               slot.state = Blocks.AIR.defaultBlockState();
             }
 
-            if (!SchematicRegistry.INSTANCE.isSupported(slot.state)) {
+            if (!SchematicRegistry.INSTANCE.isAllowedForBuilding(slot.state)) {
               continue;
             }
 
@@ -122,7 +122,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
 
           SchematicBlock slot = (SchematicBlock) blueprint.get(i, j, k);
 
-          if (slot == null || !SchematicRegistry.INSTANCE.isSupported(slot.state)) {
+          if (slot == null || !SchematicRegistry.INSTANCE.isAllowedForBuilding(slot.state)) {
             continue;
           }
 

@@ -76,7 +76,21 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     }
 
     Block block = state.getBlock();
-    return !(block instanceof SpringBlock) && !(block instanceof PipeBlock);
+    return !(block instanceof SpringBlock) && !(block instanceof PipeBlock) && !isBlockBlacklisted(block);
+  }
+
+  /**
+   * Original {@code isBlockBlacklisted()}: the facade blacklist (or, with facadeBlacklistAsWhitelist, the only
+   * blocks allowed).
+   */
+  public static boolean isBlockBlacklisted(Block block) {
+    var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+    String name = key.toString();
+    boolean whitelist = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::isFacadeBlacklistAsWhitelist, false);
+    for (String listed : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getFacadeBlacklist, java.util.List.<String>of())) {
+      if (name.equals(listed.trim().replace("\"", ""))) return !whitelist;
+    }
+    return whitelist;
   }
 
   public static boolean isBlockValidForCreativeTab(BlockState state) {

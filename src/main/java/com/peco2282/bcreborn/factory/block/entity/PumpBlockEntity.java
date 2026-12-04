@@ -479,8 +479,9 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
   }
 
   @Override
+  /** Original: a redstone engine can drive the pump unless pumpsNeedRealPower is on. */
   public boolean canConnectRedstoneEngine(Direction side) {
-    return true;
+    return !com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.energy.EnergyConfig::isPumpsNeedRealPower, false);
   }
 
   @Override

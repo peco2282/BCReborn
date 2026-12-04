@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn;
 
+import com.peco2282.bcreborn.energy.EnergyConfig;
+
 import com.peco2282.bcreborn.energy.statements.EnergyStatementProvider;
 import com.peco2282.bcreborn.api.statements.StatementManager;
 import net.minecraft.world.level.material.Fluids;
@@ -75,14 +77,21 @@ public class BCRebornEnergy implements BCReborn {
     return BCReborn.getLocation(Type.ENERGY, path);
   }
 
+  private static int burnTicksPerMb(int base, double multiplier) {
+    return Math.max(1, (int) Math.round(base * multiplier));
+  }
+
   private static void initFuel() {
     BuildcraftFuelRegistry.setFuelManager(
       FuelManager.INSTANCE
     );
 
-    // Legacy bucket durations (5000/25000 ticks) expressed in ticks per mB.
-    BuildcraftFuelRegistry.getFuelManager().addFuel(EnergyFluids.OIL_SOURCE.get(), 30, 5);
-    BuildcraftFuelRegistry.getFuelManager().addFuel(EnergyFluids.FUEL_SOURCE.get(), 60, 25);
+    // Original BuildCraftEnergy: energy per cycle and burn time (5000 / 25000 ticks a bucket, here per mB) from the
+    // fuel.*.combustion settings.
+    BuildcraftFuelRegistry.getFuelManager().addFuel(EnergyFluids.OIL_SOURCE.get(),
+      EnergyConfig.getFuelOilCombustionEnergyOutput(), burnTicksPerMb(5, EnergyConfig.getFuelOilCombustion()));
+    BuildcraftFuelRegistry.getFuelManager().addFuel(EnergyFluids.FUEL_SOURCE.get(),
+      EnergyConfig.getFuelFuelCombustionEnergyOutput(), burnTicksPerMb(25, EnergyConfig.getFuelFuelCombustion()));
   }
 
   private void commonSetup(final FMLCommonSetupEvent event) {

@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
  * Port of the original {@code buildcraft.core.TileMarker} (the Land Mark).
  * <ul>
  *   <li>Right-click ({@link #tryConnection}) links to another landmark of the same block on each unlinked axis,
- *       within {@link #MARKER_RANGE}. Up to three landmarks join one {@link Origin} and form a box.</li>
+ *       within {@link #markerRange()}. Up to three landmarks join one {@link Origin} and form a box.</li>
  *   <li>The origin landmark shows the box as red lasers ({@link #lasers}) for as long as the group exists.</li>
  *   <li>While powered by redstone, blue signal beams ({@link #signals}) are shown along every axis that is not
  *       linked yet, to help place the next landmark.</li>
@@ -45,7 +45,13 @@ import org.jetbrains.annotations.Nullable;
  * Lasers and signals are computed on the server and synced to the client as data only.
  */
 public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEntityAreaProvider {
-  public static final int MARKER_RANGE = 64;
+  /** Original DefaultProps.MARKER_RANGE, set by markerRange (8 to 64). */
+  public static final int MAX_MARKER_RANGE = 64;
+
+  public static int markerRange() {
+    return Math.max(8, Math.min(MAX_MARKER_RANGE, com.peco2282.bcreborn.common.config.ConfigValues.orDefault(
+      com.peco2282.bcreborn.core.CoreConfig::getMarkerRange, MAX_MARKER_RANGE)));
+  }
 
   public Origin origin = new Origin();
   public boolean showSignals = false;
@@ -125,7 +131,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
   }
 
   /**
-   * Original {@code switchSignals()}: while powered, a beam of {@code MARKER_RANGE - 1} blocks in both directions
+   * Original {@code switchSignals()}: while powered, a beam of {@code markerRange() - 1} blocks in both directions
    * along every axis that is not linked yet.
    */
   private void rebuildSignals() {
@@ -134,7 +140,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
       return;
     }
     Vec3 center = Vec3.atCenterOf(worldPosition);
-    int reach = MARKER_RANGE - 1;
+    int reach = markerRange() - 1;
     for (int axis = 0; axis < 3; axis++) {
       if (origin.isSet() && origin.vect[axis].isSet()) {
         continue;
@@ -172,7 +178,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
     if (origin.isSet() && origin.vect[n].isSet()) {
       return;
     }
-    for (int j = 1; j < MARKER_RANGE; ++j) {
+    for (int j = 1; j < markerRange(); ++j) {
       MarkerBlockEntity plus = findLinkCandidate(offset(n, j));
       if (plus != null && linkTo(plus, n)) {
         return;

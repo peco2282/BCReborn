@@ -63,7 +63,9 @@ public enum PipeMaterial implements StringRepresentable {
     if (fluidTransferRate == UNDEFINE_PIPE) {
       throw new IllegalStateException("Fluid Pipe is not exist. " + this);
     }
-    return fluidTransferRate;
+    // Original: every rate is a multiple of pipes.baseFluidRate (10 by default).
+    int base = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getBaseFluidRate, 10);
+    return fluidTransferRate / 10 * base;
   }
 
   public float getPowerResistance() {

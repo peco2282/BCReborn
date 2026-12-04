@@ -136,7 +136,7 @@ public class PathMarkerBlockEntity extends MarkerBlockEntity implements IPathPro
       int dz = worldPosition.getZ() - t.worldPosition.getZ();
       double dist = dx * dx + dy * dy + dz * dz;
 
-      if (dist > (double) MARKER_RANGE * MARKER_RANGE) {
+      if (dist > (double) markerRange() * markerRange()) {
         continue;
       }
 

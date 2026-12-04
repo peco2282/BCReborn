@@ -149,12 +149,12 @@ public final class Utils {
    * whose box the given position touches, according to {@link IBlockEntityAreaProvider#isValidFromLocation}.
    * <p>
    * The original scanned {@code world.loadedTileEntityList}; here only the already-loaded chunks within
-   * {@link MarkerBlockEntity#MARKER_RANGE} are scanned, since a valid provider's box can never be further away.
+   * {@link MarkerBlockEntity#MAX_MARKER_RANGE} are scanned, since a valid provider's box can never be further away.
    * No chunk is loaded by this lookup.
    */
   @Nullable
   public static IAreaProvider getNearbyAreaProvider(Level world, BlockPos pos) {
-    int range = MarkerBlockEntity.MARKER_RANGE + 1;
+    int range = MarkerBlockEntity.MAX_MARKER_RANGE + 1;
     int minChunkX = (pos.getX() - range) >> 4;
     int maxChunkX = (pos.getX() + range) >> 4;
     int minChunkZ = (pos.getZ() - range) >> 4;

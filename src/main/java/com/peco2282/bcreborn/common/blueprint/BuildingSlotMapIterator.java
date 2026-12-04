@@ -23,7 +23,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.*;
 
 public class BuildingSlotMapIterator {
-  public static int MAX_PER_ITEM = 512;
+  /** Original: builderMaxIterationsPerItemFactor (4 times as many in creative). */
+  public static int maxPerItem(boolean creative) {
+    int factor = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(
+      com.peco2282.bcreborn.core.CoreConfig::getBuilderMaxIterationsPerItemFactor, 1024);
+    return creative ? factor * 4 : factor;
+  }
   private final BptBuilderBlueprint builderBlueprint;
   private final Map<BuilderItemMetaPair, List<BuildingSlotBlock>> slotMap;
   private final Set<BuilderItemMetaPair> availablePairs = new HashSet<>();
@@ -89,7 +94,7 @@ public class BuildingSlotMapIterator {
     }
     while (slots != null) {
       slotPos++;
-      while (slotFound < MAX_PER_ITEM && slotPos < slots.size()) {
+      while (slotFound < maxPerItem(isCreative) && slotPos < slots.size()) {
         BuildingSlotBlock b = slots.get(slotPos);
         if (b != null) {
           slotFound++;
@@ -98,7 +103,7 @@ public class BuildingSlotMapIterator {
         }
         slotPos++;
       }
-      if (slotFound >= MAX_PER_ITEM) {
+      if (slotFound >= maxPerItem(isCreative)) {
         currentKey.position = slotPos;
       } else {
         currentKey.position = 0;

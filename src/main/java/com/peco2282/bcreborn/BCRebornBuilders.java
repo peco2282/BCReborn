@@ -93,6 +93,11 @@ public class BCRebornBuilders implements BCReborn {
     event.enqueueWork(() -> {
       SchematicRegistry.init();
       HeuristicBlockDetection.start();
+      // Original debug.printBlueprintSchematicList.
+      if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.common.GeneralConfig::isPrintBlueprintSchematicList, false)) {
+        SchematicRegistry.INSTANCE.schematicBlocks.forEach((state, factory) ->
+          com.peco2282.bcreborn.api.core.BCLog.logger.info("Schematic: {} -> {}", state, factory.create().getClass().getSimpleName()));
+      }
     });
   }
 

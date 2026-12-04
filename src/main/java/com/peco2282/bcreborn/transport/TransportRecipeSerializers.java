@@ -32,6 +32,10 @@ public final class TransportRecipeSerializers {
         return new SimpleCraftingRecipeSerializer<>(com.peco2282.bcreborn.transport.recipes.FacadeTurningRecipe::new);
       });
 
+  public static final RegistryObject<SimpleCraftingRecipeSerializer<com.peco2282.bcreborn.transport.recipes.FacadeCraftingRecipe>> FACADE_CRAFTING =
+    BCRebornTransport.getRegistry().registerRecipeSerializer("facade_crafting",
+      () -> new SimpleCraftingRecipeSerializer<>(com.peco2282.bcreborn.transport.recipes.FacadeCraftingRecipe::new));
+
   private TransportRecipeSerializers() {
   }
 }

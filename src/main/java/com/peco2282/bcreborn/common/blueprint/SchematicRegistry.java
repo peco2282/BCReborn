@@ -246,6 +246,22 @@ public final class SchematicRegistry implements ISchematicRegistry {
     }
   }
 
+  /**
+   * Original {@code isAllowedForBuilding()}: supported, and neither the block nor its mod is in the builders'
+   * excludedBlocks / excludedMods.
+   */
+  public boolean isAllowedForBuilding(BlockState state) {
+    if (!isSupported(state)) return false;
+    var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+    for (String id : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.builders.BuildersConfig::getExcludedBlocks, java.util.List.<String>of())) {
+      if (key.toString().equals(id.trim().replace("\"", ""))) return false;
+    }
+    for (String mod : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.builders.BuildersConfig::getExcludedMods, java.util.List.<String>of())) {
+      if (key.getNamespace().equals(mod.trim().replace("\"", ""))) return false;
+    }
+    return true;
+  }
+
   public SchematicBlock createSchematicBlock(Block block) {
     return createSchematicBlock(block.defaultBlockState());
   }

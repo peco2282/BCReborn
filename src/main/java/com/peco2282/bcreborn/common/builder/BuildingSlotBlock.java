@@ -63,6 +63,11 @@ public class BuildingSlotBlock extends BuildingSlot {
     BlockPos pos = new BlockPos(x, y, z);
     if (mode == Mode.ClearIfInvalid) {
       if (!getSchematic().isAlreadyBuilt(context, x, y, z)) {
+        // Original: dropBrokenBlocks breaks the block with its drops instead of removing it.
+        if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.builders.BuildersConfig::isDropBrokenBlocks, false)
+          && context.world() instanceof net.minecraft.server.level.ServerLevel server) {
+          return com.peco2282.bcreborn.common.utils.BlockUtils.breakBlock(server, pos);
+        }
         context.world().setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         return true;
       }

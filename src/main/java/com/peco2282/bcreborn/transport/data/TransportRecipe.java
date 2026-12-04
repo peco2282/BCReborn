@@ -49,6 +49,9 @@ public class TransportRecipe extends BCRecipeHelper {
     // Original ItemFacade.FacadeRecipe: a facade alone in the grid turns its block.
     net.minecraft.data.recipes.SpecialRecipeBuilder.special(com.peco2282.bcreborn.transport.TransportRecipeSerializers.FACADE_TURNING.get())
       .save(consumer, com.peco2282.bcreborn.BCRebornTransport.location("facade_turning").toString());
+    // Original facadeNoLaserRecipe: facades crafted instead of assembled (only active with that config).
+    net.minecraft.data.recipes.SpecialRecipeBuilder.special(com.peco2282.bcreborn.transport.TransportRecipeSerializers.FACADE_CRAFTING.get())
+      .save(consumer, com.peco2282.bcreborn.BCRebornTransport.location("facade_crafting").toString());
     // Original BuildCraftTransport: a cobblestone structure pipe makes 4 pipe plugs.
     shapeless(RecipeCategory.MISC, TransportItems.PIPE_PLUG, 4)
       .requires(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get())

@@ -51,7 +51,11 @@ import java.util.List;
 
 public final class BlockUtils {
   // Dummy constants for missing ones in BCRebornCore
-  private static final boolean miningAllowPlayerProtectedBlocks = false;
+  /** Original miningBreaksPlayerProtectedBlocks: whether machines may mine blocks a player could not break. */
+  private static boolean miningAllowPlayerProtectedBlocks() {
+    return com.peco2282.bcreborn.common.config.ConfigValues.orDefault(
+      com.peco2282.bcreborn.core.CoreConfig::isMiningBreaksPlayerProtectedBlocks, false);
+  }
 
   /**
    * Deactivate constructor
@@ -213,7 +217,7 @@ public final class BlockUtils {
   }
 
   public static float getBlockHardnessMining(Level world, BlockPos pos, Block b, ItemStack tool) {
-    if (world instanceof ServerLevel && !miningAllowPlayerProtectedBlocks) {
+    if (world instanceof ServerLevel && !miningAllowPlayerProtectedBlocks()) {
       float relativeHardness = world.getBlockState(pos).getDestroyProgress(getFakePlayerWithTool((ServerLevel) world, pos, tool), world, pos);
 
       if (relativeHardness <= 0.0F) {
