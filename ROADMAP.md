@@ -368,9 +368,9 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | 6 | ~~自動作業台~~ | ✅ 2026-12-04: 原作どおり、容器が残る材料（牛乳バケツなど）を含むレシピは扱わず、その材料は入れられない（失われない）。あわせて、自動作業台のブロックに ticker がなく一度も動いていなかったことと、レシピ欄が置いた物を保持していなかったことを修正（以前は何も作れなかった）。FactoryCraftingGameTests で検証 |
 | 7 | ~~Packager~~ | ✅ 2026-12-04 に原作 TilePackager どおり: パターン枠ごとの「使う」印（`patternSet`、空の手でクリックで切替、物を置くと使う）、空の使う枠はほかの枠が求めない 1 種類の物を、全枠ぶん足りる 1 スタックから取る。材料は自分の欄と東西南北の隣のインベントリから集める。上下の面からは紙 / パッケージ欄だけに入る。使う枠は画面で強調表示（実機確認待ち）。以前のセーブは物のある枠を使う枠として読む |
 | 8 | ~~Advanced Crafting Table~~ | ✅ 2026-12-04 に原作 searchNeighborsForIngredients どおり: パターンの材料が入力欄に足りないと、下と東西南北の隣のインベントリから 1 tick に 1 個引き込む（同じ物か、レシピの同じ材料として通る物）。FactoryCraftingGameTests で検証 |
-| 9 | 設計図の液体 | Builder が液体を置く処理が簡略化されたまま |
+| 9 | ~~設計図の液体~~ | ✅ 2026-12-04 に原作どおり: Builder に 8 バケツのタンク 4 つ（パイプから入れる、取り出せない。同じ液体のタンクか空のタンクへ）を追加し、液体の源ブロックはタンクから 1 バケツ分か、その液体が 1 バケツ以上入った容器で払う。1.20 の液体ブロックにはアイテムがないので、材料は「その液体のバケツ」で表す（以前は材料が空になり無料で建っていた）。タンクは保存とクライアント同期あり（Builder 画面のタンク表示は実機確認待ち）。BuilderGameTests で検証 |
 | 10 | 設定項目 | 定義だけで読まれていない: 燃料の燃焼量・時間の倍率、`baseFluidRate`、`pipes.hardness`、ファサードのブラックリストをホワイトリストに、`facadeNoLaserRecipe`、`gateCostMultiplier` / `chipsetCostMultiplier`、`kinesisPowerLossOnTravel`（原作でも実験的）、`pumpsNeedRealPower`、`markerRange`、`builderMaxIterationsPerItemFactor`、`miningBreaksPlayerProtectedBlocks`、`dropBrokenBlocks`、`useServerDataOnClient` / `clientDatabaseDirectory`、`longUpdateFactor`、デバッグ出力 2 つ。ブロック・アイテムごとの有効 / 無効（原作 objects.cfg、約 60 項目）は 1.20 では登録が設定より先のため同じ形では効かせられない |
-| 11 | 小さな違い | 精製機の液体の受け入れ（原作はレシピの材料ごと）、Pump がゲートへ常に稼働中と伝える、`ActionPipeDirection` の回転 |
+| 11 | ~~小さな違い~~ | ✅ 2026-12-04: 精製機は、レシピの 1 番目の材料の液体だけを 1 番目のタンクに、2 番目の材料の液体だけを 2 番目のタンクに受け入れる。Pump は汲める液体が予定にあるときだけゲートへ稼働中と伝える。`ActionPipeDirection` は設計図の回転で向きが回る（上下はそのまま）。FactoryCraftingGameTests で検証 |
 | 12 | 要再確認（行数が原作の半分以下） | FacadeItem（原作 470 行 / 190 行）、BuildingSlotBlock（164 / 73）、TankBlock（155 / 54、バケツの操作など）、ListMatchHandlerOreDictionary（117 / 27、タグでの照合）。中身を原作と照合して、抜けがあれば上に足す |
 
 ### 後半（クライアント側）に回すもの

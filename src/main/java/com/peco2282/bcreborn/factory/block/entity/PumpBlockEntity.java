@@ -437,8 +437,10 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
   }
 
   @Override
+  /** Original {@code hasWork()}: there is a pumpable fluid block queued. */
   public boolean hasWork() {
-    return true; // Simplified
+    BlockPos next = getNextIndexToPump(false);
+    return next != null && isPumpableFluid(next);
   }
 
   @Override

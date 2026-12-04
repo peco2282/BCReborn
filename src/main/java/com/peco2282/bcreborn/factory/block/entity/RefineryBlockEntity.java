@@ -214,16 +214,38 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
 
   @Override
   public boolean isFluidValid(int tank, FluidStack stack) {
-    return tank < 2;
+    return tank < 2 && isIngredient(stack, tank == 0);
   }
 
   @Override
   public int fill(FluidStack resource, FluidAction action) {
-    // Simplified fill logic
-    int filled = tanks[0].fill(resource, action);
-    if (filled == 0) filled = tanks[1].fill(resource, action);
+    // Original TileRefinery.fill(): the first tank takes a fluid that is a first ingredient of some recipe, the
+    // second tank one that is a second ingredient; anything else is refused.
+    if (resource.isEmpty()) return 0;
+    FluidStack remaining = resource.copy();
+    int filled = 0;
+    if (isIngredient(resource, true)) {
+      filled += tanks[0].fill(remaining, action);
+      remaining.shrink(filled);
+    }
+    if (!remaining.isEmpty() && isIngredient(resource, false)) {
+      filled += tanks[1].fill(remaining, action);
+    }
     if (filled > 0 && action.execute()) setChanged();
     return filled;
+  }
+
+  /** Whether the fluid is the first (or second) ingredient of a refinery recipe. */
+  private static boolean isIngredient(FluidStack fluid, boolean first) {
+    var manager = BuildcraftRecipeRegistry.refinery();
+    if (manager == null) return false;
+    ItemStack bucket = new ItemStack(fluid.getFluid().getBucket());
+    for (RefineryRecipe recipe : manager.getRecipes()) {
+      if (first ? recipe.primary().test(bucket) : recipe.secondary().map(ingredient -> ingredient.test(bucket)).orElse(false)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Override

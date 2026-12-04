@@ -133,4 +133,25 @@ public class FactoryCraftingGameTests {
     helper.runAfterDelay(2, first::tryConnection);
     helper.succeedWhen(() -> helper.assertTrue(first.isLinkedTo(second) && second.isLinkedTo(first), "The markers must link"));
   }
+
+  /** Original details: the refinery only takes recipe fluids, a pump without fluid has no work, direction actions turn. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void refineryPumpAndDirectionActionDetails(GameTestHelper helper) {
+    helper.setBlock(POS, FactoryBlocks.REFINERY.get());
+    var refinery = (com.peco2282.bcreborn.factory.block.entity.RefineryBlockEntity) helper.getBlockEntity(POS);
+    var simulate = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
+    check(helper, refinery.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), simulate) == 0,
+      "Water is no refinery ingredient");
+    check(helper, refinery.fill(new net.minecraftforge.fluids.FluidStack(com.peco2282.bcreborn.energy.EnergyFluids.OIL_SOURCE.get(), 1000), simulate) > 0,
+      "Oil is refined");
+    helper.setBlock(POS.east(), FactoryBlocks.PUMP.get());
+    var pump = (com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity) helper.getBlockEntity(POS.east());
+    check(helper, !pump.hasWork(), "A pump over no fluid has no work");
+    var north = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.NORTH).get();
+    var west = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.WEST).get();
+    var up = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.UP).get();
+    check(helper, north.rotateLeft() == west && up.rotateLeft() == up, "North turned left is west; up stays");
+    helper.succeed();
+  }
 }

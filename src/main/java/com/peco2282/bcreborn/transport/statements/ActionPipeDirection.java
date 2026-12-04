@@ -46,7 +46,9 @@ public class ActionPipeDirection extends BCStatement implements IActionInternal 
 
   @Override
   public IStatement rotateLeft() {
-    return this; // TODO: Implement rotation properly if needed
+    // Original: turned a quarter around the vertical axis with the blueprint; up and down stay.
+    Direction turned = direction.getAxis().isHorizontal() ? direction.getCounterClockWise() : direction;
+    return com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(turned).get();
   }
 
   @Override
