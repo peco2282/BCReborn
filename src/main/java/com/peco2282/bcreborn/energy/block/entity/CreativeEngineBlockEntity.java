@@ -61,8 +61,17 @@ public class CreativeEngineBlockEntity extends EngineBlockEntity<CreativeEngineB
     }
     // 常にピストンを動かす
     setPumping(true);
-    // 常に赤段階の熱（最高速のため）
-    heat = 800;
+  }
+
+  /** Original {@code TileEngineCreative.updateHeat()}: the creative engine has no temperature. */
+  @Override
+  protected void updateHeatAndStage(boolean burning) {
+  }
+
+  /** Original {@code TileEngineCreative.computeEnergyStage()}: always blue, so it never overheats. */
+  @Override
+  protected EnergyStage computeStageFromHeat(float h) {
+    return EnergyStage.BLUE;
   }
 
 }

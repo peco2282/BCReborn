@@ -332,6 +332,7 @@ public class Position implements IBufferSerializable, INBTSerializable {
    * @return A BlockPos representing this position's block coordinates.
    */
   public BlockPos toBlockPos() {
-    return new BlockPos((int) x, (int) y, (int) z);
+    // Floor, not a cast: a cast rounds -12.5 up to -12, one block off at negative coordinates.
+    return BlockPos.containing(x, y, z);
   }
 }

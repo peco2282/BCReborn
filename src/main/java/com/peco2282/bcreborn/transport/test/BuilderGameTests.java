@@ -331,6 +331,12 @@ public class BuilderGameTests {
     helper.succeedWhen(() -> {
       helper.assertBlockNotPresent(CoreBlocks.PATH_MARKER.get(), first);
       helper.assertBlockNotPresent(CoreBlocks.PATH_MARKER.get(), last);
+      // Original createLasersForPath(): one stripes laser between the centres of the two markers.
+      var lasers = builder.getPathLasers();
+      helper.assertTrue(lasers.size() == 1 && lasers.get(0).kind == com.peco2282.bcreborn.common.LaserKind.Stripes
+          && java.util.Set.of(lasers.get(0).tail.toBlockPos(), lasers.get(0).head.toBlockPos())
+          .equals(java.util.Set.of(helper.absolutePos(first), helper.absolutePos(last))),
+        "The builder must draw a laser along its path, got " + lasers);
       for (int n = 0; n < 3; n++) {
         for (int x = 0; x < 2; x++) {
           for (int z = 0; z < 2; z++) {

@@ -205,7 +205,10 @@ public class MigrationRegressionGameTests {
     BlockPos relative = new BlockPos(1, 1, 1);
     helper.setBlock(relative, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
     IronEngineBlockEntity engine = TestBlocks.be(helper, relative, IronEngineBlockEntity.class);
-    engine.overheat();
+    // Original TileEngineIron.burn(): an engine that burned and loses its redstone signal waits 10 ticks.
+    CompoundTag start = engine.saveWithoutMetadata();
+    start.putBoolean("lastPowered", true);
+    engine.load(start);
     var ticker = BuildCraftBlockEntity.<IronEngineBlockEntity>ticker();
     for (int i = 0; i < 5; i++) ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
     CompoundTag saved = engine.saveWithFullMetadata();
@@ -221,6 +224,43 @@ public class MigrationRegressionGameTests {
     ticker.tick(helper.getLevel(), restored.getBlockPos(), restored.getBlockState(), restored);
     check(helper, restored.isBurning() && restored.saveWithFullMetadata().getInt("penaltyCoolingTime") == 0,
       "Cooled engine must restart after the saved cooldown expires");
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void overheatedEngineStaysOverheatedUntilWrenched(GameTestHelper helper) {
+    BlockPos relative = new BlockPos(1, 1, 1);
+    helper.setBlock(relative, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
+    IronEngineBlockEntity engine = TestBlocks.be(helper, relative, IronEngineBlockEntity.class);
+    engine.heat = 30;
+    engine.energyStage = com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.EnergyStage.OVERHEAT;
+    var ticker = BuildCraftBlockEntity.<IronEngineBlockEntity>ticker();
+    for (int i = 0; i < 3; i++) ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    // Original TileEngineBase.getEnergyStage(): OVERHEAT is kept although the heat is back in the blue range.
+    check(helper, engine.isOverheated() && engine.heat < 30, "An overheated engine must stay overheated while it cools");
+    check(helper, engine.resetOverheat()
+        && engine.energyStage == com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.EnergyStage.BLUE,
+      "A wrench must take the engine back to the stage of its heat, got " + engine.energyStage);
+    check(helper, !engine.resetOverheat(), "Only an overheated engine is reset");
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void ironEngineKeepsUnusedCoolingForLater(GameTestHelper helper) {
+    BlockPos relative = new BlockPos(1, 1, 1);
+    helper.setBlock(relative.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    helper.setBlock(relative, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
+    IronEngineBlockEntity engine = TestBlocks.be(helper, relative, IronEngineBlockEntity.class);
+    engine.fill(new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), FluidAction.EXECUTE);
+    var ticker = BuildCraftBlockEntity.<IronEngineBlockEntity>ticker();
+    // Original coolEngine(): 40 mB of water hold more cooling than 0.01 degrees, the rest stays in the buffer.
+    for (int i = 0; i < 2; i++) {
+      engine.heat = IronEngineBlockEntity.IDEAL_HEAT + 0.01f;
+      ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    }
+    int coolant = engine.getFluidInTank(IronEngineBlockEntity.TANK_COOLANT).getAmount();
+    check(helper, coolant == 960 && engine.heat <= IronEngineBlockEntity.IDEAL_HEAT,
+      "The second cooling must come from the buffer, coolant left " + coolant + " mB, heat " + engine.heat);
     helper.succeed();
   }
 
@@ -287,8 +327,14 @@ public class MigrationRegressionGameTests {
     check(helper, restored.getBurnTime() == 19 && !restored.isBurning()
       && restored.saveWithFullMetadata().getFloat("heat") <= heat, "Signal OFF must preserve the remainder and cool the engine");
     helper.setBlock(relative.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
-    ticker.tick(helper.getLevel(), restored.getBlockPos(), restored.getBlockState(), restored);
-    check(helper, restored.getBurnTime() == 18, "Signal ON must resume the saved fuel");
+    // Original TileEngineIron.burn(): losing the signal after burning costs 10 ticks of cooling first.
+    int waited = 0;
+    while (restored.getBurnTime() == 19 && waited < 20) {
+      ticker.tick(helper.getLevel(), restored.getBlockPos(), restored.getBlockState(), restored);
+      waited++;
+    }
+    check(helper, restored.getBurnTime() == 18 && waited > 1,
+      "Signal ON must resume the saved fuel after the restart penalty, waited " + waited + " ticks");
     helper.succeed();
   }
 

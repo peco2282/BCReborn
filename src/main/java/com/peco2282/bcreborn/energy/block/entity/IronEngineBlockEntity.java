@@ -26,7 +26,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -53,6 +52,10 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
   private int burnTime = 0;
   private int totalBurnTime = 0;
   private int penaltyCoolingTime = 0;
+  /** Original {@code coolingBuffer}: cooling drawn from the coolant tank and not used yet. */
+  private float coolingBuffer = 0.0f;
+  /** Original {@code lastPowered}: whether the engine burned with a redstone signal last tick. */
+  private boolean lastPowered = false;
   private IFuel currentFuel;
   private ResourceLocation currentFuelId;
 
@@ -113,19 +116,21 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     }
   }
 
+  /** Original {@code TileEngineIron.overheat()}: the remaining coolant evaporates as a penalty. */
   @Override
   public void overheat() {
     super.overheat();
-    burnTime = 0;
-    penaltyCoolingTime = 10;
     tankManager.get(TANK_COOLANT).drain(Integer.MAX_VALUE, FluidAction.EXECUTE);
     setChanged();
   }
 
-  @Override
-  public void explode() {
-    getLevel().explode(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 4, true, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
-    getLevel().setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+  /**
+   * Original {@code getBiomeTempScalar()}: hot biomes heat the engine faster and cool it slower, cold ones the
+   * other way round (1 at a biome temperature of 1).
+   */
+  private float getBiomeTempScalar() {
+    float temperature = getLevel().getBiome(worldPosition).value().getBaseTemperature();
+    return (temperature - 1.0F) * 0.5F + 1.0F;
   }
 
   @Override
@@ -141,7 +146,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
       burnTime--;
       setChanged();
 
-      heat += currentFuel.getPowerPerCycle() * HEAT_PER_FE;
+      heat += currentFuel.getPowerPerCycle() * HEAT_PER_FE * getBiomeTempScalar();
+      lastPowered = true;
 
       setPumping(true);
       if (burnTime <= 0) {
@@ -154,6 +160,16 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   @Override
   protected void updateHeatAndStage(boolean burning) {
+    // Original TileEngineIron.updateHeat(): an overheated engine only cools slowly, without its coolant.
+    if (isOverheated()) {
+      if (heat > MIN_HEAT) heat = Math.max(MIN_HEAT, heat - COOLDOWN_RATE);
+      return;
+    }
+    // Original burn(): losing the redstone signal after burning costs 10 ticks of cooling first.
+    if (!isRedstonePowered && lastPowered && penaltyCoolingTime <= 0) {
+      lastPowered = false;
+      penaltyCoolingTime = 10;
+    }
     // TileEngineIron owns a real temperature rather than deriving it from its
     // energy buffer. Match the 1.7.10 natural/coolant cooling thresholds.
     if (heat > MIN_HEAT && (penaltyCoolingTime > 0 || !isRedstonePowered)) {
@@ -167,23 +183,31 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
       if (penaltyCoolingTime > 0) penaltyCoolingTime--;
     }
 
-    EnergyStage next = computeStageFromHeat(heat);
-    if (next != energyStage) {
-      energyStage = next;
-      if (next == EnergyStage.OVERHEAT) overheat();
-      setChanged();
-    }
+    applyStage();
   }
 
-  private void coolEngine(float targetHeat) {
+  /** Original {@code coolEngine()}: takes the heat above {@code idealHeat} out of the cooling buffer. */
+  private void coolEngine(float idealHeat) {
+    float extraHeat = heat - idealHeat;
+    if (coolingBuffer < extraHeat) fillCoolingBuffer();
+    if (coolingBuffer >= extraHeat) {
+      coolingBuffer -= extraHeat;
+      heat -= extraHeat;
+      return;
+    }
+    heat -= coolingBuffer;
+    coolingBuffer = 0.0f;
+  }
+
+  /** Original {@code fillCoolingBuffer()}: up to 40 mB of coolant a tick, less effective in hot biomes. */
+  private void fillCoolingBuffer() {
     FluidStack coolantStack = tankManager.get(TANK_COOLANT).getFluid();
     if (coolantStack.isEmpty()) return;
     ICoolant coolant = BuildcraftFuelRegistry.getCoolantManager().getCoolant(coolantStack.getFluid());
     if (coolant == null) return;
     int amount = Math.min(MAX_COOLANT_PER_TICK, coolantStack.getAmount());
-    float cooling = amount * coolant.getDegreesCoolingPerMB(heat);
+    coolingBuffer += amount * coolant.getDegreesCoolingPerMB(heat) / getBiomeTempScalar();
     tankManager.get(TANK_COOLANT).drain(amount, FluidAction.EXECUTE);
-    heat = Math.max(targetHeat, heat - cooling);
   }
 
   @Override
@@ -193,6 +217,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     burnTime = data.getInt("burnTime");
     totalBurnTime = data.getInt("totalBurnTime");
     penaltyCoolingTime = data.getInt("penaltyCoolingTime");
+    coolingBuffer = data.getFloat("coolingBuffer");
+    lastPowered = data.getBoolean("lastPowered");
     currentFuel = null;
     currentFuelId = data.contains("currentFuel") ? ResourceLocation.tryParse(data.getString("currentFuel")) : null;
   }
@@ -204,6 +230,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     data.putInt("burnTime", burnTime);
     data.putInt("totalBurnTime", totalBurnTime);
     data.putInt("penaltyCoolingTime", penaltyCoolingTime);
+    data.putFloat("coolingBuffer", coolingBuffer);
+    data.putBoolean("lastPowered", lastPowered);
     if (burnTime > 0 && currentFuelId != null) data.putString("currentFuel", currentFuelId.toString());
   }
 

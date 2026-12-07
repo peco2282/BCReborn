@@ -34,6 +34,18 @@ public class BoxBlockEntityRenderer<T extends BlockEntity & IBoxProvider> implem
     if (blockEntity instanceof IBuildingItemsProvider provider && blockEntity.getLevel() != null) {
       BuildingItemRenderer.render(provider, blockEntity.getBlockPos(), blockEntity.getLevel(), poseStack, buffer);
     }
+    // Original RenderBuilder: the stripes lasers along a builder's path.
+    if (blockEntity instanceof com.peco2282.bcreborn.builders.block.entity.BuilderBlockEntity builder
+      && !builder.getPathLasers().isEmpty()) {
+      poseStack.pushPose();
+      poseStack.translate(-blockEntity.getBlockPos().getX(), -blockEntity.getBlockPos().getY(), -blockEntity.getBlockPos().getZ());
+      for (LaserData laser : builder.getPathLasers()) {
+        laser.iterateTexture();
+        laser.update();
+        LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+      }
+      poseStack.popPose();
+    }
     Box box = blockEntity.getBox();
     if (!box.isInitialized() || box.lasersData == null) {
       return;

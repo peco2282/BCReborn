@@ -97,6 +97,8 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   private BptBuilderBase currentBuilder;
   @Nullable
   private RecursiveBlueprintBuilder recursiveBuilder;
+  /** Original {@code pathLasers}: a stripes laser from each path marker to the next, sent to the clients. */
+  private final List<com.peco2282.bcreborn.common.LaserData> pathLasers = new ArrayList<>();
   /** Original {@code path}: the positions of the path markers that stood next to the builder. */
   @Nullable
   private List<BlockPos> path;
@@ -146,12 +148,45 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     iterateBpt(false);
   }
 
+  /** Original {@code createLasersForPath()}: the lasers along the path, between the centres of its markers. */
+  private void createLasersForPath() {
+    pathLasers.clear();
+    List<BlockPos> current = path;
+    if (current == null) return;
+    BlockPos previous = null;
+    for (BlockPos pos : current) {
+      if (previous != null) {
+        pathLasers.add(new com.peco2282.bcreborn.common.LaserData(
+          new com.peco2282.bcreborn.api.core.Position(previous.getX() + 0.5, previous.getY() + 0.5, previous.getZ() + 0.5),
+          new com.peco2282.bcreborn.api.core.Position(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5),
+          com.peco2282.bcreborn.common.LaserKind.Stripes));
+      }
+      previous = pos;
+    }
+  }
+
+  /** The path lasers (original {@code getPathLaser()}), drawn by the builder's renderer. */
+  public List<com.peco2282.bcreborn.common.LaserData> getPathLasers() {
+    return java.util.Collections.unmodifiableList(pathLasers);
+  }
+
+  /** Original {@code getRenderBoundingBox()}: the builder, its frame and its path. */
+  @Override
+  public AABB getRenderBoundingBox() {
+    Box renderBox = new Box(this).extendToEncompass(box);
+    for (var laser : pathLasers) {
+      renderBox = renderBox.extendToEncompass(laser.head).extendToEncompass(laser.tail);
+    }
+    return renderBox.getBoundingBox().inflate(1);
+  }
+
   private void takePathFromMarkers() {
     for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 1, 1))) {
       if (getLevel().getBlockEntity(pos) instanceof IPathProvider provider) {
         path = new ArrayList<>(provider.getPath());
         provider.removeFromWorld();
         currentPathIterator = null;
+        createLasersForPath();
         setChanged();
         return;
       }
@@ -499,6 +534,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       path = new ArrayList<>();
       ListTag list = nbt.getList("path", Tag.TAG_COMPOUND);
       for (int i = 0; i < list.size(); i++) path.add(NbtUtils.readBlockPos(list.getCompound(i)));
+      createLasersForPath();
     }
     // Original: the rest of the load happens in initialize().
     initNBT = nbt.getCompound("bptBuilder").copy();
@@ -543,6 +579,8 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     data.writeBoolean(isBuilding);
     box.writeData(data);
     for (Tank tank : fluidTanks) data.writeFluidStack(tank.getFluid());
+    data.writeVarInt(pathLasers.size());
+    for (var laser : pathLasers) laser.writeData(data);
   }
 
   @Override
@@ -552,6 +590,13 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     isBuilding = data.readBoolean();
     box.readData(data);
     for (Tank tank : fluidTanks) tank.setFluid(data.readFluidStack());
+    pathLasers.clear();
+    int lasers = data.readVarInt();
+    for (int i = 0; i < lasers; i++) {
+      var laser = new com.peco2282.bcreborn.common.LaserData();
+      laser.readData(data);
+      pathLasers.add(laser);
+    }
     if (box.isInitialized()) {
       box.createLaserData();
     }

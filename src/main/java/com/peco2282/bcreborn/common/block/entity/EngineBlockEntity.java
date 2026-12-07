@@ -118,13 +118,28 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
 
+  /**
+   * Original {@code TileEngineBase.overheat()}: the engine stops pumping and, if engines may explode, blows up.
+   * Otherwise it stays overheated (losing 50 RF a tick) until a player resets it with a wrench.
+   */
   public void overheat() {
+    setPumping(false);
     if (CoreConfig.isCanEnginesExplode()) {
       explode();
-    } else {
-      // 爆発しない設定の場合はエネルギーを消費して冷却を待つような挙動
-      energyStorage.extractEnergy(50, false);
     }
+  }
+
+  /**
+   * Original {@code TileEngineBase.onBlockActivated()} with a wrench: a player (not a fake player) takes an
+   * overheated engine back to the stage its heat gives.
+   *
+   * @return whether the engine was overheated and is reset
+   */
+  public boolean resetOverheat() {
+    if (!isOverheated()) return false;
+    energyStage = computeStageFromHeat(heat);
+    setChanged();
+    return true;
   }
 
   public void explode() {
@@ -304,6 +319,15 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     // TileEngineBase.updateHeat(): ordinary engines derive heat directly from
     // their internal energy buffer. Combustion engines override this method.
     heat = MIN_HEAT + (MAX_HEAT - MIN_HEAT) * (float) getEnergyLevel();
+    applyStage();
+  }
+
+  /**
+   * Original {@code TileEngineBase.getEnergyStage()}: the stage follows the heat, except that an overheated engine
+   * stays overheated until it is reset with a wrench ({@link #resetOverheat()}).
+   */
+  protected final void applyStage() {
+    if (energyStage == EnergyStage.OVERHEAT) return;
     EnergyStage newStage = computeStageFromHeat(heat);
     if (newStage != energyStage) {
       energyStage = newStage;
@@ -457,7 +481,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   public void getDebugInfo(List<String> info, Direction side, ItemStack debugger, Player player) {
     info.add("Engine Info:");
     info.add("  Stage      : " + energyStage.name());
-    info.add(String.format("  Heat       : %.1f / %.1f", heat, MAX_HEAT * 4)); // computeStageFromHeatの閾値的に1000が上限っぽい
+    info.add(String.format("  Heat       : %.1f / %.1f", heat, MAX_HEAT));
     info.add("  Active     : " + isActive);
     info.add("  Powered    : " + isRedstonePowered);
     info.add(String.format("  Storage    : %d / %d RF", energyStorage.getEnergyStored(), energyStorage.getMaxEnergyStored()));

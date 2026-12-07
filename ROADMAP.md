@@ -27,7 +27,7 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
     1.  前回の実機確認で見つかった不具合（8-1）: 満水の液体パイプの描画が白い塊状に途切れる（`FluidPipeRenderer`、原因未特定で再現時の情報待ち）。Integration Table の × は原作どおりと確認済み。
     2.  ~~原作にあって未実装のもの（6-2）~~: 2026-11-27 にパイプのツールチップ、`/buildcraft` コマンド、Pump の対象ディメンション設定、Gate Copier の設定 `gateCopier` を実装。
     3.  ~~回帰テストの残り（8-2「残り」）~~: 2026-11-27 に 4 件を追加。連続運転のテストで、ロボットが同じステーションへ 2 回目以降行けない不具合（`AIRobotGotoStation`）を見つけて修正。
-    4.  実機で触って決める調整: エンジンの爆発・オーバーヒートのバランス。
+    4.  ~~実機で触って決める調整: エンジンの爆発・オーバーヒートのバランス~~: 2026-12-07 に原作 TileEngineBase / TileEngineIron / TileEngineCreative と照合して合わせた（2 章）。残る差は Creative Engine の出力モード（7-2）。
     5.  **原作との網羅チェック（8-3）で見つかった抜け**: ~~Flood Gate~~（2026-11-27 実装）、設計図のスキーマの登録、レシピ（OR ゲート・プラグ・ファサードなど）、油の液体ブロックの性質、エネルギーのトリガー、自動作業台の容器、Packager・Advanced Crafting Table の隣接インベントリ、設計図の液体、読まれていない設定項目。クライアント側の作業の前にこれを片付ける。
 2.  **実機での確認**: 画面と描画は GameTest では検証できない。8 章のチェックリストを `runClient` で確認し、問題がなければ該当行の 🔧 を ✅ にする。
 
@@ -63,7 +63,7 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
 | 項目 | 状態 | 備考 |
 |----------------------|----|-------------------------------------------|
 | パイプワイヤー (4色) | 🔧 | 原作準拠: 4色のワイヤーアイテム（Assembly Table で作成）、右クリックで設置・スニークで撤去、パイプ破壊でドロップ、ゲートからの信号は強度255から1本ごとに-1、ワイヤー系トリガー/アクション。GameTest 検証済み。ワイヤーの描画（色ごとの角、接続方向へ延伸、信号ありで発光）も実装、実機確認待ち |
-| ゲート (Gate) | 🔧 | パラメータ（アイテム・方向・ワイヤー・地図など）の保存と読み込みを修正（以前は読み込みで失敗するか、同じ種類のパラメータが 1 つのインスタンスを共有していた）。条件評価・アクション解決、提供元（Default/Pipe Trigger・Action Provider）、パイプへのアクション通知（Iron の方向）、レッドストーン出力、機械制御（Off/On/Loop）、Valve（面ごとの入出力、保存）、Lapis の色、Iron 電力パイプの制限（M2〜M128）を実装。GameTest 検証済み。Emzuli（抽出プリセット）・Daizuli（色/方向）のアクションも実装。GUI の実機確認は未対応。拡張は Pulsar・Timer・Fader・Light Sensor が動く（7-1）。ゲート本体は Assembly Table でチップセット＋ワイヤー（素材の `maxWireColor` 本）から AND ゲートを作る（エネルギーはチップセットと同じ値で、原作の値とは未照合） |
+| ゲート (Gate) | 🔧 | パラメータ（アイテム・方向・ワイヤー・地図など）の保存と読み込みを修正（以前は読み込みで失敗するか、同じ種類のパラメータが 1 つのインスタンスを共有していた）。条件評価・アクション解決、提供元（Default/Pipe Trigger・Action Provider）、パイプへのアクション通知（Iron の方向）、レッドストーン出力、機械制御（Off/On/Loop）、Valve（面ごとの入出力、保存）、Lapis の色、Iron 電力パイプの制限（M2〜M128）を実装。GameTest 検証済み。Emzuli（抽出プリセット）・Daizuli（色/方向）のアクションも実装。GUI の実機確認は未対応。拡張は Pulsar・Timer・Fader・Light Sensor が動く（7-1）。ゲート本体は Assembly Table でチップセット＋ワイヤー（素材の `maxWireColor` 本）から AND ゲートを作る（エネルギーと素材ごとのワイヤーの本数は原作 TransportSiliconRecipes と一致、2026-12-07 に照合） |
 | 外装 (Facade) | 🔧 | FacadeItem と基本的な描画ロジック実装済み。位相ファサード（FacadePluggable 準拠）: 全状態をパイプ側に持ち、ワイヤーの信号で表示する状態を切り替える（有効なワイヤーの状態、なければ既定の状態）。透明状態は何も描かない。穴あき／穴なしの切替で接続も開閉。GameTest 検証済み、切替の見た目は実機確認待ち。基本レシピ: Assembly Table で構造パイプ 3 個＋ブロック → 6 個（8000 RF、ファサードにできるブロックごとにコードで生成） |
 | 構造パイプ | ✅ | PipeStructureCobblestone 準拠: 何も運ばず、構造パイプ同士だけ接続。ワイヤーは隣のどのパイプとも（接続していなくても）つながる。プラガブルを付けられる。レシピ: 丸石・砂利・丸石 → 8 個。GameTest 検証済み |
 | プラグ (Plug/Lens) | 🔧 | PlugPluggable / LensPluggable / LensFilterHandler 準拠。プラグ: 付けた面の接続を閉じる（隣のパイプ・インベントリ・ワイヤーとも）。レンズ: 通過するアイテムをその色で塗る（入るとき・出るとき）。フィルター: その色のアイテムだけ通し、一致するアイテムはフィルター側を優先。隣のパイプの向かい合う面のフィルター、レンズ＋フィルターの組み合わせも原作通り。16 色＋透明（透明レンズは色を消す、透明フィルターは無色だけ通す）。Assembly Table のレシピ（10000 RF）。右クリックで設置、スニーク＋素手で回収。GameTest（PlugLensGameTests）検証済み、描画とアイテムの見た目は実機確認待ち |
@@ -78,9 +78,10 @@ BuildCraft 1.7.10 および 7.99 (1.12.2) の体験を現代の Minecraft 1.20.1
 |----------------------|----|-------------------------------------------|
 | Wood Engine | ✅ | 低出力、ピストン連動 |
 | Stone Engine | ✅ | 燃料燃焼、冷却ロジック |
-| Iron Engine | ✅ | 液体燃料（石油・精製燃料）、冷却液（水、氷・氷塊）。冷却液は未登録だったため追加 |
-| Creative Engine | ✅ | テスト用無限出力 |
+| Iron Engine | ✅ | 液体燃料（石油・精製燃料）、冷却液（水、氷・氷塊）。冷却液は未登録だったため追加。2026-12-07 に原作 TileEngineIron と照合: 熱はバイオームの気温で増減（暑いと速く熱くなり冷えにくい）、冷却は使い残しを次に回すバッファ方式（以前は毎回最大 40 mB を捨てていた）、レッドストーンを切ると 10 tick の冷却待ち、オーバーヒートで冷却液が蒸発する（以前は燃焼も止めて冷却待ちを付けていた）、爆発の強さは 3（以前は 4）。MigrationRegressionGameTests で確認 |
+| Creative Engine | 🔧 | テスト用無限出力。原作どおり常に青段階で熱を持たない（以前は熱 800 で毎 tick オーバーヒートしていた）。出力モードは未実装（7-2） |
 | ピストンアニメーション | 🔧 | TileEngineBase 準拠: クライアントが同期された段階・稼働フラグから自前でアニメーション（サーバーが位置を上書きしない）、速度はクライアント 0.02〜0.16／サーバーは熱に比例。実機確認待ち |
+| オーバーヒート | ✅ | 原作 TileEngineBase 準拠（2026-12-07）: 一度オーバーヒートしたエンジンは熱が下がっても止まったまま（毎 tick 50 RF 失う）で、プレイヤーがレンチを使うと熱に応じた段階に戻る（偽プレイヤーでは戻らない、このとき向きは変わらない）。オーバーヒートでピストンが止まり、爆発する設定なら爆発する。爆発しない設定で余分にエネルギーを減らしていたのを原作どおりやめた。以前は熱が下がると自動で戻っていた。MigrationRegressionGameTests で確認 |
 | エンジン GUI | 🔧 | Stone: テクスチャの炎ゲージ、Iron: 燃料/冷却液タンク（液体テクスチャ＋目盛り、ツールチップ）、両方にエネルギー台帳（出力・蓄積・熱）。メニュー同期・Shift クリックを修正。実機確認待ち |
 
 ---
@@ -100,7 +101,7 @@ BC を象徴する大型マシン。
 | Quarry (クァーリー) | 🔧 | TileQuarry 準拠: フレーム建設（障害物は採掘、岩盤・機械は待機）→ 列単位の掘削、Off/On/Loop、雨天減速、ヘッド周辺のアイテム回収、フレーム破損時の再建設、レンチで再起動、破壊時フレーム撤去。チャンクローディング（quarryDoChunkLoading: Quarry のチャンクと範囲の全チャンクを強制読み込み、破壊で解除、ワールド読み込み時に存在しない Quarry の分を破棄、25 チャンク相当を超える範囲は既定範囲に戻す）。GameTest 検証済み |
 | Mining Well | 🔧 | TileMiningWell 準拠: 真下を掘り進めて Plain Pipe を伸ばす、掘ったものは隣のインベントリ → パイプ → ドロップの順、岩盤などで停止、Off/On、撤去するとパイプも消える。Plain Pipe は何もドロップしない。GameTest（MiningWellGameTests）検証済み、LED 表示は実機確認待ち |
 | Filler (フィラー) | 🔧 | TileFiller 準拠: 全9パターン（パラメータ付き）、パターンを ID で保存、done の永続化、excavate、Off/On/Loop、500RF で稼働。テンプレート建設の土台（AbstractBuilder のエネルギー/建材アイテム、SchematicMask 設置、soft 判定、負の Y 座標）を修正し実際に充填できるようになった。GUI: パターン切替、パラメータ欄（クリックで切替、使わない欄は暗転、ツールチップ）、excavate ボタン、パターン名表示（GuiFiller 準拠）。建材アイテムの飛行: 打ち出し時に近くのクライアントへ送り、後から読み込んだクライアントは飛行中の分を要求（launchItem / uploadBuildersInAction 準拠）、クライアントで弧を描いて描画。GameTest 検証済み、GUI と飛行の描画は実機確認待ち |
-| Builder (ビルダー) | 🔧 | TileBuilder 準拠: スロット 0 の設計図 / テンプレートを本体と子設計図に分けて順に建築（RecursiveBlueprintBuilder）、範囲の枠表示、完成したら設計図を空きスロットへ移す（なければドロップ）、Off/On、クリエイティブではエネルギー不要、必要素材の一覧を GUI へ送る、建設途中の状態を保存。設計図は必要な素材をそのまま、テンプレートは任意のブロックを使う。GameTest 検証済み、GUI の実機確認待ち。経路マーカー（IPathProvider）: Builder の隣の経路マーカーを回収し、経路に沿って設計図を重ならない間隔で繰り返し建築（PathIterator 準拠、途中経過も保存）。GameTest 検証済み。経路のレーザー表示は未実装 |
+| Builder (ビルダー) | 🔧 | TileBuilder 準拠: スロット 0 の設計図 / テンプレートを本体と子設計図に分けて順に建築（RecursiveBlueprintBuilder）、範囲の枠表示、完成したら設計図を空きスロットへ移す（なければドロップ）、Off/On、クリエイティブではエネルギー不要、必要素材の一覧を GUI へ送る、建設途中の状態を保存。設計図は必要な素材をそのまま、テンプレートは任意のブロックを使う。GameTest 検証済み、GUI の実機確認待ち。経路マーカー（IPathProvider）: Builder の隣の経路マーカーを回収し、経路に沿って設計図を重ならない間隔で繰り返し建築（PathIterator 準拠、途中経過も保存）。GameTest 検証済み。経路のレーザー表示（原作 createLasersForPath / RenderBuilder: マーカーの中心を結ぶ縞模様のレーザー）を 2026-12-07 に実装、BuilderGameTests で確認、描画は実機確認待ち |
 | Architect Table | 🔧 | 範囲内を設計図・テンプレートとして記録（原作 TileArchitect / RecursiveBlueprintReader 準拠）。白紙の設計図を入れると出力スロットに記録済みの設計図が出る。Construction Marker でのリンクによる子設計図にも対応。GameTest（ArchitectGameTests）で Builder での再建築まで確認済み。GUI（名前入力・読み取り設定）は実機未確認 |
 
 ---
@@ -127,14 +128,14 @@ BC を象徴する大型マシン。
 ---
 
 ## 6. 未実装 (原作にあって存在しないもの)
-2026-11-17 にソースを再調査した結果。原作のソースは手元になく、BuildCraft 7.1 系の記憶との比較（数値や細部の一致までは未照合）。
+2026-11-17 にソースを再調査した結果。当時は原作のソースが手元になく、BuildCraft 7.1 系の記憶との比較だった。2026-11-27 以降は 7.1.x のソースと照合している。
 
 ### 6-1. Transport
 | 項目 | 状態 | 備考 |
 |----------------------|----|-------------------------------------------|
 | 動力パイプ Sandstone / Emerald | ✅ | 原作 PipePowerSandstone / PipePowerEmerald: 容量は丸石の 4 倍（320 RF/t）と 32 倍（2560 RF/t）。Sandstone はパイプとだけ接続（機械・エンジンの隣を通しても触れない）、Emerald は木の動力パイプと同じくエンジンから吸い出す（`WoodenEnergyPipeBehaviour` を共用、上限は素材の転送量）。PowerPipeGameTests で検証、見た目は実機確認待ち |
 | 流体・動力パイプのレシピ | ✅ | アイテムパイプ＋Pipe Sealant（緑の染料から作る、ID `pipe_waterproof`）→ 液体パイプ、アイテムパイプ＋レッドストーン → 動力パイプ（不定形）。原作どおり、液体・動力パイプ単体でアイテムパイプに戻せる。RecipeGameTests で検証 |
-| ゲート本体のレシピ | ✅ | Assembly Table: チップセット＋ワイヤー（赤→青→緑→黄の順に `maxWireColor` 本）→ AND ゲート、10 万〜120 万 RF。エネルギーの値は原作と未照合。RecipeGameTests で検証 |
+| ゲート本体のレシピ | ✅ | Assembly Table: チップセット＋ワイヤー（赤→青→緑→黄の順に `maxWireColor` 本）→ AND ゲート、10 万〜120 万 RF。エネルギーの値は原作 TransportSiliconRecipes と一致（10 万・20 万・40 万・60 万・80 万・120 万 RF × gateCostMultiplier、2026-12-07 に照合）。RecipeGameTests で検証 |
 | ファサードの基本レシピ | ✅ | 原作 ItemFacade.addFacade: Assembly Table で構造パイプ 3 個＋ブロック → 6 個、8000 RF。`FacadeAssemblyRecipes` がリロードのたびにファサードにできるブロックごとに作る（`AssemblyRecipeManager.addDynamicSource`、同じ ID はデータパック優先）。RecipeGameTests で検証 |
 | Gate Copier | ✅ | 原作 ItemGateCopier 準拠: 右クリックでゲートの条件・動作・素材・論理をコピー、Shift＋右クリックで貼り付け。ゲート以外をコピーすると消去。スロットやパラメーターが少ないゲート、論理の違うゲートには警告を出して入る分だけ貼る。コピー済みはアイコンが変わる。レシピはレンチ＋レッドストーンチップセット（不定形）。設定 `gateCopier`（原作にはない）を false にすると使えなくなる。TransportExtrasGameTests で検証、アイコンは実機確認待ち |
 | Filtered Buffer | ✅ | 原作 TileFilteredBuffer / BlockFilteredBuffer / ContainerFilteredBuffer 準拠: 9 スロットそれぞれが上のフィルターと同じアイテムだけを入れる（耐久値のあるものは損耗度を問わない）、どの面からも全スロット、フィルターはスロットが空のときだけ変えられる。Shift か パイプを持っているときは GUI を開かない。コンパレーターはフィルターのあるスロットだけ数える。壊すと中身を落とす。レシピは板材・ダイヤモンドパイプ・チェスト・ピストン。TransportExtrasGameTests で検証、GUI は実機確認待ち |
@@ -152,7 +153,7 @@ BC を象徴する大型マシン。
 | 実績 (Advancement) | ✅ | 原作 7.1 の実績 20 個を進捗に（歯車 5・レンチ・エンジン 3・自動作業台・採掘井戸・精製機・組立台・レーザー・採掘機・設計台・建築機・設計図・テンプレート・電子ライブラリ）。原作どおりそのアイテムをクラフトしたときに達成（独自トリガー `bcreborncore:crafted_item`、拾っただけでは達成しない）、親子関係も原作どおり、名前は原作の英語と日本語訳。AdvancementGameTests で検証 |
 | Breaker ロボット | — | 原作 7.1 のボード一覧（robotics/boards）に存在しないため実装しない |
 | エンジン用ゲート条件 | ✅ | 原作 EnergyStatementProvider / TriggerEngineHeat / TriggerFuelBelowThreshold / TriggerCoolantBelowThreshold: エンジンの隣のゲートに熱段階 5 種（青・緑・黄・赤・過熱）、燃焼エンジンなら燃料・冷却液が 25% / 50% 未満。以前はクラスがなく出てこなかった。GameTest で確認 |
-| パイプの塗装（ガラス色） | ✅ | 原作 TileGenericPipe.glassColor / PipeColoringRecipe / BlockGenericPipe.recolourBlock 準拠（2026-11-24）: 同じ種類のパイプ 8 本＋染料 → 8 本の色付きパイプ（色付きでも塗り直せる）、同じ種類のパイプ＋水バケツ → 色落とし（バケツは空で戻る）。色の違うパイプ同士はつながらない（片方が無色ならつながる）。ペイントブラシで塗る、無色のブラシで落とす（プラグ・ファサードでふさいだ面からは塗れない）。色は Lapis / Daizuli の色（`pipeColor`）とは別の値 `GlassColor`。アイテムでは `BlockEntityTag.GlassColor`（原作はダメージ値）で、壊すとルートテーブルの copy_nbt で色付きのまま落ち、置くと色を引き継いで接続を計算し直す。ピックブロックも色付き。描画は原作の `pipe_stained_overlay` を色で染めて全面に重ねる（`StainedPipeModel`）、ツールチップに色。以前はペイントブラシがブロックではなくブロックエンティティの `IColoredBlock` を探していたため、パイプには何も起きなかった。StainedPipeGameTests で検証、見た目は実機確認待ち。材料の数・水バケツでの色落としは原作と未照合 |
+| パイプの塗装（ガラス色） | ✅ | 原作 TileGenericPipe.glassColor / PipeColoringRecipe / BlockGenericPipe.recolourBlock 準拠（2026-11-24）: 同じ種類のパイプ 8 本＋染料 → 8 本の色付きパイプ（色付きでも塗り直せる）、同じ種類のパイプ＋水バケツ → 色落とし（バケツは空で戻る）。色の違うパイプ同士はつながらない（片方が無色ならつながる）。ペイントブラシで塗る、無色のブラシで落とす（プラグ・ファサードでふさいだ面からは塗れない）。色は Lapis / Daizuli の色（`pipeColor`）とは別の値 `GlassColor`。アイテムでは `BlockEntityTag.GlassColor`（原作はダメージ値）で、壊すとルートテーブルの copy_nbt で色付きのまま落ち、置くと色を引き継いで接続を計算し直す。ピックブロックも色付き。描画は原作の `pipe_stained_overlay` を色で染めて全面に重ねる（`StainedPipeModel`）、ツールチップに色。以前はペイントブラシがブロックではなくブロックエンティティの `IColoredBlock` を探していたため、パイプには何も起きなかった。StainedPipeGameTests で検証、見た目は実機確認待ち。材料の数（染料 1 個にパイプ 8 本）と水バケツでの色落とし（本数は任意）は原作 PipeColoringRecipe と一致、2026-12-07 に照合 |
 | エンジンの設計図対応 | ✅ | 原作 SchematicEngine 準拠（2026-11-24、`SchematicEngine`）: 木・石・鉄のエンジンは向きだけを記録し、停止状態で置く。原作は tile NBT から進捗・エネルギー・熱・タンクを消していたが、本実装の向きはブロックステートの `FACING` なので、ブロックエンティティのデータは持ち込まない（燃料も複製されない）。必要素材はエンジン 1 個。クリエイティブエンジンはクリエイティブ専用のまま。`EngineBlock` に `rotate` / `mirror` を追加し、設計図の回転で横向きのエンジンも回る（上下向きはそのまま）。以前はブロックエンティティを持つため自動登録でクリエイティブ専用になり、サバイバルの Builder では建てられなかった。BuilderGameTests（`builderBuildsEngineWithItsOrientation` / `engineSchematicRotatesAndKeepsCreativeOnly`）で検証 |
 | パイプのツールチップ | ✅ | 原作 PipeToolTipManager 準拠（2026-11-27、`PipeToolTips`）: `tip.<原作のクラス名>` の説明（原作の英語と日本語訳）、動力パイプは `%d RF/t`・液体パイプは `%d mB/t`（表示設定 hidePowerValues / hideFluidValues で隠す）、Shift 中は `tip.shift.<クラス名>`。OriginalExtrasGameTests で行の組み立てを検証、表示は実機確認待ち |
 | `/buildcraft` コマンド | ✅ | 原作 RootCommand("buildcraft") 準拠（別名 `/bc`）: `version`（MOD と Minecraft の版）、`op` / `deop`（サーバー管理者のみ、機械やロボットが使う `[BuildCraft]` のプレイヤーに OP 権限を付ける / 外す）。原作の `changelog` は Web から取得するため実装しない。OriginalExtrasGameTests で検証 |
@@ -178,6 +179,7 @@ BC を象徴する大型マシン。
 
 | 項目 | 状態 | 備考 |
 |----------------------|----|-------------------------------------------|
+| Creative Engine の出力モード | ⬜ | 原作 TileEngineCreative: レンチで M2〜M128（20〜1280 RF/t）を切り替え、レッドストーンが入っているときだけ、そのモードの量を毎 tick 出す（蓄えは 1 tick 分）。BCReborn は信号なしで常に 80 RF/t。合わせると、これを電源にしている 10 件のテストの前提（信号なし・80 RF/t）が変わるので別作業にする |
 | 木 / Emerald の液体パイプの抽出にエネルギーが要らない | ✅ | 原作 PipeFluidsWood / PipeFluidsEmerald と照合して修正（`FluidExtractionBattery`）: 受けた RF 1 につき 50 mB を引き出せる量として貯め（上限 1000 mB、エンジンには 20 RF の電池に見える）、毎 tick 素材の流量まで引き出して、引き出せたかどうかに関わらず流量分を減らす。引き出した液体はその面からパイプに入れるので、その面は入力扱いになる。Emerald はフィルターの液体だけ。GateGuiFluidGameTests で確認 |
 
 ---
@@ -206,7 +208,7 @@ BC を象徴する大型マシン。
 ### Phase 4: 高度な自動化と仕上げ (Advanced Features & Polish)
 *   [x] ロボット (Robotics) システム（全ボードを GameTest で確認。Bomber の飛行〜爆発のみ未実行）
 *   [x] 外装 (Facade) の位相ファサード（ワイヤーで切替、透明状態）
-*   [ ] エンジンの爆発・オーバーヒートのバランス調整
+*   [x] エンジンの爆発・オーバーヒートのバランス調整（2026-12-07、原作と照合。Creative Engine の出力モードは 7-2）
 *   [x] プラグ / レンズ (Plug / Lens)（実機確認待ち）
 *   [x] 液体パイプ内の液体描画（実機確認待ち）
 
@@ -273,6 +275,8 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | Quarry | フレーム建設、ヘッドとアームの動き |
 | 建材アイテム | Filler / Builder から置き場所へ弧を描いて飛ぶ、途中で入ったプレイヤーにも見える |
 | エンジン | ピストンが飛ばずに動く |
+| Builder の経路 | 経路マーカーを回収した Builder から、マーカーの中心を結ぶ縞模様のレーザーが見える、遠くからでも消えない |
+| オーバーヒートしたエンジン | 熱が下がっても止まったまま、レンチを使うと動き出す（向きは変わらない） |
 
 ### D. アイテム・その他
 | 対象 | 確認すること |
