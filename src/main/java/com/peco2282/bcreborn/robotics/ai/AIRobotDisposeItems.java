@@ -17,6 +17,7 @@ import com.peco2282.bcreborn.api.robots.RobotEntityBase;
 import com.peco2282.bcreborn.common.inventory.InventoryIterator;
 import com.peco2282.bcreborn.robotics.RoboticsAIType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 
 public class AIRobotDisposeItems extends AIRobot<AIRobotDisposeItems> {
 
@@ -50,7 +51,7 @@ public class AIRobotDisposeItems extends AIRobot<AIRobotDisposeItems> {
 
             robot.level().addFreshEntity(entity);
 
-            slot.setStackInSlot(null);
+            slot.setStackInSlot(ItemStack.EMPTY);
           }
         }
         terminate();
