@@ -75,7 +75,7 @@ public class BlockMiner {
 
       float f3 = 0.05F;
       entityitem.setDeltaMovement((float) world.random.nextGaussian() * f3, (float) world.random.nextGaussian() * f3 + 1.0F, (float) world.random.nextGaussian() * f3);
-      owner.getLevel().addFreshEntity(entityitem);
+      world.addFreshEntity(entityitem);
     }
   }
 
