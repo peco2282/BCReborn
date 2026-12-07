@@ -112,6 +112,7 @@
   "block.bcreborntransport.pipe_wood_energy": "Wood Energy Pipe",
   "block.bcreborntransport.pipe_wood_fluid": "Wood Fluid Pipe",
   "block.bcreborntransport.pipe_wood_item": "Wood Item Pipe",
+  "chat.bcreborn.engine.creative.mode": "Creative engine output: %s RF/t",
   "chat.bcreborn.quarry.chunkloadInfo": "The quarry at %s %s %s will keep %s chunks loaded.",
   "chat.bcreborn.quarry.tooSmall": "Quarry area %s x %s is too small (at least 3 x 3) or covers too many chunks to keep loaded (limit %s); using the default area.",
   "direction.center.0": "North-West",

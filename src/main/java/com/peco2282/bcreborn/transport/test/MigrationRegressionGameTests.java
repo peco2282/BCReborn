@@ -265,6 +265,31 @@ public class MigrationRegressionGameTests {
   }
 
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void creativeEngineMakesItsPowerModeWithASignal(GameTestHelper helper) {
+    BlockPos relative = new BlockPos(1, 1, 1);
+    helper.setBlock(relative, EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState());
+    var engine = TestBlocks.be(helper, relative, com.peco2282.bcreborn.energy.block.entity.CreativeEngineBlockEntity.class);
+    var ticker = BuildCraftBlockEntity.<com.peco2282.bcreborn.energy.block.entity.CreativeEngineBlockEntity>ticker();
+    ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    check(helper, engine.getEnergyStored() == 0, "Without a redstone signal the creative engine makes nothing");
+    helper.setBlock(relative.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    check(helper, engine.getEnergyStored() == 20 && engine.getMaxEnergyStored() == 20,
+      "M2 makes 20 RF a tick and holds one tick, has " + engine.getEnergyStored() + " / " + engine.getMaxEnergyStored());
+    var player = net.minecraftforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+      new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "CreativeEngineTest"));
+    check(helper, engine.onWrenched(player) && engine.getPowerMode() == com.peco2282.bcreborn.api.transport.PowerMode.M4
+      && engine.getEnergyStored() == 0, "A wrench switches to the next mode and empties the engine");
+    ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    check(helper, engine.getEnergyStored() == 40, "M4 makes 40 RF a tick, has " + engine.getEnergyStored());
+    var restored = new com.peco2282.bcreborn.energy.block.entity.CreativeEngineBlockEntity(engine.getBlockPos(), engine.getBlockState());
+    restored.load(engine.saveWithFullMetadata());
+    check(helper, restored.getPowerMode() == com.peco2282.bcreborn.api.transport.PowerMode.M4 && restored.getMaxEnergyStored() == 40,
+      "The mode must survive a reload");
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void energySimulationMatchesExecutionWithoutMutation(GameTestHelper helper) {
     PipeBlockEntity pipe = placePipe(helper, new BlockPos(1, 1, 1), PipeType.ENERGY, PipeMaterial.COBBLESTONE);
     var module = pipe.getEnergyTransportModule();

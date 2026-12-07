@@ -130,6 +130,16 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
   /**
+   * A wrench used on the engine (server side). By default a player resets an overheated engine
+   * ({@link #resetOverheat()}); otherwise the block turns the engine.
+   *
+   * @return whether the wrench was used up by the engine, so the block must not turn it
+   */
+  public boolean onWrenched(Player player) {
+    return !(player instanceof net.minecraftforge.common.util.FakePlayer) && resetOverheat();
+  }
+
+  /**
    * Original {@code TileEngineBase.onBlockActivated()} with a wrench: a player (not a fake player) takes an
    * overheated engine back to the stage its heat gives.
    *

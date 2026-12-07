@@ -367,6 +367,9 @@ public class RobotGameTests {
     helper.setBlock(engine.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     helper.setBlock(engine, EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState()
       .setValue(EngineBlock.FACING, Direction.EAST));
+    // Original M8 (80 RF/t), the rate this test was written for; a creative engine starts at M2.
+    TestBlocks.be(helper, engine, com.peco2282.bcreborn.energy.block.entity.CreativeEngineBlockEntity.class)
+      .setPowerMode(com.peco2282.bcreborn.api.transport.PowerMode.M8);
     helper.setBlock(new BlockPos(1, 2, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
     BlockPos machinePos = new BlockPos(2, 2, 2);
     helper.setBlock(machinePos, FactoryBlocks.REFINERY.get().defaultBlockState());

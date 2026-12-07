@@ -117,6 +117,7 @@ public class BCLanguageProvider extends LanguageProvider {
     add("gui.currentOutput", "Current Output");
     add("gui.stored", "Stored");
     add("gui.heat", "Heat");
+    add("chat.bcreborn.engine.creative.mode", "Creative engine output: %s RF/t");
     add("chat.bcreborn.quarry.tooSmall", "Quarry area %s x %s is too small (at least 3 x 3) or covers too many chunks to keep loaded (limit %s); using the default area.");
     add("chat.bcreborn.quarry.chunkloadInfo", "The quarry at %s %s %s will keep %s chunks loaded.");
     // Filler GUI (original GuiFiller / pattern parameters)

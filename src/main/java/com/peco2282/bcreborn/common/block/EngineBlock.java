@@ -112,10 +112,10 @@ public abstract class EngineBlock extends BuildCraftBlock {
     ItemStack stack = player.getItemInHand(hand);
     if (stack.getItem() instanceof IToolWrench wrench) {
       if (wrench.canWrench(player, pos)) {
-        // Original: a player's wrench resets an overheated engine instead of turning it.
-        if (!level.isClientSide && !(player instanceof net.minecraftforge.common.util.FakePlayer)
+        // The engine's own wrench action (reset after overheating, the creative engine's power mode) comes first.
+        if (!level.isClientSide
           && level.getBlockEntity(pos) instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> engine
-          && engine.resetOverheat()) {
+          && engine.onWrenched(player)) {
           wrench.wrenchUsed(player, pos);
           return InteractionResult.SUCCESS;
         }
