@@ -65,7 +65,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
   }
 
   private boolean bindIngredient(CraftingRecipe recipe, CraftingContainer grid, int[] used, int gridSlot) {
-    if (gridSlot == 9) return recipe.matches(grid, level);
+    if (gridSlot == 9) return recipe.matches(grid, getLevel());
     if (getItem(PATTERN_START + gridSlot).isEmpty()) {
       grid.setItem(gridSlot, ItemStack.EMPTY);
       return bindIngredient(recipe, grid, used, gridSlot + 1);

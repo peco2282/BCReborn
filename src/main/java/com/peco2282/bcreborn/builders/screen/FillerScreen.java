@@ -139,14 +139,14 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    if (minecraft != null && minecraft.gameMode != null) {
+    if (minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
       if (overExcavate(mouseX, mouseY) && button == 0) {
-        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, FillerMenu.BUTTON_EXCAVATE);
+        com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, FillerMenu.BUTTON_EXCAVATE);
         return true;
       }
       int slot = parameterSlotAt(mouseX, mouseY);
       if (slot >= 0 && isParameterAllowed(slot)) {
-        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,
+        com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId,
           FillerMenu.parameterButtonId(slot, button, Screen.hasShiftDown()));
         return true;
       }

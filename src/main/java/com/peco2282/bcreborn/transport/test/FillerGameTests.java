@@ -114,7 +114,7 @@ public class FillerGameTests {
     filler.setExcavate(false);
 
     CompoundTag saved = filler.saveWithoutMetadata();
-    check(helper, saved.contains("pattern") && saved.getString("pattern").equals(BCFillerPatterns.PYRAMID.getId().toString()),
+    check(helper, saved.contains("pattern") && saved.getString("pattern").equals(com.peco2282.bcreborn.common.utils.RegistryKeys.of(BCFillerPatterns.PYRAMID).toString()),
       "Pattern must be saved by id instead of registry index");
     FillerBlockEntity restored = new FillerBlockEntity(filler.getBlockPos(), filler.getBlockState());
     restored.load(saved);

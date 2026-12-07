@@ -80,7 +80,7 @@ public class RoboticsBlockStateProvider extends BCBlockStateHelper {
 
     RoboticsItems.REDSTONE_BOARDS.getMap().forEach((k, v) -> {
       itemModels()
-        .getBuilder(v.getId().getPath())
+        .getBuilder(com.peco2282.bcreborn.common.utils.RegistryKeys.of(v).getPath())
         .parent(getExistingFile(mcLoc("item/generated")))
         .texture("layer0", modLoc("item/board/" + k));
     });

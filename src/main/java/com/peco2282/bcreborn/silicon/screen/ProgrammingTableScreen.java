@@ -34,10 +34,10 @@ public class ProgrammingTableScreen extends LaserTableScreen<ProgrammingTableMen
   protected void init() {
     super.init();
     addRenderableWidget(Button.builder(Component.literal("<"), button ->
-      minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0))
+      com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, 0))
       .bounds(leftPos + 49, topPos + 52, 20, 20).build());
     addRenderableWidget(Button.builder(Component.literal(">"), button ->
-      minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 1))
+      com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, 1))
       .bounds(leftPos + 107, topPos + 52, 20, 20).build());
   }
 

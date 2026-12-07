@@ -118,7 +118,7 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
 
     textField = new EditBox(this.font, leftPos + 10, topPos + 10, 156, 12, Component.empty());
     textField.setMaxLength(32);
-    textField.setValue(CoreItems.LIST.get().getLabel(minecraft.player.getMainHandItem()));
+    textField.setValue(CoreItems.LIST.get().getLabel(com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem()));
     textField.setFocused(false);
     addRenderableWidget(textField);
   }
@@ -149,12 +149,12 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
   }
 
   private boolean isCarryingNonEmptyList() {
-    ItemStack stack = minecraft.player.containerMenu.getCarried();
+    ItemStack stack = com.peco2282.bcreborn.common.gui.ClientAccess.player().containerMenu.getCarried();
     return !stack.isEmpty() && stack.getItem() instanceof ListItem && stack.getTag() != null;
   }
 
   private boolean hasListEquipped() {
-    return !minecraft.player.getMainHandItem().isEmpty() && minecraft.player.getMainHandItem().getItem() instanceof ListItem;
+    return !com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem().isEmpty() && com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem().getItem() instanceof ListItem;
   }
 
   @Override
@@ -170,7 +170,7 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
     AdvancedSlot slot = getSlotAtLocation((int) x, (int) y);
 
     if (slot instanceof ListSlot) {
-      getMenu().setStack(((ListSlot) slot).lineIndex, ((ListSlot) slot).slotIndex, minecraft.player.containerMenu.getCarried());
+      getMenu().setStack(((ListSlot) slot).lineIndex, ((ListSlot) slot).slotIndex, com.peco2282.bcreborn.common.gui.ClientAccess.player().containerMenu.getCarried());
       clearExamplesCache(((ListSlot) slot).lineIndex);
       return true;
     }

@@ -122,7 +122,7 @@ public class ZonePlanBlockEntity extends BuildCraftBlockEntity implements MenuPr
     int baseX = pos.getX() - Math.floorMod(pos.getX(), PREVIEW_BLOCKS_PER_PIXEL);
     int baseZ = pos.getZ() - Math.floorMod(pos.getZ(), PREVIEW_BLOCKS_PER_PIXEL);
     int half = PREVIEW_BLOCKS_PER_PIXEL / 2;
-    MapWorld world = MapManager.getLoaded(level,
+    MapWorld world = MapManager.getLoaded(getLevel(),
       (baseX - 5 * PREVIEW_BLOCKS_PER_PIXEL) >> 4, (baseZ - 4 * PREVIEW_BLOCKS_PER_PIXEL) >> 4,
       (baseX + 5 * PREVIEW_BLOCKS_PER_PIXEL) >> 4, (baseZ + 4 * PREVIEW_BLOCKS_PER_PIXEL) >> 4);
     if (world == null) return;

@@ -124,7 +124,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   @Override
   public void explode() {
-    level.explode(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 4, true, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+    getLevel().explode(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 4, true, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
     level.setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
   }
 

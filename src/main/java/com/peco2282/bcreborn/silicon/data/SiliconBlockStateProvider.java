@@ -485,18 +485,18 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
 
     SiliconItems.getAllChipsets().forEach(chipset -> {
       itemModels()
-        .getBuilder(chipset.getId().getPath())
+        .getBuilder(com.peco2282.bcreborn.common.utils.RegistryKeys.of(chipset).getPath())
         .parent(models().getExistingFile(mcLoc("item/generated")))
-        .texture("layer0", modLoc("item/chipset/redstone_" + chipset.getId().getPath()));
+        .texture("layer0", modLoc("item/chipset/redstone_" + com.peco2282.bcreborn.common.utils.RegistryKeys.of(chipset).getPath()));
     });
 
     itemModels()
-      .getBuilder(SiliconItems.REDSTONE_CRYSTAL.getId().getPath())
+      .getBuilder(com.peco2282.bcreborn.common.utils.RegistryKeys.of(SiliconItems.REDSTONE_CRYSTAL).getPath())
       .parent(models().getExistingFile(mcLoc("item/generated")))
       .texture("layer0", modLoc("item/redstone_crystal"));
 
     itemModels()
-      .getBuilder(SiliconItems.PACKAGE_ITEM.getId().getPath())
+      .getBuilder(com.peco2282.bcreborn.common.utils.RegistryKeys.of(SiliconItems.PACKAGE_ITEM).getPath())
       .parent(models().getExistingFile(mcLoc("item/generated")))
       .texture("layer0", modLoc("item/package"));
   }

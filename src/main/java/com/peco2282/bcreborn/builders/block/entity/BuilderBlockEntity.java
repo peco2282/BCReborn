@@ -121,7 +121,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   @Override
   public void initialize() {
     super.initialize();
-    cache = BlockEntityBuffer.makeBuffer(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
+    cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
     if (level.isClientSide) {
       return;
     }
@@ -148,7 +148,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
 
   private void takePathFromMarkers() {
     for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-1, -1, -1), worldPosition.offset(1, 1, 1))) {
-      if (level.getBlockEntity(pos) instanceof IPathProvider provider) {
+      if (getLevel().getBlockEntity(pos) instanceof IPathProvider provider) {
         path = new ArrayList<>(provider.getPath());
         provider.removeFromWorld();
         currentPathIterator = null;
@@ -163,7 +163,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   private BptBuilderBase instantiateBlueprintBuilder(int x, int y, int z, Direction direction) {
     BlueprintBase bpt = BlueprintItem.loadBlueprint(inv.getItem(0));
     if (bpt == null) return null;
-    bpt = bpt.adjustToWorld(level, x, y, z, direction);
+    bpt = bpt.adjustToWorld(getLevel(), x, y, z, direction);
     if (bpt instanceof Blueprint blueprint) return new BptBuilderBlueprint(blueprint, level, x, y, z);
     if (bpt instanceof Template) return new BptBuilderTemplate(bpt, level, x, y, z);
     return null;
@@ -199,14 +199,14 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       iteratePath();
     } else if (currentBuilder == null || currentBuilder.isDone(this) || forceIterate) {
       if (currentBuilder != null && currentBuilder.isDone(this) && recursiveBuilder != null) {
-        currentBuilder.postProcessing(level);
+        currentBuilder.postProcessing(getLevel());
         currentBuilder = recursiveBuilder.nextBuilder();
         scheduleRequirementUpdate();
       } else {
         BlueprintBase bpt = BlueprintItem.loadBlueprint(inv.getItem(0));
         if (bpt != null) {
           BlockPos pos = getBlockPos();
-          recursiveBuilder = new RecursiveBlueprintBuilder(bpt, level, pos.getX(), pos.getY(), pos.getZ(), buildDirection());
+          recursiveBuilder = new RecursiveBlueprintBuilder(bpt, getLevel(), pos.getX(), pos.getY(), pos.getZ(), buildDirection());
           currentBuilder = recursiveBuilder.nextBuilder();
           scheduleRequirementUpdate();
         } else {
@@ -234,7 +234,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
         }
       }
       if (dropBlueprint) {
-        InvUtils.dropItems(level, blueprint, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+        InvUtils.dropItems(getLevel(), blueprint, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
       }
       inv.setItem(0, ItemStack.EMPTY);
       recursiveBuilder = null;
@@ -252,7 +252,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       currentPathIterator = new PathIterator(start, it, buildDirection());
     }
     if (currentBuilder != null && currentBuilder.isDone(this)) {
-      currentBuilder.postProcessing(level);
+      currentBuilder.postProcessing(getLevel());
     }
     currentBuilder = currentPathIterator.next();
     if (currentBuilder != null) {
@@ -389,12 +389,12 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   }
 
   private boolean isCreative() {
-    return level.getServer() != null && level.getServer().getWorldData().getGameType() == GameType.CREATIVE;
+    return getLevel().getServer() != null && getLevel().getServer().getWorldData().getGameType() == GameType.CREATIVE;
   }
 
   /** Original {@code build()}: places (or launches) the next block of the current part. */
   public void build() {
-    if (currentBuilder != null && currentBuilder.buildNextSlot(level, this, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())) {
+    if (currentBuilder != null && currentBuilder.buildNextSlot(getLevel(), this, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())) {
       scheduleRequirementUpdate();
     }
   }

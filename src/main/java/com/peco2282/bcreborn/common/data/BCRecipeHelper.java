@@ -35,7 +35,7 @@ public abstract class BCRecipeHelper {
   }
 
   protected static String getItemName(ItemLike item) {
-    return net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.asItem()).getPath();
+    return com.peco2282.bcreborn.common.utils.RegistryKeys.of(item.asItem()).getPath();
   }
 
   protected static InventoryChangeTrigger.TriggerInstance has(ItemLike p_125978_) {

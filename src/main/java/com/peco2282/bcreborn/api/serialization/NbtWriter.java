@@ -442,7 +442,7 @@ public class NbtWriter {
    * @return This writer for method chaining.
    */
   public NbtWriter putBlockState(String key, BlockState state) {
-    tag.putString(key, Objects.requireNonNull(ForgeRegistries.BLOCKS.getKey(state.getBlock())).toString());
+    tag.putString(key, Objects.requireNonNull(com.peco2282.bcreborn.common.utils.RegistryKeys.of(state.getBlock())).toString());
     return this;
   }
 

@@ -445,7 +445,7 @@ public class BCLanguageProvider extends LanguageProvider {
 
   private void addTransport() {
     TransportBlocks.getPipeList().forEach(block -> {
-      var key = block.getId().getPath().replace("pipe_", "");
+      var key = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath().replace("pipe_", "");
 
       addBlock(block, snake2Title(key) + " Pipe");
     });

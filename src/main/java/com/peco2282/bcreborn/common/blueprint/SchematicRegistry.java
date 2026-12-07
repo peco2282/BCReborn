@@ -179,7 +179,7 @@ public final class SchematicRegistry implements ISchematicRegistry {
    */
   private static void registerVanillaFamilies(ISchematicRegistry schemes) {
     for (Block block : net.minecraftforge.registries.ForgeRegistries.BLOCKS) {
-      if (!"minecraft".equals(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block).getNamespace())) continue;
+      if (!"minecraft".equals(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getNamespace())) continue;
       if (block instanceof net.minecraft.world.level.block.BedBlock) {
         schemes.registerSchematicBlock(block, com.peco2282.bcreborn.builders.schematics.SchematicBed::new);
       } else if (block instanceof net.minecraft.world.level.block.WallSignBlock || block instanceof net.minecraft.world.level.block.WallHangingSignBlock) {

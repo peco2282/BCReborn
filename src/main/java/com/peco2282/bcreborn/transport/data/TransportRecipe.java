@@ -119,13 +119,13 @@ public class TransportRecipe extends BCRecipeHelper {
       .requires(itemPipe)
       .requires(additive)
       .unlockedBy(getHasName(itemPipe), has(itemPipe))
-      .save(consumer, BCRebornTransport.location(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(result.asItem()).getPath() + "_from_" + additiveName));
+      .save(consumer, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(result.asItem()).getPath() + "_from_" + additiveName));
     // Original buildPipe: the converted pipe crafts back into its item pipe on its own.
     shapeless(RecipeCategory.MISC, itemPipe::asItem)
       .requires(result)
       .unlockedBy(getHasName(result), has(result))
-      .save(consumer, BCRebornTransport.location(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemPipe.asItem()).getPath() + "_from_"
-        + net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(result.asItem()).getPath()));
+      .save(consumer, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(itemPipe.asItem()).getPath() + "_from_"
+        + com.peco2282.bcreborn.common.utils.RegistryKeys.of(result.asItem()).getPath()));
   }
 
   private static void buildItemPipe(Consumer<FinishedRecipe> consumer, PipeMaterial material, ItemLike result) {

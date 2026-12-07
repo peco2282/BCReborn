@@ -98,7 +98,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
 
   private boolean placeFluid(BlockPos pos, BlockState fluidBlock) {
     if (!canPlaceFluidAt(pos)) return false;
-    boolean placed = level.setBlock(pos, fluidBlock, 3);
+    boolean placed = getLevel().setBlock(pos, fluidBlock, 3);
     if (placed) {
       queueAdjacent(pos);
       expandQueue();
@@ -154,7 +154,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   private void queueForFilling(BlockPos pos) {
-    if (level.isOutsideBuildHeight(pos) || !visitedBlocks.add(pos)) return;
+    if (getLevel().isOutsideBuildHeight(pos) || !visitedBlocks.add(pos)) return;
     int dx = pos.getX() - getBlockPos().getX();
     int dz = pos.getZ() - getBlockPos().getZ();
     if (dx * dx + dz * dz > MAX_DISTANCE * MAX_DISTANCE || !level.isLoaded(pos)) return;
@@ -168,12 +168,12 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   private boolean canPlaceFluidAt(BlockPos pos) {
-    return BuildCraftAPI.isSoftBlock(level, pos) && !BlockUtils.isFullFluidBlock(level, pos);
+    return BuildCraftAPI.isSoftBlock(getLevel(), pos) && !BlockUtils.isFullFluidBlock(getLevel(), pos);
   }
 
   /** Original onNeighborBlockChange(): a redstone signal stops the gate; when it ends the gate searches again. */
   public void onNeighborBlockChange() {
-    boolean p = level.hasNeighborSignal(getBlockPos());
+    boolean p = getLevel().hasNeighborSignal(getBlockPos());
     if (powered != p) {
       powered = p;
       if (!p) rebuildQueue();

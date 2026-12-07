@@ -119,11 +119,11 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
   }
 
   protected boolean canFindTable() {
-    return searchTracker.markTimeIfDelay(level);
+    return searchTracker.markTimeIfDelay(getLevel());
   }
 
   protected boolean canUpdateLaser() {
-    return laserTickTracker.markTimeIfDelay(level);
+    return laserTickTracker.markTimeIfDelay(getLevel());
   }
 
   protected boolean isValidTable() {
@@ -134,7 +134,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
       return false;
     }
 
-    BlockEntity tile = level.getBlockEntity(new BlockPos((int) laserTarget.getXCoord(), (int) laserTarget.getYCoord(), (int) laserTarget.getZCoord()));
+    BlockEntity tile = getLevel().getBlockEntity(new BlockPos((int) laserTarget.getXCoord(), (int) laserTarget.getYCoord(), (int) laserTarget.getZCoord()));
     return tile == laserTarget;
   }
 
@@ -147,7 +147,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
       for (int y = worldPosition.getY() - 5; y <= worldPosition.getY() + 5; y++) {
         for (int z = worldPosition.getZ() - 5; z <= worldPosition.getZ() + 5; z++) {
           BlockPos p = new BlockPos(x, y, z);
-          if (level.getBlockState(p).getBlock() instanceof ILaserTargetBlock) {
+          if (getLevel().getBlockState(p).getBlock() instanceof ILaserTargetBlock) {
             BlockEntity tile = level.getBlockEntity(p);
 
             if (tile instanceof ILaserTarget table) {
@@ -206,7 +206,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
   }
 
   protected void sendNetworkUpdate() {
-    if (!level.isClientSide) {
+    if (!getLevel().isClientSide) {
       level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
   }

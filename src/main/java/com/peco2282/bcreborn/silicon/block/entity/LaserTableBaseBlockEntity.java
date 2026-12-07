@@ -231,12 +231,12 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
   protected void outputStack(ItemStack remaining, Container inv, int slot, boolean autoEject) {
     if (autoEject) {
       if (!remaining.isEmpty()) {
-        int added = Utils.addToRandomInventoryAround(level, worldPosition, remaining);
+        int added = Utils.addToRandomInventoryAround(getLevel(), worldPosition, remaining);
         remaining.shrink(added);
       }
 
       if (!remaining.isEmpty()) {
-        int added = Utils.addToRandomInjectableAround(level, worldPosition, Direction.UP, remaining);
+        int added = Utils.addToRandomInjectableAround(getLevel(), worldPosition, Direction.UP, remaining);
         remaining.shrink(added);
       }
     }
@@ -256,7 +256,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
     }
 
     if (!remaining.isEmpty()) {
-      ItemEntity entityitem = new ItemEntity(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.7, worldPosition.getZ() + 0.5, remaining);
+      ItemEntity entityitem = new ItemEntity(getLevel(), worldPosition.getX() + 0.5, worldPosition.getY() + 0.7, worldPosition.getZ() + 0.5, remaining);
       level.addFreshEntity(entityitem);
     }
   }

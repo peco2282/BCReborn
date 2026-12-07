@@ -63,8 +63,8 @@ public class RequesterScreen extends BuildCraftScreen<RequesterMenu> {
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
     int index = requestAt(mouseX, mouseY);
-    if (index >= 0 && minecraft != null && minecraft.gameMode != null) {
-      minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
+    if (index >= 0 && minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
+      com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, index);
       return true;
     }
     return super.mouseClicked(mouseX, mouseY, button);

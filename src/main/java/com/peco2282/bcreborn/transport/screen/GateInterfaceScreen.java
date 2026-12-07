@@ -192,8 +192,8 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
   }
 
   private void send(int kind, int row, int parameter, int click, boolean shift) {
-    if (minecraft != null && minecraft.gameMode != null) {
-      minecraft.gameMode.handleInventoryButtonClick(menu.containerId, GateInterfaceMenu.buttonId(kind, row, parameter, click, shift));
+    if (minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
+      com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, GateInterfaceMenu.buttonId(kind, row, parameter, click, shift));
     }
   }
 

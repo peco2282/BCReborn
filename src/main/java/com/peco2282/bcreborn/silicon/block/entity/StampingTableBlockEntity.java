@@ -152,7 +152,7 @@ public class StampingTableBlockEntity extends LaserTableBaseBlockEntity {
     if (!result.isEmpty()) {
       FakePlayer player = BCFakePlayer.getBuildCraftPlayer((ServerLevel) level, pos.getX(), pos.getY() + 1, pos.getZ()).get();
       // Original craftSlot.onPickupFromSlot(): crafting statistics and the crafted event.
-      result.onCraftedBy(level, player, result.getCount());
+      result.onCraftedBy(getLevel(), player, result.getCount());
       ForgeEventFactory.firePlayerCraftingEvent(player, result, grid);
       handleLeftoverItems(recipe.getRemainingItems(grid));
       if (player != null) {
@@ -204,10 +204,10 @@ public class StampingTableBlockEntity extends LaserTableBaseBlockEntity {
         }
       }
       if (!output.isEmpty()) {
-        output.shrink(Utils.addToRandomInventoryAround(level, worldPosition, output));
+        output.shrink(Utils.addToRandomInventoryAround(getLevel(), worldPosition, output));
       }
       if (!output.isEmpty()) {
-        Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), output);
+        Containers.dropItemStack(getLevel(), worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), output);
       }
     }
   }

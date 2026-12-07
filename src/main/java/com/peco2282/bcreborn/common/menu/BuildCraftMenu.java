@@ -42,11 +42,14 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
     this.inventorySize = p_38853_.getContainerSize();
   }
 
-  @org.jetbrains.annotations.Nullable
+  /** The machine the server opened this menu for; a missing one means the client is out of sync. */
   @SuppressWarnings("unchecked")
   protected static <BE extends BuildCraftBlockEntity> BE getBlockEntity(Inventory inventory, FriendlyByteBuf buf) {
     Level level = inventory.player.level();
-    return (BE) level.getBlockEntity(buf.readBlockPos());
+    var pos = buf.readBlockPos();
+    var blockEntity = level.getBlockEntity(pos);
+    if (blockEntity == null) throw new IllegalStateException("No machine at " + pos + " for the opened menu");
+    return (BE) blockEntity;
   }
 
   public List<Widget> getWidgets() {

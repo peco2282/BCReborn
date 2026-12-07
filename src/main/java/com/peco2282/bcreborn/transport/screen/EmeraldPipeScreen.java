@@ -66,8 +66,8 @@ public class EmeraldPipeScreen extends BuildCraftScreen<EmeraldPipeMenu> {
 
     @Override
     public void onPress() {
-      if (minecraft != null && minecraft.gameMode != null) {
-        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, mode.ordinal());
+      if (minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
+        com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, mode.ordinal());
       }
     }
 

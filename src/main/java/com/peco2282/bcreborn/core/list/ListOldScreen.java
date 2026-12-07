@@ -118,12 +118,12 @@ public class ListOldScreen extends AdvancedInterfaceScreen<ListOldMenu> {
   }
 
   private boolean isCarryingList() {
-    ItemStack stack = minecraft.player.getInventory().getSelected();
+    ItemStack stack = com.peco2282.bcreborn.common.gui.ClientAccess.player().getInventory().getSelected();
     return !stack.isEmpty() && stack.getItem() instanceof ListItem;
   }
 
   private boolean hasListEquipped() {
-    return !minecraft.player.getMainHandItem().isEmpty() && minecraft.player.getMainHandItem().getItem() instanceof ListItem;
+    return !com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem().isEmpty() && com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem().getItem() instanceof ListItem;
   }
 
   @Override
@@ -138,10 +138,10 @@ public class ListOldScreen extends AdvancedInterfaceScreen<ListOldMenu> {
     ListOldMenu container = getMenu();
 
     if (slot instanceof MainSlot) {
-      container.setStack(((MainSlot) slot).lineIndex, 0, minecraft.player.getMainHandItem());
+      container.setStack(((MainSlot) slot).lineIndex, 0, com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem());
     } else if (slot instanceof SecondarySlot) {
       container.setStack(((SecondarySlot) slot).lineIndex, ((SecondarySlot) slot).slotIndex,
-        minecraft.player.getMainHandItem());
+        com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem());
     } else if (slot instanceof Button button) {
 
       container.switchButton(button.line, button.kind);

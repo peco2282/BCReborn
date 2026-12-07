@@ -28,7 +28,7 @@ public class EnergyBlockStateProvider extends BCBlockStateHelper {
   }
 
   private static String getName(Block block) {
-    return net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block).getPath();
+    return com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath();
   }
 
   @Override

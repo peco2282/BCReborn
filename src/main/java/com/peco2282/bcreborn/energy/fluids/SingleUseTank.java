@@ -63,7 +63,7 @@ public class SingleUseTank extends Tank {
   public void writeTankToNBT(CompoundTag nbt) {
     super.writeTankToNBT(nbt);
     if (acceptedFluid != null) {
-      nbt.putString("acceptedFluid", ForgeRegistries.FLUIDS.getKey(acceptedFluid).toString());
+      nbt.putString("acceptedFluid", com.peco2282.bcreborn.common.utils.RegistryKeys.of(acceptedFluid).toString());
     } else {
       nbt.remove("acceptedFluid");
     }

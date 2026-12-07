@@ -142,7 +142,7 @@ public class TransportBlockStateProvider extends BlockStateProvider {
 
     // アイテムモデルの作成
     itemModels()
-      .withExistingParent(block.getId().getPath(), centerModel.getLocation());
+      .withExistingParent(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath(), centerModel.getLocation());
   }
 
   @Nullable

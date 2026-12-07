@@ -104,7 +104,7 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
   }
 
   public boolean canConnectEnergy(Direction side) {
-    BlockEntity tile = level.getBlockEntity(getBlockPos().relative(side));
+    BlockEntity tile = getLevel().getBlockEntity(getBlockPos().relative(side));
     return tile instanceof IRedstoneEngine;
   }
 
@@ -486,7 +486,7 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
       if (currentRecipe == null) {
         return ItemStack.EMPTY;
       }
-      return currentRecipe.assemble(this, level.registryAccess());
+      return currentRecipe.assemble(this, getLevel().registryAccess());
     }
 
     /**

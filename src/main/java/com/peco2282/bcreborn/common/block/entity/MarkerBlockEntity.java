@@ -203,7 +203,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
    */
   @Nullable
   private MarkerBlockEntity findLinkCandidate(BlockPos pos) {
-    if (!level.isLoaded(pos) || !level.getBlockState(pos).is(getBlockState().getBlock())) {
+    if (!getLevel().isLoaded(pos) || !getLevel().getBlockState(pos).is(getBlockState().getBlock())) {
       return null;
     }
     return level.getBlockEntity(pos) instanceof MarkerBlockEntity marker ? marker : null;
@@ -233,7 +233,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
       origin.vect[n] = new TileWrapper(marker.getBlockPos());
     }
 
-    MarkerBlockEntity originMarker = origin.vectO.getMarker(level);
+    MarkerBlockEntity originMarker = origin.vectO.getMarker(getLevel());
     if (originMarker != null) {
       originMarker.updateBounds();
       originMarker.createLasers();

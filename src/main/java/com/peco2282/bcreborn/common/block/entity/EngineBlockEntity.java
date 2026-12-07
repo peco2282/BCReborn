@@ -97,7 +97,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     if (isActive == active) return;
     isActive = active;
     setChanged();
-    if (!level.isClientSide) {
+    if (!getLevel().isClientSide) {
       BlockState state = level.getBlockState(worldPosition);
       if (state.hasProperty(EngineBlock.ACTIVE)) {
         level.setBlock(worldPosition, state.setValue(EngineBlock.ACTIVE, active), 3);
@@ -128,7 +128,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
   public void explode() {
-    if (!level.isClientSide) {
+    if (!getLevel().isClientSide) {
       level.explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3.0F, true, Level.ExplosionInteraction.BLOCK);
       level.removeBlock(worldPosition, false);
     }
@@ -235,7 +235,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
 
   protected boolean canPushEnergy() {
     BlockPos outPos = getBlockPos().relative(orientation);
-    BlockEntity be = level.getBlockEntity(outPos);
+    BlockEntity be = getLevel().getBlockEntity(outPos);
     if (be == null) return false;
     LazyOptional<IEnergyStorage> cap = be.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite());
     return cap.isPresent();
@@ -356,7 +356,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
   protected void pushEnergyToNeighbor() {
-    if (level.isClientSide) return;
+    if (getLevel().isClientSide) return;
     if (energyStorage == null) return;
 
     BlockPos outPos = getBlockPos().relative(orientation);

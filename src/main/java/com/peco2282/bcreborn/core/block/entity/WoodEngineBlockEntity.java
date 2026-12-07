@@ -57,7 +57,7 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
   protected void engineUpdate() {
     super.engineUpdate();
     // BuildCraft 7.1.27 の内部 RF 値をそのまま使用する。
-    if (isRedstonePowered && level.getGameTime() % 16 == 0) {
+    if (isRedstonePowered && getLevel().getGameTime() % 16 == 0) {
       energyStorage.generateEnergy(10, false);
     }
     heat = MIN_HEAT + (MAX_HEAT - MIN_HEAT) * (float) getEnergyLevel();

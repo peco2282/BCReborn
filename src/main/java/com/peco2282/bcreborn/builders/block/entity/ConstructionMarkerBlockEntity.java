@@ -70,7 +70,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   public void setBlueprint(ItemStack stack) {
     items.set(0, stack);
     setChanged();
-    if (!level.isClientSide) {
+    if (!getLevel().isClientSide) {
       level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
   }
@@ -94,7 +94,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
     super.initialize();
     box.kind = Box.Kind.BLUE_STRIPES;
 
-    if (level.isClientSide) {
+    if (getLevel().isClientSide) {
       if (box.isInitialized()) {
         box.createLaserData();
       }
@@ -128,7 +128,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
       if (bpt instanceof Blueprint) {
         BlockPos pos1 = getBlockPos();
         bpt = bpt.adjustToWorld(level, pos1.getX(), pos1.getY(), pos1.getZ(), getDirection());
-        bluePrintBuilder = new BptBuilderBlueprint((Blueprint) bpt, level, pos1.getX(), pos1.getY(), pos1.getZ());
+        bluePrintBuilder = new BptBuilderBlueprint((Blueprint) bpt, getLevel(), pos1.getX(), pos1.getY(), pos1.getZ());
         bptContext = bluePrintBuilder.getContext();
         box.initialize(bluePrintBuilder.xMin(), bluePrintBuilder.yMin(), bluePrintBuilder.zMin(), bluePrintBuilder.xMax(), bluePrintBuilder.yMax(), bluePrintBuilder.zMax());
       } else {
@@ -214,7 +214,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   @Override
   public void addAndLaunchBuildingItem(BuildingItem item) {
     buildersInAction.add(item);
-    BCNetworkManager.sendNearLaunchItem(getBlockPos().getCenter(), level.dimension(), getBlockPos(), item);
+    BCNetworkManager.sendNearLaunchItem(getBlockPos().getCenter(), getLevel().dimension(), getBlockPos(), item);
   }
 
   @Override

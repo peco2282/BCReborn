@@ -122,7 +122,7 @@ public class PumpRegressionGameTests {
         if (empty) tank.drain(1000, FluidAction.EXECUTE);
         CompoundTag saved = tank.writeToNBT(new CompoundTag());
         check(helper, saved.getCompound("tank").contains("acceptedFluid", Tag.TAG_STRING)
-          && saved.getCompound("tank").getString("acceptedFluid").equals(ForgeRegistries.FLUIDS.getKey(fluid).toString()),
+          && saved.getCompound("tank").getString("acceptedFluid").equals(com.peco2282.bcreborn.common.utils.RegistryKeys.of(fluid).toString()),
           "Fluid lock must use a registry name");
         SingleUseTank restored = new SingleUseTank("tank", 16000);
         restored.readFromNBT(saved);

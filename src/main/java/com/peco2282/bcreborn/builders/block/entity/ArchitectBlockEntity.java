@@ -84,7 +84,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
   @Override
   public void initialize() {
     super.initialize();
-    if (!level.isClientSide && !initialized) {
+    if (!getLevel().isClientSide && !initialized) {
       if (!box.isInitialized()) {
         // Original TileArchitect.initialize(): take a landmark box that this table touches.
         IAreaProvider a = Utils.getNearbyAreaProvider(level, worldPosition);
@@ -232,7 +232,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
     if (mode == Mode.COPY) {
       addSubBlueprint(sub.getBlockPos());
       setChanged();
-      level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+      getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
     }
   }
 
@@ -266,7 +266,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
       reader = new RecursiveBlueprintReader(this);
     }
     setChanged();
-    level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    getLevel().sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
   }
 
   @Override

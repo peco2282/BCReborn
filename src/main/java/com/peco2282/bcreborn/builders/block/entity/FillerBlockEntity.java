@@ -92,7 +92,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   @Override
   public void initialize() {
     super.initialize();
-    cache = BlockEntityBuffer.makeBuffer(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
+    cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
     if (!box.isInitialized()) {
       // Original TileFiller.initialize(): take a landmark box that this filler touches.
       IAreaProvider provider = level.isClientSide ? null : Utils.getNearbyAreaProvider(level, worldPosition);
@@ -167,7 +167,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   private void initTemplate() {
     IFillerPattern pattern = getPatternOrNull();
     if (pattern instanceof FillerPattern fp && box.isInitialized() && box.sizeX() > 0 && box.sizeY() > 0 && box.sizeZ() > 0) {
-      currentTemplate = fp.getTemplateBuilder(box, level, patternParameters);
+      currentTemplate = fp.getTemplateBuilder(box, getLevel(), patternParameters);
       currentTemplate.blueprint.excavate = excavate;
     }
   }
