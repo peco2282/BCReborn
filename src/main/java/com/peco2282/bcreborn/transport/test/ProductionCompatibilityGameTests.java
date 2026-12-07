@@ -88,7 +88,7 @@ public class ProductionCompatibilityGameTests {
     // The redstone chipset is still planned and would be crafted first from the redstone; drop it from the plan.
     table.cancelPlanOutput(recipe.id());
     table.planOutput(TestBlocks.req(diamondRecipe).id());
-    check(helper, diamondRecipe != null && diamondRecipe.ingredients().size() == 2,
+    check(helper, TestBlocks.req(diamondRecipe).ingredients().size() == 2,
       "Diamond chipset recipe must retain two separate requirements");
     table.receiveLaserEnergy(diamondRecipe.energy());
     BuildCraftBlockEntity.<AssemblyTableBlockEntity>ticker().tick(helper.getLevel(), table.getBlockPos(), table.getBlockState(), table);

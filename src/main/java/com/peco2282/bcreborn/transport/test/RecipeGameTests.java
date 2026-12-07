@@ -230,9 +230,10 @@ public class RecipeGameTests {
       }
       AssemblyRecipe and = BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:" + material.getTag() + "_gate"));
       check(helper, recipe != null, "Missing OR gate recipe " + id);
-      check(helper, ItemGate.getMaterial(TestBlocks.req(recipe).result()) == material && ItemGate.getLogic(TestBlocks.req(recipe).result()) == GateDefinition.GateLogic.OR,
+      check(helper, and != null, "Missing AND gate recipe for " + material);
+      check(helper, ItemGate.getMaterial(recipe.result()) == material && ItemGate.getLogic(recipe.result()) == GateDefinition.GateLogic.OR,
         id + " must make an OR gate of its material, makes " + recipe.result().getTag());
-      check(helper, TestBlocks.req(recipe).ingredients().size() == and.ingredients().size() && TestBlocks.req(recipe).energy() == and.energy(),
+      check(helper, recipe.ingredients().size() == and.ingredients().size() && recipe.energy() == and.energy(),
         id + " must cost what the AND gate costs");
     }
     helper.succeed();

@@ -863,6 +863,7 @@ public class RobotEntity extends RobotEntityBase implements
     return board;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public DockingStation<?> getLinkedStation() {
     return linkedDockingStation;

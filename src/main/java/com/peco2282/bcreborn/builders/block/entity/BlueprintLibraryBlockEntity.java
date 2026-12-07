@@ -351,8 +351,10 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   }
 
   public void setBlueprintDownload(int start, byte[] data) {
+    byte[] download = blueprintDownload;
+    if (download == null) return;
     for (int i = 0; i < data.length; i++) {
-      if (start + i >= blueprintDownload.length) {
+      if (start + i >= download.length) {
         return;
       }
       blueprintDownload[start + i] = data[i];

@@ -57,12 +57,12 @@ public class AdvancementGameTests {
     // chat announcement reaches no connection).
     ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
       new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "AdvancementTest"));
-    Advancement gear = advancement(helper, "woodenGear");
+    Advancement gear = TestBlocks.req(advancement(helper, "woodenGear"));
     player.getInventory().add(new ItemStack(CoreItems.WOODEN_GEAR.get()));
     check(helper, !player.getAdvancements().getOrStartProgress(gear).isDone(), "Picking a gear up does not count, only crafting it");
     ForgeEventFactory.firePlayerCraftingEvent(player, new ItemStack(CoreItems.WOODEN_GEAR.get()), new SimpleContainer(9));
     check(helper, player.getAdvancements().getOrStartProgress(gear).isDone(), "Crafting a wooden gear earns the advancement");
-    check(helper, !player.getAdvancements().getOrStartProgress(advancement(helper, "stoneGear")).isDone(), "Other advancements are not earned");
+    check(helper, !player.getAdvancements().getOrStartProgress(TestBlocks.req(advancement(helper, "stoneGear"))).isDone(), "Other advancements are not earned");
     helper.succeed();
   }
 }

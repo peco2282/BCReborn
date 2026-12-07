@@ -75,6 +75,7 @@ public class BetterButton extends Button implements IToolTipProvider {
     guiGraphics.drawCenteredString(fontrenderer, getMessage(), getX() + width / 2, getY() + (texture.getHeight() - 8) / 2, getTextColor(isMouseOver(mouseX, mouseY)));
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public ToolTip getToolTip() {
     return toolTip;

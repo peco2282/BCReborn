@@ -58,7 +58,7 @@ public class BlockMiner {
 
     // Second, try to add to adjacent pipes
     if (stack.getCount() > 0) {
-      var c1 = stack.getCount() - Utils.addToRandomInjectableAround(owner.getLevel(), owner.getBlockPos(), null, stack);
+      var c1 = stack.getCount() - Utils.addToRandomInjectableAround(world, owner.getBlockPos(), null, stack);
       stack.setCount(c1);
     }
 
@@ -68,7 +68,7 @@ public class BlockMiner {
       float f1 = world.random.nextFloat() * 0.8F + 0.1F;
       float f2 = world.random.nextFloat() * 0.8F + 0.1F;
 
-      ItemEntity entityitem = new ItemEntity(owner.getLevel(), owner.getBlockPos().getX() + f, owner.getBlockPos().getY() + f1 + 0.5F, owner.getBlockPos().getZ() + f2, stack);
+      ItemEntity entityitem = new ItemEntity(world, owner.getBlockPos().getX() + f, owner.getBlockPos().getY() + f1 + 0.5F, owner.getBlockPos().getZ() + f2, stack);
 
       entityitem.lifespan = 6000;
       entityitem.setPickUpDelay(10);
@@ -99,18 +99,15 @@ public class BlockMiner {
       world.destroyBlockProgress(minerId, new BlockPos(x, y, z), -1);
 
       hasMined = true;
+      // Mining runs on the server.
+      ServerLevel server = (ServerLevel) world;
       BlockEvent.BreakEvent breakEvent = new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos),
-        BCFakePlayer.createBuildCraftPlayer((ServerLevel) world, owner.getBlockPos()));
+        BCFakePlayer.createBuildCraftPlayer(server, owner.getBlockPos()));
       MinecraftForge.EVENT_BUS.post(breakEvent);
 
       if (!breakEvent.isCanceled()) {
         BlockState currentState = world.getBlockState(pos);
-        List<ItemStack> stacks;
-        if (world instanceof ServerLevel server) {
-          stacks = Block.getDrops(currentState, server, pos, world.getBlockEntity(pos));
-        } else {
-          stacks = List.of();
-        }
+        List<ItemStack> stacks = Block.getDrops(currentState, server, pos, world.getBlockEntity(pos));
 
         if (!stacks.isEmpty()) {
           for (ItemStack s : stacks) {

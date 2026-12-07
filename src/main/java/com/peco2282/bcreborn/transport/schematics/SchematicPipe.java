@@ -169,7 +169,7 @@ public class SchematicPipe extends SchematicBlockEntity {
     BlockPos pos = new BlockPos(x, y, z);
     PipeBlockEntity pipe = PipeBlock.getPipe(context.world(), pos);
 
-    if (pipe != null && PipeBlock.isValid(pipe)) {
+    if (PipeBlock.isValid(pipe)) {
       tileNBT = pipe.saveWithFullMetadata();
 
       // remove all pipe contents

@@ -55,7 +55,7 @@ public class ArchitectGameTests {
     helper.setBlock(pos, BuildersBlock.ARCHITECT.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
     ArchitectBlockEntity architect = TestBlocks.be(helper, pos, ArchitectBlockEntity.class);
-    if (min != null) {
+    if (min != null && max != null) {
       BlockPos a = helper.absolutePos(min);
       BlockPos b = helper.absolutePos(max);
       architect.box.initialize(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ());
