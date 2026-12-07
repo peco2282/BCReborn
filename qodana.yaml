@@ -3,13 +3,10 @@
 ####################################################################################################################
 
 version: "1.0"
-linter: qodana-jvm-community
-# The Qodana container runs on JDK 25 and has no JDK named "17", so importing the Gradle project failed with
-# "Invalid Gradle JDK configuration found" (Gradle 8.8 cannot run on JDK 25). Install JDK 17 in the container and
-# point the project (and so the Gradle JVM) at it.
-bootstrap: |
-  apt-get update -qq && apt-get install -y -qq openjdk-17-jdk-headless
-projectJDK: "/usr/lib/jvm/java-17-openjdk-amd64"
+ide: QDJVMC
+# Qodana runs natively on the GitHub runner (see .github/workflows/qodana_code_quality.yml) with the JDK 17 that
+# setup-java puts in JAVA_HOME. The Docker linter runs on JDK 25 with no JDK 17 and cannot install one (not root), so
+# the Gradle import failed with "Invalid Gradle JDK configuration found" (Gradle 8.8 cannot run on JDK 25).
 profile:
   name: qodana.recommended
 include:

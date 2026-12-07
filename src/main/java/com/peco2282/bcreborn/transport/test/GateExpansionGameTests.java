@@ -150,17 +150,15 @@ public class GateExpansionGameTests {
     IStatement dark = TransportStatements.TRIGGER_LIGHT_SENSOR.getOnFalse().get();
     // The sensor reads the block light in front of the gate (above the pipe). The GameTest world is shared, so
     // the light there is set by the block itself: an opaque block has none, glowstone 15.
+    // The light engine can take a few ticks (slower on CI), so each state is waited for instead of a fixed delay.
     helper.setBlock(PIPE.above(), Blocks.STONE.defaultBlockState());
-    helper.runAfterDelay(2, () -> {
-      check(helper, gate.isTriggerActive(dark, NO_PARAMETERS) && !gate.isTriggerActive(bright, NO_PARAMETERS),
-        "With no light in front of the gate the dark trigger must be active");
-      helper.setBlock(PIPE.above(), Blocks.GLOWSTONE.defaultBlockState());
-      helper.runAfterDelay(2, () -> {
-        check(helper, gate.isTriggerActive(bright, NO_PARAMETERS) && !gate.isTriggerActive(dark, NO_PARAMETERS),
-          "Glowstone in front of the gate must make it bright");
-        helper.succeed();
-      });
-    });
+    helper.startSequence()
+      .thenWaitUntil(() -> helper.assertTrue(gate.isTriggerActive(dark, NO_PARAMETERS) && !gate.isTriggerActive(bright, NO_PARAMETERS),
+        "With no light in front of the gate the dark trigger must be active"))
+      .thenExecute(() -> helper.setBlock(PIPE.above(), Blocks.GLOWSTONE.defaultBlockState()))
+      .thenWaitUntil(() -> helper.assertTrue(gate.isTriggerActive(bright, NO_PARAMETERS) && !gate.isTriggerActive(dark, NO_PARAMETERS),
+        "Glowstone in front of the gate must make it bright"))
+      .thenSucceed();
   }
 
   private static StampingTableBlockEntity placeStamper(GameTestHelper helper) {
