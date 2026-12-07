@@ -18,7 +18,6 @@ import com.peco2282.bcreborn.builders.schematics.*;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockCreative;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockEntityCreative;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicFree;
-import com.peco2282.bcreborn.api.blueprints.SchematicBlockEntity;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicRotateMeta;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicIgnore;
 import net.minecraft.world.entity.Entity;

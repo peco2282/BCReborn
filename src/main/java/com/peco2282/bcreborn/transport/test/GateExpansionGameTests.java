@@ -117,7 +117,7 @@ public class GateExpansionGameTests {
     List<IStatement> faderActions = gate.getAllValidActions().stream().filter(a -> a instanceof ActionRedstoneFaderOutput).toList();
     check(helper, faderTriggers.size() == 15 && faderActions.size() == 15,
       "The fader must offer 15 triggers and 15 actions, got " + faderTriggers.size() + " / " + faderActions.size());
-    check(helper, faderTriggers.stream().map(t -> ((TriggerRedstoneFaderInput) t).level).toList().containsAll(List.of(1, 15))
+    check(helper, faderTriggers.stream().map(t -> ((TriggerRedstoneFaderInput) t).level).collect(java.util.stream.Collectors.toSet()).containsAll(List.of(1, 15))
         && faderTriggers.stream().noneMatch(t -> ((TriggerRedstoneFaderInput) t).level == 0),
       "The levels are 1..15 as in the original (they were 0..14)");
 

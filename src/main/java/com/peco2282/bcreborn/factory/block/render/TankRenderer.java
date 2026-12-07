@@ -76,20 +76,15 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
     // 液体の高さが半分(0.5)なら、テクスチャのVは 1.0(底) から 0.5(中間) になるべき。
     // ※ 1ブロック分の高さを 0.990F と想定
     float vHeightSide = (v1 - v0) * (maxY - minY) / 0.990F;
-    float vBottomSide = v1;
     float vTopSide = v1 - vHeightSide;
 
-    // Top面のUV (テクスチャ全体を使う)
-    float u0Top = u0;
-    float u1Top = u1;
-    float v0Top = v0;
-    float v1Top = v1;
+    // The top uses the whole texture.
 
     // Top
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0Top, v0Top).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0Top, v1Top).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u1Top, v1Top).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u1Top, v0Top).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
+    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, v0).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
+    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
+    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u1, v1).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
+    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u1, v0).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
 
     // Bottom
     consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v0).overlayCoords(0).uv2(packedLight).normal(0, -1, 0).endVertex();
@@ -100,31 +95,30 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
     // Sides
     // 横方向のUV (u0からu1) も、ボックスの幅に合わせて調整
     float uWidthSide = (u1 - u0) * (maxX - minX);
-    float uStartSide = u0;
     float uEndSide = u0 + uWidthSide;
 
     // X- (Normal: -1, 0, 0) - CCW: (minX, minY, minZ) -> (minX, minY, maxZ) -> (minX, maxY, maxZ) -> (minX, maxY, minZ)
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(uStartSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(uEndSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
+    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
+    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
     consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(uStartSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
+    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
 
     // X+ (Normal: 1, 0, 0) - CCW: (maxX, minY, minZ) -> (maxX, maxY, minZ) -> (maxX, maxY, maxZ) -> (maxX, minY, maxZ)
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(uStartSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(uStartSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
+    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
+    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
     consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
+    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
 
     // Z- (Normal: 0, 0, -1) - CCW: (minX, minY, minZ) -> (minX, maxY, minZ) -> (maxX, maxY, minZ) -> (maxX, minY, minZ)
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(uStartSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(uStartSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
+    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
+    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
     consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(uEndSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
+    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
 
     // Z+ (Normal: 0, 0, 1) - CCW: (minX, minY, maxZ) -> (maxX, minY, maxZ) -> (maxX, maxY, maxZ) -> (minX, maxY, maxZ)
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(uStartSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, vBottomSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
+    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
+    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
     consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(uStartSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
+    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
   }
 }

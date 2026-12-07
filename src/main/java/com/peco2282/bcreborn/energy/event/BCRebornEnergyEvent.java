@@ -48,8 +48,4 @@ public class BCRebornEnergyEvent {
     logger.info("Registered `Energy` renderers");
   }
 
-//  @SubscribeEvent
-//  public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
-//    event.registerLayerDefinition(EngineBlockRenderer.LAYER_LOCATION, EngineBlockRenderer::createLayer);
-//  }
 }

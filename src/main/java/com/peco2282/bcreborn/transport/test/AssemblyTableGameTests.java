@@ -78,7 +78,7 @@ public class AssemblyTableGameTests {
       "Without a plan nothing must be crafted (the old port crafted the alphabetically first recipe)");
 
     table.planOutput(RED_WIRE);
-    check(helper, table.isAssembling(RED_WIRE) && table.requiresLaserEnergy() == false,
+    check(helper, table.isAssembling(RED_WIRE) && !table.requiresLaserEnergy(),
       "Planning must make the wire the current recipe (energy is already stored)");
     tick(helper, table);
     check(helper, dropped(helper, TransportItems.PIPE_WIRE_RED.get()) == 8, "The planned wire must be crafted (8 wires)");

@@ -31,14 +31,6 @@ public final class SimplexNoise { // Simplex noise in 2D, 3D and 4D
   // Skewing and unskewing factors for 2, 3, and 4 dimensions
   private static final double F2 = 0.5 * (Math.sqrt(3.0) - 1.0);
 
-  // private static Grad grad4[]= {new Grad(0,1,1,1),new Grad(0,1,1,-1),new Grad(0,1,-1,1),new Grad(0,1,-1,-1),
-  // new Grad(0,-1,1,1),new Grad(0,-1,1,-1),new Grad(0,-1,-1,1),new Grad(0,-1,-1,-1),
-  // new Grad(1,0,1,1),new Grad(1,0,1,-1),new Grad(1,0,-1,1),new Grad(1,0,-1,-1),
-  // new Grad(-1,0,1,1),new Grad(-1,0,1,-1),new Grad(-1,0,-1,1),new Grad(-1,0,-1,-1),
-  // new Grad(1,1,0,1),new Grad(1,1,0,-1),new Grad(1,-1,0,1),new Grad(1,-1,0,-1),
-  // new Grad(-1,1,0,1),new Grad(-1,1,0,-1),new Grad(-1,-1,0,1),new Grad(-1,-1,0,-1),
-  // new Grad(1,1,1,0),new Grad(1,1,-1,0),new Grad(1,-1,1,0),new Grad(1,-1,-1,0),
-  // new Grad(-1,1,1,0),new Grad(-1,1,-1,0),new Grad(-1,-1,1,0),new Grad(-1,-1,-1,0)};
   private static final double G2 = (3.0 - Math.sqrt(3.0)) / 6.0;
   private static final Grad[] grad3 = {new Grad(1, 1, 0), new Grad(-1, 1, 0), new Grad(1, -1, 0), new Grad(-1, -1, 0),
     new Grad(1, 0, 1), new Grad(-1, 0, 1),
@@ -64,11 +56,6 @@ public final class SimplexNoise { // Simplex noise in 2D, 3D and 4D
     }
   }
 
-  // private static final double F3 = 1.0/3.0;
-  // private static final double G3 = 1.0/6.0;
-  // private static final double F4 = (Math.sqrt(5.0)-1.0)/4.0;
-  // private static final double G4 = (5.0-Math.sqrt(5.0))/20.0;
-
   /**
    * Deactivate constructor
    */
@@ -84,12 +71,6 @@ public final class SimplexNoise { // Simplex noise in 2D, 3D and 4D
   private static double dot(Grad g, double x, double y) {
     return g.x * x + g.y * y;
   }
-
-  // private static double dot(Grad g, double x, double y, double z) {
-  // return g.x*x + g.y*y + g.z*z; }
-  //
-  // private static double dot(Grad g, double x, double y, double z, double w) {
-  // return g.x*x + g.y*y + g.z*z + g.w*w; }
 
   // 2D simplex noise
   public static double noise(double xin, double yin) {

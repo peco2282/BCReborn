@@ -73,10 +73,8 @@ public class ListMatchHandlerOreDictionary extends ListMatchHandler {
 
   @Override
   public boolean isValidSource(Type type, ItemStack stack) {
-    if (stack.getTags().findAny().isPresent()) return true;
-    // Original: TYPE also works on items with subtypes (here: items with variants by NBT are not listed, so only
-    // tags count).
-    return false;
+    // Original: TYPE also works on items with subtypes; 1.20 lists no NBT variants, so only tags count.
+    return stack.getTags().findAny().isPresent();
   }
 
   @Override

@@ -116,10 +116,6 @@ public class AutoWorkbenchMenu extends BuildCraftMenu<AutoWorkbenchMenu> {
       return !stack.isEmpty() && !stack.getItem().hasCraftingRemainingItem(stack);
     }
 
-    @Override
-    public boolean mayPickup(Player player) {
-      return false;
-    }
   }
 
 }

@@ -23,11 +23,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 
 /**
- * 木/エメラルド流体パイプ用の流体抽出モジュール。
- * エンジン不要で、パイプのマテリアルに応じた量を抽出する。
- * 抽出クールダウンは20tick固定。
- */
-/**
  * Original {@code PipeFluidsWood.updateEntity()} / {@code extractFluid()} (and {@code PipeFluidsEmerald}): every
  * tick, a pipe with fluid to pull ({@link FluidExtractionBattery}, filled by engines) drains up to its flow rate
  * from the block on its extraction side and puts it into itself through that side, so the side is an input and the

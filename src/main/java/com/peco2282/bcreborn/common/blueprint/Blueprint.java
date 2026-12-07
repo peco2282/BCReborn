@@ -117,11 +117,8 @@ public class Blueprint extends BlueprintBase {
 
   @Override
   public void readEntitiesFromWorld(IBuilderContext context, BlockEntity anchorTile) {
+    // The entities are moved into blueprint coordinates with the rest of the blueprint (translateToBlueprint).
     BptContext bptContext = (BptContext) context;
-    Translation transform = new Translation();
-    transform.x = -context.surroundingBox().pMin().x;
-    transform.y = -context.surroundingBox().pMin().y;
-    transform.z = -context.surroundingBox().pMin().z;
 
     List<Entity> entitiesInBox = context.world().getEntitiesOfClass(
       Entity.class,

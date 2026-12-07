@@ -14,9 +14,7 @@ package com.peco2282.bcreborn.transport.pipe.behaviour.impl.item;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
-import com.peco2282.bcreborn.transport.pipe.TravelingItem;
 import com.peco2282.bcreborn.transport.pipe.behaviour.ItemPipeBehaviour;
-import com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -39,8 +37,4 @@ public class CobblestoneItemPipeBehaviour implements ItemPipeBehaviour {
     return true;
   }
 
-  @Override
-  public void adjustSpeed(PipeBlockEntity pipe, TravelingItem item) {
-    SpeedHelper.readjustSpeed(item, SpeedHelper.SLOWDOWN);
-  }
 }

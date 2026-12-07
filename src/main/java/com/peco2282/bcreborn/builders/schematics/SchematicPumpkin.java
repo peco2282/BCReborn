@@ -29,9 +29,4 @@ public class SchematicPumpkin extends SchematicBlock {
     // cancel requirements reading
   }
 
-  @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
-  }
-
 }

@@ -141,11 +141,6 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
   }
 
   @Override
-  public float getHeatLevel() {
-    return (heat - MIN_HEAT) / (MAX_HEAT - MIN_HEAT);
-  }
-
-  @Override
   protected float getPistonSpeed() {
     if (!isActive()) return 0;
     if (level != null && !level.isClientSide) return Math.max(0.08f * getHeatLevel(), 0.01f);

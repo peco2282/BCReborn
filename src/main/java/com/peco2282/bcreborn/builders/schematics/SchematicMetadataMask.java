@@ -13,10 +13,8 @@ package com.peco2282.bcreborn.builders.schematics;
 
 
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
-import com.peco2282.bcreborn.api.blueprints.MappingRegistry;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 import net.minecraft.world.level.block.state.BlockState;

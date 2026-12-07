@@ -34,19 +34,18 @@ public class RevolvingList<T> extends ForwardingCollection<T> {
   }
 
   public void rotateLeft() {
-    if (list.isEmpty()) {
-    } else {
+    if (!list.isEmpty()) {
       list.addFirst(list.removeLast());
     }
   }
 
   public void rotateRight() {
-    if (list.isEmpty()) {
-    } else {
+    if (!list.isEmpty()) {
       list.addLast(list.removeFirst());
     }
   }
 
+  @org.jetbrains.annotations.Nullable
   public T getCurrent() {
     if (list.isEmpty()) {
       return null;
@@ -56,9 +55,8 @@ public class RevolvingList<T> extends ForwardingCollection<T> {
   }
 
   public void setCurrent(T e) {
-    if (!contains(e)) {
-    } else {
-      while (!getCurrent().equals(e)) {
+    if (contains(e)) {
+      while (!e.equals(getCurrent())) {
         rotateRight();
       }
     }

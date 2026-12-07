@@ -16,7 +16,6 @@ import com.peco2282.bcreborn.transport.pipe.behaviour.EnergyPipeBehaviour;
 import com.peco2282.bcreborn.transport.pipe.transport.EnergyTransportModule;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 
@@ -31,11 +30,6 @@ public class WoodenEnergyPipeBehaviour implements EnergyPipeBehaviour {
   public static final WoodenEnergyPipeBehaviour INSTANCE = new WoodenEnergyPipeBehaviour();
 
   private WoodenEnergyPipeBehaviour() {
-  }
-
-  @Override
-  public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    return true;
   }
 
   /**

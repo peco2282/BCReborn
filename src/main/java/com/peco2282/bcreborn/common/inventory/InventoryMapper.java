@@ -26,7 +26,7 @@ public class InventoryMapper implements Container {
   private final int start;
   private final int size;
   private int stackSizeLimit = -1;
-  private boolean checkItems = true;
+  private final boolean checkItems;
 
   /**
    * Creates a new InventoryMapper

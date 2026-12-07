@@ -14,16 +14,9 @@ package com.peco2282.bcreborn.builders.schematics;
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockFloored;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 
-import java.util.LinkedList;
 
 public class SchematicRail extends SchematicBlockFloored {
-  @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
-  }
-
   @Override
   public void postProcessing(IBuilderContext context, int x, int y, int z) {
     context.world().setBlock(new BlockPos(x, y, z), state, 3);

@@ -139,18 +139,6 @@ public class TransportGameTests {
     // エンジンにレッドストーン信号を与える
     helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
 
-    helper.runAtTickTime(100, () -> {
-      // 配管を通ってエネルギーが到達するのを待つ
-      // Minerにエネルギーが届いているか確認
-      BlockEntity be = helper.getBlockEntity(minerPos);
-      if (be instanceof com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity minerBE) {
-        int stored = minerBE.getBattery().getEnergyStored();
-        if (stored <= 0) {
-          // まだ届いていない可能性もあるので、succeedWhen で継続チェック
-        }
-      }
-    });
-
     helper.succeedWhen(() -> {
       BlockEntity be = helper.getBlockEntity(minerPos);
       if (!(be instanceof com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity))

@@ -60,8 +60,7 @@ public class AIRobotSearchEntity extends AIRobot<AIRobotSearchEntity> {
         double sqrDistance = dx * dx + dy * dy + dz * dz;
         double maxDistance = maxRange * maxRange;
 
-        if (sqrDistance >= maxDistance) {
-        } else {
+        if (sqrDistance < maxDistance) {
           if (target == null) {
             previousDistance = sqrDistance;
             target = e;

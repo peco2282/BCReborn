@@ -55,8 +55,7 @@ public class AIRobotPlant extends AIRobot<AIRobotPlant> {
     if (delay++ > 40) {
       Player player = BCFakePlayer.getBuildCraftPlayer((ServerLevel) robot.level())
         .get();
-      if (CropManager.plantCrop(robot.level(), player, robot.getMainHandItem(), blockFound)) {
-      } else {
+      if (!CropManager.plantCrop(robot.level(), player, robot.getMainHandItem(), blockFound)) {
         setSuccess(false);
       }
       if (robot.getMainHandItem().getCount() > 0) {

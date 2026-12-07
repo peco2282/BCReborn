@@ -804,10 +804,6 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   }
 
   /**
-   * A pluggable that blocks (or no longer blocks) its side changes which sides are connected. The connections are
-   * part of the block state, so it is recomputed here; the neighbours follow through their shape update.
-   */
-  /**
    * The pipe on {@code side} may connect differently now even if this side's own state did not change (a power
    * pipe joins a power adapter on a side that is closed for this pipe), so let it recompute that arm.
    */

@@ -102,7 +102,9 @@ public class RecursiveBlueprintReader {
 
   public void iterate() {
     if (done) {
-    } else if (currentSubReader == null && subIndex < architect.subBlueprints.size()) {
+      return;
+    }
+    if (currentSubReader == null && subIndex < architect.subBlueprints.size()) {
       BlockPos subBlock = architect.subBlueprints.get(subIndex);
 
       BlockEntity subTile = architect.getLevel().getBlockEntity(subBlock);
@@ -110,8 +112,8 @@ public class RecursiveBlueprintReader {
       if (subTile instanceof ArchitectBlockEntity subArchitect) {
         currentSubReader = new RecursiveBlueprintReader(subArchitect, writingBlueprint);
       } else if (subTile instanceof ConstructionMarkerBlockEntity || subTile instanceof BuilderBlockEntity) {
-        BlueprintBase blueprint = null;
-        Direction orientation = Direction.EAST;
+        BlueprintBase blueprint;
+        Direction orientation;
 
         if (subTile instanceof ConstructionMarkerBlockEntity marker) {
           blueprint = BlueprintItem.loadBlueprint(marker.getBlueprint());
@@ -174,9 +176,8 @@ public class RecursiveBlueprintReader {
         writingBlueprint.excavate = architect.readConfiguration.excavate;
 
         if (writingBlueprint.rotate) {
-          if (o == Direction.EAST) {
-            // Do nothing
-          } else if (o == Direction.SOUTH) {
+          // Facing east needs no turn.
+          if (o == Direction.SOUTH) {
             writingBlueprint.rotateLeft(writingContext);
             writingBlueprint.rotateLeft(writingContext);
             writingBlueprint.rotateLeft(writingContext);

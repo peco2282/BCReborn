@@ -32,9 +32,7 @@ public class FluidSlot extends AdvancedSlot {
 
   @Override
   public void drawSprite(GuiGraphics guiGraphics, int cornerX, int cornerY) {
-    if (fluid != null) {
-      // colorRenderCache はサブクラスや描画側で適用する
-    }
+    // colorRenderCache is applied by subclasses / the renderer.
     super.drawSprite(guiGraphics, cornerX, cornerY);
   }
 

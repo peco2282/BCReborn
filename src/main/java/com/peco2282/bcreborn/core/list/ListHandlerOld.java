@@ -135,9 +135,7 @@ public final class ListHandlerOld {
               isOre = true;
             }
           }
-          // For client preview, we will rely on getExamples logic if needed,
-          // but BuildCraft 1.7.10 had an explicit setClientPreviewLists.
-          // Since we are now using a more generic handler system, we will simplify.
+          setPreviewLists();
         }
       }
     }
@@ -162,6 +160,29 @@ public final class ListHandlerOld {
       for (int i = 0; i < 7; ++i) {
         if (nbt.contains("stacks[" + i + "]")) {
           setStack(i, ItemStack.of(nbt.getCompound("stacks[" + i + "]")));
+        }
+      }
+    }
+
+    /**
+     * Original {@code setClientPreviewLists()}: up to eight other items of the same kind (shown with the sub-items
+     * wildcard) and of the same ore / tag (shown with the ore wildcard).
+     */
+    private void setPreviewLists() {
+      ItemStack base = stacks.get(0);
+      for (Item item : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
+        if (item == base.getItem()) continue;
+        ItemStack stack = new ItemStack(item);
+        if (relatedItems.size() <= 7 && classMatch(base.getItem(), item)) {
+          relatedItems.add(stack);
+        }
+        if (isOre && ores.size() <= 7) {
+          for (ListMatchHandler h : ListRegistry.getHandlers()) {
+            if (h.matches(ListMatchHandler.Type.MATERIAL, base, stack, false)) {
+              ores.add(stack);
+              break;
+            }
+          }
         }
       }
     }

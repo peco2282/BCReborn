@@ -122,9 +122,7 @@ public class AIRobotFetchItem extends AIRobot<AIRobotFetchItem> {
         double sqrDistance = dx * dx + dy * dy + dz * dz;
         double maxDistance = maxRange * maxRange;
 
-        if (sqrDistance >= maxDistance) {
-        } else if (stackFilter != null && !stackFilter.matches(e.getItem())) {
-        } else {
+        if (sqrDistance < maxDistance && (stackFilter == null || stackFilter.matches(e.getItem()))) {
           if (robot.hasFreeSlot()) {
             if (target == null) {
               previousDistance = sqrDistance;

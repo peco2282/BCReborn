@@ -27,6 +27,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      # ForgeGradle generates the Minecraft jar under build/fg_cache. If the Gradle import inside Qodana has to create
+      # it, the IDE indexes it while it is being replaced and resolves no Minecraft class (every {@link} to one was
+      # reported as unresolved). Build it first so the import finds it in place.
+      - name: Prepare the Minecraft jar
+        run: chmod +x gradlew && ./gradlew compileJava --no-daemon -q
       - name: 'Qodana Scan'
         uses: JetBrains/qodana-action@v2026.1
         with:

@@ -31,11 +31,6 @@ public class MultiButton extends BetterButton {
   }
 
   @Override
-  public int getHeight() {
-    return texture.getHeight();
-  }
-
-  @Override
   public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
     if (!isActive()) {
       return;

@@ -11,15 +11,10 @@
  */
 package com.peco2282.bcreborn.common.builder.schematics;
 
-import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlockEntity;
 
 public class SchematicRotateMeta extends SchematicBlockEntity {
   public SchematicRotateMeta() {
   }
 
-  @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
-  }
 }

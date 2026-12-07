@@ -60,8 +60,8 @@ public class LibraryDatabase {
    */
   public void init(Path inputPath, Path outputPath) {
     outputDir = outputPath.toFile();
-    if (!outputDir.exists()) {
-      outputDir.mkdirs();
+    if (!outputDir.exists() && !outputDir.mkdirs()) {
+      com.peco2282.bcreborn.api.core.BCLog.logger.warn("Could not create the blueprint folder {}", outputDir);
     }
 
     inputDirs.clear();
@@ -84,7 +84,9 @@ public class LibraryDatabase {
   public void deleteBlueprint(LibraryId id) {
     File blueprintFile = getBlueprintFile(id);
 
-    if (blueprintFile != null) blueprintFile.delete();
+    if (blueprintFile != null && !blueprintFile.delete()) {
+      com.peco2282.bcreborn.api.core.BCLog.logger.warn("Could not delete the blueprint file {}", blueprintFile);
+    }
     blueprintIds.remove(id);
     pages = new LibraryId[blueprintIds.size()];
     pages = blueprintIds.toArray(pages);

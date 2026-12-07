@@ -85,11 +85,10 @@ public class ItemPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
     if (progress < 0.5f) {
       // エントリー方向から中心へ向かっている
       // entryDir は入ってきた面。端（progress=0）から中心（progress=0.5）へ。
-      Direction fromEdge = entryDir;
       float t = progress * 2.0f; // 0.0 -> 1.0 (端から中心へ)
-      x = 0.5f + fromEdge.getStepX() * 0.5f * (1.0f - t);
-      y = 0.5f + fromEdge.getStepY() * 0.5f * (1.0f - t);
-      z = 0.5f + fromEdge.getStepZ() * 0.5f * (1.0f - t);
+      x = 0.5f + entryDir.getStepX() * 0.5f * (1.0f - t);
+      y = 0.5f + entryDir.getStepY() * 0.5f * (1.0f - t);
+      z = 0.5f + entryDir.getStepZ() * 0.5f * (1.0f - t);
     } else if (nextDir != null) {
       // 中心からnextDirection方向の端へ向かっている
       float t = (progress - 0.5f) * 2.0f; // 0.0 -> 1.0 (中心から端へ)

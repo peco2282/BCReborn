@@ -31,7 +31,7 @@ public class BptDataStream implements DataInput, DataOutput {
   public void readFully(byte[] b) throws IOException {
     char[] c = new char[b.length];
 
-    reader.read(c);
+    readChars(c);
 
     for (int i = 0; i < b.length; ++i) {
       b[i] = (byte) c[i];
@@ -42,7 +42,7 @@ public class BptDataStream implements DataInput, DataOutput {
   public void readFully(byte[] b, int off, int len) throws IOException {
     char[] c = new char[len];
 
-    reader.read(c);
+    readChars(c);
 
     for (int i = 0; i < len; ++i) {
       b[off + i] = (byte) c[i];
@@ -313,4 +313,14 @@ public class BptDataStream implements DataInput, DataOutput {
     isFirst = false;
   }
 
+
+  /** Fills {@code c} completely (Reader.read() may return fewer characters), like DataInput.readFully(). */
+  private void readChars(char[] c) throws IOException {
+    int read = 0;
+    while (read < c.length) {
+      int n = reader.read(c, read, c.length - read);
+      if (n < 0) throw new java.io.EOFException();
+      read += n;
+    }
+  }
 }

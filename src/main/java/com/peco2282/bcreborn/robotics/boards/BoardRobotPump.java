@@ -107,11 +107,6 @@ public class BoardRobotPump extends RedstoneBoardRobot<BoardRobotPump> {
   }
 
   @Override
-  public boolean canLoadFromNBT() {
-    return true;
-  }
-
-  @Override
   public void writeSelfToNBT(CompoundTag nbt) {
     super.writeSelfToNBT(nbt);
     if (blockFound != null) {

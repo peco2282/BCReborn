@@ -129,9 +129,12 @@ public class SimpleInventory implements Container, INBTSerializable {
     }
   }
 
+  /** Original {@code markDirty()}: the block entities that listen to this inventory are marked changed. */
   @Override
   public void setChanged() {
-
+    for (BlockEntity handler : listener) {
+      handler.setChanged();
+    }
   }
 
   @Override

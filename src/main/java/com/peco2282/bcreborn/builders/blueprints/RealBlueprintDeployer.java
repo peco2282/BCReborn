@@ -54,9 +54,8 @@ public class RealBlueprintDeployer extends BlueprintDeployer {
     BptContext context = bpt.getContext(world, bpt.getBoxForPos(x, y, z));
 
     if (bpt.rotate) {
-      if (dir == Direction.EAST) {
-        // Do nothing
-      } else if (dir == Direction.SOUTH) {
+      // Facing east needs no turn.
+      if (dir == Direction.SOUTH) {
         bpt.rotateLeft(context);
       } else if (dir == Direction.WEST) {
         bpt.rotateLeft(context);

@@ -74,9 +74,9 @@ public record ActionFiller(FillerPattern pattern) implements IActionExternal {
   @Override
   public void actionActivate(BlockEntity target, Direction side,
                              IStatementContainer source, IStatementParameter[] parameters) {
-    if (target instanceof FillerBlockEntity) {
-      // ((FillerBlockEntity) target).setPattern(delta);
-      // ((FillerBlockEntity) target).patternParameters = parameters;
+    // Original: the gate switches the filler to this action's pattern and parameters (it was commented out).
+    if (target instanceof FillerBlockEntity filler) {
+      filler.setPatternFromGate(pattern, parameters);
     }
   }
 }

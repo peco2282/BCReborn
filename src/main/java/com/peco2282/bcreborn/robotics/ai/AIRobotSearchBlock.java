@@ -107,10 +107,6 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
   }
 
   @Override
-  public void end() {
-  }
-
-  @Override
   public boolean success() {
     return blockFound != null;
   }

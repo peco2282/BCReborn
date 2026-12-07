@@ -32,9 +32,10 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
   public static final float MAX_OUTPUT = 10;
   public static final float MIN_OUTPUT = MAX_OUTPUT / 3;
   public static final float TARGET_OUTPUT = .375f;
-  private final float kp = 1f;
-  private final float ki = 0.05f;
-  private final double eLimit = (MAX_OUTPUT - MIN_OUTPUT) / ki;
+  /** Original TileEngineStone PI controller: proportional and integral gains, and the integral's limit. */
+  private static final float KP = 1f;
+  private static final float KI = 0.05f;
+  private static final double E_LIMIT = (MAX_OUTPUT - MIN_OUTPUT) / KI;
   private int burnTime = 0;
   private int totalBurnTime = 0;
   private ItemStack burnItem;
@@ -116,8 +117,8 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
   private int getIdealOutput() {
     if (burnItem != null && burnItem.is(Items.PAPER)) return 1;
     double error = TARGET_OUTPUT * getMaxEnergyStored() - getEnergyStored();
-    esum = Mth.clamp(esum + error, -eLimit, eLimit);
-    return (int) Math.round(Mth.clamp(error * kp + esum * ki, MIN_OUTPUT, MAX_OUTPUT));
+    esum = Mth.clamp(esum + error, -E_LIMIT, E_LIMIT);
+    return (int) Math.round(Mth.clamp(error * KP + esum * KI, MIN_OUTPUT, MAX_OUTPUT));
   }
 
   @Override

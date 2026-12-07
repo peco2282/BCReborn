@@ -79,14 +79,6 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
     }
   }
 
-//  @Override
-//  public void addCraftingToCrafters(ICrafting player) {
-//    super.addCraftingToCrafters(player);
-//    for (Widget widget : widgets) {
-//      widget.initWidget(player);
-//    }
-//  }
-
   @Override
   public void addSlotListener(ContainerListener p_38894_) {
     super.addSlotListener(p_38894_);
@@ -94,16 +86,6 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
       widget.initWidget(p_38894_);
     }
   }
-
-//  @Override
-//  public void detectAndSendChanges() {
-//    super.detectAndSendChanges();
-//    for (Widget widget : widgets) {
-//      for (ICrafting player : (List<ICrafting>) crafters) {
-//        widget.updateWidget(player);
-//      }
-//    }
-//  }
 
   @Override
   public void broadcastChanges() {
@@ -114,15 +96,6 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
       }
     }
   }
-
-//  @Override
-//  public ItemStack slotClick(int slotNum, int mouseButton, int modifier, EntityPlayer player) {
-//    Slot slot = slotNum < 0 ? null : (Slot) this.inventorySlots.get(slotNum);
-//    if (slot instanceof IPhantomSlot) {
-//      return slotClickPhantom(slot, mouseButton, modifier, player);
-//    }
-//    return super.slotClick(slotNum, mouseButton, modifier, player);
-//  }
 
   @Override
   public void clicked(int p_150400_, int p_150401_, ClickType p_150402_, Player p_150403_) {
@@ -284,18 +257,20 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
     if (slot.hasItem()) {
       ItemStack stackInSlot = slot.getItem();
       originalStack = stackInSlot.copy();
-      if (slotIndex >= numSlots - 9 * 4 && tryShiftItem(stackInSlot, numSlots)) {
-        // NOOP
-      } else if (slotIndex >= numSlots - 9 * 4 && slotIndex < numSlots - 9) {
-        if (!shiftItemStack(stackInSlot, numSlots - 9, numSlots)) {
+      // A player slot first tries the machine; what it moves there needs no other target.
+      boolean movedIntoMachine = slotIndex >= numSlots - 9 * 4 && tryShiftItem(stackInSlot, numSlots);
+      if (!movedIntoMachine) {
+        if (slotIndex >= numSlots - 9 * 4 && slotIndex < numSlots - 9) {
+          if (!shiftItemStack(stackInSlot, numSlots - 9, numSlots)) {
+            return ItemStack.EMPTY;
+          }
+        } else if (slotIndex >= numSlots - 9 && slotIndex < numSlots) {
+          if (!shiftItemStack(stackInSlot, numSlots - 9 * 4, numSlots - 9)) {
+            return ItemStack.EMPTY;
+          }
+        } else if (!shiftItemStack(stackInSlot, numSlots - 9 * 4, numSlots)) {
           return ItemStack.EMPTY;
         }
-      } else if (slotIndex >= numSlots - 9 && slotIndex < numSlots) {
-        if (!shiftItemStack(stackInSlot, numSlots - 9 * 4, numSlots - 9)) {
-          return ItemStack.EMPTY;
-        }
-      } else if (!shiftItemStack(stackInSlot, numSlots - 9 * 4, numSlots)) {
-        return ItemStack.EMPTY;
       }
       if (stackInSlot.getCount() <= 0) {
         slot.set(ItemStack.EMPTY);

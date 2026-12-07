@@ -240,9 +240,10 @@ public class GateGuiFluidGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 300)
   public void fullFluidPipeEmptiesIntoTank(GameTestHelper helper) {
-    PipeBlockEntity pipe = placePipe(helper, PIPE, PipeType.FLUID, PipeMaterial.STONE);
+    placePipe(helper, PIPE, PipeType.FLUID, PipeMaterial.STONE);
     TankBlockEntity target = tank(helper, PIPE.east());
-    pipe = (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    // The tank next to it changes the pipe's connections, so the pipe is read again.
+    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(PIPE);
     PipeBlockEntity finalPipe = pipe;
     int filled = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElseThrow(IllegalStateException::new)
       .fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);

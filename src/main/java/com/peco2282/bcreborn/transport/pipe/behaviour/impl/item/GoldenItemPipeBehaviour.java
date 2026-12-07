@@ -15,8 +15,6 @@ import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.TravelingItem;
 import com.peco2282.bcreborn.transport.pipe.behaviour.ItemPipeBehaviour;
 import com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 金アイテムパイプの振る舞い（高速輸送）
@@ -33,8 +31,4 @@ public class GoldenItemPipeBehaviour implements ItemPipeBehaviour {
     SpeedHelper.boost(item);
   }
 
-  @Override
-  public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    return true;
-  }
 }

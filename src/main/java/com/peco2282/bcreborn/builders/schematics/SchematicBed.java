@@ -36,11 +36,6 @@ public class SchematicBed extends SchematicBlock {
   }
 
   @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
-  }
-
-  @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
     // Original SchematicBed: the foot is built and places the head too (the head itself is never built).
     BlockPos foot = new BlockPos(x, y, z);

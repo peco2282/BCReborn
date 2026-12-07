@@ -267,9 +267,8 @@ public abstract class BlueprintBase {
     BptContext context = getContext(world, getBoxForPos(x, y, z));
 
     if (rotate) {
-      if (o == Direction.EAST) {
-        // Do nothing
-      } else if (o == Direction.SOUTH) {
+      // Facing east needs no turn.
+      if (o == Direction.SOUTH) {
         rotateLeft(context);
       } else if (o == Direction.WEST) {
         rotateLeft(context);

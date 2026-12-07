@@ -35,8 +35,4 @@ public class SchematicRedstoneDiode extends SchematicBlockFloored {
 
   }
 
-  @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
-  }
 }

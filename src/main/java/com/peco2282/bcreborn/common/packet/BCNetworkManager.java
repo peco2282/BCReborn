@@ -11,7 +11,6 @@
  */
 package com.peco2282.bcreborn.common.packet;
 
-import com.peco2282.bcreborn.common.packet.c2s.SelectBlueprintPacket;
 import com.peco2282.bcreborn.BCRebornCore;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import com.peco2282.bcreborn.common.blueprint.BlueprintReadConfiguration;

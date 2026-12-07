@@ -281,10 +281,6 @@ public class RobotEntity extends RobotEntityBase implements
   }
 
   protected void firstUpdate() {
-    if (stackRequestNBT != null) {
-
-    }
-
     if (!level().isClientSide) {
       getRegistry().registerRobot(this);
     }
@@ -449,15 +445,6 @@ public class RobotEntity extends RobotEntityBase implements
     }
     init();
   }
-
-//  @Override
-//  public boolean causeFallDamage(float p_147187_, float p_147188_, DamageSource p_147189_) {
-//    return false;
-//  }
-//
-//  @Override
-//  protected void checkFallDamage(double p_20990_, boolean p_20991_, BlockState p_20992_, BlockPos p_20993_) {
-//  }
 
   @Override
   public void setItemSlot(EquipmentSlot slot, ItemStack itemstack) {
@@ -1403,21 +1390,6 @@ public class RobotEntity extends RobotEntityBase implements
 
     return result;
   }
-
-//	@Override
-//	public boolean canFill(ForgeDirection from, Fluid fluid) {
-//		return tank == null
-//				|| tank.getAmount() == 0
-//				|| (tank.getAmount() < maxFluid
-//				&& tank.getFluid().getID() == fluid.getID());
-//	}
-//
-//	@Override
-//	public boolean canDrain(ForgeDirection from, Fluid fluid) {
-//		return tank != null
-//				&& tank.getAmount() != 0
-//				&& tank.getFluid().getID() == fluid.getID();
-//	}
 
 
 //	@Override

@@ -105,11 +105,6 @@ public class BoardRobotDelivery extends RedstoneBoardRobot<BoardRobotDelivery> {
   }
 
   @Override
-  public boolean canLoadFromNBT() {
-    return true;
-  }
-
-  @Override
   public void writeSelfToNBT(CompoundTag nbt) {
     super.writeSelfToNBT(nbt);
     if (currentRequest != null) {

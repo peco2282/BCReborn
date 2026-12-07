@@ -321,9 +321,9 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
           oldBoundingBox = boundingBox;
           return bpt;
         }
-        ix += cx;
-        iy += cy;
-        iz += cz;
+        ix += (float) cx;
+        iy += (float) cy;
+        iz += (float) cz;
         double distance = distanceToEnd();
         if (distance > lastDistance) return null;
         lastDistance = distance;

@@ -83,7 +83,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     var manager = BuildcraftRecipeRegistry.refinery();
     var recipe = manager == null ? null : manager.getRecipes().stream()
       .filter(r -> inputOrder(r) >= 0 && r.energy() >= 0 && !r.result().isEmpty())
-      .sorted(Comparator.comparing(r -> r.id().toString())).findFirst().orElse(null);
+      .min(Comparator.comparing(r -> r.id().toString())).orElse(null);
     boolean wasActive = isActive;
     isActive = false;
     if (recipe == null) {

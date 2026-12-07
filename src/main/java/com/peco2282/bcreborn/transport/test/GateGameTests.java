@@ -183,8 +183,9 @@ public class GateGameTests {
       .orElseThrow(IllegalStateException::new);
     var params = new com.peco2282.bcreborn.api.statements.IStatementParameter[0];
     check(helper, low.isTriggerActive(gate, params) && !high.isTriggerActive(gate, params), "An empty quarry is low");
-    storage.receiveEnergy(Integer.MAX_VALUE, false);
-    while (storage.getEnergyStored() < storage.getMaxEnergyStored() && storage.receiveEnergy(Integer.MAX_VALUE, false) > 0) {
+    // Fill the quarry up; its battery takes a limited amount per call.
+    for (int i = 0; i < 10000 && storage.getEnergyStored() < storage.getMaxEnergyStored(); i++) {
+      if (storage.receiveEnergy(Integer.MAX_VALUE, false) <= 0) break;
     }
     check(helper, high.isTriggerActive(gate, params) && !low.isTriggerActive(gate, params),
       "A full quarry is high, stored " + storage.getEnergyStored() + " of " + storage.getMaxEnergyStored());

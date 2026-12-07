@@ -79,11 +79,24 @@ public class BuilderGameTests {
   }
 
   private static BuilderBlockEntity placeBuilder(GameTestHelper helper) {
+    roof(helper);
     helper.setBlock(BUILDER, BuildersBlock.BUILDER.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
     BuilderBlockEntity builder = (BuilderBlockEntity) helper.getBlockEntity(BUILDER);
     builder.getBattery().setEnergy(builder.getBattery().getMaxEnergyStored());
     return builder;
+  }
+
+  /**
+   * The quarry template is open at the top and the GameTest world has natural terrain above it: gravel (or water)
+   * can fall onto the blocks a test checks, so the builder tests get a stone roof.
+   */
+  private static void roof(GameTestHelper helper) {
+    for (int x = 0; x < 13; x++) {
+      for (int z = 0; z < 13; z++) {
+        helper.setBlock(new BlockPos(x, 7, z), Blocks.STONE.defaultBlockState());
+      }
+    }
   }
 
   private static void clearTarget(GameTestHelper helper) {

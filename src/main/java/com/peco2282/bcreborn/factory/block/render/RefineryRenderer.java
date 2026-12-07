@@ -117,13 +117,14 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryBlockEntity
       trans2 = 0.75F - (0.75F * (anim - 200F) / 100F);
     }
 
+    // Original RenderRefinery: the two magnets move up and down in turn (the offsets were computed but not applied).
     poseStack.pushPose();
-//    poseStack.translate(-0.51F, trans1 - 0.5F, -0.5F);
+    poseStack.translate(0F, trans1, 0F);
     theMagnet.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     poseStack.popPose();
 
     poseStack.pushPose();
-    poseStack.translate(0F, 0, 0.75);
+    poseStack.translate(0F, trans2, 0.75F);
     theMagnet.render(poseStack, vertexConsumer, packedLight, packedOverlay);
     poseStack.popPose();
 

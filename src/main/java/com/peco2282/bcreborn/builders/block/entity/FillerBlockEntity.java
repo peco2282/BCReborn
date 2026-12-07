@@ -65,7 +65,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   /** Original: the filler only works while at least this much energy is stored (it is not consumed). */
   public static final int POWER_ACTIVATION = 500;
   private final SimpleInventory inv = new SimpleInventory(28, "Filler", 64);
-  public int currentPattern = 0;
+  public int currentPattern;
   public Box box = new Box();
   public boolean excavate = true;
   private boolean isWorking = false;
@@ -186,7 +186,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
    */
   public void setPattern(int index) {
     int size = BCFillerPatterns.collection().size();
-    if (size == 0 || index < 0 || index >= size || index == currentPattern) {
+    if (index < 0 || index >= size || index == currentPattern) {
       return;
     }
     currentPattern = index;
@@ -194,6 +194,24 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
     done = false;
     initPatternParameters();
     setChanged();
+  }
+
+  /**
+   * Original {@code ActionFiller.actionActivate()}: a gate switches the filler to its pattern (restarting it if it
+   * is a different one) and gives it the action's parameters.
+   */
+  public void setPatternFromGate(IFillerPattern pattern, IStatementParameter[] parameters) {
+    var patterns = BCFillerPatterns.collection();
+    for (int i = 0; i < patterns.size(); i++) {
+      if (patterns.get(i).getValue() == pattern) {
+        setPattern(i);
+        break;
+      }
+    }
+    if (!java.util.Arrays.equals(patternParameters, parameters)) {
+      patternParameters = parameters.clone();
+      setChanged();
+    }
   }
 
   public IStatementParameter[] getPatternParameters() {

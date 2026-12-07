@@ -59,7 +59,7 @@ public class ZonePlanScreen extends AdvancedInterfaceScreen<ZonePlanMenu> {
   private DynamicTexture selectionTexture;
   private NativeImage selectionImage;
   private ResourceLocation selectionTextureLocation;
-  private AreaSlot colorSelected = null;
+  private AreaSlot colorSelected;
   private EditBox nameField;
 
   /** Rectangle selection in progress (screen coordinates), or not. */
@@ -432,11 +432,6 @@ public class ZonePlanScreen extends AdvancedInterfaceScreen<ZonePlanMenu> {
     @Override
     public String getDescription() {
       return Component.translatable("color.minecraft." + color.getName()).getString();
-    }
-
-    @Override
-    public boolean isDefined() {
-      return true;
     }
 
     /** Original: the slot shows its colour (EnumColor icon); here a square of the dye colour. */

@@ -435,8 +435,8 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     return getBattery().canReceive();
   }
 
-  @Override
   /** Original {@code hasWork()}: there is a pumpable fluid block queued. */
+  @Override
   public boolean hasWork() {
     BlockPos next = getNextIndexToPump(false);
     return next != null && isPumpableFluid(next);
@@ -477,8 +477,8 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     return tank.drain(maxDrain, action);
   }
 
-  @Override
   /** Original: a redstone engine can drive the pump unless pumpsNeedRealPower is on. */
+  @Override
   public boolean canConnectRedstoneEngine(Direction side) {
     return !com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.energy.EnergyConfig::isPumpsNeedRealPower, false);
   }

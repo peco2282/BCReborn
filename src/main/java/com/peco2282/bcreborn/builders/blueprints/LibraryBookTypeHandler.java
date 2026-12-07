@@ -38,8 +38,7 @@ public class LibraryBookTypeHandler extends LibraryTypeHandlerNBT {
 
   @Override
   public String getName(ItemStack stack) {
-    String s = stack.getOrCreateTag().getString("title");
-    return s;
+    return stack.getOrCreateTag().getString("title");
   }
 
   @Override

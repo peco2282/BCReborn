@@ -83,7 +83,7 @@ public class PackagerMenu extends BuildCraftMenu<PackagerMenu> {
       slotClickPhantom(slot, slotNum, mouseButton, clickType, player);
       if (clickType == ClickType.PICKUP) {
         int index = slot.getSlotIndex();
-        tile.setPatternSlot(index, emptyHand ? !tile.isPatternSlotSet(index) : true);
+        tile.setPatternSlot(index, !emptyHand || !tile.isPatternSlotSet(index));
       }
       return;
     }

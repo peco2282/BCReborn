@@ -69,12 +69,12 @@ public class StripesGameTests {
       && pipe.getTransportType() == PipeType.ITEM;
   }
 
-  /** How many of {@code item} lie around or travel in the pipes of the test. */
   /** The GameTest world is reused: items dropped here by an earlier run would be counted by {@link #found}. */
   private static void clearOldDrops(GameTestHelper helper) {
     helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(STRIPES)).inflate(4)).forEach(ItemEntity::discard);
   }
 
+  /** How many of {@code item} lie around or travel in the pipes of the test. */
   private static int found(GameTestHelper helper, Item item) {
     int count = 0;
     for (ItemEntity entity : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(STRIPES)).inflate(4))) {

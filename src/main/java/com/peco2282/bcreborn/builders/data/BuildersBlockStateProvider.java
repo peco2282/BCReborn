@@ -206,9 +206,8 @@ public class BuildersBlockStateProvider extends BlockStateProvider {
       return new float[]{4, 4, 12, 12};
     }
     return switch (pipeDir) {
-      case NORTH, SOUTH -> new float[]{4, 0, 12, 4};
+      case NORTH, SOUTH, DOWN, UP -> new float[]{4, 0, 12, 4};
       case WEST, EAST -> new float[]{0, 4, 4, 12};
-      case DOWN, UP -> new float[]{4, 0, 12, 4};
     };
   }
 

@@ -23,7 +23,6 @@ import com.peco2282.bcreborn.api.blueprints.BuilderAPI;
 import com.peco2282.bcreborn.core.CoreConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -299,16 +298,7 @@ public final class BlockUtils {
     // explosion.getToBlow().add(pos); // Explosion is immutable or handled differently in 1.20.1
     // world.explode(...) is preferred
     world.explode(null, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 3f, true, Level.ExplosionInteraction.BLOCK);
-
-    for (Player player : world.players()) {
-      if (!(player instanceof ServerPlayer)) {
-        continue;
-      }
-
-      if (player.distanceToSqr(pos.getX(), pos.getY(), pos.getZ()) < 4096) {
-        // ((ServerPlayer) player).connection.send(new ClientboundExplodePacket(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 3f, new ArrayList<>(), null));
-      }
-    }
+    // The original sent an explosion packet to nearby players; Level.explode() already does that.
   }
 
   public static int computeBlockBreakEnergy(Level world, BlockPos pos) {

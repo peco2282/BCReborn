@@ -44,7 +44,9 @@ public class MapWorld {
     String saveFolder = dimension.getNamespace() + "/" + dimension.getPath();
     this.location = new File(location, saveFolder);
     try {
-      this.location.mkdirs();
+      if (!this.location.isDirectory() && !this.location.mkdirs()) {
+        com.peco2282.bcreborn.api.core.BCLog.logger.warn("Could not create the map folder {}", this.location);
+      }
     } catch (Exception e) {
       com.peco2282.bcreborn.api.core.BCLog.logger.error("MapWorld could not open the map folder", e);
     }

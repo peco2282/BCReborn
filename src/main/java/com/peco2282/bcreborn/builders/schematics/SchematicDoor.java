@@ -12,10 +12,8 @@
 package com.peco2282.bcreborn.builders.schematics;
 
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
-import com.peco2282.bcreborn.api.blueprints.MappingRegistry;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockFloored;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,11 +39,6 @@ public class SchematicDoor extends SchematicBlockFloored {
   @Override
   public void storeRequirements(IBuilderContext context, int x, int y, int z) {
     // cancel requirements reading
-  }
-
-  @Override
-  public void rotateLeft(IBuilderContext context) {
-    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
   }
 
   @Override

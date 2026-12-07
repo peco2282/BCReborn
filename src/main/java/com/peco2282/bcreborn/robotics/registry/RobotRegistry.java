@@ -32,7 +32,6 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
 
   protected final HashMap<StationIndex, DockingStation<?>> stations = new HashMap<>();
   private final Long2ObjectOpenHashMap<RobotEntity> robotsLoaded = new Long2ObjectOpenHashMap<>();
-  private final HashSet<RobotEntity> robotsLoadedSet = new HashSet<>();
   private final HashMap<ResourceId<?>, Long> resourcesTaken = new HashMap<>();
   private final Long2ObjectOpenHashMap<HashSet<ResourceId<?>>> resourcesTakenByRobot = new Long2ObjectOpenHashMap<>();
   private final Long2ObjectOpenHashMap<HashSet<StationIndex>> stationsTakenByRobot = new Long2ObjectOpenHashMap<>();
@@ -77,12 +76,10 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
 
   private void addRobotLoaded(RobotEntity robot) {
     robotsLoaded.put(robot.getRobotId(), robot);
-    robotsLoadedSet.add(robot);
   }
 
   private void removeRobotLoaded(RobotEntity robot) {
     robotsLoaded.remove(robot.getRobotId());
-    robotsLoadedSet.remove(robot);
   }
 
   @Override
