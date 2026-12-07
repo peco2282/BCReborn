@@ -52,8 +52,15 @@ public class BuilderGameTests {
   private static final BlockPos TARGET = new BlockPos(3, 2, 3);
   private static final BlockPos SOURCE = new BlockPos(8, 2, 8);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
+  }
+
+  /** A context over the source area, for schematic calls that take one. */
+  private static BptContext context(GameTestHelper helper) {
+    BlockPos min = helper.absolutePos(SOURCE);
+    return new Blueprint(1, 1, 1).getContext(helper.getLevel(), new Box(min, min));
   }
 
   /** Records the 2 x 1 x 2 area at SOURCE (as the Architect does) and stores it in the server database. */
@@ -176,7 +183,7 @@ public class BuilderGameTests {
     BuilderBlockEntity builder = placeBuilder(helper);
     ItemStack stack = record(helper, new Blueprint(2, 1, 2), "gametest_water", builder);
     var water = new java.util.LinkedList<ItemStack>();
-    new com.peco2282.bcreborn.api.blueprints.SchematicFluid(Blocks.WATER).getRequirementsForPlacement(null, water);
+    new com.peco2282.bcreborn.api.blueprints.SchematicFluid(Blocks.WATER).getRequirementsForPlacement(context(helper), water);
     check(helper, water.size() == 1 && water.get(0).is(Items.WATER_BUCKET), "A water source costs a water bucket, got " + water);
 
     var tanks = builder.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, Direction.UP)
@@ -249,10 +256,10 @@ public class BuilderGameTests {
       check(helper, schematic.getBuildingPermission() == com.peco2282.bcreborn.api.blueprints.BuildingPermission.ALL,
         block + " must be buildable in survival");
       schematic.state = block.defaultBlockState().setValue(facing, Direction.EAST);
-      schematic.rotateLeft(null);
+      schematic.rotateLeft(context(helper));
       check(helper, schematic.state.getValue(facing) == Direction.NORTH, block + ": east turned left must face north, got " + schematic.state);
       schematic.state = block.defaultBlockState().setValue(facing, Direction.UP);
-      schematic.rotateLeft(null);
+      schematic.rotateLeft(context(helper));
       check(helper, schematic.state.getValue(facing) == Direction.UP, block + ": an upright engine must stay upright");
     }
     var creative = registry.createSchematicBlock(com.peco2282.bcreborn.energy.EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState());

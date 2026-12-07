@@ -48,11 +48,11 @@ public class TriggerRobotSleep extends BCStatement implements ITriggerInternal {
 
   @Override
   public boolean isTriggerActive(@Nullable IStatementContainer container, IStatementParameter[] parameters) {
+    if (container == null) return false;
     List<DockingStation<?>> stations = RobotUtils.getStations(container.getTile());
 
     for (DockingStation<?> station : stations) {
-      if (station.robotTaking() != null) {
-        RobotEntity robot = (RobotEntity) station.robotTaking();
+      if (station.robotTaking() instanceof RobotEntity robot) {
 
         if (robot.isActive()) {
           return true;

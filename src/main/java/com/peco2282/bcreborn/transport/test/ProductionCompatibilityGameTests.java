@@ -72,7 +72,7 @@ public class ProductionCompatibilityGameTests {
     table.setItem(0, new ItemStack(Items.REDSTONE));
     // Original TileAssemblyTable only crafts planned recipes.
     check(helper, !table.requiresLaserEnergy(), "An unplanned table must not request laser power");
-    table.planOutput(recipe.id());
+    table.planOutput(TestBlocks.req(recipe).id());
     BuildCraftBlockEntity.<AssemblyTableBlockEntity>ticker().tick(helper.getLevel(), table.getBlockPos(), table.getBlockState(), table);
     check(helper, table.getItem(0).getCount() == 1 && table.requiresLaserEnergy(), "Unpowered table must retain inputs and request laser power");
     table.receiveLaserEnergy(recipe.energy());
@@ -87,7 +87,7 @@ public class ProductionCompatibilityGameTests {
     var diamondRecipe = BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:diamond_chipset"));
     // The redstone chipset is still planned and would be crafted first from the redstone; drop it from the plan.
     table.cancelPlanOutput(recipe.id());
-    table.planOutput(diamondRecipe.id());
+    table.planOutput(TestBlocks.req(diamondRecipe).id());
     check(helper, diamondRecipe != null && diamondRecipe.ingredients().size() == 2,
       "Diamond chipset recipe must retain two separate requirements");
     table.receiveLaserEnergy(diamondRecipe.energy());
@@ -165,12 +165,12 @@ public class ProductionCompatibilityGameTests {
       power.putDouble("internalPower" + Direction.WEST.ordinal(), 0);
       power.putDouble("internalNextPower" + Direction.WEST.ordinal(), 80);
       power.putInt("nextPowerQuery" + Direction.EAST.ordinal(), 80);
-      power.putInt("overload", module.getOverload());
+      power.putInt("overload", TestBlocks.req(module).getOverload());
       state.put("EnergyTransport", power);
       module.load(state);
       CompoundTag empty = new CompoundTag();
       empty.put("EnergyTransport", new CompoundTag());
-      output.getEnergyTransportModule().load(empty);
+      TestBlocks.req(output.getEnergyTransportModule()).load(empty);
       module.tick(helper.getLevel(), pipe.getBlockPos());
     }
     check(helper, module.displayPower[Direction.EAST.ordinal()] == 80 && module.displayPower[Direction.WEST.ordinal()] == 80,
@@ -179,7 +179,8 @@ public class ProductionCompatibilityGameTests {
     helper.succeed();
   }
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 }

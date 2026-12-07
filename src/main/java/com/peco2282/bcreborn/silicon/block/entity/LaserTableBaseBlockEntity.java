@@ -257,7 +257,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
 
     if (!remaining.isEmpty()) {
       ItemEntity entityitem = new ItemEntity(getLevel(), worldPosition.getX() + 0.5, worldPosition.getY() + 0.7, worldPosition.getZ() + 0.5, remaining);
-      level.addFreshEntity(entityitem);
+      getLevel().addFreshEntity(entityitem);
     }
   }
 }

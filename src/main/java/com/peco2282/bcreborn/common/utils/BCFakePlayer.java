@@ -70,4 +70,22 @@ public class BCFakePlayer {
     }
     return playerCache;
   }
+
+  /** The cached BuildCraft player; a new one if the cache was cleared. */
+  public static FakePlayer player(ServerLevel world) {
+    FakePlayer player = getBuildCraftPlayer(world).get();
+    return player != null ? player : createBuildCraftPlayer(world);
+  }
+
+  /** The cached BuildCraft player; a new one at {@code pos} if the cache was cleared. */
+  public static FakePlayer player(ServerLevel world, BlockPos pos) {
+    FakePlayer player = getBuildCraftPlayer(world, pos).get();
+    return player != null ? player : createBuildCraftPlayer(world, pos);
+  }
+
+  /** The cached BuildCraft player; a new one at the position if the cache was cleared. */
+  public static FakePlayer player(ServerLevel world, int x, int y, int z) {
+    FakePlayer player = getBuildCraftPlayer(world, x, y, z).get();
+    return player != null ? player : createBuildCraftPlayer(world, x, y, z);
+  }
 }

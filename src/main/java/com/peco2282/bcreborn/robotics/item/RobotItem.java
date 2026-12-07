@@ -241,8 +241,7 @@ public class RobotItem extends BuildCraftItem {
       return InteractionResult.PASS;
     }
 
-    IRobotRegistry registry = java.util.Objects.requireNonNull(RobotManager.registry().getRegistry(level),
-      "The robot registry exists on the server only");
+    IRobotRegistry registry = RobotManager.serverRegistry(level);
 
     RobotEntity robot = new RobotEntity(level, boardNBT);
     robot.setUniqueRobotId(registry.getNextRobotId());

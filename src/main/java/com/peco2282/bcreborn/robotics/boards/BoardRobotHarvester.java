@@ -44,8 +44,9 @@ public class BoardRobotHarvester extends BoardRobotGenericSearchBlock<BoardRobot
 
   @Override
   public void update() {
-    if (blockFound() != null) {
-      startDelegateAI(new AIRobotHarvest(robot, blockFound()));
+    BlockPos found = blockFound();
+    if (found != null) {
+      startDelegateAI(new AIRobotHarvest(robot, found));
     } else {
       super.update();
     }

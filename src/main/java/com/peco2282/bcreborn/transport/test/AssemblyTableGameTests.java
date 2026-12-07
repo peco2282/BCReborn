@@ -40,8 +40,9 @@ public class AssemblyTableGameTests {
   private static final ResourceLocation RED_WIRE = ResourceLocation.parse("bcrebornsilicon:red_pipe_wire");
   private static final ResourceLocation IRON_CHIPSET = ResourceLocation.parse("bcrebornsilicon:iron_chipset");
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static AssemblyTableBlockEntity placeTable(GameTestHelper helper) {

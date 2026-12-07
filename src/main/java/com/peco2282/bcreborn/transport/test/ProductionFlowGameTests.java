@@ -63,8 +63,9 @@ import com.peco2282.bcreborn.silicon.block.entity.*;
 @GameTestHolder(BCRebornTransport.MODID)
 @PrefixGameTestTemplate(false)
 public class ProductionFlowGameTests {
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
@@ -94,7 +95,7 @@ public class ProductionFlowGameTests {
     helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.MINING_WELL.get().defaultBlockState());
     helper.succeedWhen(() -> {
       var sink = TestBlocks.be(helper, new BlockPos(2, 1, 1), BuildCraftBlockEntity.class);
-      check(helper, sink.getBattery().getEnergyStored() > 0, "Refined fuel must deliver FE through a pipe to a machine");
+      check(helper, TestBlocks.req(sink.getBattery()).getEnergyStored() > 0, "Refined fuel must deliver FE through a pipe to a machine");
     });
   }
 
@@ -216,7 +217,7 @@ public class ProductionFlowGameTests {
     tick(helper, integrator);
     check(helper, integrator.getItem(0).isEmpty() && integrator.getItem(1).isEmpty() && integrator.getEnergy() == 0
       && RobotItem.getEnergy(integrator.getItem(9)) == 12345
-      && integrator.getItem(9).getTag().getCompound("board").equals(selected.getTag()),
+      && TestBlocks.req(integrator.getItem(9).getTag()).getCompound("board").equals(selected.getTag()),
       "Integration must apply board NBT without losing robot charge");
     helper.succeed();
   }
@@ -297,6 +298,7 @@ public class ProductionFlowGameTests {
     try {
       com.peco2282.bcreborn.api.recipes.BuildcraftRecipeRegistry.integration(
         new com.peco2282.bcreborn.api.recipes.IIntegrationRecipeManager() {
+          @org.jetbrains.annotations.Nullable
           public com.peco2282.bcreborn.api.recipes.IntegrationRecipe getRecipe(net.minecraft.resources.ResourceLocation key) {
             return key.equals(id) ? recipe : null;
           }

@@ -56,8 +56,9 @@ public class PipeWireGameTests {
   private static final BlockPos B = new BlockPos(1, 1, 1);
   private static final BlockPos C = new BlockPos(2, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos) {
@@ -163,7 +164,7 @@ public class PipeWireGameTests {
     pipe.addWire(PipeWire.BLUE);
     check(helper, gate.getAllValidActions().contains(TransportStatements.ACTION_SIGNAL_OUTPUT.get(PipeWire.RED).get()),
       "A wired pipe must offer the wire signal action");
-    check(helper, gate.getAllValidTriggers().contains(TransportStatements.TRIGGER_PIPE_SIGNAL.get(true, PipeWire.RED).get()),
+    check(helper, gate.getAllValidTriggers().contains(TransportStatements.TRIGGER_PIPE_SIGNAL.require(true, PipeWire.RED).get()),
       "A wired pipe must offer the wire signal trigger");
     // Redstone gates only handle the first wire colour (original GateMaterial.maxWireColor).
     check(helper, !gate.getAllValidActions().contains(TransportStatements.ACTION_SIGNAL_OUTPUT.get(PipeWire.BLUE).get()),

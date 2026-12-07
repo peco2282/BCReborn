@@ -37,8 +37,9 @@ public class WoodExtractionGameTests {
   private static final BlockPos CHEST = new BlockPos(0, 1, 1);
   private static final BlockPos PIPE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static ChestBlockEntity chest(GameTestHelper helper, ItemStack... stacks) {
@@ -65,7 +66,7 @@ public class WoodExtractionGameTests {
   public void woodPipeTakesWhatItsEnergyPaysFor(GameTestHelper helper) {
     ChestBlockEntity chest = chest(helper, new ItemStack(Items.COBBLESTONE, 64));
     PipeBlockEntity pipe = pipe(helper, PipeMaterial.WOOD);
-    check(helper, pipe.getBattery().getMaxEnergyStored() == 2560 && pipe.getBattery().receiveEnergy(1000, true) == 80,
+    check(helper, TestBlocks.req(pipe.getBattery()).getMaxEnergyStored() == 2560 && TestBlocks.req(pipe.getBattery()).receiveEnergy(1000, true) == 80,
       "The wooden pipe battery holds 2560 RF and takes 80 RF/t");
     pipe.getBattery().setEnergy(55);
     helper.succeedWhen(() -> {
@@ -81,7 +82,7 @@ public class WoodExtractionGameTests {
     ChestBlockEntity chest = chest(helper, new ItemStack(Items.COBBLESTONE, 3));
     PipeBlockEntity pipe = pipe(helper, PipeMaterial.WOOD);
     pipe.resetTicksSincePull();
-    pipe.getBattery().setEnergy(30);
+    TestBlocks.req(pipe.getBattery()).setEnergy(30);
     helper.onEachTick(() -> {
       if (!chest.getItem(0).isEmpty()) {
         check(helper, pipe.getTicksSincePull() < StandardItemExtractionModule.MAX_PULL_TICKS,
@@ -111,7 +112,7 @@ public class WoodExtractionGameTests {
     pipe.getEmeraldFilters().setItem(1, new ItemStack(Items.DIRT));
     pipe.setExtractFilterMode(PipeBlockEntity.ExtractFilterMode.ROUND_ROBIN);
     helper.onEachTick(() -> {
-      pipe.getBattery().setEnergy(2560);
+      TestBlocks.req(pipe.getBattery()).setEnergy(2560);
       int cobble = 16 - count(chest, 0);
       int dirt = 16 - count(chest, 1);
       check(helper, Math.abs(cobble - dirt) <= 1, "Round robin alternates one item at a time, took " + cobble + " cobblestone and " + dirt + " dirt");
@@ -128,7 +129,7 @@ public class WoodExtractionGameTests {
     PipeBlockEntity pipe = pipe(helper, PipeMaterial.EMERALD);
     pipe.getEmeraldFilters().setItem(0, new ItemStack(Items.COBBLESTONE));
     pipe.setExtractFilterMode(PipeBlockEntity.ExtractFilterMode.WHITE_LIST);
-    pipe.getBattery().setEnergy(2560);
+    TestBlocks.req(pipe.getBattery()).setEnergy(2560);
     helper.onEachTick(() -> check(helper, count(chest, 0) == 16, "Dirt is not in the white list"));
     helper.succeedWhen(() -> helper.assertTrue(chest.getItem(1).isEmpty(),
       "2560 RF pay for the whole cobblestone stack, left " + chest.getItem(1)));

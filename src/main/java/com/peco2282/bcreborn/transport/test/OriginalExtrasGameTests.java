@@ -35,8 +35,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 /** The original pipe tooltips, /buildcraft command and pump dimension list (ROADMAP 6-2). */
 @GameTestHolder(BCRebornTransport.MODID)
 public class OriginalExtrasGameTests {
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   @PrefixGameTestTemplate(false)

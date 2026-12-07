@@ -40,8 +40,9 @@ public class FillerGameTests {
   private static final BlockPos BOX_MIN = new BlockPos(2, 2, 2);
   private static final BlockPos BOX_MAX = new BlockPos(3, 2, 3);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static int indexOf(net.minecraft.resources.ResourceLocation id) {
@@ -109,7 +110,7 @@ public class FillerGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void patternParametersAndExcavateSurviveReload(GameTestHelper helper) {
     FillerBlockEntity filler = placeFiller(helper);
-    filler.setPattern(indexOf(BCFillerPatterns.PYRAMID.getId()));
+    filler.setPattern(indexOf(com.peco2282.bcreborn.common.utils.RegistryKeys.of(BCFillerPatterns.PYRAMID)));
     filler.setPatternParameter(0, new PatternParameterYDir(false));
     filler.setExcavate(false);
 
@@ -124,7 +125,7 @@ public class FillerGameTests {
     check(helper, !restored.isExcavate(), "The excavate flag must be saved");
 
     CompoundTag legacy = new CompoundTag();
-    legacy.putInt("delta", indexOf(BCFillerPatterns.STAIRS.getId()));
+    legacy.putInt("delta", indexOf(com.peco2282.bcreborn.common.utils.RegistryKeys.of(BCFillerPatterns.STAIRS)));
     FillerBlockEntity old = new FillerBlockEntity(filler.getBlockPos(), filler.getBlockState());
     old.load(legacy);
     check(helper, old.getPattern() == BCFillerPatterns.STAIRS.get() && old.getPatternParameters()[0] != null,

@@ -32,4 +32,13 @@ public final class TestBlocks {
     }
     return type.cast(blockEntity);
   }
+
+  /**
+   * A value the test needs, such as the energy module of an energy pipe. A missing one fails the test instead of
+   * throwing a NullPointerException.
+   */
+  public static <T> T req(@org.jetbrains.annotations.Nullable T value) {
+    if (value == null) throw new GameTestAssertException("A value the test needs is missing");
+    return value;
+  }
 }

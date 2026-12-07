@@ -105,17 +105,17 @@ public class SchematicPipe extends SchematicBlockEntity {
     for (int i = 0; i < MAX_STATEMENTS; ++i) {
       if (gateNBT.contains("trigger[" + i + "]")) {
         IStatement t = StatementManager.getStatement(ResourceLocation.parse(gateNBT.getString("trigger[" + i + "]")));
-        if (t != null) {
-          t = t.rotateLeft();
-          gateNBT.putString("trigger[" + i + "]", t.getUniqueTag().toString());
+        IStatement rotated = t == null ? null : t.rotateLeft();
+        if (rotated != null) {
+          gateNBT.putString("trigger[" + i + "]", rotated.getUniqueTag().toString());
         }
       }
 
       if (gateNBT.contains("action[" + i + "]")) {
         IStatement a = StatementManager.getStatement(ResourceLocation.parse(gateNBT.getString("action[" + i + "]")));
-        if (a != null) {
-          a = a.rotateLeft();
-          gateNBT.putString("action[" + i + "]", a.getUniqueTag().toString());
+        IStatement rotated = a == null ? null : a.rotateLeft();
+        if (rotated != null) {
+          gateNBT.putString("action[" + i + "]", rotated.getUniqueTag().toString());
         }
       }
 
@@ -124,18 +124,22 @@ public class SchematicPipe extends SchematicBlockEntity {
           CompoundTag cpt = gateNBT.getCompound("triggerParameters[" + i + "][" + j + "]");
           IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
           parameter.readFromNBT(cpt);
-          parameter = parameter.rotateLeft();
-          parameter.writeToNBT(cpt);
-          gateNBT.put("triggerParameters[" + i + "][" + j + "]", cpt);
+          IStatementParameter rotated = parameter.rotateLeft();
+          if (rotated != null) {
+            rotated.writeToNBT(cpt);
+            gateNBT.put("triggerParameters[" + i + "][" + j + "]", cpt);
+          }
         }
 
         if (gateNBT.contains("actionParameters[" + i + "][" + j + "]")) {
           CompoundTag cpt = gateNBT.getCompound("actionParameters[" + i + "][" + j + "]");
           IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
           parameter.readFromNBT(cpt);
-          parameter = parameter.rotateLeft();
-          parameter.writeToNBT(cpt);
-          gateNBT.put("actionParameters[" + i + "][" + j + "]", cpt);
+          IStatementParameter rotated = parameter.rotateLeft();
+          if (rotated != null) {
+            rotated.writeToNBT(cpt);
+            gateNBT.put("actionParameters[" + i + "][" + j + "]", cpt);
+          }
         }
       }
     }
@@ -163,11 +167,10 @@ public class SchematicPipe extends SchematicBlockEntity {
   @Override
   public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
     BlockPos pos = new BlockPos(x, y, z);
-    BlockEntity tile = context.world().getBlockEntity(pos);
     PipeBlockEntity pipe = PipeBlock.getPipe(context.world(), pos);
 
-    if (PipeBlock.isValid(pipe)) {
-      tileNBT = tile.saveWithFullMetadata();
+    if (pipe != null && PipeBlock.isValid(pipe)) {
+      tileNBT = pipe.saveWithFullMetadata();
 
       // remove all pipe contents
       tileNBT.remove("travelingEntities");

@@ -35,8 +35,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class FluidBlockGameTests {
   private static final BlockPos POS = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   @PrefixGameTestTemplate(false)
@@ -86,7 +87,7 @@ public class FluidBlockGameTests {
     check(helper, nether != null, "The Nether must exist");
     // Far from anything; the chunk is loaded only for this test.
     BlockPos pos = new BlockPos(30000, 120, 30000);
-    nether.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
+    TestBlocks.req(nether).setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
     try {
       nether.setBlock(pos.below(), Blocks.NETHERRACK.defaultBlockState(), 3);
       nether.setBlock(pos, EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), 3);

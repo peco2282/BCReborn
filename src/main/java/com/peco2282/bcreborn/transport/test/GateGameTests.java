@@ -47,8 +47,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class GateGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, PipeMaterial material) {
@@ -179,7 +180,7 @@ public class GateGameTests {
     var low = com.peco2282.bcreborn.core.statements.DefaultTriggerProvider.triggerEnergyLow;
     check(helper, gate.getAllValidTriggers().contains(high) && gate.getAllValidTriggers().contains(low),
       "A gate next to a quarry must offer energy high / low");
-    var storage = helper.getBlockEntity(PIPE.east()).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, Direction.WEST)
+    var storage = TestBlocks.req(helper.getBlockEntity(PIPE.east())).getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, Direction.WEST)
       .orElseThrow(IllegalStateException::new);
     var params = new com.peco2282.bcreborn.api.statements.IStatementParameter[0];
     check(helper, low.isTriggerActive(gate, params) && !high.isTriggerActive(gate, params), "An empty quarry is low");

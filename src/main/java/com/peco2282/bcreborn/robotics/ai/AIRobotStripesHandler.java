@@ -65,9 +65,8 @@ public class AIRobotStripesHandler extends AIRobot<AIRobotStripesHandler> implem
 
       Position p = new Position(useToBlock.getX(), useToBlock.getY(), useToBlock.getZ());
 
-      Player player = BCFakePlayer.getBuildCraftPlayer(
-        (ServerLevel) robot.level(), (int) p.x, (int) p.y,
-        (int) p.z).get();
+      Player player = BCFakePlayer.player(
+        (ServerLevel) robot.level(), (int) p.x, (int) p.y, (int) p.z);
       player.setXRot(0);
       player.setYRot(180);
 

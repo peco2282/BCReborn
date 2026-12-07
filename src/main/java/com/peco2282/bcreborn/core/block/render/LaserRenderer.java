@@ -51,8 +51,7 @@ public class LaserRenderer {
     // but the texture usually provides the base color.
     if (laser.kind == LaserKind.Blue) {
       r = 60;  // Reduce red component to fix purple tint
-      g = 60;  // Reduce green slightly
-      b = 255; // Keep blue full
+      g = 60;  // Reduce green slightly; blue stays full
     }
 
     poseStack.pushPose();

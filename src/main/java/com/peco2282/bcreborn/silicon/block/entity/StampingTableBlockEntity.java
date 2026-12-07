@@ -149,16 +149,14 @@ public class StampingTableBlockEntity extends LaserTableBaseBlockEntity {
 
     subtractEnergy(required);
 
-    if (!result.isEmpty()) {
-      FakePlayer player = BCFakePlayer.getBuildCraftPlayer((ServerLevel) level, pos.getX(), pos.getY() + 1, pos.getZ()).get();
+    if (recipe != null && !result.isEmpty()) {
+      FakePlayer player = BCFakePlayer.player((ServerLevel) level, pos.getX(), pos.getY() + 1, pos.getZ());
+      // Original craftSlot.onPickupFromSlot(): crafting statistics and the crafted event.
+      result.onCraftedBy(getLevel(), player, result.getCount());
+      ForgeEventFactory.firePlayerCraftingEvent(player, result, grid);
       handleLeftoverItems(recipe.getRemainingItems(grid));
-      if (player != null) {
-        // Original craftSlot.onPickupFromSlot(): crafting statistics and the crafted event.
-        result.onCraftedBy(getLevel(), player, result.getCount());
-        ForgeEventFactory.firePlayerCraftingEvent(player, result, grid);
-        handleLeftoverItems(player.getInventory().items);
-        java.util.Collections.fill(player.getInventory().items, ItemStack.EMPTY);
-      }
+      handleLeftoverItems(player.getInventory().items);
+      java.util.Collections.fill(player.getInventory().items, ItemStack.EMPTY);
 
       for (int i = SLOT_OUTPUT; i <= SLOT_LEFTOVER_LAST && !result.isEmpty(); i++) {
         ItemStack inside = getItem(i);

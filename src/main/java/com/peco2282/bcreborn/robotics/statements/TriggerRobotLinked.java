@@ -49,6 +49,7 @@ public class TriggerRobotLinked extends BCStatement implements ITriggerInternal 
 
   @Override
   public boolean isTriggerActive(@Nullable IStatementContainer container, IStatementParameter[] parameters) {
+    if (container == null) return false;
     List<DockingStation<?>> stations = RobotUtils.getStations(container.getTile());
 
     for (DockingStation<?> station : stations) {

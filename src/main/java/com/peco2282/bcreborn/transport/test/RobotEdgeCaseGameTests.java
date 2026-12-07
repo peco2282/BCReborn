@@ -86,8 +86,9 @@ public class RobotEdgeCaseGameTests {
   private static final BlockPos JOB = new BlockPos(8, 3, 3);
   private static final int TIMEOUT = 1500;
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static ItemStack areaMap(GameTestHelper helper) {
@@ -114,7 +115,7 @@ public class RobotEdgeCaseGameTests {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
     PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), side);
     if (stale != null) {
       registry.removeStation(stale);
@@ -143,11 +144,11 @@ public class RobotEdgeCaseGameTests {
   }
 
   private static Gate gate(GameTestHelper helper, BlockPos pos, Direction gateSide) {
-    return ((GatePluggable) (TestBlocks.be(helper, pos, PipeBlockEntity.class)).getPipePluggable(gateSide)).realGate;
+    return ((GatePluggable) TestBlocks.req(TestBlocks.be(helper, pos, PipeBlockEntity.class).getPipePluggable(gateSide))).realGate;
   }
 
   private static RobotEntity spawnRobot(GameTestHelper helper, DockingStation<?> station, RedstoneBoardRobotNBT board, int energy) {
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     RobotEntity robot = new RobotEntity(helper.getLevel(), board);
     robot.setUniqueRobotId(registry.getNextRobotId());
     robot.setPos(station.x() + 0.5, station.y() + 0.5, station.z() + 0.5);
@@ -230,7 +231,7 @@ public class RobotEdgeCaseGameTests {
       stations.add(placeStation(helper, pipe, PipeType.ITEM, PipeMaterial.WOOD, rigs[i][0], rigs[i][1],
         RoboticsStatements.actionStationProvideItems));
     }
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     helper.runAfterDelay(20, () -> {
       List<RobotEntity> robots = new ArrayList<>();
       try {
@@ -420,7 +421,7 @@ public class RobotEdgeCaseGameTests {
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
       RoboticsStatements.actionStationProvideItems);
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     ResourceIdRequest request = new ResourceIdRequest(target, 0);
     PipeBlockEntity targetPipe = TestBlocks.be(helper, JOB, PipeBlockEntity.class);
 
@@ -451,9 +452,9 @@ public class RobotEdgeCaseGameTests {
       helper.assertTrue(robot != null && brokenAt[0] >= 0, "The station has not been broken yet");
       helper.assertTrue(requester.isFulfilled(0) && count(requester, Items.IRON_INGOT) == 3,
         "The request must be delivered once the station is rebuilt, requester has " + requester.getItem(0));
-      helper.assertTrue(count(chest, Items.IRON_INGOT) == 5 && !robot.containsItems() && dropped(helper, Items.IRON_INGOT) == 0,
+      helper.assertTrue(count(chest, Items.IRON_INGOT) == 5 && !TestBlocks.req(robot).containsItems() && dropped(helper, Items.IRON_INGOT) == 0,
         "Exactly the requested amount must leave the chest, left " + chest.getItem(0) + ", dropped " + dropped(helper, Items.IRON_INGOT));
-      robot.discard();
+      TestBlocks.req(robot).discard();
     });
   }
 
@@ -499,7 +500,7 @@ public class RobotEdgeCaseGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity reloaded = robots[1];
-      helper.assertTrue(reloaded != null, "The robot has not loaded yet");
+      if (reloaded == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot has not loaded yet");
       helper.assertTrue(requester.isFulfilled(0) && count(requester, Items.IRON_INGOT) == 3,
         "The request must be completed once, requester has " + requester.getItem(0));
       helper.assertTrue(count(chest, Items.IRON_INGOT) == 6 && !reloaded.containsItems() && dropped(helper, Items.IRON_INGOT) == 0,
@@ -538,7 +539,7 @@ public class RobotEdgeCaseGameTests {
     helper.onEachTick(() -> {
       long tick = helper.getTick();
       if (tick == from) {
-        check(helper, iron.getIronPipeEnergyLimit() == limit && iron.getEnergyTransportModule().getMaxPower() == limit,
+        check(helper, iron.getIronPipeEnergyLimit() == limit && TestBlocks.req(iron.getEnergyTransportModule()).getMaxPower() == limit,
           "The gate must limit the iron pipe to " + limit + " RF/t, limit " + iron.getIronPipeEnergyLimit());
         atStart[0] = robot.getEnergy() + machine.getEnergyStored();
       }
@@ -708,7 +709,7 @@ public class RobotEdgeCaseGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity robot = holder[0];
-      helper.assertTrue(robot != null && recharged[0], "The robot has not recharged yet");
+      if (robot == null || !recharged[0]) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot has not recharged yet");
       helper.assertTrue(helper.getBlockState(JOB.above()).is(Blocks.WHEAT), "After recharging the robot must plant, energy " + robot.getEnergy() + " running " + robot.mainAI.getActiveAI() + " board " + robot.getBoard() + " station " + robot.getDockingStation() + " at " + robot.blockPosition() + " block " + helper.getBlockState(JOB) + " above " + helper.getBlockState(JOB.above()));
       robot.discard();
     });

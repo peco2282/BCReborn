@@ -34,8 +34,9 @@ public class FloodGateGameTests {
   /** A stone basin with a 3x3 inside at y 1..2; the gate sits in the middle of its upper layer. */
   private static final BlockPos GATE = new BlockPos(6, 2, 6);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static FloodGateBlockEntity basin(GameTestHelper helper) {

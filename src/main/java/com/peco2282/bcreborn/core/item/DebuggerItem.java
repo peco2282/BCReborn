@@ -41,11 +41,12 @@ public class DebuggerItem extends BuildCraftItem {
     }
 
     BlockEntity tile = p_41427_.getLevel().getBlockEntity(p_41427_.getClickedPos());
-    if (tile instanceof IDebuggable debuggable) {
+    Player player = p_41427_.getPlayer();
+    if (player != null && tile instanceof IDebuggable debuggable) {
       ArrayList<String> info = new ArrayList<>();
-      debuggable.getDebugInfo(info, p_41427_.getClickedFace(), p_41427_.getItemInHand(), p_41427_.getPlayer());
+      debuggable.getDebugInfo(info, p_41427_.getClickedFace(), p_41427_.getItemInHand(), player);
       for (String s : info) {
-        p_41427_.getPlayer().sendSystemMessage(Component.literal(s));
+        player.sendSystemMessage(Component.literal(s));
       }
       return InteractionResult.sidedSuccess(p_41427_.getLevel().isClientSide());
     }

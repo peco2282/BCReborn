@@ -39,8 +39,9 @@ public class QuarryGameTests {
   private static final BlockPos QUARRY = new BlockPos(6, 2, 0);
   private static final BlockPos FIRST_FRAME = QUARRY.south();
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static QuarryBlockEntity placeQuarry(GameTestHelper helper) {

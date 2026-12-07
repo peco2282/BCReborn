@@ -212,7 +212,7 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
       return true;
     }
     if (slot instanceof StatementParameterSlot param && param.statementSlot.isDefined()
-      && param.statementSlot.getStatement().maxParameters() != 0) {
+      && hasParameters(param.statementSlot.getStatement())) {
       int kind = param instanceof TriggerParameterSlot ? GateInterfaceMenu.KIND_TRIGGER_PARAMETER : GateInterfaceMenu.KIND_ACTION_PARAMETER;
       send(kind, param.statementSlot.slot, param.slot, Math.min(button, 2), shift);
       return true;
@@ -296,5 +296,9 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
     @Override
     public void setParameter(IStatementParameter param, boolean notifyServer) {
     }
+  }
+
+  private static boolean hasParameters(@org.jetbrains.annotations.Nullable IStatement statement) {
+    return statement != null && statement.maxParameters() != 0;
   }
 }

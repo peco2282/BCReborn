@@ -42,8 +42,9 @@ public class IntegrationTableGameTests {
   private static final BlockPos TABLE = new BlockPos(1, 2, 1);
   private static final int COST = 25000;
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static IntegrationTableBlockEntity place(GameTestHelper helper) {
@@ -117,8 +118,8 @@ public class IntegrationTableGameTests {
     FacadeItem.FacadeState[] states = FacadeItem.getStates(result);
     check(helper, FacadeItem.getType(result) == FacadeType.Phased && states.length == 2,
       "The result must be a phased facade with two states, got " + result.getTag());
-    check(helper, states[0].state().is(Blocks.STONE) && states[0].wire() == null
-        && states[1].state().is(Blocks.OAK_PLANKS) && states[1].wire() == PipeWire.RED,
+    check(helper, TestBlocks.req(states[0].state()).is(Blocks.STONE) && states[0].wire() == null
+        && TestBlocks.req(states[1].state()).is(Blocks.OAK_PLANKS) && states[1].wire() == PipeWire.RED,
       "The second state shows the added block while the red wire is active");
     check(helper, table.getItem(0).isEmpty() && table.getItem(1).isEmpty() && table.getItem(2).isEmpty(),
       "The facades and the wire are consumed");

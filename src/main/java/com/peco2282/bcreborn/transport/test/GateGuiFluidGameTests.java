@@ -60,8 +60,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class GateGuiFluidGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 2, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
@@ -205,7 +206,7 @@ public class GateGuiFluidGameTests {
     check(helper, pipe.getExtractionSide() == Direction.WEST, "The pipe must face the tank");
     check(helper, pipe.getBattery() instanceof FluidExtractionBattery, "The wooden fluid pipe keeps the fluid it may pull");
     helper.runAfterDelay(60, () -> {
-      check(helper, source.tank.getFluidAmount() == 4000 && pipe.getFluidTank().isEmpty(), "Without energy nothing may be pulled");
+      check(helper, source.tank.getFluidAmount() == 4000 && TestBlocks.req(pipe.getFluidTank()).isEmpty(), "Without energy nothing may be pulled");
       helper.succeed();
     });
   }
@@ -223,13 +224,13 @@ public class GateGuiFluidGameTests {
     TankBlockEntity target = tank(helper, new BlockPos(2, 2, 1));
     var energy = wood.getCapability(ForgeCapabilities.ENERGY, Direction.UP).orElseThrow(IllegalStateException::new);
     check(helper, energy.receiveEnergy(100, true) == 20, "An empty buffer takes 20 RF (1000 mB / 50)");
-    check(helper, energy.receiveEnergy(100, false) == 20 && ((FluidExtractionBattery) wood.getBattery()).getLiquid() == 1000,
+    check(helper, energy.receiveEnergy(100, false) == 20 && TestBlocks.req(((FluidExtractionBattery) wood.getBattery())).getLiquid() == 1000,
       "20 RF give 1000 mB to pull");
     check(helper, energy.receiveEnergy(1, false) == 0, "A full buffer takes nothing");
 
     helper.succeedWhen(() -> {
       int moved = target.tank.getFluidAmount();
-      helper.assertTrue(moved >= 200, "The next tank must fill, has " + moved + " mB, pipe " + wood.getFluidTank().getFluidAmount());
+      helper.assertTrue(moved >= 200, "The next tank must fill, has " + moved + " mB, pipe " + TestBlocks.req(wood.getFluidTank()).getFluidAmount());
       helper.assertTrue(source.tank.getFluidAmount() + wood.getFluidTank().getFluidAmount() + moved == 4000,
         "No fluid may be lost or made");
       helper.assertTrue(source.tank.getFluidAmount() >= 3000, "At most 1000 mB may be pulled for 20 RF");
@@ -247,7 +248,7 @@ public class GateGuiFluidGameTests {
     int filled = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElseThrow(IllegalStateException::new)
       .fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
     check(helper, filled == 1000, "The pipe must take 1000 mB, took " + filled);
-    helper.succeedWhen(() -> helper.assertTrue(pipe.getFluidTank().isEmpty() && target.tank.getFluidAmount() == 1000,
+    helper.succeedWhen(() -> helper.assertTrue(TestBlocks.req(pipe.getFluidTank()).isEmpty() && target.tank.getFluidAmount() == 1000,
       "The pipe must empty into the tank, pipe " + pipe.getFluidTank().getFluidAmount() + " tank " + target.tank.getFluidAmount()));
   }
 

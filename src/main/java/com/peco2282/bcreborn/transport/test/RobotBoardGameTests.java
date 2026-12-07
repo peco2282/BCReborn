@@ -90,8 +90,9 @@ public class RobotBoardGameTests {
   private static final BlockPos JOB = new BlockPos(8, 3, 3);
   private static final int TIMEOUT = 1500;
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /** A map location item for the inside of this test's structure. */
@@ -120,7 +121,7 @@ public class RobotBoardGameTests {
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
     PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     // The GameTest world is reused: forget a station left behind at this position by an aborted run.
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), Direction.UP);
     if (stale != null) {
       registry.removeStation(stale);
@@ -143,7 +144,7 @@ public class RobotBoardGameTests {
   }
 
   private static RobotEntity placeRobot(GameTestHelper helper, DockingStation<?> station, RedstoneBoardRobotNBT board, ItemStack tool) {
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     RobotEntity robot = new RobotEntity(helper.getLevel(), board);
     robot.setUniqueRobotId(registry.getNextRobotId());
     robot.setPos(station.x() + 0.5, station.y() + 0.5, station.z() + 0.5);
@@ -177,7 +178,7 @@ public class RobotBoardGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity robot = holder[0];
-      helper.assertTrue(robot != null, "The robot is not placed yet");
+      if (robot == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot is not placed yet");
       IZone zone = robot.getZoneToWork();
       helper.assertTrue(zone != null && zone.contains(robot.getX(), robot.getY(), robot.getZ()),
         "The robot must have its work area and stay inside it, " + describe(robot));
@@ -390,7 +391,7 @@ public class RobotBoardGameTests {
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     ResourceIdRequest request = new ResourceIdRequest(target, 0);
 
     RobotEntity[] robots = new RobotEntity[2];
@@ -405,7 +406,7 @@ public class RobotBoardGameTests {
         first.kill();
         killed[0] = true;
       }
-      if (killed[0] && robots[1] == null && first.isRemoved()) {
+      if (killed[0] && robots[1] == null && TestBlocks.req(first).isRemoved()) {
         check(helper, !registry.isTaken(request), "A dead robot must release the request it reserved");
         check(helper, !target.isTaken(), "A dead robot must release the requesting station, taken by " + target.robotIdTaking());
         check(helper, !home.isTaken(), "A dead robot must release its main station, taken by " + home.robotIdTaking());
@@ -420,7 +421,7 @@ public class RobotBoardGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity second = robots[1];
-      helper.assertTrue(second != null, "The first robot has not reserved the request yet");
+      if (second == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The first robot has not reserved the request yet");
       assertThat(helper, second, requester.getItem(0).is(Items.IRON_INGOT) && requester.getItem(0).getCount() == 3,
         () -> "The second robot must deliver the released request, requester has " + requester.getItem(0));
       assertThat(helper, second, chest.getItem(0).getCount() == 5 && !second.containsItems(),
@@ -471,7 +472,7 @@ public class RobotBoardGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity reloaded = robots[1];
-      helper.assertTrue(reloaded != null, "The robot has not loaded the request yet");
+      if (reloaded == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot has not loaded the request yet");
       assertThat(helper, reloaded, requester.isFulfilled(0) && requester.getItem(0).getCount() == 3,
         () -> "The reloaded robot must deliver the request once, requester has " + requester.getItem(0));
       assertThat(helper, reloaded, chest.getItem(0).getCount() == 5 && !reloaded.containsItems(),
@@ -521,7 +522,7 @@ public class RobotBoardGameTests {
     DockingStation<?> home1 = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
     DockingStation<?> home2 = placeStation(helper, home2Pos, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     ResourceIdRequest request = new ResourceIdRequest(target, 0);
 
     RobotEntity[] robots = new RobotEntity[2];
@@ -570,7 +571,7 @@ public class RobotBoardGameTests {
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
 
     RobotEntity[] robots = new RobotEntity[2];
     boolean[] killed = new boolean[1];
@@ -606,7 +607,7 @@ public class RobotBoardGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity second = robots[1];
-      helper.assertTrue(second != null, "The first robot has not died carrying the second request yet");
+      if (second == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The first robot has not died carrying the second request yet");
       helper.assertTrue(requester.isFulfilled(0) && requester.isFulfilled(1),
         "The second robot must deliver the rest, requester has " + requester.getItem(0) + " / " + requester.getItem(1));
       helper.assertTrue(chest.getItem(0).getCount() + requester.getItem(0).getCount() == 8
@@ -633,7 +634,7 @@ public class RobotBoardGameTests {
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
     placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
 
     RobotEntity[] robots = new RobotEntity[1];
     boolean[] broken = new boolean[1];
@@ -650,7 +651,7 @@ public class RobotBoardGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity robot = robots[0];
-      helper.assertTrue(robot != null && broken[0], "The robot has not loaded yet");
+      if (robot == null || !broken[0]) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot has not loaded yet");
       helper.assertTrue(robot.mainAI.getDelegateAI() instanceof com.peco2282.bcreborn.robotics.ai.AIRobotShutdown,
         "Without its main station the robot must shut down, " + describe(robot));
       helper.assertTrue(robot.isAlive(), "Losing the main station must not kill the robot");
@@ -682,7 +683,7 @@ public class RobotBoardGameTests {
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems,
       RoboticsStatements.actionRobotWakeUp);
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     ResourceIdRequest request = new ResourceIdRequest(target, 0);
 
     RobotEntity[] robots = new RobotEntity[1];
@@ -712,9 +713,9 @@ public class RobotBoardGameTests {
         + (robot == null ? "" : ", " + describe(robot) + ", request taken by " + registry.robotIdTaking(request)
         + ", target taken by " + target.robotIdTaking()));
       helper.assertTrue(consumed[0] == 15 && chest.getItem(0).getCount() == 49, "Five rounds of three ingots, chest " + chest.getItem(0));
-      helper.assertTrue(!registry.isTaken(request) || registry.robotIdTaking(request) == robot.getRobotId(),
+      helper.assertTrue(!registry.isTaken(request) || registry.robotIdTaking(request) == TestBlocks.req(robot).getRobotId(),
         "The request may only be held by the robot");
-      robot.discard();
+      TestBlocks.req(robot).discard();
     });
   }
 
@@ -862,7 +863,7 @@ public class RobotBoardGameTests {
     map.getOrCreateTag().putByte(MapLocationItem.TAG_KIND, MapLocationItem.KIND_AREA);
     map.getOrCreateTag().putInt("xMax", 5);
     StatementParameterMapLocation area = new StatementParameterMapLocation();
-    area.onClick(gate, RoboticsStatements.actionRobotWorkInArea, map, null);
+    area.onClick(gate, RoboticsStatements.actionRobotWorkInArea, map, new com.peco2282.bcreborn.api.statements.StatementMouseClick(0, false));
     gate.setAction(0, RoboticsStatements.actionRobotWorkInArea);
     gate.setActionParameter(0, 0, area);
     gate.setAction(1, RoboticsStatements.actionRobotLoadUnloadArea);
@@ -872,10 +873,10 @@ public class RobotBoardGameTests {
     gate.writeToNBT(saved);
     Gate loaded = GateFactory.makeGate(pipe.getPipe(), saved).orElse(null);
     check(helper, loaded != null, "A gate with parameters must load again");
-    IStatementParameter first = loaded.getActionParameter(0, 0);
+    IStatementParameter first = TestBlocks.req(loaded).getActionParameter(0, 0);
     IStatementParameter second = loaded.getActionParameter(1, 0);
     check(helper, first instanceof StatementParameterMapLocation && first != area, "The parameter must be read into a new instance of its own kind");
-    check(helper, first.getItemStack().is(CoreItems.MAP_LOCATION.get()) && first.getItemStack().getOrCreateTag().getInt("xMax") == 5,
+    check(helper, TestBlocks.req(first).getItemStack().is(CoreItems.MAP_LOCATION.get()) && TestBlocks.req(first).getItemStack().getOrCreateTag().getInt("xMax") == 5,
       "The map location parameter must keep its item, got " + first.getItemStack());
     check(helper, second != null && second != first && second.getItemStack().is(Items.DIAMOND),
       "A second parameter must not share the first one's instance, got " + (second == null ? null : second.getItemStack()));

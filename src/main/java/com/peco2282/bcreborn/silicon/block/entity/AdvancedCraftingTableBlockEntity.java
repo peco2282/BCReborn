@@ -84,8 +84,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     return false;
   }
 
-  @org.jetbrains.annotations.Nullable
-  private ItemStack[] plan() {
+  private ItemStack @org.jetbrains.annotations.Nullable [] plan() {
     if (level == null) return null;
     int[] used = new int[15];
     var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, patternGrid(), level).orElse(null);

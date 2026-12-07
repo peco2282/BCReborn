@@ -167,6 +167,13 @@ public abstract class KeyedRegistryObject<V> implements Supplier<RegistryObject<
       return map.get(key1).get(key2);
     }
 
+    /** The entry of a combination that is registered; throws for one the filter left out. */
+    public RegistryObject<V> require(K1 key1, K2 key2) {
+      RegistryObject<V> object = get(key1, key2);
+      if (object == null) throw new IllegalArgumentException("No entry registered for " + key1 + " and " + key2);
+      return object;
+    }
+
     public Map<K1, Map<K2, RegistryObject<V>>> getMap() {
       return Collections.unmodifiableMap(map);
     }

@@ -948,7 +948,9 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     }
     if (doAdd) {
       // The colour is a DyeColor id (original IPipeTile.injectItem(..., EnumColor color)).
-      injectItemWithSpeed(stack, from, runtime.material().getItemSpeed(), color != null ? DyeColor.byId(color) : null);
+      // Like the item handler, an item from no particular side enters from above.
+      injectItemWithSpeed(stack, from != null ? from : Direction.UP, runtime.material().getItemSpeed(),
+        color != null ? DyeColor.byId(color) : null);
     }
     return stack.getCount();
   }
@@ -964,7 +966,8 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
       info.add("Traveling Items");
       runtime.travelingItems().forEach(it -> {
         info.add("  Item: " + it.getStack());
-        info.add("  Direction: " + it.getNextDirection().getSerializedName().toUpperCase());
+        Direction next = it.getNextDirection();
+        info.add("  Direction: " + (next == null ? "NONE" : next.getSerializedName().toUpperCase()));
       });
     } else if (getPipeType() == PipeType.FLUID) {
       info.add("Traveling Fluids");

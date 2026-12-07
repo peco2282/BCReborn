@@ -450,7 +450,7 @@ public class BCLanguageProvider extends LanguageProvider {
       addBlock(block, snake2Title(key) + " Pipe");
     });
 
-    var res = TransportItems.FACADE.getId();
+    var res = com.peco2282.bcreborn.common.utils.RegistryKeys.of(TransportItems.FACADE);
     var name = res.getNamespace() + "." + res.getPath();
     addItem(TransportItems.FACADE, "Facade");
     add("item." + name + ".facade_basic_format", "%s Facade");
@@ -601,7 +601,7 @@ public class BCLanguageProvider extends LanguageProvider {
   }
 
   private void addMenu(RegistryObject<? extends MenuType<? extends AbstractContainerMenu>> menuType, String name) {
-    var res = menuType.getId();
+    var res = com.peco2282.bcreborn.common.utils.RegistryKeys.of(menuType);
     add("menu." + res.getNamespace() + "." + res.getPath(), name);
   }
 }

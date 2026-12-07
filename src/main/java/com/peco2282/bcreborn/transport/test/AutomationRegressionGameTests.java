@@ -41,8 +41,9 @@ import net.minecraftforge.items.IItemHandler;
  */
 @GameTestHolder(BCRebornTransport.MODID)
 public class AutomationRegressionGameTests {
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static int count(Container container) {

@@ -69,8 +69,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class RobotGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 2, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static DockingStation<?> placeStation(GameTestHelper helper) {
@@ -86,7 +87,7 @@ public class RobotGameTests {
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
     PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     // The GameTest world is reused: forget a station left behind at this position by an aborted run.
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), Direction.UP);
     if (stale != null) {
       registry.removeStation(stale);
@@ -114,7 +115,7 @@ public class RobotGameTests {
 
   private static RobotEntity placeRobot(GameTestHelper helper, DockingStation<?> station, int energy,
                                         RedstoneBoardRobotNBT board) {
-    IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
     RobotEntity robot = new RobotEntity(helper.getLevel(), board);
     robot.setUniqueRobotId(registry.getNextRobotId());
     robot.setPos(station.x() + 0.5, station.y() + 0.5, station.z() + 0.5);
@@ -212,7 +213,7 @@ public class RobotGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity robot = holder[0];
-      helper.assertTrue(robot != null, "The robot is not placed yet");
+      if (robot == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot is not placed yet");
       int moved = 0;
       for (int i = 0; i < to.getContainerSize(); i++) {
         if (to.getItem(i).is(Items.IRON_INGOT)) {
@@ -305,7 +306,7 @@ public class RobotGameTests {
     });
     helper.succeedWhen(() -> {
       RobotEntity robot = holder[0];
-      helper.assertTrue(robot != null, "The robot is not placed yet");
+      if (robot == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot is not placed yet");
       int delivered = to.tank.getFluidAmount() + pipeFluid(targetPipe);
       helper.assertTrue(delivered >= 4000,
         "The fluid carrier must bring at least a full robot tank to the accepting station, delivered " + delivered
@@ -373,8 +374,8 @@ public class RobotGameTests {
     DockingStation<?> station = placeStation(helper, new BlockPos(2, 2, 1), PipeType.ENERGY, PipeMaterial.GOLD);
     RobotEntity robot = placeRobot(helper, station, RobotEntityBase.MAX_ENERGY);
     check(helper, robot.getEnergy() == RobotEntityBase.MAX_ENERGY, "The robot starts full, has " + robot.getEnergy());
-    check(helper, ((RobotStationPluggable) (TestBlocks.be(helper, new BlockPos(2, 2, 1), PipeBlockEntity.class))
-        .getPipePluggable(Direction.UP)).receiveEnergy(1000, true) == 0, "A station with a full robot accepts no energy");
+    check(helper, ((RobotStationPluggable) TestBlocks.req(TestBlocks.be(helper, new BlockPos(2, 2, 1), PipeBlockEntity.class)
+        .getPipePluggable(Direction.UP))).receiveEnergy(1000, true) == 0, "A station with a full robot accepts no energy");
 
     helper.onEachTick(() -> {
       check(helper, robot.getEnergy() <= RobotEntityBase.MAX_ENERGY, "A full robot must not be charged over its capacity, has " + robot.getEnergy());

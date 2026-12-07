@@ -36,6 +36,7 @@ public class PathFinding implements IIterableAlgorithm {
   private final HashMap<BlockPos, Node> closedList = new HashMap<>();
   private double maxDistanceToEndSq = 0;
   private float maxTotalDistanceSq = 0;
+  @org.jetbrains.annotations.Nullable
   private Node nextIteration;
 
   private LinkedList<BlockPos> result;
@@ -120,6 +121,7 @@ public class PathFinding implements IIterableAlgorithm {
     return end;
   }
 
+  @org.jetbrains.annotations.Nullable
   private Node iterate(Node from) {
     openList.remove(from.index);
     closedList.put(from.index, from);

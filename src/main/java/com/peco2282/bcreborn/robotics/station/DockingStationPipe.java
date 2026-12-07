@@ -77,7 +77,7 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     }
 
     if (pipe == null || ((BlockEntity) pipe).isRemoved()) {
-      RobotManager.registry().getRegistry(world).removeStation(this);
+      RobotManager.serverRegistry(world).removeStation(this);
       pipe = null;
     }
 

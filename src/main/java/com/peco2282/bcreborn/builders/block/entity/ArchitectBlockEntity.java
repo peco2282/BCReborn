@@ -96,7 +96,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
           }
           a.removeFromWorld();
           setChanged();
-          level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+          getLevel().sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
         }
         if (!box.isInitialized()) {
           if (BCRebornCore.DEVELOPER_MODE) {

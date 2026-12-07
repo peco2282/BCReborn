@@ -34,7 +34,7 @@ public final class RobotUtils {
 
   }
 
-  public static List<DockingStation<?>> getStations(Object tile) {
+  public static List<DockingStation<?>> getStations(@org.jetbrains.annotations.Nullable Object tile) {
     ArrayList<DockingStation<?>> stations = new ArrayList<>();
 
     if (tile instanceof IDockingStationProvider provider) {

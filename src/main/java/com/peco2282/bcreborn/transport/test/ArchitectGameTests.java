@@ -51,7 +51,7 @@ public class ArchitectGameTests {
   private static final BlockPos SUB_SOURCE = new BlockPos(11, 2, 4);
 
   /** Places an Architect Table whose box covers {@code min..max} (as if taken from landmarks). */
-  private static ArchitectBlockEntity placeArchitect(GameTestHelper helper, BlockPos pos, BlockPos min, BlockPos max) {
+  private static ArchitectBlockEntity placeArchitect(GameTestHelper helper, BlockPos pos, @org.jetbrains.annotations.Nullable BlockPos min, @org.jetbrains.annotations.Nullable BlockPos max) {
     helper.setBlock(pos, BuildersBlock.ARCHITECT.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
     ArchitectBlockEntity architect = TestBlocks.be(helper, pos, ArchitectBlockEntity.class);
@@ -100,7 +100,7 @@ public class ArchitectGameTests {
       if (!builderPlaced[0]) {
         BlueprintBase bpt = BlueprintItem.loadBlueprint(result);
         if (!(bpt instanceof Blueprint)) {
-          helper.fail("The output must load as a blueprint from the database, got " + bpt);
+          throw new net.minecraft.gametest.framework.GameTestAssertException("The output must load as a blueprint from the database, got " + bpt);
         }
         if (bpt.sizeX != 2 || bpt.sizeY != 1 || bpt.sizeZ != 2) {
           helper.fail("Wrong blueprint size " + bpt.sizeX + "x" + bpt.sizeY + "x" + bpt.sizeZ);
@@ -158,7 +158,7 @@ public class ArchitectGameTests {
       helper.assertTrue(!result.isEmpty(), "The recorded template must appear in the output slot");
       BlueprintBase bpt = BlueprintItem.loadBlueprint(result);
       helper.assertTrue(bpt instanceof Template, "The output must load as a template");
-      helper.assertTrue(bpt.get(0, 0, 0) != null && bpt.get(1, 0, 1) == null,
+      helper.assertTrue(TestBlocks.req(bpt).get(0, 0, 0) != null && TestBlocks.req(bpt).get(1, 0, 1) == null,
         "The template mask must follow the solid blocks");
       helper.assertTrue(bpt.subBlueprintsNBT.size() == 1, "The template must contain the sub table's template");
       CompoundTag sub = bpt.subBlueprintsNBT.get(0);

@@ -65,6 +65,7 @@ public class MultiButton extends BetterButton {
     return control;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public ToolTip getToolTip() {
     return this.control.getButtonState().getToolTip();

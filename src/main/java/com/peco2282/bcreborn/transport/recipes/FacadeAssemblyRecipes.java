@@ -44,7 +44,7 @@ public final class FacadeAssemblyRecipes {
   }
 
   public static ResourceLocation id(Block block) {
-    ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
+    ResourceLocation key = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block);
     return BCRebornTransport.location("facade/" + key.getNamespace() + "/" + key.getPath());
   }
 

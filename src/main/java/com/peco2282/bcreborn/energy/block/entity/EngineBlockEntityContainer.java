@@ -98,7 +98,8 @@ public abstract class EngineBlockEntityContainer<E extends EngineBlockEntityCont
 
   @Override
   public boolean stillValid(Player p_18946_) {
-    return getLevel().getBlockEntity(worldPosition).getClass().equals(getClass());
+    net.minecraft.world.level.block.entity.BlockEntity current = getLevel().getBlockEntity(worldPosition);
+    return current != null && current.getClass().equals(getClass());
   }
 
   // WorldlyContainer

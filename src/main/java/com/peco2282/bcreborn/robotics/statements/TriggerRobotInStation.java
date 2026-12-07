@@ -64,11 +64,11 @@ public class TriggerRobotInStation extends BCStatement implements ITriggerIntern
 
   @Override
   public boolean isTriggerActive(@Nullable IStatementContainer container, IStatementParameter[] parameters) {
+    if (container == null) return false;
     List<DockingStation<?>> stations = RobotUtils.getStations(container.getTile());
 
     for (DockingStation<?> station : stations) {
-      if (station.robotTaking() != null) {
-        RobotEntity robot = (RobotEntity) station.robotTaking();
+      if (station.robotTaking() instanceof RobotEntity robot) {
 
         if (robot.getDockingStation() == station) {
           if (parameters.length > 0 && parameters[0] instanceof StatementParameterRobot && !parameters[0].getItemStack().isEmpty()) {

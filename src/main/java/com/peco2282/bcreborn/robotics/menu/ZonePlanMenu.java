@@ -89,7 +89,9 @@ public class ZonePlanMenu extends BuildCraftMenu<ZonePlanMenu> {
   }
 
   public ZonePlanMenu(int id, Inventory playerInv, FriendlyByteBuf extraData) {
-    this(id, playerInv, (ZonePlanBlockEntity) playerInv.player.level().getBlockEntity(extraData.readBlockPos()), new SimpleContainerData(1));
+    this(id, playerInv, (ZonePlanBlockEntity) java.util.Objects.requireNonNull(
+      playerInv.player.level().getBlockEntity(extraData.readBlockPos()), "The zone plan of an open menu is loaded"),
+      new SimpleContainerData(1));
   }
 
   public ZonePlanBlockEntity getTile() {

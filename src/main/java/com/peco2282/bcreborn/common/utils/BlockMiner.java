@@ -53,7 +53,7 @@ public class BlockMiner {
 
   public void mineStack(ItemStack stack) {
     // First, try to add to a nearby chest
-    var c = stack.getCount() - Utils.addToRandomInventoryAround(owner.getLevel(), owner.getBlockPos(), stack);
+    var c = stack.getCount() - Utils.addToRandomInventoryAround(world, owner.getBlockPos(), stack);
     stack.setCount(c);
 
     // Second, try to add to adjacent pipes
@@ -100,7 +100,7 @@ public class BlockMiner {
 
       hasMined = true;
       BlockEvent.BreakEvent breakEvent = new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos),
-        BCFakePlayer.createBuildCraftPlayer((ServerLevel) owner.getLevel(), owner.getBlockPos()));
+        BCFakePlayer.createBuildCraftPlayer((ServerLevel) world, owner.getBlockPos()));
       MinecraftForge.EVENT_BUS.post(breakEvent);
 
       if (!breakEvent.isCanceled()) {

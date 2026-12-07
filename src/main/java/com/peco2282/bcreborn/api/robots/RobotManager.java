@@ -49,6 +49,11 @@ public abstract class RobotManager {
     return registryProvider;
   }
 
+  /** The robot registry of a server-side level; only the server has one. */
+  public static IRobotRegistry serverRegistry(net.minecraft.world.level.Level world) {
+    return java.util.Objects.requireNonNull(registry().getRegistry(world), "The robot registry exists on the server only");
+  }
+
   @ApiStatus.Internal
   public static void registry(IRobotRegistryProvider provider) {
     registryProvider = provider;

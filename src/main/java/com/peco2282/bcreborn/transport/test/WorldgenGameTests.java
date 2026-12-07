@@ -34,8 +34,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 /** World generation of the original OilPopulate and SpringPopulate, as features. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class WorldgenGameTests {
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static boolean hasFeature(GameTestHelper helper, ResourceKey<Biome> biome, ResourceKey<PlacedFeature> feature) {
@@ -183,8 +184,9 @@ public class WorldgenGameTests {
     check(helper, field != null, "The oil field noise must be set up when the server starts");
     var level = helper.getLevel();
     var source = level.getChunkSource().getGenerator().getBiomeSource();
-    check(helper, source instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource, "The overworld uses the multi noise biome source");
-    var multiNoise = (net.minecraft.world.level.biome.MultiNoiseBiomeSource) source;
+    if (!(source instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource multiNoise)) {
+      throw new net.minecraft.gametest.framework.GameTestAssertException("The overworld uses the multi noise biome source");
+    }
     check(helper, source.possibleBiomes().contains(field.oilDesert()) && source.possibleBiomes().contains(field.oilOcean()),
       "The oil fields must be possible biomes of the overworld");
     var sampler = level.getChunkSource().randomState().sampler();

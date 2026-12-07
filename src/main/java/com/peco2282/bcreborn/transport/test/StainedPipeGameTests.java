@@ -59,8 +59,9 @@ public class StainedPipeGameTests {
   private static final BlockPos A = new BlockPos(0, 1, 1);
   private static final BlockPos B = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
@@ -107,7 +108,7 @@ public class StainedPipeGameTests {
     PipeBlockEntity copy = (PipeBlockEntity) PipeBlockEntity.loadStatic(helper.absolutePos(A), helper.getBlockState(A),
       lapis.saveWithFullMetadata());
     check(helper, copy != null && copy.getGlassColor() == DyeColor.PURPLE, "The glass colour must be saved");
-    check(helper, copy.getPipeColor() == DyeColor.YELLOW, "The Lapis colour must stay its own value");
+    check(helper, TestBlocks.req(copy).getPipeColor() == DyeColor.YELLOW, "The Lapis colour must stay its own value");
     helper.succeed();
   }
 

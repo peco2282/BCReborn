@@ -76,8 +76,9 @@ public class PlugLensGameTests {
   /** Routing is random, so "never" and "always" are checked over this many items. */
   private static final int ROUTING_SAMPLES = 40;
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
@@ -132,7 +133,7 @@ public class PlugLensGameTests {
     check(helper, !connected(helper, WEST, Direction.EAST), "The plugged side must not be connected");
     check(helper, !connected(helper, CENTER, Direction.WEST), "The neighbour must not connect to a plugged side");
 
-    ItemStack[] drops = a.getPipePluggable(Direction.EAST).getDropItems(a);
+    ItemStack[] drops = TestBlocks.req(a.getPipePluggable(Direction.EAST)).getDropItems(a);
     check(helper, drops.length == 1 && drops[0].is(TransportItems.PIPE_PLUG.get()), "A plug must drop the plug item");
 
     a.setPipePluggable(Direction.EAST, null);
@@ -304,8 +305,8 @@ public class PlugLensGameTests {
     PipePluggable<?> south = copy.getPipePluggable(Direction.SOUTH);
     check(helper, south instanceof LensPluggable lens && !lens.isFilter() && lens.getColor() == null, "A clear lens must be read back as a clear lens");
     check(helper, copy.getPipePluggable(Direction.UP) instanceof PlugPluggable, "A plug must be read back as a plug");
-    check(helper, north.getDropItems(copy)[0].is(TransportItems.lens(DyeColor.LIME, true)), "A lime filter must drop the lime filter item");
-    check(helper, south.getDropItems(copy)[0].is(TransportItems.PIPE_LENS_CLEAR.get()), "A clear lens must drop the clear lens item");
+    check(helper, TestBlocks.req(north).getDropItems(copy)[0].is(TransportItems.lens(DyeColor.LIME, true)), "A lime filter must drop the lime filter item");
+    check(helper, TestBlocks.req(south).getDropItems(copy)[0].is(TransportItems.PIPE_LENS_CLEAR.get()), "A clear lens must drop the clear lens item");
     check(helper, PipeManager.hasPipePluggable(BCRebornTransport.PLUG.id()) && PipeManager.hasPipePluggable(BCRebornTransport.LENS.id()),
       "Plug and lens must be registered pluggable types");
     helper.succeed();
@@ -314,11 +315,14 @@ public class PlugLensGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void everyColourHasALensAndAFilterItem(GameTestHelper helper) {
+    BlockPos pipePos = new BlockPos(1, 1, 1);
+    helper.setBlock(pipePos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get());
+    var pipe = TestBlocks.be(helper, pipePos, PipeBlockEntity.class).getPipe();
     for (DyeColor color : DyeColor.values()) {
       for (boolean filter : new boolean[]{false, true}) {
         var item = TransportItems.lens(color, filter);
         check(helper, item.getColor() == color && item.isFilter() == filter, "Wrong lens item for " + color + " filter=" + filter);
-        var pluggable = item.createPipePluggable(null, Direction.UP, new ItemStack(item));
+        var pluggable = item.createPipePluggable(pipe, Direction.UP, new ItemStack(item));
         check(helper, pluggable instanceof LensPluggable lens && lens.getColor() == color && lens.isFilter() == filter,
           "The lens item must create its own pluggable for " + color + " filter=" + filter);
       }
@@ -336,7 +340,7 @@ public class PlugLensGameTests {
     PipeBlockEntity first = placePipe(helper, WEST, PipeType.FLUID, PipeMaterial.STONE);
     placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.STONE);
     FluidTransportModule module = first.getFluidTransportModule();
-    check(helper, module.getFlowFluid().isEmpty(), "An idle pipe must not report a flow");
+    check(helper, TestBlocks.req(module).getFlowFluid().isEmpty(), "An idle pipe must not report a flow");
     first.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElseThrow(IllegalStateException::new)
       .fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
 
@@ -350,7 +354,7 @@ public class PlugLensGameTests {
         check(helper, update.contains("flow"), "The flow must be part of the client update");
       })
       .thenWaitUntil(() -> {
-        check(helper, first.getFluidTank().isEmpty(), "The pipe has not emptied yet");
+        check(helper, TestBlocks.req(first.getFluidTank()).isEmpty(), "The pipe has not emptied yet");
         check(helper, module.getFlowFluid().isEmpty(), "A pipe that moved nothing must stop reporting a flow");
         check(helper, !first.getUpdateTag().getCompound("FluidModule").contains("flow"), "The stopped flow must be synced too");
       })

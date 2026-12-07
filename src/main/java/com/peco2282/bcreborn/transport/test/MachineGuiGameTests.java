@@ -62,8 +62,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class MachineGuiGameTests {
   private static final BlockPos POS = new BlockPos(1, 2, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static FakePlayer player(GameTestHelper helper, String name) {
@@ -82,7 +83,7 @@ public class MachineGuiGameTests {
     FakePlayer player = player(helper, "requester");
     RequesterMenu menu = (RequesterMenu) requester.createMenu(1, player.getInventory(), player);
 
-    menu.setCarried(new ItemStack(Items.IRON_INGOT, 12));
+    TestBlocks.req(menu).setCarried(new ItemStack(Items.IRON_INGOT, 12));
     check(helper, menu.clickMenuButton(player, 7), "A request slot click must be accepted");
     check(helper, requester.getRequestTemplate(7).is(Items.IRON_INGOT) && requester.getRequestTemplate(7).getCount() == 12,
       "The request must be the cursor stack with its count, got " + requester.getRequestTemplate(7));
@@ -145,7 +146,7 @@ public class MachineGuiGameTests {
 
     CompoundTag saved = planner.saveWithFullMetadata();
     planner.load(saved);
-    check(helper, planner.getCurrentSelectedArea() == 5 && planner.getArea(5).get(-20, 30), "The zones and the selection must be saved");
+    check(helper, planner.getCurrentSelectedArea() == 5 && TestBlocks.req(planner.getArea(5)).get(-20, 30), "The zones and the selection must be saved");
     helper.succeed();
   }
 
@@ -212,7 +213,7 @@ public class MachineGuiGameTests {
     LibraryTypeHandler handler = LibraryAPI.getHandlerFor("tpl");
     CompoundTag nbt = new CompoundTag();
     check(helper, handler instanceof LibraryTypeHandlerNBT nbtHandler && nbtHandler.store(recorded, nbt), "The template must be storable");
-    byte[] data = BlueprintLibraryBlockEntity.compress(nbt);
+    byte[] data = TestBlocks.req(BlueprintLibraryBlockEntity.compress(nbt));
     library.setItem(2, new ItemStack(recorded.getItem()));
     LibraryId id = new LibraryId();
     id.name = "gametest_library";
@@ -242,7 +243,7 @@ public class MachineGuiGameTests {
     book.getOrCreateTag().put("pages", pages);
 
     LibraryTypeHandlerNBT handler = (LibraryTypeHandlerNBT) LibraryAPI.getHandlerFor("book");
-    check(helper, handler.getName(book).equals("Notes"), "The book's library name must be its title, got '" + handler.getName(book) + "'");
+    check(helper, TestBlocks.req(handler).getName(book).equals("Notes"), "The book's library name must be its title, got '" + TestBlocks.req(handler).getName(book) + "'");
     CompoundTag nbt = new CompoundTag();
     handler.store(book, nbt);
     ItemStack loaded = handler.load(new ItemStack(Items.WRITABLE_BOOK), nbt);

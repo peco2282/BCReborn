@@ -42,8 +42,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class PipeJamGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeMaterial material) {

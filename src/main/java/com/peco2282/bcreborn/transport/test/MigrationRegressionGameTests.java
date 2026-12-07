@@ -119,7 +119,7 @@ public class MigrationRegressionGameTests {
     var unsided = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER).orElseThrow(IllegalStateException::new);
     var module = pipe.getFluidTransportModule();
     north.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE);
-    check(helper, module.getTransferState(Direction.NORTH) == FluidTransportModule.TransferState.None, "Simulation must not change direction state");
+    check(helper, TestBlocks.req(module).getTransferState(Direction.NORTH) == FluidTransportModule.TransferState.None, "Simulation must not change direction state");
     north.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
     check(helper, module.getTransferState(Direction.NORTH) == FluidTransportModule.TransferState.Input
       && module.getTransferState(Direction.SOUTH) == FluidTransportModule.TransferState.None,
@@ -129,7 +129,7 @@ public class MigrationRegressionGameTests {
       "Unsided fill must not reuse the last queried direction");
     south.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
     check(helper, module.getTransferState(Direction.SOUTH) == FluidTransportModule.TransferState.Input
-      && pipe.getFluidTank().getFluidAmount() == 300, "Sided handlers must share one tank");
+      && TestBlocks.req(pipe.getFluidTank()).getFluidAmount() == 300, "Sided handlers must share one tank");
     pipe.invalidateCaps();
     check(helper, !northCap.isPresent() && !southCap.isPresent(), "All sided capabilities must be invalidated");
     helper.succeed();
@@ -146,11 +146,11 @@ public class MigrationRegressionGameTests {
     check(helper, !source.getCapability(ForgeCapabilities.ENERGY, Direction.EAST).isPresent()
       && cached.receiveEnergy(10, false) == 0 && cached.receiveEnergy(10, true) == 0,
       "Both fresh and cached capabilities must respect incompatible pipe materials");
-    check(helper, output.receiveEnergy(Direction.WEST, 10) == 0, "Direct module injection must respect the same boundary");
+    check(helper, TestBlocks.req(output).receiveEnergy(Direction.WEST, 10) == 0, "Direct module injection must respect the same boundary");
     output.requestEnergy(Direction.WEST, 10);
     check(helper, output.nextPowerQuery[Direction.WEST.ordinal()] == 0, "Demand must not cross an incompatible boundary");
     seedPower(source, 40);
-    input.tick(helper.getLevel(), source.getBlockPos());
+    TestBlocks.req(input).tick(helper.getLevel(), source.getBlockPos());
     check(helper, input.displayPower[Direction.EAST.ordinal()] == 0, "Stale demand must not cause a disconnected transfer");
     helper.succeed();
   }
@@ -161,9 +161,9 @@ public class MigrationRegressionGameTests {
     PipeBlockEntity source = placePipe(helper, center, PipeType.ENERGY, PipeMaterial.STONE);
     PipeBlockEntity target = placePipe(helper, center.east(), PipeType.ENERGY, PipeMaterial.STONE);
     seedPower(source, 40);
-    source.getEnergyTransportModule().tick(helper.getLevel(), source.getBlockPos());
+    TestBlocks.req(source.getEnergyTransportModule()).tick(helper.getLevel(), source.getBlockPos());
     CompoundTag saved = new CompoundTag();
-    target.getEnergyTransportModule().save(saved);
+    TestBlocks.req(target.getEnergyTransportModule()).save(saved);
     check(helper, saved.getCompound("EnergyTransport").getDouble("internalNextPower" + Direction.WEST.ordinal()) > 0,
       "Compatible materials must still accept transferred power");
     helper.succeed();
@@ -231,7 +231,7 @@ public class MigrationRegressionGameTests {
     var handler = pipe.getCapability(ForgeCapabilities.ENERGY, Direction.WEST).orElseThrow(IllegalStateException::new);
     check(helper, !pipe.getCapability(ForgeCapabilities.ENERGY).isPresent(), "Unsided injection must not fill an unrouted buffer");
     CompoundTag before = new CompoundTag();
-    module.save(before);
+    TestBlocks.req(module).save(before);
     int first = handler.receiveEnergy(40, true);
     CompoundTag after = new CompoundTag();
     module.save(after);
@@ -313,7 +313,9 @@ public class MigrationRegressionGameTests {
     for (var block : new net.minecraft.world.level.block.Block[]{Blocks.SAND, Blocks.GRAVEL}) {
       SchematicBlock schematic = new SchematicBlock();
       schematic.state = block.defaultBlockState();
-      var prerequisites = schematic.getPrerequisiteBlocks(null);
+      BlockPos origin = helper.absolutePos(BlockPos.ZERO);
+      var prerequisites = schematic.getPrerequisiteBlocks(new com.peco2282.bcreborn.common.blueprint.Blueprint(1, 1, 1)
+        .getContext(helper.getLevel(), new com.peco2282.bcreborn.common.Box(origin, origin)));
       check(helper, prerequisites.contains(BlockPos.ZERO.below()) && !prerequisites.contains(BlockPos.ZERO.above()),
         "Falling blocks must be scheduled after the support below them");
     }
@@ -381,10 +383,11 @@ public class MigrationRegressionGameTests {
     power.putDouble("internalNextPower" + Direction.WEST.ordinal(), amount);
     power.putInt("nextPowerQuery" + Direction.EAST.ordinal(), amount);
     tag.put("EnergyTransport", power);
-    pipe.getEnergyTransportModule().load(tag);
+    TestBlocks.req(pipe.getEnergyTransportModule()).load(tag);
   }
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 }

@@ -65,8 +65,9 @@ public class ColorPipeGameTests {
   private static final BlockPos B = new BlockPos(1, 1, 1);
   private static final BlockPos C = new BlockPos(2, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
@@ -200,7 +201,7 @@ public class ColorPipeGameTests {
     EmzuliState state = emzuli.getEmzuliState();
     check(helper, state != null, "An Emzuli pipe must have Emzuli state");
     // Slot 1 = blue preset: cobblestone, painted yellow. Slot 0 = red preset: dirt.
-    state.getFilters().setItem(1, new ItemStack(Items.COBBLESTONE));
+    TestBlocks.req(state).getFilters().setItem(1, new ItemStack(Items.COBBLESTONE));
     state.getFilters().setItem(0, new ItemStack(Items.DIRT));
     state.setSlotColor(1, DyeColor.YELLOW);
 
@@ -217,7 +218,7 @@ public class ColorPipeGameTests {
           ? (TestBlocks.be(helper, C, PipeBlockEntity.class)).getTravelingItems().stream().findFirst().orElse(null)
           : emzuli.getTravelingItems().get(0);
         helper.assertTrue(item != null && item.getStack().is(Items.COBBLESTONE), "A cobblestone item must travel");
-        helper.assertTrue(item.getColor() == DyeColor.YELLOW, "Items from slot 1 must be painted yellow, got " + item.getColor());
+        helper.assertTrue(TestBlocks.req(item).getColor() == DyeColor.YELLOW, "Items from slot 1 must be painted yellow, got " + TestBlocks.req(item).getColor());
       });
     });
   }
@@ -237,7 +238,7 @@ public class ColorPipeGameTests {
     gate.setTrigger(0, TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.empty).get());
     gate.setAction(0, TransportStatements.ACTION_EXTRACTION_PRESET.get(DyeColor.GREEN).get());
     helper.runAfterDelay(3, () -> {
-      check(helper, emzuli.getEmzuliState().isPresetActive(2), "An active gate preset action must enable the green slot");
+      check(helper, TestBlocks.req(emzuli.getEmzuliState()).isPresetActive(2), "An active gate preset action must enable the green slot");
       helper.succeed();
     });
   }
@@ -277,12 +278,12 @@ public class ColorPipeGameTests {
     check(helper, EmzuliState.cycle(DyeColor.WHITE, true) == null && EmzuliState.cycle(DyeColor.BLACK, true) == DyeColor.RED,
       "The paint list must be none, black, red, ... white");
 
-    emzuli.getEmzuliState().getFilters().setItem(1, new ItemStack(Items.IRON_INGOT));
+    TestBlocks.req(emzuli.getEmzuliState()).getFilters().setItem(1, new ItemStack(Items.IRON_INGOT));
     CompoundTag saved = emzuli.saveWithoutMetadata();
     PipeBlockEntity restored = new PipeBlockEntity(emzuli.getBlockPos(), emzuli.getBlockState(), PipeType.ITEM, PipeMaterial.EMZULI);
     restored.load(saved);
     EmzuliState state = restored.getEmzuliState();
-    check(helper, state.getSlotColor(0) == DyeColor.WHITE && state.getSlotColor(2) == DyeColor.BLACK,
+    check(helper, TestBlocks.req(state).getSlotColor(0) == DyeColor.WHITE && TestBlocks.req(state).getSlotColor(2) == DyeColor.BLACK,
       "Slot colours must be saved (original slotColors[i])");
     check(helper, state.getFilters().getItem(1).is(Items.IRON_INGOT), "Filters must be saved");
     helper.succeed();

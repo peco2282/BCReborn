@@ -84,8 +84,7 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
    * blocks allowed).
    */
   public static boolean isBlockBlacklisted(Block block) {
-    var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
-    String name = key.toString();
+    String name = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).toString();
     boolean whitelist = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::isFacadeBlacklistAsWhitelist, false);
     for (String listed : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getFacadeBlacklist, java.util.List.<String>of())) {
       if (name.equals(listed.trim().replace("\"", ""))) return !whitelist;
@@ -136,7 +135,7 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
           if (states.length > 0 && states[0] != null && states[0].state != null) {
             // All states go onto the pipe: a phased facade switches between them with the pipe wires.
             pipe.setPipePluggable(side, new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(states));
-            if (!context.getPlayer().getAbilities().instabuild) {
+            if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
               context.getItemInHand().shrink(1);
             }
           }

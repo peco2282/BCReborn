@@ -48,6 +48,7 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
   private DiamondItemPipeBehaviour() {
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
     ItemStack stack = item.getStack();

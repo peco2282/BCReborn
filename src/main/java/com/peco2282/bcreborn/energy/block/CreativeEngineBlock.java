@@ -22,11 +22,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CreativeEngineBlock extends EngineBlock {
+  @org.jetbrains.annotations.Nullable
   @Override
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
     return createTickerHelper(type, EnergyBlockEntityTypes.CREATIVE_ENGINE.get(), BuildCraftBlockEntity.ticker());
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
     return EnergyBlockEntityTypes.CREATIVE_ENGINE.get().create(p_153215_, p_153216_);

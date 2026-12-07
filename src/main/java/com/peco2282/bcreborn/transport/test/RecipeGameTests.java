@@ -55,8 +55,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class RecipeGameTests {
   private static final BlockPos TABLE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /** The crafting grid result for the given items, or empty. */
@@ -124,7 +125,7 @@ public class RecipeGameTests {
       ResourceLocation id = ResourceLocation.parse("bcrebornsilicon:" + material.getTag() + "_gate");
       AssemblyRecipe recipe = BuildcraftRecipeRegistry.assembly().getRecipe(id);
       check(helper, recipe != null, "Missing gate recipe " + id);
-      check(helper, ItemGate.getMaterial(recipe.result()) == material && ItemGate.getLogic(recipe.result()) == GateDefinition.GateLogic.AND,
+      check(helper, ItemGate.getMaterial(TestBlocks.req(recipe).result()) == material && ItemGate.getLogic(TestBlocks.req(recipe).result()) == GateDefinition.GateLogic.AND,
         id + " must make an AND gate of its material, makes " + recipe.result().getTag());
       check(helper, recipe.ingredients().size() == 1 + material.maxWireColor,
         id + " needs a chipset and " + material.maxWireColor + " wires, has " + recipe.ingredients().size() + " ingredients");
@@ -205,7 +206,7 @@ public class RecipeGameTests {
     for (ItemEntity entity : dropped(helper)) {
       ItemStack stack = entity.getItem();
       if (stack.is(TransportItems.FACADE.get())) {
-        check(helper, FacadeItem.getStates(stack).length == 1 && FacadeItem.getStates(stack)[0].state().is(Blocks.STONE),
+        check(helper, FacadeItem.getStates(stack).length == 1 && TestBlocks.req(FacadeItem.getStates(stack)[0].state()).is(Blocks.STONE),
           "The facade must show stone");
         facades += stack.getCount();
       }
@@ -229,9 +230,9 @@ public class RecipeGameTests {
       }
       AssemblyRecipe and = BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:" + material.getTag() + "_gate"));
       check(helper, recipe != null, "Missing OR gate recipe " + id);
-      check(helper, ItemGate.getMaterial(recipe.result()) == material && ItemGate.getLogic(recipe.result()) == GateDefinition.GateLogic.OR,
+      check(helper, ItemGate.getMaterial(TestBlocks.req(recipe).result()) == material && ItemGate.getLogic(TestBlocks.req(recipe).result()) == GateDefinition.GateLogic.OR,
         id + " must make an OR gate of its material, makes " + recipe.result().getTag());
-      check(helper, recipe.ingredients().size() == and.ingredients().size() && recipe.energy() == and.energy(),
+      check(helper, TestBlocks.req(recipe).ingredients().size() == and.ingredients().size() && TestBlocks.req(recipe).energy() == and.energy(),
         id + " must cost what the AND gate costs");
     }
     helper.succeed();
@@ -260,7 +261,7 @@ public class RecipeGameTests {
     FacadeItem item = TransportItems.FACADE.get();
     ItemStack log = item.getFacadeForBlock(Blocks.OAK_LOG.defaultBlockState());
     ItemStack turned = craft(helper, log);
-    check(helper, turned.is(item) && FacadeItem.getStates(turned)[0].state().getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)
+    check(helper, turned.is(item) && TestBlocks.req(FacadeItem.getStates(turned)[0].state()).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS)
       == net.minecraft.core.Direction.Axis.Z, "A Y oak log facade must turn to Z, got " + turned.getTag());
     check(helper, craft(helper, item.getFacadeForBlock(Blocks.STONE.defaultBlockState())).isEmpty(), "Stone cannot turn");
     check(helper, craft(helper, log, log.copy()).isEmpty(), "Two facades do not turn");
@@ -285,7 +286,7 @@ public class RecipeGameTests {
     tick(helper, table);
     List<ItemEntity> made = dropped(helper).stream().filter(e -> e.getItem().is(TransportItems.FACADE.get())).toList();
     check(helper, made.size() == 1 && FacadeItem.getStates(made.get(0).getItem())[0].hollow()
-      && FacadeItem.getStates(made.get(0).getItem())[0].state().is(Blocks.STONE), "The table must make one hollow stone facade");
+      && TestBlocks.req(FacadeItem.getStates(made.get(0).getItem())[0].state()).is(Blocks.STONE), "The table must make one hollow stone facade");
     check(helper, table.getItem(0).isEmpty(), "The facade must be used");
     helper.succeed();
   }

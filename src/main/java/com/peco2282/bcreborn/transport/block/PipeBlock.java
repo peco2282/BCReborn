@@ -438,7 +438,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         }
         for (PipePluggable pluggable : pipeBE.sideProperties.pluggables) {
           if (pluggable != null) {
-            for (ItemStack stack : pluggable.getDropItems(null)) {
+            for (ItemStack stack : pluggable.getDropItems(pipeBE)) {
               popResource(level, pos, stack);
             }
           }

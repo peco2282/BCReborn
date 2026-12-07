@@ -85,7 +85,7 @@ public class RobotStationPluggable extends PipePluggable<RobotStationPluggable> 
     if (station != null) {
       station.getPipe();
       if (!station.world.isClientSide) {
-        RobotManager.registry().getRegistry(station.world).removeStation(station);
+        RobotManager.serverRegistry(station.world).removeStation(station);
         isValid = false;
       }
     }
@@ -95,13 +95,13 @@ public class RobotStationPluggable extends PipePluggable<RobotStationPluggable> 
   public void validate(IPipeBlockEntity pipe, Direction direction) {
     if (!isValid && !pipe.getWorld().isClientSide) {
       station = (DockingStationPipe)
-        RobotManager.registry().getRegistry(pipe.getWorld()).getStation(
+        RobotManager.serverRegistry(pipe.getWorld()).getStation(
           pipe.getPos(),
           direction);
 
       if (station == null) {
         station = new DockingStationPipe(pipe, direction);
-        RobotManager.registry().getRegistry(pipe.getWorld()).registerStation(station);
+        RobotManager.serverRegistry(pipe.getWorld()).registerStation(station);
       }
 
       isValid = true;

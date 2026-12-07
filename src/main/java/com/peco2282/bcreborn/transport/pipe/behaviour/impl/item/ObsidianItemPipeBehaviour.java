@@ -75,6 +75,7 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
 
     // 開いている出力方向を取得（吸引方向の基準）
     Direction openDir = getOpenOrientation(pipe, state);
+    if (openDir == null) return;
 
     // originalと同様に距離1〜4で吸引を試みる
     for (int distance = 1; distance <= 4; distance++) {

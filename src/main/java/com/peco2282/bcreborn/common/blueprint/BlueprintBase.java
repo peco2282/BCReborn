@@ -92,7 +92,7 @@ public abstract class BlueprintBase {
     return contents[(y * sizeZ + z) * sizeX + x];
   }
 
-  public void put(int x, int y, int z, SchematicBlockBase s) {
+  public void put(int x, int y, int z, @org.jetbrains.annotations.Nullable SchematicBlockBase s) {
     contents[(y * sizeZ + z) * sizeX + x] = s;
   }
 

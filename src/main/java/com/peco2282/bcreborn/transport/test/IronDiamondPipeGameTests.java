@@ -46,8 +46,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class IronDiamondPipeGameTests {
   private static final BlockPos CENTER = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /** Places a pipe with connections computed from its neighbours (same appearance as a player placement). */

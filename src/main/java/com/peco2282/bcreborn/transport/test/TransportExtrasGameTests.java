@@ -61,8 +61,9 @@ import net.minecraftforge.items.IItemHandler;
 public class TransportExtrasGameTests {
   private static final BlockPos POS = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static FilteredBufferBlockEntity buffer(GameTestHelper helper) {
@@ -125,7 +126,7 @@ public class TransportExtrasGameTests {
     PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     Gate gate = new Gate(pipe.getPipe(), material, logic, Direction.UP);
     pipe.setPipePluggable(Direction.UP, new GatePluggable(gate));
-    return ((GatePluggable) pipe.getPipePluggable(Direction.UP)).realGate;
+    return ((GatePluggable) TestBlocks.req(pipe.getPipePluggable(Direction.UP))).realGate;
   }
 
   /** Right-clicks the top of the pipe at {@code pos}, where its gate sits. */

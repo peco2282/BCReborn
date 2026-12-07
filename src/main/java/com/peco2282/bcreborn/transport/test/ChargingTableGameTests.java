@@ -38,8 +38,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class ChargingTableGameTests {
   private static final BlockPos TABLE = new BlockPos(1, 2, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
@@ -93,12 +94,12 @@ public class ChargingTableGameTests {
     ItemStack empty = RobotItem.createRobotStack(RoboticsRedstoneRobots.EMPTY.get(), 0);
     var storage = empty.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
     check(helper, storage != null, "The robot item exposes energy");
-    check(helper, storage.getMaxEnergyStored() == 0 && storage.receiveEnergy(1000, false) == 0
+    check(helper, TestBlocks.req(storage).getMaxEnergyStored() == 0 && TestBlocks.req(storage).receiveEnergy(1000, false) == 0
       && RobotItem.getEnergy(empty) == 0, "A robot without a board cannot be charged");
 
     ItemStack robot = programmedRobot(helper, 500);
     var charged = robot.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
-    check(helper, charged.getEnergyStored() == 500 && charged.getMaxEnergyStored() == RobotEntityBase.MAX_ENERGY,
+    check(helper, TestBlocks.req(charged).getEnergyStored() == 500 && TestBlocks.req(charged).getMaxEnergyStored() == RobotEntityBase.MAX_ENERGY,
       "A programmed robot reports its energy");
     check(helper, charged.extractEnergy(800, false) == 500 && RobotItem.getEnergy(robot) == 0,
       "Extraction is limited to the stored energy");

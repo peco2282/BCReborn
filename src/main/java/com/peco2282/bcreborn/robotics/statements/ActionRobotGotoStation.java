@@ -57,14 +57,15 @@ public class ActionRobotGotoStation extends BCStatement implements IActionIntern
 
   @Override
   public void actionActivate(IStatementContainer container, IStatementParameter[] parameters) {
-    if (container.getTile() == null || container.getTile().getLevel() == null) return;
-    IRobotRegistry registry = RobotManager.registry().getRegistry(container.getTile().getLevel());
+    net.minecraft.world.level.block.entity.BlockEntity tile = container.getTile();
+    if (tile == null || tile.getLevel() == null) return;
+    IRobotRegistry registry = RobotManager.registry().getRegistry(tile.getLevel());
+    if (registry == null) return;
 
-    List<DockingStation<?>> stations = RobotUtils.getStations(container.getTile());
+    List<DockingStation<?>> stations = RobotUtils.getStations(tile);
 
     for (DockingStation<?> station : stations) {
-      if (station.robotTaking() != null) {
-        RobotEntity robot = (RobotEntity) station.robotTaking();
+      if (station.robotTaking() instanceof RobotEntity robot) {
         AIRobot<?> ai = robot.getOverridingAI();
 
         if (ai != null) {

@@ -38,8 +38,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class BuildingItemSyncGameTests {
   private static final BlockPos MACHINE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /** A building item without a slot to build, flying 3 blocks east. */

@@ -51,8 +51,9 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public class GateActionGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, PipeType type, PipeMaterial material) {
@@ -93,7 +94,7 @@ public class GateActionGameTests {
       "An iron power pipe must offer the power limiter actions");
     helper.runAfterDelay(3, () -> {
       check(helper, pipe.getIronPipeEnergyLimit() == 320, "M32 must limit the pipe to 320 RF/t, got " + pipe.getIronPipeEnergyLimit());
-      check(helper, pipe.getEnergyTransportModule().getMaxPower() == 320, "The transport module must use the limit");
+      check(helper, TestBlocks.req(pipe.getEnergyTransportModule()).getMaxPower() == 320, "The transport module must use the limit");
       helper.succeed();
     });
   }

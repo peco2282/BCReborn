@@ -148,7 +148,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
         for (int z = worldPosition.getZ() - 5; z <= worldPosition.getZ() + 5; z++) {
           BlockPos p = new BlockPos(x, y, z);
           if (getLevel().getBlockState(p).getBlock() instanceof ILaserTargetBlock) {
-            BlockEntity tile = level.getBlockEntity(p);
+            BlockEntity tile = getLevel().getBlockEntity(p);
 
             if (tile instanceof ILaserTarget table) {
               if (table.requiresLaserEnergy()) {
@@ -207,7 +207,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
 
   protected void sendNetworkUpdate() {
     if (!getLevel().isClientSide) {
-      level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+      getLevel().sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
   }
 

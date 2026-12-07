@@ -104,7 +104,7 @@ public class TransportGameTests {
       if (handler == null) helper.fail("Item handler not found");
 
       boolean found = false;
-      for (int i = 0; i < handler.getSlots(); i++) {
+      for (int i = 0; i < TestBlocks.req(handler).getSlots(); i++) {
         if (handler.getStackInSlot(i).is(Items.DIAMOND)) {
           found = true;
           break;
@@ -141,9 +141,8 @@ public class TransportGameTests {
 
     helper.succeedWhen(() -> {
       BlockEntity be = helper.getBlockEntity(minerPos);
-      if (!(be instanceof com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity))
-        helper.fail("Miner not found");
-      com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity minerBE = (com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity) be;
+      if (!(be instanceof com.peco2282.bcreborn.factory.block.entity.MiningWellBlockEntity minerBE))
+        throw new net.minecraft.gametest.framework.GameTestAssertException("Miner not found");
       int stored = minerBE.getBattery().getEnergyStored();
       // 100tick後にはエネルギーが蓄積されているはず
       if (stored <= 0) helper.fail("Energy not reaching miner. Current stored: " + stored);

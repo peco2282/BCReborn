@@ -67,8 +67,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   public Player downloadingPlayer = null;
   private int selected = -1;
   private LibraryId blueprintDownloadId;
-  @org.jetbrains.annotations.Nullable
-  private byte[] blueprintDownload;
+  private byte @org.jetbrains.annotations.Nullable [] blueprintDownload;
 
   public BlueprintLibraryBlockEntity(BlockPos pos, BlockState state) {
     super(BuildersBlockEntityTypes.BLUEPRINT_LIBRARY.get(), pos, state);
@@ -360,8 +359,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
     }
   }
 
-  @org.jetbrains.annotations.Nullable
-  public byte[] getBlueprintDownload() {
+  public byte @org.jetbrains.annotations.Nullable [] getBlueprintDownload() {
     return blueprintDownload;
   }
 

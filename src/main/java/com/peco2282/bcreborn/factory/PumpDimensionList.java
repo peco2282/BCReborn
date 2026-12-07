@@ -89,7 +89,7 @@ public final class PumpDimensionList {
 
   /** Original {@code isFluidAllowed()}: the first matching entry decides; nothing matching means no. */
   public boolean isFluidAllowed(Fluid fluid, ResourceKey<Level> dimension) {
-    ResourceLocation fluidId = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(fluid);
+    ResourceLocation fluidId = com.peco2282.bcreborn.common.utils.RegistryKeys.of(fluid);
     for (Entry entry : entries) {
       if (entry.matches(fluidId, dimension.location())) return entry.allow();
     }

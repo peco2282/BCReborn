@@ -158,7 +158,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
     int dx = pos.getX() - getBlockPos().getX();
     int dz = pos.getZ() - getBlockPos().getZ();
     if (dx * dx + dz * dz > MAX_DISTANCE * MAX_DISTANCE || !getLevel().isLoaded(pos)) return;
-    FluidState state = level.getFluidState(pos);
+    FluidState state = getLevel().getFluidState(pos);
     if (!state.isEmpty() && state.getType().isSame(tank.getFluid().getFluid())) {
       fluidsFound.add(pos);
     }

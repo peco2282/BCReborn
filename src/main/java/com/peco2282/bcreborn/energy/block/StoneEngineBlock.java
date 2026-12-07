@@ -29,11 +29,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
 public class StoneEngineBlock extends EngineBlock {
+  @org.jetbrains.annotations.Nullable
   @Override
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
     return createTickerHelper(type, EnergyBlockEntityTypes.STONE_ENGINE.get(), BuildCraftBlockEntity.ticker());
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public StoneEngineBlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
     return EnergyBlockEntityTypes.STONE_ENGINE.get().create(p_153215_, p_153216_);

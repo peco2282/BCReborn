@@ -56,8 +56,9 @@ public class GateExpansionGameTests {
   private static final BlockPos PIPE = new BlockPos(1, 2, 1);
   private static final IStatementParameter[] NO_PARAMETERS = new IStatementParameter[0];
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper) {

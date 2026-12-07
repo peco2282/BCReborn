@@ -101,7 +101,7 @@ public class MapManager {
 
   @org.jetbrains.annotations.Nullable
   public MapWorld getWorld(Level world) {
-    if (world == null || world.isClientSide) {
+    if (world.isClientSide) {
       return null;
     }
 
@@ -156,7 +156,8 @@ public class MapManager {
   public void worldUnloaded(LevelEvent.Unload event) {
     // The event gives a LevelAccessor; the map is keyed by Level.
     if (event.getLevel() instanceof Level level && worldMap.containsKey(level)) {
-      worldMap.get(level).save();
+      MapWorld map = worldMap.get(level);
+      if (map != null) map.save();
       synchronized (worldMap) {
         worldMap.remove(level);
       }

@@ -43,8 +43,9 @@ public class StripesGameTests {
   private static final BlockPos STRIPES = new BlockPos(1, 1, 1);
   private static final BlockPos FRONT = new BlockPos(2, 1, 1);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   private static PipeBlockEntity place(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
@@ -169,7 +170,7 @@ public class StripesGameTests {
   public void stripesLeavesUnbreakableBlocks(GameTestHelper helper) {
     PipeBlockEntity stripes = line(helper);
     helper.setBlock(FRONT, Blocks.BEDROCK);
-    stripes.getBattery().setEnergy(100);
+    TestBlocks.req(stripes.getBattery()).setEnergy(100);
     helper.runAfterDelay(20, () -> {
       check(helper, helper.getBlockState(FRONT).is(Blocks.BEDROCK), "Bedrock must not be broken");
       check(helper, stripes.getExtractionEnergy() == 100, "Nothing to break costs nothing, left " + stripes.getExtractionEnergy());

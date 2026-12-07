@@ -23,6 +23,7 @@ public interface IToolTipProvider {
   boolean isMouseOver(int mouseX, int mouseY);
 
   default Component getTooltipComponent() {
-    return getToolTip().getTooltipComponent();
+    ToolTip toolTip = getToolTip();
+    return toolTip == null ? Component.empty() : toolTip.getTooltipComponent();
   }
 }

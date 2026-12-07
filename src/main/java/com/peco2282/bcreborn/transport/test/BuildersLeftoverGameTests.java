@@ -46,8 +46,9 @@ public class BuildersLeftoverGameTests {
   private static final BlockPos QUARRY = new BlockPos(6, 2, 0);
   private static final BlockPos FILLER = new BlockPos(0, 2, 0);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /**
@@ -113,7 +114,7 @@ public class BuildersLeftoverGameTests {
   public void fillerGuiChangesParametersAndExcavate(GameTestHelper helper) {
     helper.setBlock(FILLER, BuildersBlock.FILLER.get().defaultBlockState());
     FillerBlockEntity filler = TestBlocks.be(helper, FILLER, FillerBlockEntity.class);
-    filler.setPattern(indexOf(BCFillerPatterns.PYRAMID.getId()));
+    filler.setPattern(indexOf(com.peco2282.bcreborn.common.utils.RegistryKeys.of(BCFillerPatterns.PYRAMID)));
     FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "FillerGuiTest"));
     FillerMenu menu = new FillerMenu(1, player.getInventory(), filler);
 

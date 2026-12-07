@@ -35,6 +35,7 @@ public abstract class BuildCraftBlock extends BaseEntityBlock implements IRotata
   @Override
   public @Nullable BlockState getStateForPlacement(BlockPlaceContext p_49820_) {
     var state = super.getStateForPlacement(p_49820_);
+    if (state == null) return null;
     if (this.isHorizontalRotatable()) {
       return state.setValue(HORIZONTAL_FACING, p_49820_.getHorizontalDirection().getOpposite());
     }

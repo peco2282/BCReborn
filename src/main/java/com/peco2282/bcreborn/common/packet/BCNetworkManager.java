@@ -160,12 +160,16 @@ public class BCNetworkManager {
 
   /// Architect
   public static void sendArchitectNameSync(BlockPos pos, BlockEntity blockEntity, String name, int distance) {
-    sendToNear(blockEntity.getBlockPos().getCenter(), blockEntity.getLevel().dimension(), new ArchitectNameSyncPacket(pos, name), distance);
+    var level = blockEntity.getLevel();
+    if (level == null) return;
+    sendToNear(blockEntity.getBlockPos().getCenter(), level.dimension(), new ArchitectNameSyncPacket(pos, name), distance);
   }
 
   /// Builder
   public static void sendClearItemRequirements(BlockPos pos, BlockEntity blockEntity) {
-    sendToWorld(blockEntity.getLevel().dimension(), new ClearItemRequirementsPacket(pos));
+    var level = blockEntity.getLevel();
+    if (level == null) return;
+    sendToWorld(level.dimension(), new ClearItemRequirementsPacket(pos));
   }
 
   public static void sendLaunchItem(ServerPlayer player, BlockPos pos, BuildingItem item) {

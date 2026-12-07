@@ -161,6 +161,7 @@ public class BptBuilderTemplate extends BptBuilderBase {
     iteratorClear.startIteration();
     while (iteratorClear.hasNext()) {
       BuildingSlotBlock slot = iteratorClear.next();
+      if (slot == null) continue;
 
       if (slot.buildStage > clearList.getFirst().buildStage) {
         iteratorClear.reset();
@@ -202,6 +203,7 @@ public class BptBuilderTemplate extends BptBuilderBase {
 
     while (iteratorBuild.hasNext()) {
       BuildingSlotBlock slot = iteratorBuild.next();
+      if (slot == null) continue;
 
       if (slot.buildStage > buildList.getFirst().buildStage) {
         iteratorBuild.reset();

@@ -27,10 +27,12 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 /** The original 7.1 achievements, as advancements earned by crafting their item. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class AdvancementGameTests {
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
+  @org.jetbrains.annotations.Nullable
   private static Advancement advancement(GameTestHelper helper, String name) {
     return helper.getLevel().getServer().getAdvancements().getAdvancement(BCAdvancements.id(name));
   }

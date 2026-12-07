@@ -250,22 +250,22 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
     if (!origin.isSet()) {
       return;
     }
-    BlockPos o = origin.vectO.pos;
+    BlockPos o = origin.vectO.pos();
     int xMin = o.getX(), xMax = o.getX();
     int yMin = o.getY(), yMax = o.getY();
     int zMin = o.getZ(), zMax = o.getZ();
     if (origin.vect[0].isSet()) {
-      int v = origin.vect[0].pos.getX();
+      int v = origin.vect[0].pos().getX();
       xMin = Math.min(xMin, v);
       xMax = Math.max(xMax, v);
     }
     if (origin.vect[1].isSet()) {
-      int v = origin.vect[1].pos.getY();
+      int v = origin.vect[1].pos().getY();
       yMin = Math.min(yMin, v);
       yMax = Math.max(yMax, v);
     }
     if (origin.vect[2].isSet()) {
-      int v = origin.vect[2].pos.getZ();
+      int v = origin.vect[2].pos().getZ();
       zMin = Math.min(zMin, v);
       zMax = Math.max(zMax, v);
     }
@@ -381,9 +381,9 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
     Origin o = origin;
     List<BlockPos> positions = new ArrayList<>(4);
     for (TileWrapper m : o.vect) {
-      if (m.isSet()) positions.add(m.pos);
+      if (m.isSet()) positions.add(m.pos());
     }
-    positions.add(o.vectO.pos);
+    positions.add(o.vectO.pos());
 
     var block = getBlockState().getBlock();
     for (BlockPos p : positions) {
@@ -436,11 +436,11 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
   protected void saveAdditional(CompoundTag nbt) {
     super.saveAdditional(nbt);
 
-    if (origin.isSet() && origin.vectO.pos.equals(worldPosition)) {
-      nbt.putLong("vectO", origin.vectO.pos.asLong());
+    if (origin.isSet() && origin.vectO.pos().equals(worldPosition)) {
+      nbt.putLong("vectO", origin.vectO.pos().asLong());
       for (int i = 0; i < 3; ++i) {
         if (origin.vect[i].isSet()) {
-          nbt.putLong("vect" + i, origin.vect[i].pos.asLong());
+          nbt.putLong("vect" + i, origin.vect[i].pos().asLong());
         }
       }
     }
@@ -559,6 +559,11 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
 
     public boolean isSet() {
       return pos != null;
+    }
+
+    /** The linked position; read it only when {@link #isSet()}. */
+    public BlockPos pos() {
+      return java.util.Objects.requireNonNull(pos, "The marker link is not set");
     }
 
     /**

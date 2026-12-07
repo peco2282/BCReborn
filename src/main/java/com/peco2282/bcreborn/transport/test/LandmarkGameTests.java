@@ -43,8 +43,9 @@ public class LandmarkGameTests {
   private static final BlockPos B = new BlockPos(2, 1, 0);
   private static final BlockPos C = new BlockPos(0, 1, 2);
 
+  @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
-    if (!condition) helper.fail(message);
+    if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
 
   /**
@@ -157,7 +158,7 @@ public class LandmarkGameTests {
     MarkerBlockEntity client = new MarkerBlockEntity(a.getType(), a.getBlockPos(), a.getBlockState());
     client.readData(buf);
     check(helper, client.lasers.size() == a.lasers.size() && client.origin.isSet()
-        && client.origin.vect[0].pos.equals(a.origin.vect[0].pos) && !client.origin.vect[1].isSet(),
+        && client.origin.vect[0].pos().equals(a.origin.vect[0].pos) && !client.origin.vect[1].isSet(),
       "Client sync must carry the origin and lasers without resolving other landmarks");
 
     check(helper, new MarkerBlockEntity.TileWrapper(BlockPos.ZERO).isSet(),

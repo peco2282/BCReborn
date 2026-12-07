@@ -47,7 +47,7 @@ public final class LedRenderer {
   public static void render(BlockEntity blockEntity, PoseStack poseStack, MultiBufferSource buffer) {
     if (!(blockEntity instanceof ILEDProvider provider)) return;
     BlockState state = blockEntity.getBlockState();
-    ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
+    ResourceLocation id = com.peco2282.bcreborn.common.utils.RegistryKeys.of(state.getBlock());
     String[] suffixes = "architect".equals(id.getPath()) ? ARCHITECT_SUFFIXES : DEFAULT_SUFFIXES;
 
     int faces;

@@ -83,7 +83,7 @@ public final class StripesPipe {
 
   /** The BuildCraft fake player at {@code target}, looking along {@code direction} (original pitch / yaw table). */
   public static Player player(ServerLevel level, BlockPos target, Direction direction) {
-    Player player = BCFakePlayer.getBuildCraftPlayer(level, target).get();
+    Player player = BCFakePlayer.player(level, target);
     player.setPos(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
     float pitch = switch (direction) {
       case DOWN -> 90;

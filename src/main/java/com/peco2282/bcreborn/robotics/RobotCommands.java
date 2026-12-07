@@ -125,7 +125,9 @@ public class RobotCommands {
 
     var top10 = entities.subList(0, to);
     for (var entity : top10) {
-      source.sendSuccess(() -> entity.getDisplayName().append("RobotId #" + entity.getRobotId()).append(" % RobotType: " + entity.getBoard().getType().id()), false);
+      var board = entity.getBoard();
+      String type = board == null ? "none" : String.valueOf(board.getType().id());
+      source.sendSuccess(() -> entity.getDisplayName().append("RobotId #" + entity.getRobotId()).append(" % RobotType: " + type), false);
     }
 
     return Command.SINGLE_SUCCESS;
@@ -146,7 +148,9 @@ public class RobotCommands {
 
     var disp10 = entities.subList(from, to);
     for (var entity : disp10) {
-      source.sendSuccess(() -> entity.getDisplayName().append("RobotId #" + entity.getRobotId()).append(" % RobotType: " + entity.getBoard().getType().id()), false);
+      var board = entity.getBoard();
+      String type = board == null ? "none" : String.valueOf(board.getType().id());
+      source.sendSuccess(() -> entity.getDisplayName().append("RobotId #" + entity.getRobotId()).append(" % RobotType: " + type), false);
     }
 
     source.sendSuccess(() -> Component.literal("Page " + pagent).append("  ").append(Component.literal("Total: " + entities.size())).append("  ").append(Component.literal("Next").withStyle(Style.EMPTY.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/robot list " + (pagent + 1))))), false);

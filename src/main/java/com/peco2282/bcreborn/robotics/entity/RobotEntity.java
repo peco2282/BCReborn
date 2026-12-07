@@ -914,7 +914,7 @@ public class RobotEntity extends RobotEntityBase implements
 
   public void attackTargetEntityWithCurrentItem(Entity par1Entity) {
     if (MinecraftForge.EVENT_BUS.post(new AttackEntityEvent(
-      BCFakePlayer.getBuildCraftPlayer((ServerLevel) level(), (int) getX(), (int) getY(), (int) getZ()).get(),
+      BCFakePlayer.player((ServerLevel) level(), (int) getX(), (int) getY(), (int) getZ()),
       par1Entity))) {
       return;
     }
@@ -965,7 +965,7 @@ public class RobotEntity extends RobotEntityBase implements
 
             ItemStack itemstack = itemInUse;
 
-            if (itemstack != null && par1Entity instanceof LivingEntity le) {
+            if (par1Entity instanceof LivingEntity le) {
               // ItemStack.hurtEnemy needs a player (it was given the usually null lastHurtByPlayer); the item itself wears for any attacker.
               itemstack.getItem().hurtEnemy(itemstack, le, this);
             }
@@ -1269,8 +1269,7 @@ public class RobotEntity extends RobotEntityBase implements
 
   @Override
   public RobotRegistry getRegistry() {
-    return (RobotRegistry) java.util.Objects.requireNonNull(RobotManager.registry().getRegistry(level()),
-      "The robot registry exists on the server only");
+    return (RobotRegistry) RobotManager.serverRegistry(level());
   }
 
   @Override

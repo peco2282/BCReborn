@@ -26,13 +26,14 @@ public class PipeFluidHandler implements IFluidHandler {
 
   private final PipeBlockEntity pipe;
   private final FluidTank tank;
+  @org.jetbrains.annotations.Nullable
   private final Direction fillDirection;
 
   public PipeFluidHandler(PipeBlockEntity pipe, FluidTank tank) {
     this(pipe, tank, null);
   }
 
-  public PipeFluidHandler(PipeBlockEntity pipe, FluidTank tank, Direction fillDirection) {
+  public PipeFluidHandler(PipeBlockEntity pipe, FluidTank tank, @org.jetbrains.annotations.Nullable Direction fillDirection) {
     this.pipe = pipe;
     this.tank = tank;
     this.fillDirection = fillDirection;

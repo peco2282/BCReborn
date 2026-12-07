@@ -34,9 +34,10 @@ public class StatementParameterRobot extends StatementParameterItemStack {
 
   public static boolean matches(IStatementParameter param, RobotEntityBase robot) {
     ItemStack stack = param.getItemStack();
+    var board = robot.getBoard();
     if (!stack.isEmpty()) {
       if (stack.getItem() instanceof IList list) {
-        if (list.matches(stack, RobotItem.createRobotStack(robot.getBoard().getNBTHandler(), robot.getEnergy()))) {
+        if (board != null && list.matches(stack, RobotItem.createRobotStack(board.getNBTHandler(), robot.getEnergy()))) {
           return true;
         }
         for (ItemStack target : ((RobotEntity) robot).getWearables()) {
@@ -45,7 +46,7 @@ public class StatementParameterRobot extends StatementParameterItemStack {
           }
         }
       } else if (stack.getItem() instanceof RobotItem) {
-        return RobotItem.getRobotNBT(stack) == robot.getBoard().getNBTHandler();
+        return board != null && RobotItem.getRobotNBT(stack) == board.getNBTHandler();
       } else if (robot instanceof RobotEntity) {
         for (ItemStack target : ((RobotEntity) robot).getWearables()) {
           if (!target.isEmpty() && StackHelper.isMatchingItem(stack, target, true, true)) {

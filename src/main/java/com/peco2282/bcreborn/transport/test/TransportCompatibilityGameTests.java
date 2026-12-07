@@ -87,12 +87,12 @@ public class TransportCompatibilityGameTests {
       energy.putInt("nextPowerQuery" + Direction.NORTH.ordinal(), 50);
       energy.putInt("nextPowerQuery" + Direction.SOUTH.ordinal(), 50);
       data.put("EnergyTransport", energy);
-      module.load(data);
+      TestBlocks.req(module).load(data);
       module.tick(helper.getLevel(), pipe.getBlockPos());
       for (Direction dir : new Direction[]{Direction.WEST, Direction.NORTH, Direction.SOUTH}) {
         PipeBlockEntity neighbor = TestBlocks.be(helper, center.relative(dir), PipeBlockEntity.class);
         CompoundTag saved = new CompoundTag();
-        neighbor.getEnergyTransportModule().save(saved);
+        TestBlocks.req(neighbor.getEnergyTransportModule()).save(saved);
         double received = saved.getCompound("EnergyTransport").getDouble("internalNextPower" + dir.getOpposite().ordinal());
         assertNear(helper, dir == Direction.WEST ? 0 : 50, received);
       }

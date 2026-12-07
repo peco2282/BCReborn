@@ -123,18 +123,18 @@ public class ZonePlanScreen extends AdvancedInterfaceScreen<ZonePlanMenu> {
 
     this.mapImage = new NativeImage(NativeImage.Format.RGBA, mapWidth, mapHeight, false);
     this.mapTexture = new DynamicTexture(mapImage);
-    this.mapTextureLocation = minecraft.getTextureManager()
+    this.mapTextureLocation = net.minecraft.client.Minecraft.getInstance().getTextureManager()
       .register("zone_plan_map/" + System.nanoTime(), mapTexture);
 
     this.selectionImage = new NativeImage(NativeImage.Format.RGBA, mapWidth, mapHeight, false);
     this.selectionTexture = new DynamicTexture(selectionImage);
-    this.selectionTextureLocation = minecraft.getTextureManager()
+    this.selectionTextureLocation = net.minecraft.client.Minecraft.getInstance().getTextureManager()
       .register("zone_plan_selection/" + System.nanoTime(), selectionTexture);
   }
 
   private void closeMapTextures() {
-    if (mapTextureLocation != null) minecraft.getTextureManager().release(mapTextureLocation);
-    if (selectionTextureLocation != null) minecraft.getTextureManager().release(selectionTextureLocation);
+    if (mapTextureLocation != null) net.minecraft.client.Minecraft.getInstance().getTextureManager().release(mapTextureLocation);
+    if (selectionTextureLocation != null) net.minecraft.client.Minecraft.getInstance().getTextureManager().release(selectionTextureLocation);
     mapTexture = null;
     selectionTexture = null;
     mapImage = null;
