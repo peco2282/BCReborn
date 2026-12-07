@@ -11,11 +11,9 @@
  */
 package com.peco2282.bcreborn.transport.schematics;
 
-
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlockEntity;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Rotation;
 
 public class BptPipeRotatable extends BptPipeExtension {
 
@@ -25,7 +23,7 @@ public class BptPipeRotatable extends BptPipeExtension {
 
   @Override
   public void rotateLeft(SchematicBlockEntity slot, IBuilderContext context) {
-    slot.state = slot.state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    slot.state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(slot.state);
   }
 
 }

@@ -70,6 +70,7 @@ public class FillerBlock extends BuildCraftBlock {
     return RenderShape.MODEL;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (!level.isClientSide) {

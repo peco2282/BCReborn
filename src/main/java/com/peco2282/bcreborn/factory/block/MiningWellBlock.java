@@ -46,6 +46,7 @@ public class MiningWellBlock extends BuildCraftBlock {
     return createTickerHelper(type, FactoryBlockEntityTypes.MINING_WELL.get(), BuildCraftBlockEntity.ticker());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!state.is(newState.getBlock())) {

@@ -15,19 +15,13 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockFloored;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Rotation;
 
 import java.util.LinkedList;
 
 public class SchematicRail extends SchematicBlockFloored {
   @Override
   public void rotateLeft(IBuilderContext context) {
-    state = state.rotate(Rotation.COUNTERCLOCKWISE_90);
-  }
-
-  @Override
-  public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    super.placeInWorld(context, x, y, z, stacks);
+    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
   }
 
   @Override

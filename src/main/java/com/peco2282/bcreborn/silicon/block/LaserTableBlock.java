@@ -43,11 +43,13 @@ public class LaserTableBlock extends BuildCraftBlock implements ILaserTargetBloc
     super(Properties.of().strength(10F).noOcclusion());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return SHAPE;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (level.isClientSide) {
@@ -102,6 +104,7 @@ public class LaserTableBlock extends BuildCraftBlock implements ILaserTargetBloc
     return false;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
     if (!state.is(replacement.getBlock()) && level.getBlockEntity(pos) instanceof LaserTableBaseBlockEntity table) {

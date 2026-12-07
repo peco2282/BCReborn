@@ -145,7 +145,7 @@ public class WoodExtractionGameTests {
       wrench ? new ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()) : ItemStack.EMPTY);
     var hit = new net.minecraft.world.phys.BlockHitResult(pipe.getBlockPos().getCenter(), Direction.UP, pipe.getBlockPos(), false);
     var state = pipe.getBlockState();
-    state.getBlock().use(state, helper.getLevel(), pipe.getBlockPos(), player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+    state.use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
   }
 
   @PrefixGameTestTemplate(false)

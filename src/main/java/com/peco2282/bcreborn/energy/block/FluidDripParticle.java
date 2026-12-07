@@ -26,6 +26,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  */
 @OnlyIn(Dist.CLIENT)
 public class FluidDripParticle extends TextureSheetParticle {
+  /** The particle atlas (TextureAtlas.LOCATION_PARTICLES, deprecated as a field). */
+  private static final net.minecraft.resources.ResourceLocation PARTICLE_ATLAS =
+    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/atlas/particles.png");
+
   /** Original bobTimer: how long the drop hangs before it falls. */
   private int bobTimer = 40;
 
@@ -42,7 +46,7 @@ public class FluidDripParticle extends TextureSheetParticle {
   }
 
   private void sprite(String name) {
-    setSprite(Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_PARTICLES).apply(new ResourceLocation("minecraft", name)));
+    setSprite(Minecraft.getInstance().getTextureAtlas(PARTICLE_ATLAS).apply(ResourceLocation.fromNamespaceAndPath("minecraft", name)));
   }
 
   @Override

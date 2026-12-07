@@ -56,6 +56,7 @@ public class TankBlock extends BuildCraftBlock {
     this.registerDefaultState(this.getStateDefinition().any().setValue(IS_STACKED, false).setValue(LIGHT, 0));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState p_60555_, BlockGetter p_60556_, BlockPos p_60557_, CollisionContext p_60558_) {
     return box(2, 0, 2, 14, 16, 14);
@@ -87,6 +88,7 @@ public class TankBlock extends BuildCraftBlock {
     return false;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (level.isClientSide) {
@@ -102,17 +104,20 @@ public class TankBlock extends BuildCraftBlock {
   }
 
   /** Original {@code BlockTank}: the fluid level of the whole column of tanks. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public boolean hasAnalogOutputSignal(BlockState state) {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     return level.getBlockEntity(pos) instanceof TankBlockEntity tank ? tank.getComparatorInputOverride() : 0;
   }
 
   /** Original {@code BlockTank.breakBlock()}: the columns above and below change. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     super.onRemove(state, level, pos, newState, isMoving);

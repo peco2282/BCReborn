@@ -64,6 +64,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
     this(Properties.of().noOcclusion());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState p_60555_, BlockGetter p_60556_, BlockPos p_60557_, CollisionContext p_60558_) {
     Direction direction = p_60555_.getValue(FACING);
@@ -77,6 +78,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
     };
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return Shapes.block();
@@ -104,6 +106,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
     return this.defaultBlockState().setValue(FACING, facing).setValue(ACTIVE, false);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     ItemStack stack = player.getItemInHand(hand);
@@ -120,11 +123,13 @@ public abstract class EngineBlock extends BuildCraftBlock {
   }
 
   /** Turns a sideways engine with the structure (blueprints, structure blocks); an upright one stays upright. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public BlockState rotate(BlockState state, Rotation rotation) {
     return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public BlockState mirror(BlockState state, Mirror mirror) {
     return state.setValue(FACING, mirror.mirror(state.getValue(FACING)));
@@ -135,6 +140,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
     p_49915_.add(ACTIVE, FACING);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
     return Shapes.block();

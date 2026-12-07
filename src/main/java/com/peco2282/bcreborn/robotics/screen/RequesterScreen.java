@@ -14,7 +14,6 @@ package com.peco2282.bcreborn.robotics.screen;
 import com.peco2282.bcreborn.BCRebornRobotics;
 import net.minecraft.world.item.ItemStack;
 import com.peco2282.bcreborn.robotics.block.entity.RequesterBlockEntity;
-import com.peco2282.bcreborn.BCReborn;
 import com.peco2282.bcreborn.common.screen.BuildCraftScreen;
 import com.peco2282.bcreborn.robotics.menu.RequesterMenu;
 import net.minecraft.client.gui.GuiGraphics;

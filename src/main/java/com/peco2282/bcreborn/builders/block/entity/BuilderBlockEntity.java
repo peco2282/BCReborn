@@ -38,7 +38,6 @@ import com.peco2282.bcreborn.common.blueprint.Template;
 import com.peco2282.bcreborn.common.blueprint.BptBuilderTemplate;
 import com.peco2282.bcreborn.common.blueprint.RequirementItemStack;
 import com.peco2282.bcreborn.common.builder.AbstractBuilderBlockEntity;
-import com.peco2282.bcreborn.common.builder.BuildingItem;
 import com.peco2282.bcreborn.common.internal.ILEDProvider;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.common.packet.BCNetworkManager;
@@ -66,7 +65,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -624,11 +622,6 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   @Override
   public void setItem(int p_18944_, ItemStack p_18945_) {
     inv.setItem(p_18944_, p_18945_);
-  }
-
-  @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
   }
 
   @Override

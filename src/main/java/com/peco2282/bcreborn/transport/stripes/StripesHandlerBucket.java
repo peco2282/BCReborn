@@ -43,7 +43,7 @@ public class StripesHandlerBucket implements IStripesHandler {
                         IStripesActivator activator) {
     if (world.isEmptyBlock(pos)) {
       BucketItem bucket = (BucketItem) stack.getItem();
-      if (bucket.emptyContents(player, world, pos, null)) {
+      if (bucket.emptyContents(player, world, pos, null, stack)) {
         activator.sendItem(emptyBucket.copy(), direction.getOpposite());
         stack.shrink(1);
         if (!stack.isEmpty()) {

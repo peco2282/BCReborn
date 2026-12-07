@@ -854,6 +854,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     setChanged();
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public int injectItem(ItemStack stack, boolean doAdd, @Nullable Direction from) {
     return injectItem(stack, doAdd, from, null);
@@ -888,7 +889,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     if (side == null || runtime.type() != PipeType.ENERGY || isRemoved() || hasBlockingPluggable(side)) return false;
     if (level == null) return true;
     BlockPos neighborPos = worldPosition.relative(side);
-    if (!level.hasChunkAt(neighborPos)) return false;
+    if (!level.isLoaded(neighborPos)) return false;
     BlockState neighborState = level.getBlockState(neighborPos);
     PipeBehaviour behaviour = runtime.behaviour();
     if (behaviour != null && !behaviour.canConnectTo(this, side, neighborState)) return false;

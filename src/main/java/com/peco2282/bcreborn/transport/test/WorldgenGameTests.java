@@ -47,11 +47,11 @@ public class WorldgenGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void wellsAndSpringsGenerateInTheOverworldOnly(GameTestHelper helper) {
-    for (ResourceKey<Biome> biome : new ResourceKey[]{Biomes.PLAINS, Biomes.DESERT, Biomes.OCEAN, Biomes.TAIGA}) {
+    for (ResourceKey<Biome> biome : java.util.List.of(Biomes.PLAINS, Biomes.DESERT, Biomes.OCEAN, Biomes.TAIGA)) {
       check(helper, hasFeature(helper, biome, PlacedFeaturesEnergy.OIL_WELL), "Oil wells must generate in " + biome.location());
       check(helper, hasFeature(helper, biome, PlacedFeaturesEnergy.WATER_SPRING), "Water springs must generate in " + biome.location());
     }
-    for (ResourceKey<Biome> biome : new ResourceKey[]{Biomes.NETHER_WASTES, Biomes.THE_END}) {
+    for (ResourceKey<Biome> biome : java.util.List.of(Biomes.NETHER_WASTES, Biomes.THE_END)) {
       check(helper, !hasFeature(helper, biome, PlacedFeaturesEnergy.OIL_WELL) && !hasFeature(helper, biome, PlacedFeaturesEnergy.WATER_SPRING),
         "Nothing may generate in " + biome.location());
     }

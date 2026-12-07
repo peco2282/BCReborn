@@ -193,7 +193,7 @@ public class MigrationRegressionGameTests {
       BlockPos unloaded = new BlockPos(30000000, pos.getY(), 30000000);
       player.setPos(unloaded.getX(), unloaded.getY(), unloaded.getZ());
       check(helper, ServerPacketAccess.getMenuBlockEntity(player, unloaded, BuildersBlockEntityTypes.FILLER.get()).isEmpty()
-        && !helper.getLevel().hasChunkAt(unloaded), "Unloaded targets must not load chunks");
+        && !helper.getLevel().isLoaded(unloaded), "Unloaded targets must not load chunks");
     } finally {
       player.containerMenu = player.inventoryMenu;
     }

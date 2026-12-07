@@ -75,7 +75,7 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
     try {
       widgets.get(widgetId).handleClientPacketData(stream);
     } catch (IOException e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("BuildCraftMenu.handleWidgetClientData failed", e);
     }
   }
 

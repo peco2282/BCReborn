@@ -38,6 +38,7 @@ public class PackagerBlock extends BuildCraftBlock {
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (level.isClientSide) {
@@ -68,6 +69,7 @@ public class PackagerBlock extends BuildCraftBlock {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
     if (!state.is(replacement.getBlock()) && level.getBlockEntity(pos) instanceof PackagerBlockEntity packager) {

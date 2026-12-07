@@ -90,6 +90,7 @@ public class FrameBlock extends BuildCraftBlock {
     return null;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     VoxelShape shape = CORE_SHAPE;
@@ -101,6 +102,7 @@ public class FrameBlock extends BuildCraftBlock {
     return shape;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return getShape(state, level, pos, context);
@@ -115,6 +117,7 @@ public class FrameBlock extends BuildCraftBlock {
     return state;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, net.minecraft.world.level.LevelAccessor level, BlockPos currentPos, BlockPos neighborPos) {
     return state.setValue(PROPERTY_MAP.get(direction), canConnectTo(level, currentPos, direction));
@@ -131,17 +134,20 @@ public class FrameBlock extends BuildCraftBlock {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
     return 1.0f;
   }
 
   // Drop nothing — frames are temporary scaffolding placed by the Quarry/Builder
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public List<ItemStack> getDrops(BlockState state, Builder builder) {
     return new ArrayList<>();
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (state.is(newState.getBlock())) {

@@ -21,7 +21,6 @@ import com.peco2282.bcreborn.energy.fluids.TankManager;
 import com.peco2282.bcreborn.energy.menu.IronEngineMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -83,7 +82,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     // Fuel registries may not yet be initialized when NBT is loaded.
     if (burnTime > 0 && currentFuel == null && BuildcraftFuelRegistry.getFuelManager() != null) {
       if (currentFuelId != null) {
-        BuiltInRegistries.FLUID.getOptional(currentFuelId).ifPresent(fluid ->
+        java.util.Optional.ofNullable(net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(currentFuelId)).ifPresent(fluid ->
           currentFuel = BuildcraftFuelRegistry.getFuelManager().getFuel(fluid));
       }
       if (currentFuel == null) {
@@ -103,7 +102,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
         IFuel fuel = BuildcraftFuelRegistry.getFuelManager().getFuel(fuelStack.getFluid());
         if (fuel != null && fuel.getBurnTimePerMilliBucket() > 0 && fuelStack.getAmount() >= 1) {
           currentFuel = fuel;
-          currentFuelId = BuiltInRegistries.FLUID.getKey(fuelStack.getFluid());
+          currentFuelId = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(fuelStack.getFluid());
           burnTime = fuel.getBurnTimePerMilliBucket();
           totalBurnTime = burnTime;
           tankManager.get(TANK_FUEL).drain(1, FluidAction.EXECUTE);

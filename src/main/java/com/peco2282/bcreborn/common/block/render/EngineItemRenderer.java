@@ -45,7 +45,7 @@ public class EngineItemRenderer extends BlockEntityWithoutLevelRenderer {
     ResourceLocation trunkTex = EngineTextures.TRUNK_BLUE_TEXTURE;
 
     // アイテムからエンジンタイプを判別してテクスチャを決定
-    String path = block.builtInRegistryHolder().key().location().getPath();
+    String path = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block).getPath();
     if (path.contains("wood")) {
       baseTex = getTex("wood_engine", "base");
       chamberTex = getTex("wood_engine", "chamber");

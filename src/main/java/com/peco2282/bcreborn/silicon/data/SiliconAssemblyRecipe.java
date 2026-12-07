@@ -27,9 +27,6 @@ import net.minecraft.tags.TagKey;
 import com.peco2282.bcreborn.transport.TransportItems;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.DyeColor;
-import com.peco2282.bcreborn.transport.TransportBlocks;
-import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
-import com.peco2282.bcreborn.transport.pipe.PipeType;
 import org.jetbrains.annotations.Nullable;
 
 public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {

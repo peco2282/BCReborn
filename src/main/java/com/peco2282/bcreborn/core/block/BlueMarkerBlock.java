@@ -39,6 +39,7 @@ public class BlueMarkerBlock extends MarkerBlock {
     return new BlueMarkerBlockEntity(p_153215_, p_153216_);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState p_60503_, Level p_60504_, BlockPos p_60505_, Player p_60506_, InteractionHand p_60507_, BlockHitResult p_60508_) {
     if (p_60506_.isShiftKeyDown()) {
@@ -62,6 +63,7 @@ public class BlueMarkerBlock extends MarkerBlock {
     super.neighborChanged(state, level, pos, block, fromPos, isMoving);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!state.is(newState.getBlock())) {

@@ -15,7 +15,6 @@ import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
@@ -36,7 +35,7 @@ public abstract class BCRecipeHelper {
   }
 
   protected static String getItemName(ItemLike item) {
-    return BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
+    return net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.asItem()).getPath();
   }
 
   protected static InventoryChangeTrigger.TriggerInstance has(ItemLike p_125978_) {

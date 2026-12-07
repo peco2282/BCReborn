@@ -59,6 +59,8 @@ public class BuildCraftFluidBlock extends LiquidBlock {
    * Original {@code randomDisplayTick()}: now and then a drop falls from under the block below the fluid, when that
    * block has a solid top and the one under it is open.
    */
+  // blocksMotion() is the 1.7 Material.blocksMovement() the original checked; 1.20.1 has no replacement.
+  @SuppressWarnings("deprecation")
   @Override
   @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
   public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
@@ -140,6 +142,7 @@ public class BuildCraftFluidBlock extends LiquidBlock {
     }
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
     if (isFlammableFluid() && isFluidExplosive(level)) {
@@ -173,6 +176,7 @@ public class BuildCraftFluidBlock extends LiquidBlock {
   // ---------------------------------------------------------------- density
 
   /** Original {@code onEntityCollidedWithBlock()}: a dense fluid holds entities and pulls them down. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
     super.entityInside(state, level, pos, entity);

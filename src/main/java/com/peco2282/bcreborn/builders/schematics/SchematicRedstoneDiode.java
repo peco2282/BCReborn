@@ -15,7 +15,6 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockFloored;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Rotation;
 
 import java.util.LinkedList;
 
@@ -38,6 +37,6 @@ public class SchematicRedstoneDiode extends SchematicBlockFloored {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    state = state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
   }
 }

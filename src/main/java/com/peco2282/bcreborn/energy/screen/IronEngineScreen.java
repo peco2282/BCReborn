@@ -16,7 +16,6 @@ import com.peco2282.bcreborn.common.ResourceBuilder;
 import com.peco2282.bcreborn.energy.menu.IronEngineMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -56,7 +55,7 @@ public class IronEngineScreen extends EngineScreen<IronEngineMenu> {
     if (stack.isEmpty()) return;
     int height = Math.min(TANK_H, Math.max(1, stack.getAmount() * TANK_H / TANK_CAPACITY));
     IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(stack.getFluid());
-    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS)
+    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
       .apply(ext.getStillTexture(stack));
     int color = ext.getTintColor(stack);
     RenderSystem.setShaderColor(((color >> 16) & 0xff) / 255F, ((color >> 8) & 0xff) / 255F, (color & 0xff) / 255F, 1F);

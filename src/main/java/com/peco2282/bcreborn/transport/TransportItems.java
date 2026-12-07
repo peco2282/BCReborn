@@ -24,7 +24,6 @@ import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.Nullable;
 import java.util.EnumMap;
 import java.util.Map;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -113,7 +112,7 @@ public class TransportItems {
     // Original ItemFacade.getSubItems(): every facade and every hollow facade, or (by default) planks, stone bricks,
     // glass and one random facade, each also hollow.
     //noinspection deprecation
-    List<BlockState> all = BuiltInRegistries.BLOCK.stream()
+    List<BlockState> all = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValues().stream()
       .map(Block::defaultBlockState)
       .filter(FacadeItem::isBlockValidForCreativeTab)
       .toList();

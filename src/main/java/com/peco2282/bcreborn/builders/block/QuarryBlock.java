@@ -83,6 +83,7 @@ public class QuarryBlock extends BuildCraftBlock {
   /**
    * Original {@code onBlockActivated()}: a wrench restarts the quarry (rebuilds the frame).
    */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (player.isShiftKeyDown()) {
@@ -101,6 +102,7 @@ public class QuarryBlock extends BuildCraftBlock {
   /**
    * Original {@code breakBlock()}: breaking the quarry also removes its connected frame.
    */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!state.is(newState.getBlock()) && !level.isClientSide) {
@@ -116,6 +118,7 @@ public class QuarryBlock extends BuildCraftBlock {
   /**
    * Original {@code getDrops()}: nothing drops when {@code quarryOneTimeUse} is enabled.
    */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
     if (BuildersConfig.isQuarryOneTimeUse()) {

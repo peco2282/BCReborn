@@ -56,6 +56,7 @@ public class FilteredBufferBlock extends BuildCraftBlock {
     return new FilteredBufferBlockEntity(pos, state);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     ItemStack held = player.getItemInHand(hand);
@@ -69,17 +70,20 @@ public class FilteredBufferBlock extends BuildCraftBlock {
   }
 
   /** Original {@code IComparatorInventory}: the comparator counts the slots that have a filter. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public boolean hasAnalogOutputSignal(BlockState state) {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     if (!(level.getBlockEntity(pos) instanceof FilteredBufferBlockEntity buffer)) return 0;
     return ComparatorHelper.fromContainer(buffer, slot -> !buffer.getFilters().getItem(slot).isEmpty());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FilteredBufferBlockEntity buffer) {

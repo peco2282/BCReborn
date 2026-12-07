@@ -49,7 +49,7 @@ public class IterableAlgorithmRunner extends Thread {
         sleep(timeToWait);
       }
     } catch (Throwable t) {
-      t.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("IterableAlgorithmRunner.run failed", t);
     } finally {
       done = true;
     }

@@ -48,11 +48,13 @@ public class PlainPipeBlock extends Block implements SimpleWaterloggedBlock {
     builder.add(WATERLOGGED);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public FluidState getFluidState(BlockState state) {
     return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public BlockState updateShape(BlockState state, net.minecraft.core.Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
@@ -61,6 +63,7 @@ public class PlainPipeBlock extends Block implements SimpleWaterloggedBlock {
     return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return SHAPE;

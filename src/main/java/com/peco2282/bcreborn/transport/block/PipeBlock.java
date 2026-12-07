@@ -22,7 +22,6 @@ import com.peco2282.bcreborn.api.blocks.IColoredBlock;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableItem;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.common.block.BuildCraftBlock;
-import com.peco2282.bcreborn.transport.TransportBlockEntityTypes;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
@@ -109,6 +108,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
    * fixed when the block is registered, before the config is read, so the mining speed is worked out here with the
    * vanilla formula.
    */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public float getDestroyProgress(BlockState state, net.minecraft.world.entity.player.Player player,
                                   net.minecraft.world.level.BlockGetter level, BlockPos pos) {
@@ -201,6 +201,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN, WATERLOGGED, EXTRACTION_SIDE);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     BlockEntity be = level.getBlockEntity(pos);
@@ -277,6 +278,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     return InteractionResult.sidedSuccess(level.isClientSide);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     VoxelShape shape = CORE_SHAPE;
@@ -300,6 +302,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     return state;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
@@ -379,6 +382,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     return false;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
     super.onPlace(state, level, pos, oldState, isMoving);
@@ -419,6 +423,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     }
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
     if (!state.is(newState.getBlock())) {
@@ -450,6 +455,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     }
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public FluidState getFluidState(BlockState state) {
     return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);

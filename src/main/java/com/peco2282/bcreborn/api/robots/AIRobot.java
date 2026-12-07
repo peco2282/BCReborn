@@ -189,7 +189,7 @@ public abstract class AIRobot<T extends AIRobot<T>> {
         parentAI.delegateAIAborted(this);
       }
     } catch (Throwable e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("AIRobot.abort failed", e);
       delegateAI = null;
 
       if (parentAI != null) {
@@ -212,7 +212,7 @@ public abstract class AIRobot<T extends AIRobot<T>> {
         update();
       }
     } catch (Throwable e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("AIRobot.cycle failed", e);
       abort();
     }
   }

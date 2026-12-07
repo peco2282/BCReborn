@@ -59,6 +59,7 @@ public class LaserBlock extends BuildCraftBlock {
     this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return switch (state.getValue(FACING)) {

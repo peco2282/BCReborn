@@ -39,6 +39,7 @@ public class AutoWorkbenchBlock extends BuildCraftBlock {
     this.registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState p_60503_, Level p_60504_, BlockPos p_60505_, Player p_60506_, InteractionHand p_60507_, BlockHitResult p_60508_) {
     InteractionResult result = super.use(p_60503_, p_60504_, p_60505_, p_60506_, p_60507_, p_60508_);

@@ -90,11 +90,9 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Predicate;
 
 @SuppressWarnings("unused")
 public class RobotEntity extends RobotEntityBase implements
@@ -1472,7 +1470,7 @@ public class RobotEntity extends RobotEntityBase implements
 //					stack.getItem().onUpdate(stack, level(), this, i, held);
         } catch (Exception e) {
           // the item threw an exception, print it and do not let it update once more
-          e.printStackTrace();
+          com.peco2282.bcreborn.api.core.BCLog.logger.error("RobotEntity.updateItem failed", e);
           blacklistedItemsForUpdate.add(id);
         }
       }

@@ -39,6 +39,7 @@ public class PathMarkerBlock extends MarkerBlock {
   }
 
   /** Original BlockMarker.onBlockActivated(): a click makes the path marker look for the nearest free one. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public net.minecraft.world.InteractionResult use(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
                                                    net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,

@@ -33,15 +33,12 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 
@@ -215,6 +212,8 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     }
   }
 
+  // blocksMotion() is the 1.7 Material.blocksMovement() the original checked; 1.20.1 has no replacement.
+  @SuppressWarnings("deprecation")
   private boolean isBlocked(BlockPos pos) {
     BlockState state = getLevel().getBlockState(pos);
 

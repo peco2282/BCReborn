@@ -26,7 +26,7 @@ import net.minecraftforge.fml.common.Mod;
  * Original {@code BuilderTooltipHandler}: in the Builder screen, an item of the list of needed materials shows how
  * many are still needed (the slot only fits a shortened count such as "2K").
  */
-@Mod.EventBusSubscriber(modid = BCRebornBuilders.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = BCRebornBuilders.MODID, value = Dist.CLIENT)
 public final class BuilderTooltipHandler {
   private BuilderTooltipHandler() {
   }

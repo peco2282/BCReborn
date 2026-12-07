@@ -163,7 +163,7 @@ public class SchematicEntity extends Schematic {
           defaultPermission = BuildingPermission.CREATIVE_ONLY;
         }
       } catch (Throwable t) {
-        t.printStackTrace();
+        com.peco2282.bcreborn.api.core.BCLog.logger.error("SchematicEntity.readSchematicFromNBT failed", t);
         defaultPermission = BuildingPermission.CREATIVE_ONLY;
       }
     }

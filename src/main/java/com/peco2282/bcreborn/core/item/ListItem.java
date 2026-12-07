@@ -95,6 +95,7 @@ public class ListItem extends BuildCraftItem implements IList {
     return label.isEmpty() ? super.getName(p_41458_) : Component.literal(label);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public String getLabel(ItemStack stack) {
     CompoundTag tag = stack.getTag();

@@ -55,6 +55,7 @@ public class FloodGateBlock extends BuildCraftBlock {
     return createTickerHelper(type, FactoryBlockEntityTypes.FLOOD_GATE.get(), BuildCraftBlockEntity.ticker());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     InteractionResult result = super.use(state, level, pos, player, hand, hit);

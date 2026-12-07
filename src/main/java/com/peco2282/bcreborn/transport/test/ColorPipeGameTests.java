@@ -26,7 +26,6 @@ import com.peco2282.bcreborn.transport.menu.EmzuliPipeMenu;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import com.peco2282.bcreborn.transport.pipe.TravelingItem;
-import com.peco2282.bcreborn.transport.pipe.behaviour.impl.IronPipeLogic;
 import com.peco2282.bcreborn.transport.pipe.runtime.EmzuliState;
 import com.peco2282.bcreborn.transport.statements.TriggerPipeContents.PipeContents;
 import io.netty.buffer.Unpooled;

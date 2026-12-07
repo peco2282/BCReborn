@@ -11,10 +11,8 @@
  */
 package com.peco2282.bcreborn.core.list;
 
-
 import com.peco2282.bcreborn.api.StackHelper;
 import com.peco2282.bcreborn.api.lists.ListMatchHandler;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +20,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * Original {@code ListMatchHandlerOreDictionary}, with item tags for the ore dictionary. A tag such as
@@ -86,17 +83,20 @@ public class ListMatchHandlerOreDictionary extends ListMatchHandler {
   public List<ItemStack> getClientExamples(Type type, ItemStack stack) {
     List<ItemStack> stacks = new ArrayList<>();
     if (type == Type.CLASS) {
-      stack.getTags().forEach(tag -> BuiltInRegistries.ITEM.getTag(tag).ifPresent(t -> t.forEach(holder -> stacks.add(new ItemStack(holder.value())))));
+      var tags = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags();
+      if (tags != null) stack.getTags().forEach(tag -> tags.getTag(tag).forEach(item -> stacks.add(new ItemStack(item))));
       return stacks;
     }
     Parts parts = best(stack);
     if (parts == null) return stacks;
     String key = parts.key(type);
-    BuiltInRegistries.ITEM.getTags().forEach(pair -> {
-      Parts other = Parts.of(pair.getFirst());
+    var tags = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags();
+    if (tags == null) return stacks;
+    tags.stream().forEach(tag -> {
+      Parts other = Parts.of(tag.getKey());
       if (other != null && other.key(type).equals(key)) {
-        pair.getSecond().forEach(holder -> {
-          ItemStack example = new ItemStack(holder.value());
+        tag.forEach(item -> {
+          ItemStack example = new ItemStack(item);
           if (stacks.stream().noneMatch(existing -> existing.is(example.getItem()))) stacks.add(example);
         });
       }

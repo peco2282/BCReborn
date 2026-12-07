@@ -27,7 +27,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** Original {@code ItemPipe.addInformation}: a stained pipe names its colour, then the {@code PipeToolTipManager} lines. */
-@Mod.EventBusSubscriber(modid = BCRebornTransport.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = BCRebornTransport.MODID, value = Dist.CLIENT)
 public final class PipeTooltipHandler {
   private PipeTooltipHandler() {
   }

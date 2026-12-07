@@ -21,7 +21,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -139,7 +138,7 @@ public final class PipeWireRenderer {
   private static TextureAtlasSprite sprite(PipeWire wire, boolean lit) {
     ResourceLocation location = BCRebornCore.location("block/misc/texture_" + wire.name().toLowerCase(Locale.ENGLISH)
       + (lit ? "_lit" : "_dark"));
-    return Minecraft.getInstance().getTextureAtlas(TextureAtlas.LOCATION_BLOCKS).apply(location);
+    return Minecraft.getInstance().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(location);
   }
 
   private static void box(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite,

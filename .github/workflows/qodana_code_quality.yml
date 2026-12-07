@@ -32,6 +32,8 @@ jobs:
         with:
           pr-mode: false
           args: --ide,QDJVMC
+          # Keep the full results (SARIF) as a workflow artifact, so each finding can be located without the cloud.
+          upload-result: true
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_112848122 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'

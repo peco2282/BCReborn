@@ -15,7 +15,6 @@ import com.peco2282.bcreborn.api.StackHelper;
 import com.peco2282.bcreborn.api.lists.ListMatchHandler;
 import com.peco2282.bcreborn.api.lists.ListRegistry;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.Item;
@@ -211,7 +210,7 @@ public final class ListHandlerNew {
           }
         }
         if (!handlersCustom.isEmpty()) {
-          for (Item i : BuiltInRegistries.ITEM) {
+          for (Item i : net.minecraftforge.registries.ForgeRegistries.ITEMS) {
             // Note: subItems is no longer in Item in 1.20.1.
             // Typically we'd use creative tabs or just the item itself.
             // BuildCraft 1.7.10 used getSubItems to find variations.

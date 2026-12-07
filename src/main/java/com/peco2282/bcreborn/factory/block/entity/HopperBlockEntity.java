@@ -123,7 +123,7 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
       return;
     }
 
-    if (!level.hasChunkAt(pos.below())) return;
+    if (!level.isLoaded(pos.below())) return;
     BlockEntity outputTile = level.getBlockEntity(pos.below());
     if (outputTile == null) return;
     IItemHandler handler = outputTile.getCapability(
@@ -202,11 +202,6 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
   @Override
   public AbstractContainerMenu createMenu(int id, Inventory playerInv, Player player) {
     return new HopperMenu(id, playerInv, this);
-  }
-
-  @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
   }
 
   @Override

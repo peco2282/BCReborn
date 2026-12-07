@@ -27,16 +27,6 @@ public class SchematicMetadataMask extends SchematicBlock {
   }
 
   @Override
-  public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-    super.initializeFromObjectAt(context, x, y, z);
-  }
-
-  @Override
-  public void readSchematicFromNBT(CompoundTag nbt, MappingRegistry registry) {
-    super.readSchematicFromNBT(nbt, registry);
-  }
-
-  @Override
   public void storeRequirements(IBuilderContext context, int x, int y, int z) {
     storedRequirements = new ItemStack[1];
     storedRequirements[0] = new ItemStack(state.getBlock());

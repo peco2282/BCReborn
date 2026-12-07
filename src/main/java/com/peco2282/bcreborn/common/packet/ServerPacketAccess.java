@@ -29,7 +29,7 @@ public final class ServerPacketAccess {
       ServerPlayer player, BlockPos pos, BlockEntityType<BE> type) {
     if (player == null || player.isSpectator() || !player.isAlive()
       || player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64
-      || !player.serverLevel().hasChunkAt(pos)) return Optional.empty();
+      || !player.serverLevel().isLoaded(pos)) return Optional.empty();
 
     AbstractContainerMenu menu = player.containerMenu;
     BlockEntity target = menuTarget(menu);

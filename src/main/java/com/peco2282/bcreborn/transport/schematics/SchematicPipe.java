@@ -216,7 +216,7 @@ public class SchematicPipe extends SchematicBlockEntity {
         }
       }
     } catch (Exception e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("SchematicPipe.computeItemDrop failed", e);
     }
     return list;
   }

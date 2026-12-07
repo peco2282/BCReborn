@@ -11,13 +11,11 @@
  */
 package com.peco2282.bcreborn.builders.schematics;
 
-
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BedPart;
 
 import java.util.LinkedList;
@@ -39,7 +37,7 @@ public class SchematicBed extends SchematicBlock {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    state = state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
   }
 
   @Override

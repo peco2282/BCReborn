@@ -16,10 +16,8 @@ import org.lwjgl.glfw.GLFW;
 import net.minecraft.client.gui.screens.Screen;
 import com.peco2282.bcreborn.transport.gates.GateDefinition;
 import com.peco2282.bcreborn.common.gui.AdvancedSlot;
-import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.api.statements.IStatement;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
-import com.peco2282.bcreborn.api.transport.IPipe;
 import com.peco2282.bcreborn.common.gui.StatementParameterSlot;
 import com.peco2282.bcreborn.common.gui.StatementSlot;
 import com.peco2282.bcreborn.common.screen.AdvancedInterfaceScreen;
@@ -29,9 +27,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-
-import java.util.function.Function;
-import net.minecraft.client.gui.components.Button;
 
 /**
  * Port of the original {@code GuiGateInterface}: icon slots for the triggers and actions and their parameters,

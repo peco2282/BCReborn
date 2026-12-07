@@ -21,7 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 public class IronEngineMenu extends BuildCraftMenu<IronEngineMenu> implements EngineMenuInfo {
   private IronEngineBlockEntity engine;

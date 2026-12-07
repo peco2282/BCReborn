@@ -75,11 +75,13 @@ public abstract class MarkerBlock extends BuildCraftBlock {
   // Placement
   // -----------------------------------------------------------------------
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
     return getShapeForDirection(state.getValue(FACING));
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
     Direction facing = state.getValue(FACING);
@@ -111,6 +113,7 @@ public abstract class MarkerBlock extends BuildCraftBlock {
   // Neighbor change — drop if support is gone
   // -----------------------------------------------------------------------
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
     if (!state.canSurvive(level, pos)) {

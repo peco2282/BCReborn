@@ -22,7 +22,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -48,7 +47,7 @@ public final class LedRenderer {
   public static void render(BlockEntity blockEntity, PoseStack poseStack, MultiBufferSource buffer) {
     if (!(blockEntity instanceof ILEDProvider provider)) return;
     BlockState state = blockEntity.getBlockState();
-    ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+    ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
     String[] suffixes = "architect".equals(id.getPath()) ? ARCHITECT_SUFFIXES : DEFAULT_SUFFIXES;
 
     int faces;
@@ -64,7 +63,7 @@ public final class LedRenderer {
     for (int i = 0; i < suffixes.length; i++) {
       int level = provider.getLEDLevel(i);
       if (level <= 0) continue;
-      TextureAtlasSprite sprite = atlas.apply(new ResourceLocation(id.getNamespace(), "block/" + id.getPath() + "_block/" + suffixes[i]));
+      TextureAtlasSprite sprite = atlas.apply(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "block/" + id.getPath() + "_block/" + suffixes[i]));
       int light = LightTexture.pack(Math.min(15, level), Math.min(15, level));
       BoxQuads.box(poseStack.last(), consumer, sprite, -GROW, -GROW, -GROW, 1 + GROW, 1 + GROW, 1 + GROW,
         1, 1, 1, 1, light, faces);

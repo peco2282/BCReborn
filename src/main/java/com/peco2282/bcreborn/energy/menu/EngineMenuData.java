@@ -80,10 +80,14 @@ public final class EngineMenuData {
     return ((data.get(hi) & 0xFFFF) << 16) | (data.get(lo) & 0xFFFF);
   }
 
+  // a menu data slot carries an int, so the fluid is sent by its built-in registry id.
+  @SuppressWarnings("deprecation")
   public static int fluidId(FluidStack stack) {
     return stack.isEmpty() ? -1 : BuiltInRegistries.FLUID.getId(stack.getFluid());
   }
 
+  // a menu data slot carries an int, so the fluid is sent by its built-in registry id.
+  @SuppressWarnings("deprecation")
   public static FluidStack fluid(int id, int amount) {
     if (id < 0 || amount <= 0) return FluidStack.EMPTY;
     var fluid = BuiltInRegistries.FLUID.byId(id);

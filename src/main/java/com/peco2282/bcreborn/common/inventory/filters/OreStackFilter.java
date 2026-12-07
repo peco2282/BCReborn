@@ -11,7 +11,6 @@
  */
 package com.peco2282.bcreborn.common.inventory.filters;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -35,7 +34,7 @@ public class OreStackFilter implements IStackFilter {
     }
 
     for (String ore : ores) {
-      TagKey<Item> tagKey = TagKey.create(BuiltInRegistries.ITEM.key(), ResourceLocation.fromNamespaceAndPath("forge", ore));
+      TagKey<Item> tagKey = TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.fromNamespaceAndPath("forge", ore));
       if (stack.is(tagKey)) {
         return true;
       }

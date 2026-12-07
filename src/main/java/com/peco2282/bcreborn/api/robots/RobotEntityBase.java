@@ -264,6 +264,7 @@ public abstract class RobotEntityBase extends PathfinderMob implements Container
    *
    * @param nbt The tag to write data into.
    */
+  // Public on purpose: part of the robot API (Entity declares it protected).
   @Override
   public void addAdditionalSaveData(CompoundTag nbt) {
     super.addAdditionalSaveData(nbt);
@@ -276,6 +277,7 @@ public abstract class RobotEntityBase extends PathfinderMob implements Container
    *
    * @param nbt The tag to read data from.
    */
+  // Public on purpose: part of the robot API (Entity declares it protected).
   @Override
   public void readAdditionalSaveData(CompoundTag nbt) {
     super.readAdditionalSaveData(nbt);

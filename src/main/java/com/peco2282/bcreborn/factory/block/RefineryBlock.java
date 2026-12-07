@@ -64,6 +64,7 @@ public class RefineryBlock extends BuildCraftBlock {
     return RenderShape.ENTITYBLOCK_ANIMATED;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     InteractionResult result = super.use(state, level, pos, player, hand, hit);

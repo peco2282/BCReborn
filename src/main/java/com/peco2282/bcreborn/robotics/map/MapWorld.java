@@ -46,7 +46,7 @@ public class MapWorld {
     try {
       this.location.mkdirs();
     } catch (Exception e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("MapWorld could not open the map folder", e);
     }
   }
 
@@ -63,7 +63,7 @@ public class MapWorld {
           CompoundTag nbt = NbtIo.readCompressed(target);
           region.readTag(nbt);
         } catch (Exception e) {
-          e.printStackTrace();
+          com.peco2282.bcreborn.api.core.BCLog.logger.error("MapWorld.getRegion failed", e);
         }
       }
 
@@ -103,7 +103,7 @@ public class MapWorld {
       try {
         NbtIo.writeCompressed(output, file);
       } catch (IOException e) {
-        e.printStackTrace();
+        com.peco2282.bcreborn.api.core.BCLog.logger.error("MapWorld.save failed", e);
       }
     }
   }
@@ -125,7 +125,7 @@ public class MapWorld {
             try {
               updateChunk(c);
             } catch (Exception e) {
-              e.printStackTrace();
+              com.peco2282.bcreborn.api.core.BCLog.logger.error("MapWorld.tick failed", e);
             }
           }
         }

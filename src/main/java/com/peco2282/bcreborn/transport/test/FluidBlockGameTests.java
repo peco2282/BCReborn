@@ -63,13 +63,13 @@ public class FluidBlockGameTests {
     Pig pig = helper.spawn(EntityType.PIG, POS);
     BlockPos pos = helper.absolutePos(POS);
     pig.setDeltaMovement(0.4, 0.3, -0.4);
-    EnergyFluids.OIL_BLOCK.get().entityInside(EnergyFluids.OIL_BLOCK.get().defaultBlockState(), helper.getLevel(), pos, pig);
+    EnergyFluids.OIL_BLOCK.get().defaultBlockState().entityInside(helper.getLevel(), pos, pig);
     Vec3 oil = pig.getDeltaMovement();
     if (EnergyConfig.isOilDense()) {
       check(helper, oil.y < 0 && Math.abs(oil.x) <= 0.05 && Math.abs(oil.z) <= 0.05, "Dense oil must hold the pig and pull it down, motion " + oil);
     }
     pig.setDeltaMovement(0.4, 0.3, -0.4);
-    EnergyFluids.FUEL_BLOCK.get().entityInside(EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), helper.getLevel(), pos, pig);
+    EnergyFluids.FUEL_BLOCK.get().defaultBlockState().entityInside(helper.getLevel(), pos, pig);
     check(helper, pig.getDeltaMovement().y > 0, "Fuel is not dense, motion " + pig.getDeltaMovement());
     pig.discard();
     helper.succeed();
@@ -91,7 +91,7 @@ public class FluidBlockGameTests {
       nether.setBlock(pos.below(), Blocks.NETHERRACK.defaultBlockState(), 3);
       nether.setBlock(pos, EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), 3);
       check(helper, nether.getBlockTicks().hasScheduledTick(pos, EnergyFluids.FUEL_BLOCK.get()), "Fuel placed in the Nether must schedule its explosion");
-      EnergyFluids.FUEL_BLOCK.get().tick(nether.getBlockState(pos), nether, pos, nether.random);
+      nether.getBlockState(pos).tick(nether, pos, nether.random);
       check(helper, !nether.getBlockState(pos).is(EnergyFluids.FUEL_BLOCK.get()), "The fuel must be gone after exploding");
       check(helper, !nether.getBlockState(pos.below()).is(Blocks.NETHERRACK), "The explosion must break the netherrack below");
     } finally {

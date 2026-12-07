@@ -263,7 +263,7 @@ public final class BlockUtils {
     if (block instanceof IFluidBlock) {
       return ((IFluidBlock) block).getFluid();
     } else {
-      return block.getFluidState(block.defaultBlockState()).getType(); // Passing null as default if no state available
+      return block.defaultBlockState().getFluidState().getType(); // Passing null as default if no state available
     }
   }
 

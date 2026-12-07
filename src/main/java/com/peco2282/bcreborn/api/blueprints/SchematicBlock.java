@@ -231,7 +231,7 @@ public class SchematicBlock extends SchematicBlockBase {
         } catch (MappingNotFoundException e) {
           defaultPermission = BuildingPermission.CREATIVE_ONLY;
         } catch (Throwable t) {
-          t.printStackTrace();
+          com.peco2282.bcreborn.api.core.BCLog.logger.error("SchematicBlock.readRequirementsFromNBT failed", t);
           defaultPermission = BuildingPermission.CREATIVE_ONLY;
         }
       }
@@ -275,6 +275,16 @@ public class SchematicBlock extends SchematicBlockBase {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    state = state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    state = turnLeft(state);
+  }
+
+  /**
+   * A quarter turn to the left, as the blueprint turns. BlockState.rotate(Rotation) is deprecated for the Forge
+   * variant that takes a level and a position, but a blueprint is turned before it is placed, so there is neither;
+   * the Forge variant only forwards to this one anyway.
+   */
+  @SuppressWarnings("deprecation")
+  public static BlockState turnLeft(BlockState state) {
+    return state.rotate(Rotation.COUNTERCLOCKWISE_90);
   }
 }

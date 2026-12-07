@@ -11,7 +11,6 @@
  */
 package com.peco2282.bcreborn.builders.schematics;
 
-
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.MappingRegistry;
 import com.peco2282.bcreborn.common.builder.schematics.SchematicBlockFloored;
@@ -19,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -47,7 +45,7 @@ public class SchematicDoor extends SchematicBlockFloored {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    state = state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    state = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state);
   }
 
   @Override
@@ -66,18 +64,4 @@ public class SchematicDoor extends SchematicBlockFloored {
     context.world().setBlock(new BlockPos(x, y, z), state, 3);
   }
 
-  @Override
-  public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
-    super.initializeFromObjectAt(context, x, y, z);
-  }
-
-  @Override
-  public void writeSchematicToNBT(CompoundTag nbt, MappingRegistry registry) {
-    super.writeSchematicToNBT(nbt, registry);
-  }
-
-  @Override
-  public void readSchematicFromNBT(CompoundTag nbt, MappingRegistry registry) {
-    super.readSchematicFromNBT(nbt, registry);
-  }
 }

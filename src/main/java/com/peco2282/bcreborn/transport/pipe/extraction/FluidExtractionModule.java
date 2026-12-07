@@ -11,17 +11,14 @@
  */
 package com.peco2282.bcreborn.transport.pipe.extraction;
 
-import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import net.minecraftforge.fluids.FluidUtil;
 import net.minecraft.world.item.ItemStack;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 

@@ -22,7 +22,6 @@ import com.peco2282.bcreborn.common.inventory.InvUtils;
 import com.peco2282.bcreborn.common.inventory.Transactor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
@@ -62,11 +61,11 @@ public final class Utils {
   }
 
   public static boolean isRegistered(Block block) {
-    return BuiltInRegistries.BLOCK.containsKey(BuiltInRegistries.BLOCK.getKey(block));
+    return net.minecraftforge.registries.ForgeRegistries.BLOCKS.containsValue(block);
   }
 
   public static boolean isRegistered(Item item) {
-    return BuiltInRegistries.ITEM.containsKey(BuiltInRegistries.ITEM.getKey(item));
+    return net.minecraftforge.registries.ForgeRegistries.ITEMS.containsValue(item);
   }
 
   public static boolean isRegistered(ItemStack stack) {

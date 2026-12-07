@@ -45,6 +45,8 @@ public class BoardRobotMiner extends BoardRobotGenericBreakBlock<BoardRobotMiner
     }
   }
 
+  // Tier.getLevel() is the harvest level the original compared; Forge's tier sorting would rank gold differently.
+  @SuppressWarnings("deprecation")
   private void detectHarvestLevel() {
     ItemStack stack = robot.getMainHandItem();
 

@@ -39,7 +39,7 @@ public interface CustomPacket {
     } else {
       level = ClientPacketAccess.level();
     }
-    if (level == null || !level.hasChunkAt(pos)) return Optional.empty();
+    if (level == null || !level.isLoaded(pos)) return Optional.empty();
     return level.getBlockEntity(pos, clazz);
   }
 
@@ -51,7 +51,7 @@ public interface CustomPacket {
     } else {
       level = ClientPacketAccess.level();
     }
-    if (level == null || !level.hasChunkAt(pos)) return Optional.empty();
+    if (level == null || !level.isLoaded(pos)) return Optional.empty();
     return Optional.ofNullable(level.getBlockEntity(pos));
   }
 }

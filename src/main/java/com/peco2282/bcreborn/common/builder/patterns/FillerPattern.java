@@ -181,7 +181,7 @@ public abstract class FillerPattern implements IFillerPattern {
         }
       }
     } catch (Exception e) {
-      e.printStackTrace();
+      com.peco2282.bcreborn.api.core.BCLog.logger.error("FillerPattern.getBlueprint failed", e);
       return null;
     }
 

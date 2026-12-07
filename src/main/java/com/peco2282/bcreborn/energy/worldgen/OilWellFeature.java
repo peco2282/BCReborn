@@ -216,6 +216,8 @@ public class OilWellFeature extends Feature<NoneFeatureConfiguration> {
     return level.getBlockState(new BlockPos(x, y, z)).is(EnergyFluids.OIL_BLOCK.get());
   }
 
+  // blocksMotion() is the 1.7 Material.blocksMovement() the original checked; 1.20.1 has no replacement.
+  @SuppressWarnings("deprecation")
   private static boolean isReplaceableForLake(WorldGenLevel level, int x, int y, int z) {
     BlockPos pos = new BlockPos(x, y, z);
     BlockState state = level.getBlockState(pos);
@@ -255,6 +257,8 @@ public class OilWellFeature extends Feature<NoneFeatureConfiguration> {
   }
 
   /** Original {@code getTopBlock()}: the surface, skipping plants and non-solid blocks; fluid counts as surface. */
+  // blocksMotion() is the 1.7 Material.blocksMovement() the original checked; 1.20.1 has no replacement.
+  @SuppressWarnings("deprecation")
   static int getTopBlock(WorldGenLevel level, int x, int z) {
     int y = Math.min(level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z), level.getMaxBuildHeight() - 1);
     for (; y > level.getMinBuildHeight(); --y) {

@@ -21,7 +21,6 @@ import com.peco2282.bcreborn.transport.pipe.PipeType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -45,14 +44,14 @@ public final class FacadeAssemblyRecipes {
   }
 
   public static ResourceLocation id(Block block) {
-    ResourceLocation key = BuiltInRegistries.BLOCK.getKey(block);
+    ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
     return BCRebornTransport.location("facade/" + key.getNamespace() + "/" + key.getPath());
   }
 
   /** The recipe {@code facade/<block>/<suffix>} of the original {@code <recipeId>:<suffix>}. */
   public static ResourceLocation suffixed(Block block, String suffix) {
     ResourceLocation base = id(block);
-    return new ResourceLocation(base.getNamespace(), base.getPath() + "/" + suffix);
+    return ResourceLocation.fromNamespaceAndPath(base.getNamespace(), base.getPath() + "/" + suffix);
   }
 
   /** One hollow facade of the block. */
@@ -68,7 +67,7 @@ public final class FacadeAssemblyRecipes {
     if (FacadeCraftingRecipe.enabled()) return recipes;
     FacadeItem facade = TransportItems.FACADE.get();
     Ingredient structurePipe = Ingredient.of(TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get());
-    for (Block block : BuiltInRegistries.BLOCK) {
+    for (Block block : net.minecraftforge.registries.ForgeRegistries.BLOCKS) {
       BlockState state = block.defaultBlockState();
       if (block.asItem() == Items.AIR || !FacadeItem.isBlockValidForCreativeTab(state)) {
         continue;
@@ -81,7 +80,7 @@ public final class FacadeAssemblyRecipes {
       ItemStack result = facade.getFacadeForBlock(state);
       // Original debug.printFacadeList.
       if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.common.GeneralConfig::isPrintFacadeList, false)) {
-        com.peco2282.bcreborn.api.core.BCLog.logger.info("Facade: {}", BuiltInRegistries.BLOCK.getKey(block));
+        com.peco2282.bcreborn.api.core.BCLog.logger.info("Facade: {}", net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block));
       }
       ItemStack hollow = hollow(state);
       recipes.add(new AssemblyRecipe(id(block), ingredients, result.copyWithCount(FACADES_PER_CRAFT), ENERGY, 0));

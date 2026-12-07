@@ -89,11 +89,6 @@ public class RequesterBlockEntity extends BuildCraftBlockEntity implements MenuP
   }
 
   @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
-  }
-
-  @Override
   public void clearContent() {
     inv.clearContent();
   }

@@ -14,7 +14,6 @@ package com.peco2282.bcreborn.common.blueprint;
 import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicMask;
 import com.peco2282.bcreborn.api.core.BuildCraftAPI;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;

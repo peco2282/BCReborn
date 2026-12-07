@@ -252,7 +252,7 @@ public final class SchematicRegistry implements ISchematicRegistry {
    */
   public boolean isAllowedForBuilding(BlockState state) {
     if (!isSupported(state)) return false;
-    var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+    var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
     for (String id : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.builders.BuildersConfig::getExcludedBlocks, java.util.List.<String>of())) {
       if (key.toString().equals(id.trim().replace("\"", ""))) return false;
     }

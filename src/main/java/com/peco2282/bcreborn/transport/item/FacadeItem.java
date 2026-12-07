@@ -84,7 +84,7 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
    * blocks allowed).
    */
   public static boolean isBlockBlacklisted(Block block) {
-    var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block);
+    var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block);
     String name = key.toString();
     boolean whitelist = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::isFacadeBlacklistAsWhitelist, false);
     for (String listed : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getFacadeBlacklist, java.util.List.<String>of())) {
@@ -93,6 +93,8 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     return whitelist;
   }
 
+  // BlockState.isSolid() is the 1.7 material "solid", which has no non-deprecated equivalent in 1.20.1.
+  @SuppressWarnings("deprecation")
   public static boolean isBlockValidForCreativeTab(BlockState state) {
     if (!isValidBlockForFacade(state)) return false;
     // オリジナルのBuildCraftの挙動に合わせ、モデルを持つフルブロックを基本とする
@@ -258,6 +260,8 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     @Nullable PipeWire wire,
     boolean hollow
   ) {
+    // NbtUtils / BlockStateParser need a HolderLookup; the built-in block registry is the only one without a level.
+    @SuppressWarnings("deprecation")
     public static FacadeState fromNbt(CompoundTag nbt) {
       BlockState state = null;
       if (nbt.contains("state", Tag.TAG_COMPOUND)) {

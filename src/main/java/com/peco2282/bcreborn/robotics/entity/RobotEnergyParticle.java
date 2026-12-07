@@ -20,6 +20,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class RobotEnergyParticle extends TextureSheetParticle {
+  /** The particle atlas (TextureAtlas.LOCATION_PARTICLES, deprecated as a field). */
+  private static final net.minecraft.resources.ResourceLocation PARTICLE_ATLAS =
+    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/atlas/particles.png");
+
   private final float smokeParticleScale;
 
   public RobotEnergyParticle(ClientLevel world, double x, double y, double z,
@@ -57,8 +61,8 @@ public class RobotEnergyParticle extends TextureSheetParticle {
   private void pickSprite() {
     int frame = Mth.clamp(7 - this.age * 8 / Math.max(1, this.lifetime), 0, 7);
     setSprite(net.minecraft.client.Minecraft.getInstance()
-      .getTextureAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_PARTICLES)
-      .apply(new net.minecraft.resources.ResourceLocation("minecraft", "generic_" + frame)));
+      .getTextureAtlas(PARTICLE_ATLAS)
+      .apply(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "generic_" + frame)));
   }
 
   @Override

@@ -15,8 +15,6 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
@@ -85,13 +83,13 @@ public final class PumpDimensionList {
       case "-1" -> Level.NETHER.location();
       case "0" -> Level.OVERWORLD.location();
       case "1" -> Level.END.location();
-      default -> new ResourceLocation(text.toLowerCase(Locale.ROOT));
+      default -> ResourceLocation.parse(text.toLowerCase(Locale.ROOT));
     };
   }
 
   /** Original {@code isFluidAllowed()}: the first matching entry decides; nothing matching means no. */
   public boolean isFluidAllowed(Fluid fluid, ResourceKey<Level> dimension) {
-    ResourceLocation fluidId = BuiltInRegistries.FLUID.getKey(fluid);
+    ResourceLocation fluidId = net.minecraftforge.registries.ForgeRegistries.FLUIDS.getKey(fluid);
     for (Entry entry : entries) {
       if (entry.matches(fluidId, dimension.location())) return entry.allow();
     }

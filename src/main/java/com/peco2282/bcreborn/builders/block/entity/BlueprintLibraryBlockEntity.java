@@ -81,11 +81,6 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
     if (selected >= entries.size()) selected = -1;
   }
 
-  @Override
-  public void initialize() {
-    super.initialize();
-  }
-
   /** Client: original {@code deleteSelectedBpt()}, deletes the selected entry from the player's library. */
   public void deleteSelectedBpt() {
     if (selected >= 0 && selected < entries.size()) {

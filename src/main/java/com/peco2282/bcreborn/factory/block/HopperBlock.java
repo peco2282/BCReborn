@@ -37,6 +37,7 @@ import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
 public class HopperBlock extends BuildCraftBlock {
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
     if (!state.is(replacement.getBlock()) && level.getBlockEntity(pos) instanceof HopperBlockEntity hopper) {
@@ -63,6 +64,7 @@ public class HopperBlock extends BuildCraftBlock {
     return createTickerHelper(type, FactoryBlockEntityTypes.HOPPER.get(), BuildCraftBlockEntity.ticker());
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     InteractionResult result = super.use(state, level, pos, player, hand, hit);
@@ -96,11 +98,13 @@ public class HopperBlock extends BuildCraftBlock {
   }
 
   /** Original {@code BlockHopper implements IComparatorInventory}: every slot counts. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public boolean hasAnalogOutputSignal(BlockState state) {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     return level.getBlockEntity(pos) instanceof HopperBlockEntity hopper ? ComparatorHelper.fromContainer(hopper, slot -> true) : 0;

@@ -192,11 +192,6 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
   }
 
   @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
-  }
-
-  @Override
   public int getTanks() {
     return 3;
   }

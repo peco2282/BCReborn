@@ -104,11 +104,6 @@ public class FilteredBufferBlockEntity extends BuildCraftBlockEntity implements 
   }
 
   @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
-  }
-
-  @Override
   public void clearContent() {
     storage.clearContent();
   }

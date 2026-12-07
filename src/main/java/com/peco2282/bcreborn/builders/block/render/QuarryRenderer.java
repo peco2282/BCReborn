@@ -16,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.peco2282.bcreborn.builders.block.entity.QuarryBlockEntity;
 import com.peco2282.bcreborn.common.Box;
 import com.peco2282.bcreborn.common.LaserData;
-import com.peco2282.bcreborn.common.ResourceBuilder;
 import com.peco2282.bcreborn.core.block.render.LaserRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -29,8 +28,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.inventory.InventoryMenu;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
 
 public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
   /** Block atlas sprites (textures/block/quarry_block/...). */

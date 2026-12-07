@@ -14,7 +14,6 @@ package com.peco2282.bcreborn.transport.menu;
 import com.peco2282.bcreborn.common.menu.BuildCraftMenu;
 import com.peco2282.bcreborn.transport.TransportMenuTypes;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;

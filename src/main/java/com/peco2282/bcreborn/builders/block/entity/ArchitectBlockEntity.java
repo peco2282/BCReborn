@@ -32,7 +32,6 @@ import com.peco2282.bcreborn.api.serialization.NbtReader;
 import com.peco2282.bcreborn.api.serialization.NbtWriter;
 import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;

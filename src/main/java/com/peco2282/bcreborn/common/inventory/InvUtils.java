@@ -193,8 +193,8 @@ public final class InvUtils {
 
   public static ItemStack consumeItem(ItemStack stack) {
     if (stack.getCount() == 1) {
-      if (stack.getItem().hasCraftingRemainingItem()) {
-        return new ItemStack(stack.getItem().getCraftingRemainingItem());
+      if (stack.hasCraftingRemainingItem()) {
+        return stack.getCraftingRemainingItem();
       } else {
         return ItemStack.EMPTY;
       }

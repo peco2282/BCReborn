@@ -149,11 +149,6 @@ public class FillerMenu extends BuildCraftMenu<FillerMenu> {
     return filler.stillValid(player);
   }
 
-  @Override
-  public ItemStack quickMoveStack(Player player, int index) {
-    return super.quickMoveStack(player, index);
-  }
-
   class PatternWidget extends Widget {
     public PatternWidget() {
       super(38, 30, 0, 0, 16, 16);

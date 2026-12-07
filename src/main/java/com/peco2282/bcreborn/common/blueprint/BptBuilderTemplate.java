@@ -166,7 +166,7 @@ public class BptBuilderTemplate extends BptBuilderBase {
         break;
       }
 
-      if (!world.hasChunkAt(new BlockPos(slot.x, slot.y, slot.z))) {
+      if (!world.isLoaded(new BlockPos(slot.x, slot.y, slot.z))) {
         continue;
       }
 

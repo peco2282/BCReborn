@@ -60,6 +60,7 @@ public class RequesterBlock extends BuildCraftBlock {
     return new RequesterBlockEntity(pos, state);
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     if (!level.isClientSide) {
@@ -78,11 +79,13 @@ public class RequesterBlock extends BuildCraftBlock {
   }
 
   /** Original {@code BlockRequester implements IComparatorInventory}: the slots that have a request count. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public boolean hasAnalogOutputSignal(BlockState state) {
     return true;
   }
 
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     return level.getBlockEntity(pos) instanceof RequesterBlockEntity requester

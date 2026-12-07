@@ -33,7 +33,6 @@ import com.peco2282.bcreborn.common.internal.ILEDProvider;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.common.registry.BCFillerPatterns;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -47,7 +46,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -490,11 +488,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   @Override
   public void setItem(int p_18944_, ItemStack p_18945_) {
     inv.setItem(p_18944_, p_18945_);
-  }
-
-  @Override
-  public boolean stillValid(Player player) {
-    return super.stillValid(player);
   }
 
   @Override

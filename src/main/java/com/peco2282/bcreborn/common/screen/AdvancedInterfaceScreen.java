@@ -98,11 +98,6 @@ public abstract class AdvancedInterfaceScreen<M extends BuildCraftMenu<M>> exten
     guiGraphics.renderTooltip(this.font, stack, x, y);
   }
 
-  @Override
-  protected void renderTooltip(GuiGraphics p_283594_, int p_282171_, int p_281909_) {
-    super.renderTooltip(p_283594_, p_282171_, p_281909_);
-  }
-
   public void drawStack(GuiGraphics guiGraphics, ItemStack item, int x, int y) {
     if (!item.isEmpty()) {
       guiGraphics.renderItem(item, x, y);
