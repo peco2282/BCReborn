@@ -28,13 +28,13 @@ public final class GateExpansionLightSensor extends GateExpansionBuildcraft impl
   }
 
   @Override
-  public GateExpansionController makeController(BlockEntity pipeTile) {
+  public GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     return new GateExpansionControllerLightSensor(pipeTile);
   }
 
   private class GateExpansionControllerLightSensor extends GateExpansionController {
 
-    public GateExpansionControllerLightSensor(BlockEntity pipeTile) {
+    public GateExpansionControllerLightSensor(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
       super(GateExpansionLightSensor.this, pipeTile);
     }
 

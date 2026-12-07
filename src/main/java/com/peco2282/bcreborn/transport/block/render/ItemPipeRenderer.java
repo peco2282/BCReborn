@@ -124,9 +124,7 @@ public class ItemPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
       PipePluggable pluggable = pipe.sideProperties.pluggables[side.ordinal()];
       if (pluggable != null) {
         IPipePluggableRenderer renderer = pluggable.getRenderer();
-        if (renderer != null) {
-          renderer.renderPluggable(pipe.getPipe(), side, pluggable, 0, poseStack, buffer, packedLight, packedOverlay);
-        }
+        renderer.renderPluggable(pipe.getPipe(), side, pluggable, 0, poseStack, buffer, packedLight, packedOverlay);
       }
     }
   }

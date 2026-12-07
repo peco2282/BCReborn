@@ -104,12 +104,11 @@ public class AssemblyTableBlockEntity extends LaserTableBaseBlockEntity {
   @Nullable
   private static AssemblyRecipe recipe(@Nullable ResourceLocation id) {
     IAssemblyRecipeManager manager = BuildcraftRecipeRegistry.assembly();
-    return manager == null || id == null ? null : manager.getRecipe(id);
+    return id == null ? null : manager.getRecipe(id);
   }
 
   private static List<AssemblyRecipe> allRecipes() {
     IAssemblyRecipeManager manager = BuildcraftRecipeRegistry.assembly();
-    if (manager == null) return Collections.emptyList();
     List<AssemblyRecipe> list = new ArrayList<>(manager.getRecipes());
     list.sort(Comparator.comparing(r -> r.id().toString()));
     return list;

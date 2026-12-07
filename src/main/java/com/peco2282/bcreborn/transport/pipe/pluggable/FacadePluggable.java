@@ -101,7 +101,7 @@ public class FacadePluggable extends PipePluggable<FacadePluggable> {
   @Override
   public void update(IPipeBlockEntity pipe, Direction direction) {
     if (states.length < 2 || !(pipe instanceof PipeBlockEntity entity)) return;
-    if (entity.getLevel() == null || entity.getLevel().isClientSide) return;
+    if (entity.getLevel().isClientSide) return;
     int wanted = defaultState();
     for (int i = 0; i < states.length; i++) {
       PipeWire wire = states[i].wire();

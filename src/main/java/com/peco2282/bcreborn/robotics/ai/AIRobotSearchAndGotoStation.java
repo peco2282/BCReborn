@@ -20,13 +20,14 @@ import com.peco2282.bcreborn.robotics.station.IStationFilter;
 public class AIRobotSearchAndGotoStation extends AIRobot<AIRobotSearchAndGotoStation> {
 
   private IStationFilter filter;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
 
   public AIRobotSearchAndGotoStation(RobotEntityBase iRobot) {
     super(RoboticsAIType.SEARCH_AND_GOTO_STATION, iRobot);
   }
 
-  public AIRobotSearchAndGotoStation(RobotEntityBase iRobot, IStationFilter iFilter, IZone iZone) {
+  public AIRobotSearchAndGotoStation(RobotEntityBase iRobot, IStationFilter iFilter, @org.jetbrains.annotations.Nullable IZone iZone) {
     this(iRobot);
 
     filter = iFilter;

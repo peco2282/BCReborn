@@ -91,6 +91,7 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
       return isActive(tile, null);
     }
     Direction side = getTriggeringNeighbor(tile);
-    return side != null && isActive(tile.getLevel().getBlockEntity(tile.getBlockPos().relative(side)), side.getOpposite());
+    net.minecraft.world.level.Level level = tile.getLevel();
+    return side != null && level != null && isActive(level.getBlockEntity(tile.getBlockPos().relative(side)), side.getOpposite());
   }
 }

@@ -37,7 +37,11 @@ public record UploadBuildersInActionPacket(
   @Override
   public void handle(Supplier<NetworkEvent.Context> supplier) {
     NetworkEvent.Context ctx = supplier.get();
-    ctx.enqueueWork(() -> getBlockEntity(ctx, pos, BuildersBlockEntityTypes.CONSTRUCTION_MARKER.get()).ifPresent(be -> be.sendBuildersInAction(ctx.getSender(), pos)));
+    ctx.enqueueWork(() -> {
+      var sender = ctx.getSender();
+      if (sender == null) return;
+      getBlockEntity(ctx, pos, BuildersBlockEntityTypes.CONSTRUCTION_MARKER.get()).ifPresent(be -> be.sendBuildersInAction(sender, pos));
+    });
     ctx.setPacketHandled(true);
   }
 }

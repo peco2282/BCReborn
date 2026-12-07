@@ -57,7 +57,7 @@ public class AIRobotLoad extends AIRobot<AIRobotLoad> {
    * Like {@link #load(RobotEntityBase, DockingStation, IStackFilter, int, boolean)} but returns the item instead of
    * loading it onto the robot. Only takes a single item.
    */
-  public static ItemStack takeSingle(DockingStation<?> station, IStackFilter filter, boolean doTake) {
+  public static ItemStack takeSingle(@org.jetbrains.annotations.Nullable DockingStation<?> station, IStackFilter filter, boolean doTake) {
     if (station == null) {
       return ItemStack.EMPTY;
     }
@@ -82,7 +82,7 @@ public class AIRobotLoad extends AIRobot<AIRobotLoad> {
    * Original load(): moves items from the station's input inventory into the robot. The station must have an
    * active "provide items" action that allows the item.
    */
-  public static boolean load(RobotEntityBase robot, DockingStation<?> station, IStackFilter filter,
+  public static boolean load(RobotEntityBase robot, @org.jetbrains.annotations.Nullable DockingStation<?> station, IStackFilter filter,
                              int quantity, boolean doLoad) {
     if (station == null) {
       return false;

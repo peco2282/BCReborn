@@ -53,7 +53,9 @@ public record InitializePacket(
 
   @OnlyIn(Dist.CLIENT)
   private void handleClient() {
-    Entity entity = ClientPacketAccess.level().getEntity(entityId);
+    var level = ClientPacketAccess.level();
+    if (level == null) return;
+    Entity entity = level.getEntity(entityId);
     if (entity instanceof RobotEntity robot) {
       robot.itemInUse = itemInUse;
       robot.itemActive = itemActive;

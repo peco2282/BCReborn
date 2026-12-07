@@ -95,7 +95,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
     cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
     if (!box.isInitialized()) {
       // Original TileFiller.initialize(): take a landmark box that this filler touches.
-      IAreaProvider provider = level.isClientSide ? null : Utils.getNearbyAreaProvider(level, worldPosition);
+      IAreaProvider provider = getLevel().isClientSide ? null : Utils.getNearbyAreaProvider(getLevel(), worldPosition);
       if (provider != null) {
         box.initialize(provider.xMin(), provider.yMin(), provider.zMin(), provider.xMax(), provider.yMax(), provider.zMax());
         if (box.isInitialized()) {

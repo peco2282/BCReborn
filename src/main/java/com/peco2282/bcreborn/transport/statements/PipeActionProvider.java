@@ -44,9 +44,7 @@ public final class PipeActionProvider implements IActionProvider {
       for (ActionValve.ValveState state : ActionValve.ValveState.VALUES) {
         result.add(TransportStatements.ACTION_VALVE.get(state).get());
       }
-      if (pipe.getBehaviour() != null) {
-        pipe.getBehaviour().addActions(pipe, result);
-      }
+      pipe.getBehaviour().addActions(pipe, result);
     }
     return result;
   }

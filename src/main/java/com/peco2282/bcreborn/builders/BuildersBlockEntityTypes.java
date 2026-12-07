@@ -34,7 +34,7 @@ public class BuildersBlockEntityTypes {
 
   @SafeVarargs
   private static <T extends BlockEntity> Supplier<BlockEntityType<T>> of(BlockEntityType.BlockEntitySupplier<T> supplier, Supplier<? extends Block>... validBlocks) {
-    return () -> new BlockEntityType<>(supplier, CodingUtils.map2Set(Arrays.asList(validBlocks), Supplier::get), null);
+    return () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(supplier, CodingUtils.map2Set(Arrays.asList(validBlocks), Supplier::get));
   }
 
   public static final RegistryObject<BlockEntityType<QuarryBlockEntity>> QUARRY =

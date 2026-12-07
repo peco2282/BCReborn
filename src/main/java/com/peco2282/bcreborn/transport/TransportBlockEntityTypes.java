@@ -38,14 +38,14 @@ public class TransportBlockEntityTypes {
     return TransportBlocks.getPipeByType(type).values().stream().map(RegistryObject::get).collect(Collectors.toUnmodifiableSet());
   }
 
-  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> ITEM_PIPE = register("item_pipe", () -> new BlockEntityType<>(PipeBlockEntity::new, filter(PipeType.ITEM), null));
+  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> ITEM_PIPE = register("item_pipe", () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(PipeBlockEntity::new, filter(PipeType.ITEM)));
 
-  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> FLUID_PIPE = register("fluid_pipe", () -> new BlockEntityType<>(PipeBlockEntity::new, filter(PipeType.FLUID), null));
+  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> FLUID_PIPE = register("fluid_pipe", () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(PipeBlockEntity::new, filter(PipeType.FLUID)));
 
-  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> STRUCTURE_PIPE = register("structure_pipe", () -> new BlockEntityType<>(PipeBlockEntity::new, filter(PipeType.STRUCTURE), null));
+  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> STRUCTURE_PIPE = register("structure_pipe", () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(PipeBlockEntity::new, filter(PipeType.STRUCTURE)));
 
   public static final RegistryObject<BlockEntityType<FilteredBufferBlockEntity>> FILTERED_BUFFER = register("filtered_buffer",
-    () -> BlockEntityType.Builder.of(FilteredBufferBlockEntity::new, TransportBlocks.FILTERED_BUFFER.get()).build(null));
+    () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(FilteredBufferBlockEntity::new, TransportBlocks.FILTERED_BUFFER.get()));
 
-  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> ENERGY_PIPE = register("energy_pipe", () -> new BlockEntityType<>(PipeBlockEntity::new, filter(PipeType.ENERGY), null));
+  public static final RegistryObject<BlockEntityType<PipeBlockEntity>> ENERGY_PIPE = register("energy_pipe", () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(PipeBlockEntity::new, filter(PipeType.ENERGY)));
 }

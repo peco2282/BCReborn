@@ -19,6 +19,11 @@ import org.jetbrains.annotations.Nullable;
 
 public abstract class Transactor implements ITransactor {
 
+  /** A container always has a transactor. */
+  public static ITransactor getTransactorFor(Container container) {
+    return container instanceof WorldlyContainer worldly ? new TransactorSimple(worldly) : new TransactorSimple(container);
+  }
+
   @Nullable
   public static ITransactor getTransactorFor(@Nullable Object object) {
     if (object instanceof WorldlyContainer) {

@@ -40,10 +40,12 @@ public final class GateExpansions {
     recipes.put(expansion, addedRecipe);
   }
 
+  @org.jetbrains.annotations.Nullable
   public static IGateExpansion getExpansion(String identifier) {
     return getExpansion(ResourceLocation.parse(identifier));
   }
 
+  @org.jetbrains.annotations.Nullable
   public static IGateExpansion getExpansion(ResourceLocation identifier) {
     return expansions.get(identifier);
   }

@@ -66,10 +66,12 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
     addRobotLoaded(robot);
   }
 
+  @org.jetbrains.annotations.Nullable 
   private HashSet<ResourceId<?>> getResourcesTakenByRobot(long robotId) {
     return resourcesTakenByRobot.get(robotId);
   }
 
+  @org.jetbrains.annotations.Nullable
   private HashSet<StationIndex> getStationsTakenByRobot(long robotId) {
     return stationsTakenByRobot.get(robotId);
   }
@@ -108,12 +110,12 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   }
 
   @Override
-  public synchronized boolean isTaken(ResourceId<?> resourceId) {
+  public synchronized boolean isTaken(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId) {
     return robotIdTaking(resourceId) != RobotEntityBase.NULL_ROBOT_ID;
   }
 
   @Override
-  public synchronized long robotIdTaking(ResourceId<?> resourceId) {
+  public synchronized long robotIdTaking(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId) {
     if (!resourcesTaken.containsKey(resourceId)) {
       return RobotEntityBase.NULL_ROBOT_ID;
     }
@@ -140,7 +142,7 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   }
 
   @Override
-  public synchronized boolean take(ResourceId<?> resourceId, Object robot) {
+  public synchronized boolean take(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId, Object robot) {
     if (robot instanceof RobotEntityBase robotBase) {
       return take(resourceId, robotBase.getRobotId());
     }
@@ -148,7 +150,7 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   }
 
   @Override
-  public synchronized boolean take(ResourceId<?> resourceId, long robotId) {
+  public synchronized boolean take(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId, long robotId) {
     if (resourceId == null) {
       return false;
     }
@@ -162,7 +164,7 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   }
 
   @Override
-  public synchronized void release(ResourceId<?> resourceId) {
+  public synchronized void release(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId) {
     if (resourceId == null) return;
     setDirty();
     Long robotId = resourcesTaken.remove(resourceId);

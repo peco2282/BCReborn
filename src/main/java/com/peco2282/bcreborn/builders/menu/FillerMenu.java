@@ -124,7 +124,7 @@ public class FillerMenu extends BuildCraftMenu<FillerMenu> {
     boolean shift = (value & 1) != 0;
     IFillerPattern pattern = filler.getPattern();
     IStatementParameter[] parameters = filler.getPatternParameters();
-    if (pattern == null || slot >= parameters.length) return false;
+    if (slot >= parameters.length) return false;
     IStatementParameter parameter = parameters[slot];
     if (parameter == null) {
       parameter = pattern.createParameter(slot);
@@ -161,7 +161,8 @@ public class FillerMenu extends BuildCraftMenu<FillerMenu> {
       if (pattern < 0 || pattern >= BCFillerPatterns.collection().size()) {
         pattern = pattern % BCFillerPatterns.collection().size();
       }
-      guiGraphics.blit(guiX + x, guiY + y, 0, 16, 16, BCFillerPatterns.getCurrentlySelected(pattern).getIcon());
+      var icon = BCFillerPatterns.getCurrentlySelected(pattern).getIcon();
+      if (icon != null) guiGraphics.blit(guiX + x, guiY + y, 0, 16, 16, icon);
     }
   }
 }

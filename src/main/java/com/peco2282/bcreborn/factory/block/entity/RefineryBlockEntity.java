@@ -87,7 +87,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     int previousProgress = progress;
     String previousRecipe = recipeId;
     var manager = BuildcraftRecipeRegistry.refinery();
-    var recipe = manager == null ? null : manager.getRecipes().stream()
+    var recipe = manager.getRecipes().stream()
       .filter(r -> inputOrder(r) >= 0 && r.energy() >= 0 && !r.result().isEmpty())
       .min(Comparator.comparing(r -> r.id().toString())).orElse(null);
     boolean wasActive = isActive;
@@ -239,7 +239,6 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
   /** Whether the fluid is the first (or second) ingredient of a refinery recipe. */
   private static boolean isIngredient(FluidStack fluid, boolean first) {
     var manager = BuildcraftRecipeRegistry.refinery();
-    if (manager == null) return false;
     ItemStack bucket = new ItemStack(fluid.getFluid().getBucket());
     for (RefineryRecipe recipe : manager.getRecipes()) {
       if (first ? recipe.primary().test(bucket) : recipe.secondary().map(ingredient -> ingredient.test(bucket)).orElse(false)) {

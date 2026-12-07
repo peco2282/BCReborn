@@ -51,7 +51,7 @@ public class ZoneChunk implements IBufferSerializable, INBTSerializable {
         property = new BitSet(16 * 16);
       }
 
-      property.set(xChunk + zChunk * 16, value);
+      property.set(xChunk + zChunk * 16);
 
       if (property.cardinality() >= 16 * 16) {
         property = null;
@@ -67,7 +67,7 @@ public class ZoneChunk implements IBufferSerializable, INBTSerializable {
         property = new BitSet(16 * 16);
       }
 
-      property.set(xChunk + zChunk * 16, value);
+      property.clear(xChunk + zChunk * 16);
     }
   }
 

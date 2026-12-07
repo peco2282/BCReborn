@@ -650,7 +650,7 @@ public class RobotEntity extends RobotEntityBase implements
   }
 
   @Override
-  public void setMainStation(DockingStation<?> station) {
+  public void setMainStation(@org.jetbrains.annotations.Nullable DockingStation<?> station) {
     if (linkedDockingStation != null && linkedDockingStation != station) {
       linkedDockingStation.unsafeRelease(this);
     }
@@ -707,7 +707,7 @@ public class RobotEntity extends RobotEntityBase implements
 
   @Override
   public void setItem(int var1, ItemStack var2) {
-    inv[var1] = var2 == null ? ItemStack.EMPTY : var2;
+    inv[var1] = var2;
 
     updateClientSlot(var1);
   }
@@ -921,18 +921,16 @@ public class RobotEntity extends RobotEntityBase implements
 
     if (par1Entity.isAttackable()) {
       if (!par1Entity.skipAttackInteraction(this)) {
-        Multimap<Attribute, AttributeModifier> attributes = itemInUse != null ? itemInUse.getAttributeModifiers(EquipmentSlot.MAINHAND) : null;
+        Multimap<Attribute, AttributeModifier> attributes = itemInUse.getAttributeModifiers(EquipmentSlot.MAINHAND);
         float attackDamage = 2.0F;
         int knockback = 0;
 
-        if (attributes != null) {
-          for (AttributeModifier modifier : attributes.get(Attributes.ATTACK_DAMAGE)) {
-            attackDamage = (float) switch (modifier.getOperation()) {
-              case ADDITION -> attackDamage + modifier.getAmount();
-              case MULTIPLY_BASE -> attackDamage * modifier.getAmount();
-              case MULTIPLY_TOTAL -> attackDamage * (1.0F + modifier.getAmount());
-            };
-          }
+        for (AttributeModifier modifier : attributes.get(Attributes.ATTACK_DAMAGE)) {
+          attackDamage = (float) switch (modifier.getOperation()) {
+            case ADDITION -> attackDamage + modifier.getAmount();
+            case MULTIPLY_BASE -> attackDamage * modifier.getAmount();
+            case MULTIPLY_TOTAL -> attackDamage * (1.0F + modifier.getAmount());
+          };
         }
 
         if (par1Entity instanceof LivingEntity le && !itemInUse.isEdible()) {
@@ -987,6 +985,7 @@ public class RobotEntity extends RobotEntityBase implements
     return getZone(ActionRobotWorkInArea.AreaType.WORK);
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IZone getZoneToLoadUnload() {
     IZone zone = getZone(ActionRobotWorkInArea.AreaType.LOAD_UNLOAD);
@@ -1153,16 +1152,19 @@ public class RobotEntity extends RobotEntityBase implements
         gameProfile = new GameProfile(null, nbttagcompound.getString("SkullOwner"));
       }
       if (gameProfile != null && !Strings.isNullOrEmpty(gameProfile.getName())) {
-        if (!gameProfile.isComplete()
-          || !gameProfile.getProperties().containsKey("textures")) {
-          gameProfile = level().getServer().getProfileCache()
-            .get(gameProfile.getName()).orElse(gameProfile);
+        net.minecraft.server.MinecraftServer server = level().getServer();
+        if (server != null && (!gameProfile.isComplete()
+          || !gameProfile.getProperties().containsKey("textures"))) {
+          var profileCache = server.getProfileCache();
+          if (profileCache != null) {
+            gameProfile = profileCache.get(gameProfile.getName()).orElse(gameProfile);
+          }
 
           Property property = Iterables.getFirst(gameProfile
             .getProperties().get("textures"), null);
 
           if (property == null) {
-            gameProfile = level().getServer().getSessionService()
+            gameProfile = server.getSessionService()
               .fillProfileProperties(gameProfile, true);
           }
         }
@@ -1267,7 +1269,8 @@ public class RobotEntity extends RobotEntityBase implements
 
   @Override
   public RobotRegistry getRegistry() {
-    return (RobotRegistry) RobotManager.registry().getRegistry(level());
+    return (RobotRegistry) java.util.Objects.requireNonNull(RobotManager.registry().getRegistry(level()),
+      "The robot registry exists on the server only");
   }
 
   @Override
@@ -1422,7 +1425,7 @@ public class RobotEntity extends RobotEntityBase implements
   }
 
   private void updateItem(ItemStack stack, int i, boolean held) {
-    if (stack != null && !stack.isEmpty()) {
+    if (!stack.isEmpty()) {
       int id = Item.getId(stack.getItem());
       // did this item not throw an exception before?
       if (!blacklistedItemsForUpdate.contains(id)) {

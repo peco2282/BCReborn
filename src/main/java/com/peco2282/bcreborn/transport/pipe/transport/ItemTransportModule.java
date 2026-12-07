@@ -149,8 +149,10 @@ public class ItemTransportModule {
 
   private void chooseDestination(TravelingItem item, PipeBehaviour behaviour) {
     Direction next = null;
+    boolean bounces = false;
     if (behaviour instanceof ItemPipeBehaviour ib) {
       next = ib.chooseNextDirection(pipe, item);
+      bounces = ib.allowsBouncing();
     }
     // A material's own choice must still respect closed valves.
     if (next != null && next != item.getEntryDirection() && !RoutingHelper.isOpenTowards(pipe, next)) {
@@ -159,7 +161,7 @@ public class ItemTransportModule {
     // A material's own choice must respect lens filters as well (original LensFilterHandler runs for every pipe).
     // A pipe that bounces (Iron, Daizuli) sends the item back; any other falls back to the default routing.
     if (next != null && next != item.getEntryDirection() && !LensFilterHandler.canPass(pipe, item, next)) {
-      next = behaviour instanceof ItemPipeBehaviour ib && ib.allowsBouncing() ? item.getEntryDirection() : null;
+      next = bounces ? item.getEntryDirection() : null;
     }
     if (next == null) {
       next = routingHelper.chooseNextDirection(pipe, item);
@@ -193,7 +195,7 @@ public class ItemTransportModule {
    * @param color the paint the item already carries (original {@code TravelingItem.color}), or null
    */
   public void injectItem(ItemStack stack, Direction from, float speed, @Nullable DyeColor color) {
-    if (pipe.getLevel() == null || pipe.getLevel().isClientSide) return;
+    if (pipe.getLevel().isClientSide) return;
     if (pipe.getTransportType() != PipeType.ITEM) return;
 
     PipeBehaviour behaviour = pipe.getBehaviour();
@@ -283,9 +285,8 @@ public class ItemTransportModule {
   private void dropItem(Level level, TravelingItem item) {
     ItemStack stack = item.getStack();
     if (stack.isEmpty()) return;
-    Direction travel = item.getNextDirection() != null ? item.getNextDirection()
-      : item.getEntryDirection() != null ? item.getEntryDirection().getOpposite() : null;
-    if (travel != null && pipe.getBehaviour() instanceof ItemPipeBehaviour behaviour && behaviour.onDropItem(pipe, item, travel)) {
+    Direction travel = item.getNextDirection() != null ? item.getNextDirection() : item.getEntryDirection().getOpposite();
+    if (pipe.getBehaviour() instanceof ItemPipeBehaviour behaviour && behaviour.onDropItem(pipe, item, travel)) {
       return;
     }
     BlockPos pos = pipe.getBlockPos();
@@ -304,7 +305,7 @@ public class ItemTransportModule {
 
   public void dropItems() {
     Level level = pipe.getLevel();
-    if (level == null || level.isClientSide) {
+    if (level.isClientSide) {
       travelingItems.clear();
       return;
     }

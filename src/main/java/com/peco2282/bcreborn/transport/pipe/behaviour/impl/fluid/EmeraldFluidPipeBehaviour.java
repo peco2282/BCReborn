@@ -99,7 +99,6 @@ public class EmeraldFluidPipeBehaviour implements FluidPipeBehaviour {
   @Nullable
   private static FluidStack filter(PipeBlockEntity pipe) {
     var filterInv = pipe.getEmeraldFilters();
-    if (filterInv == null) return null;
     for (int i = 0; i < filterInv.getContainerSize(); i++) {
       FluidStack fluid = FluidExtractionModule.filterFluid(filterInv.getItem(i));
       if (fluid != null) return fluid;

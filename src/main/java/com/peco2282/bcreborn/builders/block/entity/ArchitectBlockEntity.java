@@ -87,7 +87,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
     if (!getLevel().isClientSide && !initialized) {
       if (!box.isInitialized()) {
         // Original TileArchitect.initialize(): take a landmark box that this table touches.
-        IAreaProvider a = Utils.getNearbyAreaProvider(level, worldPosition);
+        IAreaProvider a = Utils.getNearbyAreaProvider(getLevel(), worldPosition);
         if (a != null) {
           mode = Mode.COPY;
           box.initialize(a.xMin(), a.yMin(), a.zMin(), a.xMax(), a.yMax(), a.zMax());
@@ -110,7 +110,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
         box.createLaserData();
       }
       initialized = true;
-    } else if (level.isClientSide) {
+    } else if (getLevel().isClientSide) {
       if (box.isInitialized()) {
         box.createLaserData();
       }
@@ -258,7 +258,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
   }
 
   private void initializeBlueprint() {
-    if (getLevel() == null || getLevel().isClientSide) {
+    if (getLevel().isClientSide) {
       return;
     }
 

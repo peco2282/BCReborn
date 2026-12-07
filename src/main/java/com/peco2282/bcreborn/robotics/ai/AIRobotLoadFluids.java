@@ -39,7 +39,7 @@ public class AIRobotLoadFluids extends AIRobot<AIRobotLoadFluids> {
     setSuccess(false);
   }
 
-  public static int load(RobotEntityBase robot, DockingStation<?> station, IFluidFilter filter,
+  public static int load(RobotEntityBase robot, @org.jetbrains.annotations.Nullable DockingStation<?> station, IFluidFilter filter,
                          boolean doLoad) {
     if (station == null) {
       return 0;

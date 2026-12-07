@@ -30,10 +30,8 @@ public class EmeraldFluidPipeMenu extends BuildCraftMenu<EmeraldFluidPipeMenu> {
     super(TransportMenuTypes.EMERALD_FLUID_PIPE_MENU.get(), p_38852_, p_38853_);
     this.pipe = pipe;
 
-    if (pipe != null) {
-      Container filterInv = pipe.getEmeraldFilters();
-      addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotPhantom(filterInv, 0, 80, 18));
-    }
+    Container filterInv = pipe.getEmeraldFilters();
+    addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotPhantom(filterInv, 0, 80, 18));
 
     for (int l = 0; l < 3; l++) {
       for (int k1 = 0; k1 < 9; k1++) {

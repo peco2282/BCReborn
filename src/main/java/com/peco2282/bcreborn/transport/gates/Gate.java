@@ -82,18 +82,19 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
     Arrays.fill(actionsState, ActionActiveState.Deactivated);
   }
 
-  public void setTrigger(int position, IStatement trigger) {
+  public void setTrigger(int position, @org.jetbrains.annotations.Nullable IStatement trigger) {
     if (trigger != triggers[position]) {
       Arrays.fill(triggerParameters[position], null);
     }
     triggers[position] = trigger;
   }
 
+  @org.jetbrains.annotations.Nullable
   public IStatement getTrigger(int position) {
     return triggers[position];
   }
 
-  public void setAction(int position, IStatement action) {
+  public void setAction(int position, @org.jetbrains.annotations.Nullable IStatement action) {
     if (action != actions[position]) {
       Arrays.fill(actionParameters[position], null);
     }
@@ -103,24 +104,27 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
     recalculateActionGroups();
   }
 
+  @org.jetbrains.annotations.Nullable
   public IStatement getAction(int position) {
     return actions[position];
   }
 
-  public void setTriggerParameter(int trigger, int param, IStatementParameter p) {
+  public void setTriggerParameter(int trigger, int param, @org.jetbrains.annotations.Nullable IStatementParameter p) {
     triggerParameters[trigger][param] = p;
   }
 
-  public void setActionParameter(int action, int param, IStatementParameter p) {
+  public void setActionParameter(int action, int param, @org.jetbrains.annotations.Nullable IStatementParameter p) {
     actionParameters[action][param] = p;
 
     recalculateActionGroups();
   }
 
+  @org.jetbrains.annotations.Nullable
   public IStatementParameter getTriggerParameter(int trigger, int param) {
     return triggerParameters[trigger][param];
   }
 
+  @org.jetbrains.annotations.Nullable
   public IStatementParameter getActionParameter(int action, int param) {
     return actionParameters[action][param];
   }
@@ -479,10 +483,7 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
 
       // Original: pipe.updateNeighbors(true) so neighbours see the new redstone output.
       if (oldRedstoneOutput != redstoneOutput || oldRedstoneOutputSide != redstoneOutputSide) {
-        Level level = pipeBE.getLevel();
-        if (level != null) {
-          level.updateNeighborsAt(pipeBE.getBlockPos(), pipeBE.getBlockState().getBlock());
-        }
+        pipeBE.getLevel().updateNeighborsAt(pipeBE.getBlockPos(), pipeBE.getBlockState().getBlock());
       }
     }
 
@@ -507,7 +508,7 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
     return false;
   }
 
-  public boolean isTriggerActive(IStatement trigger, IStatementParameter[] parameters) {
+  public boolean isTriggerActive(@org.jetbrains.annotations.Nullable IStatement trigger, IStatementParameter[] parameters) {
     if (trigger == null) {
       return false;
     }
@@ -686,7 +687,6 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
   @Override
   public int getRedstoneInput(@Nullable Direction side) {
     var tile = pipe.getBlockEntity();
-    if (tile.getWorld() == null) return 0;
     return side == null ? tile.getWorld().getBestNeighborSignal(tile.getPos())
       : tile.getWorld().getSignal(tile.getPos().relative(side), side);
   }

@@ -55,7 +55,7 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
   private IIntegrationRecipe activeRecipe() {
     var manager = BuildcraftRecipeRegistry.integration();
     ItemStack input = getItem(0);
-    if (manager == null || input.isEmpty()) return null;
+    if (input.isEmpty()) return null;
     for (IIntegrationRecipe recipe : manager.getIntegrationRecipes()) {
       if (recipe.isValidInput(input)) return recipe;
     }
@@ -83,7 +83,6 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
       return active.isValidExpansion(getItem(0), stack);
     }
     var manager = BuildcraftRecipeRegistry.integration();
-    if (manager == null) return false;
     for (var recipe : manager.getRecipes()) {
       if (!recipe.input().test(getItem(0))) continue;
       for (Ingredient expansion : recipe.expansions()) {
@@ -115,18 +114,16 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
     IIntegrationRecipe active = activeRecipe();
     if (active != null) return planDynamic(active);
     var manager = BuildcraftRecipeRegistry.integration();
-    if (manager != null) {
-      for (var recipe : manager.getRecipes().stream().sorted(Comparator.comparing(r -> r.id().toString())).toList()) {
-        if (recipe.energy() < 0 || recipe.result().isEmpty() || !recipe.input().test(getItem(0))
-          || recipe.expansions().size() > recipe.maxExpansionCount()) continue;
-        int[] used = new int[9];
-        if (!match(recipe.expansions(), 0, used)) continue;
-        used[0] = 1;
-        var next = MachineInventory.copy(this);
-        if (!MachineInventory.insert(next, 9, 10, recipe.result())) continue;
-        for (int slot = 0; slot < 9; slot++) next[slot].shrink(used[slot]);
-        return new Plan(next, recipe.energy());
-      }
+    for (var recipe : manager.getRecipes().stream().sorted(Comparator.comparing(r -> r.id().toString())).toList()) {
+      if (recipe.energy() < 0 || recipe.result().isEmpty() || !recipe.input().test(getItem(0))
+        || recipe.expansions().size() > recipe.maxExpansionCount()) continue;
+      int[] used = new int[9];
+      if (!match(recipe.expansions(), 0, used)) continue;
+      used[0] = 1;
+      var next = MachineInventory.copy(this);
+      if (!MachineInventory.insert(next, 9, 10, recipe.result())) continue;
+      for (int slot = 0; slot < 9; slot++) next[slot].shrink(used[slot]);
+      return new Plan(next, recipe.energy());
     }
     return null;
   }
@@ -155,7 +152,6 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
       return output == null ? ItemStack.EMPTY : output;
     }
     var manager = BuildcraftRecipeRegistry.integration();
-    if (manager == null) return ItemStack.EMPTY;
     for (var recipe : manager.getRecipes().stream().sorted(Comparator.comparing(r -> r.id().toString())).toList()) {
       if (recipe.energy() < 0 || recipe.result().isEmpty() || !recipe.input().test(getItem(0))
         || recipe.expansions().size() > recipe.maxExpansionCount()) continue;

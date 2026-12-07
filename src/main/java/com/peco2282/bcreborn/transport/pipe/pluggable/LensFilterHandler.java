@@ -61,7 +61,7 @@ public final class LensFilterHandler {
       }
 
       // (2/2) The facing side of the next pipe.
-      if (level != null && level.isLoaded(pipe.getBlockPos().relative(dir))
+      if (level.isLoaded(pipe.getBlockPos().relative(dir))
         && level.getBlockEntity(pipe.getBlockPos().relative(dir)) instanceof PipeBlockEntity other
         && other.getPipePluggable(dir.getOpposite()) instanceof LensPluggable facing && facing.isFilter()) {
         DyeColor otherColor = facing.getColor();

@@ -78,9 +78,7 @@ public class FluidPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
     TextureAtlasSprite flowing = flowingTexture != null ? atlas.apply(flowingTexture) : null;
 
     // Water takes the biome colour, like the block.
-    int color = blockEntity.getLevel() != null
-      ? fluidExt.getTintColor(fluid.getFluid().defaultFluidState(), blockEntity.getLevel(), blockEntity.getBlockPos())
-      : fluidExt.getTintColor(fluid);
+    int color = fluidExt.getTintColor(fluid.getFluid().defaultFluidState(), blockEntity.getLevel(), blockEntity.getBlockPos());
     float r = ((color >> 16) & 0xFF) / 255.0f;
     float g = ((color >> 8) & 0xFF) / 255.0f;
     float b = (color & 0xFF) / 255.0f;
@@ -166,9 +164,7 @@ public class FluidPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
       PipePluggable pluggable = pipe.sideProperties.pluggables[side.ordinal()];
       if (pluggable != null) {
         IPipePluggableRenderer renderer = pluggable.getRenderer();
-        if (renderer != null) {
-          renderer.renderPluggable(pipe.getPipe(), side, pluggable, 0, poseStack, buffer, packedLight, packedOverlay);
-        }
+        renderer.renderPluggable(pipe.getPipe(), side, pluggable, 0, poseStack, buffer, packedLight, packedOverlay);
       }
     }
   }

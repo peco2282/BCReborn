@@ -97,8 +97,7 @@ public class RenderZonePlan implements BlockEntityRenderer<ZonePlanBlockEntity> 
     BlockState state = zonePlan.getBlockState();
     Direction facing = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
       ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
-    int light = zonePlan.getLevel() != null
-      ? LevelRenderer.getLightColor(zonePlan.getLevel(), zonePlan.getBlockPos().relative(facing)) : packedLight;
+    int light = LevelRenderer.getLightColor(zonePlan.getLevel(), zonePlan.getBlockPos().relative(facing));
 
     poseStack.pushPose();
     // The model's front is its north face; the block model is turned the same way.

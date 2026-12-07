@@ -437,9 +437,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
    */
   public void actionsActivated(Collection<StatementSlot> actions) {
     PipeBehaviour behaviour = getBehaviour();
-    if (behaviour != null) {
-      behaviour.onActionsActivated(this, actions);
-    }
+    behaviour.onActionsActivated(this, actions);
   }
 
   /**
@@ -771,7 +769,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     return sideProperties.pluggables[direction.ordinal()];
   }
 
-  public void setPipePluggable(Direction direction, PipePluggable<?> pluggable) {
+  public void setPipePluggable(Direction direction, @org.jetbrains.annotations.Nullable PipePluggable<?> pluggable) {
     PipePluggable<?> old = sideProperties.pluggables[direction.ordinal()];
     if (old == pluggable) return;
 
@@ -880,14 +878,14 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   }
 
   /** Shared by energy capabilities, demand propagation and actual transfers. */
-  public boolean canTransferEnergy(Direction side) {
+  public boolean canTransferEnergy(@org.jetbrains.annotations.Nullable Direction side) {
     if (side == null || runtime.type() != PipeType.ENERGY || isRemoved() || hasBlockingPluggable(side)) return false;
     if (level == null) return true;
     BlockPos neighborPos = worldPosition.relative(side);
     if (!level.isLoaded(neighborPos)) return false;
     BlockState neighborState = level.getBlockState(neighborPos);
     PipeBehaviour behaviour = runtime.behaviour();
-    if (behaviour != null && !behaviour.canConnectTo(this, side, neighborState)) return false;
+    if (!behaviour.canConnectTo(this, side, neighborState)) return false;
     if (neighborState.getBlock() instanceof PipeBlock otherBlock && otherBlock.getTransportType() != PipeType.ENERGY) {
       // Original PowerAdapterPluggable: a power adapter on the other pipe takes power like a machine.
       return level.getBlockEntity(neighborPos) instanceof PipeBlockEntity other
@@ -897,7 +895,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
       PipeBehaviour otherBehaviour = other.runtime.behaviour();
       return other.runtime.type() == PipeType.ENERGY && !other.isRemoved()
         && !other.hasBlockingPluggable(side.getOpposite())
-        && (otherBehaviour == null || otherBehaviour.canConnectTo(other, side.getOpposite(), getBlockState()));
+        && otherBehaviour.canConnectTo(other, side.getOpposite(), getBlockState());
     }
     return true;
   }

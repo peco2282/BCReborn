@@ -284,10 +284,7 @@ public class EnergyTransportModule {
     if (!pipe.isInputOpen(from)) return 0; // original valve
     int side = from.get3DDataValue();
 
-    Level level = pipe.getLevel();
-    if (level != null) {
-      step(level);
-    }
+    step(pipe.getLevel());
 
     double actualInput = receivableEnergy(from, amount);
     internalNextPower[side] = Math.min(maxPower, internalNextPower[side] + actualInput * (1.0 - powerResistance));
@@ -302,7 +299,7 @@ public class EnergyTransportModule {
     double efficiency = 1.0 - powerResistance;
     if (efficiency <= 0) return 0;
     Level level = pipe.getLevel();
-    boolean newTick = level != null && currentDate != level.getGameTime();
+    boolean newTick = currentDate != level.getGameTime();
     double stored = newTick ? 0 : internalNextPower[from.get3DDataValue()];
     return Math.max(0, Math.min(amount, (maxPower - stored) / efficiency));
   }
@@ -330,10 +327,7 @@ public class EnergyTransportModule {
    */
   public void requestEnergy(Direction from, int amount) {
     if (!canTransfer(from)) return;
-    Level level = pipe.getLevel();
-    if (level != null) {
-      step(level);
-    }
+    step(pipe.getLevel());
     int side = from.get3DDataValue();
     nextPowerQuery[side] = (int) Math.min(maxPower, (long) nextPowerQuery[side] + Math.max(0, amount));
   }
@@ -385,7 +379,6 @@ public class EnergyTransportModule {
    * internalPower ← internalNextPower、powerQuery ← nextPowerQuery を入れ替える。
    */
   private void step(Level level) {
-    if (level == null) return;
     long worldTime = level.getGameTime();
     if (currentDate == worldTime) return;
     currentDate = worldTime;

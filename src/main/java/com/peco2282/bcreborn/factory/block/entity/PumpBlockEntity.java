@@ -375,7 +375,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
 
   /** Original: the pumpDimensionControl setting decides which fluids may be pumped in which dimension. */
   private boolean isFluidAllowed(Fluid fluid) {
-    return getLevel() != null && com.peco2282.bcreborn.factory.PumpDimensionList
+    return com.peco2282.bcreborn.factory.PumpDimensionList
       .current(com.peco2282.bcreborn.energy.EnergyConfig.getPumpDimensionControl()).isFluidAllowed(fluid, getLevel().dimension());
   }
 
@@ -439,7 +439,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
   @Override
   public boolean hasWork() {
     BlockPos next = getNextIndexToPump(false);
-    return next != null && isPumpableFluid(next);
+    return isPumpableFluid(next);
   }
 
   @Override

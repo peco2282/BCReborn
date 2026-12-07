@@ -30,7 +30,9 @@ public class RealBlueprintDeployer extends BlueprintDeployer {
                               Direction dir, File file) {
 
     try {
-      deployBlueprint(world, x, y, z, dir, (Blueprint) BlueprintBase.loadBluePrint(NbtIo.read(file)));
+      var nbt = NbtIo.read(file);
+      if (nbt == null) return;
+      deployBlueprint(world, x, y, z, dir, (Blueprint) BlueprintBase.loadBluePrint(nbt));
     } catch (IOException e) {
       throw new RuntimeException(e);
     }

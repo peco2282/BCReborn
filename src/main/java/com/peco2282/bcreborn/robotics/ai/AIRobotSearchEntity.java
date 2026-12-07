@@ -26,6 +26,7 @@ public class AIRobotSearchEntity extends AIRobot<AIRobotSearchEntity> {
   public Entity target;
 
   private float maxRange;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
   private IEntityFilter filter;
 
@@ -33,7 +34,7 @@ public class AIRobotSearchEntity extends AIRobot<AIRobotSearchEntity> {
     super(RoboticsAIType.SEARCH_ENTITY, iRobot);
   }
 
-  public AIRobotSearchEntity(RobotEntityBase iRobot, IEntityFilter iFilter, float iMaxRange, IZone iZone) {
+  public AIRobotSearchEntity(RobotEntityBase iRobot, IEntityFilter iFilter, float iMaxRange, @org.jetbrains.annotations.Nullable IZone iZone) {
     this(iRobot);
 
     maxRange = iMaxRange;

@@ -28,6 +28,7 @@ public class PathFindingSearch implements IIterableAlgorithm {
   private final BlockPos start;
   private final List<PathFinding> pathFinders;
   private final IBlockFilter pathFound;
+  @org.jetbrains.annotations.Nullable
   private final IZone zone;
   private final float maxDistance;
   private final Iterator<BlockPos> blockIter;
@@ -36,7 +37,7 @@ public class PathFindingSearch implements IIterableAlgorithm {
 
   public PathFindingSearch(Level iWorld, BlockPos iStart,
                            Iterator<BlockPos> iBlockIter, IBlockFilter iPathFound,
-                           double iMaxDistanceToEnd, float iMaxDistance, IZone iZone) {
+                           double iMaxDistanceToEnd, float iMaxDistance, @org.jetbrains.annotations.Nullable IZone iZone) {
     world = iWorld;
     start = iStart;
     pathFound = iPathFound;

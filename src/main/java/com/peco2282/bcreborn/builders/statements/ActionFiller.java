@@ -61,6 +61,7 @@ public record ActionFiller(FillerPattern pattern) implements IActionExternal {
     return pattern.maxParameters();
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IStatementParameter createParameter(int index) {
     return pattern.createParameter(index);

@@ -28,6 +28,7 @@ public class AIRobotSearchRandomGroundBlock extends AIRobot<AIRobotSearchRandomG
 
   private int range;
   private IBlockFilter filter;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
   private int attempts = 0;
 
@@ -35,7 +36,7 @@ public class AIRobotSearchRandomGroundBlock extends AIRobot<AIRobotSearchRandomG
     super(RoboticsAIType.SEARCH_RANDOM_GROUND_BLOCK, iRobot);
   }
 
-  public AIRobotSearchRandomGroundBlock(RobotEntityBase iRobot, int iRange, IBlockFilter iFilter, IZone iZone) {
+  public AIRobotSearchRandomGroundBlock(RobotEntityBase iRobot, int iRange, IBlockFilter iFilter, @org.jetbrains.annotations.Nullable IZone iZone) {
     this(iRobot);
 
     range = iRange;

@@ -39,7 +39,7 @@ public final class FluidGuiRenderer {
   }
 
   public static void drawFluid(GuiGraphics graphics, FluidStack fluid, int x, int y, int width, int height, int capacity) {
-    if (fluid == null || fluid.isEmpty() || capacity <= 0) return;
+    if (fluid.isEmpty() || capacity <= 0) return;
     IClientFluidTypeExtensions extensions = IClientFluidTypeExtensions.of(fluid.getFluid());
     ResourceLocation still = extensions.getStillTexture(fluid);
     if (still == null) return;

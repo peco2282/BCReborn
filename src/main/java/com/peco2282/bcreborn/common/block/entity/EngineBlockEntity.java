@@ -98,7 +98,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     isActive = active;
     setChanged();
     if (!getLevel().isClientSide) {
-      BlockState state = level.getBlockState(worldPosition);
+      BlockState state = getLevel().getBlockState(worldPosition);
       if (state.hasProperty(EngineBlock.ACTIVE)) {
         level.setBlock(worldPosition, state.setValue(EngineBlock.ACTIVE, active), 3);
       }
@@ -129,7 +129,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
 
   public void explode() {
     if (!getLevel().isClientSide) {
-      level.explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3.0F, true, Level.ExplosionInteraction.BLOCK);
+      getLevel().explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3.0F, true, Level.ExplosionInteraction.BLOCK);
       level.removeBlock(worldPosition, false);
     }
   }
@@ -360,7 +360,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     if (energyStorage == null) return;
 
     BlockPos outPos = getBlockPos().relative(orientation);
-    BlockEntity be = level.getBlockEntity(outPos);
+    BlockEntity be = getLevel().getBlockEntity(outPos);
     if (be == null) return;
 
     be.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite()).ifPresent(target -> {

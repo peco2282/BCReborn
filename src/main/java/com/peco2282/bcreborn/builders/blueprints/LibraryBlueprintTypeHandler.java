@@ -72,7 +72,8 @@ public class LibraryBlueprintTypeHandler extends LibraryTypeHandlerNBT {
     }
 
     for (String key : nbt.getAllKeys()) {
-      compound.put(key, nbt.get(key));
+      var tag = nbt.get(key);
+      if (tag != null) compound.put(key, tag);
     }
     id.writeTag(compound);
     return true;

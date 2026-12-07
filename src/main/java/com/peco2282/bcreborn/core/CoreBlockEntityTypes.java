@@ -36,7 +36,7 @@ public class CoreBlockEntityTypes {
 
   @SafeVarargs
   private static <T extends BlockEntity> Supplier<BlockEntityType<T>> of(BlockEntityType.BlockEntitySupplier<T> supplier, Supplier<? extends Block>... validBlocks) {
-    return () -> new BlockEntityType<>(supplier, Arrays.stream(validBlocks).map(Supplier::get).collect(Collectors.toSet()), null);
+    return () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(supplier, Arrays.stream(validBlocks).map(Supplier::get).collect(Collectors.toSet()));
   }
 
   public static final RegistryObject<BlockEntityType<WoodEngineBlockEntity>> WOODEN_ENGINE = register("wood_engine", of(WoodEngineBlockEntity::new, CoreBlocks.WOODEN_ENGINE));

@@ -24,13 +24,13 @@ public final class GateExpansionNote extends GateExpansionBuildcraft implements 
   }
 
   @Override
-  public GateExpansionController makeController(BlockEntity pipeTile) {
+  public GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     return new GateExpansionControllerNote(pipeTile);
   }
 
   private class GateExpansionControllerNote extends GateExpansionController {
 
-    public GateExpansionControllerNote(BlockEntity pipeTile) {
+    public GateExpansionControllerNote(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
       super(GateExpansionNote.this, pipeTile);
     }
   }

@@ -38,18 +38,18 @@ public class BuildingSlotMapIterator {
   private List<BuildingSlotBlock> slots;
   private int slotPos, slotFound;
 
-  public BuildingSlotMapIterator(BptBuilderBlueprint builderBlueprint, AbstractBuilderBlockEntity builder) {
+  public BuildingSlotMapIterator(BptBuilderBlueprint builderBlueprint, @Nullable AbstractBuilderBlockEntity builder) {
     this.builderBlueprint = builderBlueprint;
     this.slotMap = builderBlueprint.buildList;
     int[] buildStageOccurences = builderBlueprint.buildStageOccurences;
     // Original: without a builder (a robot reserving slots) every slot is offered, as in creative.
-    this.isCreative = builder == null || builder.getLevel().getServer().getDefaultGameType() == GameType.CREATIVE;
+    this.isCreative = builder == null || com.peco2282.bcreborn.common.utils.Utils.server(builder.getLevel()).getDefaultGameType() == GameType.CREATIVE;
 
     reset();
   }
 
-  public void refresh(AbstractBuilderBlockEntity builder) {
-    if (!isCreative) {
+  public void refresh(@Nullable AbstractBuilderBlockEntity builder) {
+    if (builder != null && !isCreative) {
       availablePairs.clear();
       availablePairs.add(new BuilderItemMetaPair(ItemStack.EMPTY));
 

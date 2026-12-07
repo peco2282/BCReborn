@@ -79,7 +79,7 @@ public class EmzuliPipeScreen extends BuildCraftScreen<EmzuliPipeMenu> {
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
     int slot = hoveredButton(mouseX, mouseY);
     if (slot >= 0 && button >= EmzuliPipeMenu.BUTTON_LEFT && button <= EmzuliPipeMenu.BUTTON_MIDDLE
-      && minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
+      && minecraft != null) {
       int id = EmzuliPipeMenu.buttonId(slot, button);
       menu.clickMenuButton(com.peco2282.bcreborn.common.gui.ClientAccess.player(), id);
       com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, id);

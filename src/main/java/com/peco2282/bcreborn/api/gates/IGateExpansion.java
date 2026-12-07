@@ -22,7 +22,7 @@ public interface IGateExpansion {
 
   String getDisplayName();
 
-  GateExpansionController makeController(BlockEntity pipeTile);
+  GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile);
 
   void registerBlockOverlay(Function<ResourceLocation, TextureAtlasSprite> textureGetter);
 

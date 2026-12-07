@@ -83,7 +83,7 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
 
   private boolean isParameterAllowed(int slot) {
     IFillerPattern pattern = filler.getPattern();
-    return pattern != null && slot < pattern.maxParameters();
+    return slot < pattern.maxParameters();
   }
 
   /**
@@ -139,7 +139,7 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
 
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
-    if (minecraft != null && com.peco2282.bcreborn.common.gui.ClientAccess.gameMode() != null) {
+    if (minecraft != null) {
       if (overExcavate(mouseX, mouseY) && button == 0) {
         com.peco2282.bcreborn.common.gui.ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, FillerMenu.BUTTON_EXCAVATE);
         return true;
@@ -175,7 +175,7 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     graphics.drawString(font, title, imageWidth / 2 - font.width(title) / 2, 6, 0x404040, false);
     IFillerPattern pattern = filler.getPattern();
-    if (pattern != null && pattern.getDescription() != null) {
+    if (pattern.getDescription() != null) {
       Component description = Component.translatable(pattern.getDescription());
       graphics.drawString(font, description, imageWidth / 2 - font.width(description) / 2, 56, 0x404040, false);
     }

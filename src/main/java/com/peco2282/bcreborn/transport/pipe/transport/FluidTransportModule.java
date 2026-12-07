@@ -244,7 +244,6 @@ public class FluidTransportModule {
    * 入力方向を Input 状態にして逆流を防ぐ。
    */
   public void onFluidFilled(Direction from) {
-    if (from == null) return;
     int i = from.ordinal();
     transferState[i] = TransferState.Input;
     inputTTL[i] = INPUT_TTL;

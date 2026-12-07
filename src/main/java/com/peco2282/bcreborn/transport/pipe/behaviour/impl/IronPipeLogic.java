@@ -187,7 +187,6 @@ public final class IronPipeLogic {
       return false;
     }
     Level level = pipe.getLevel();
-    if (level == null) return true;
     BlockPos neighborPos = pipe.getBlockPos().relative(side);
     if (!level.isLoaded(neighborPos)) return true;
 

@@ -248,7 +248,7 @@ public abstract class RobotEntityBase extends PathfinderMob implements Container
    *
    * @param station The main docking station.
    */
-  public abstract void setMainStation(DockingStation<?> station);
+  public abstract void setMainStation(@org.jetbrains.annotations.Nullable DockingStation<?> station);
 
   /**
    * Returns the fluid handler for this robot.

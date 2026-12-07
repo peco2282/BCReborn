@@ -38,8 +38,9 @@ public class AIRobotDeliverRequested extends AIRobot<AIRobotDeliverRequested> {
 
   @Override
   public void start() {
-    if (requested != null) {
-      startDelegateAI(new AIRobotGotoStation(robot, requested.getStation(robot.level())));
+    var station = requested == null ? null : requested.getStation(robot.level());
+    if (station != null) {
+      startDelegateAI(new AIRobotGotoStation(robot, station));
     } else {
       setSuccess(false);
       terminate();

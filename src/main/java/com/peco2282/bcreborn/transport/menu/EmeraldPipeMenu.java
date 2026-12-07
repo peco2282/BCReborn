@@ -52,7 +52,7 @@ public class EmeraldPipeMenu extends BuildCraftMenu<EmeraldPipeMenu> {
       @Override
       public void set(int value) {
         // The client copy; the server keeps the mode in the pipe.
-        if (pipe.getLevel() != null && pipe.getLevel().isClientSide) {
+        if (pipe.getLevel().isClientSide) {
           pipe.setExtractFilterMode(PipeBlockEntity.ExtractFilterMode.values()[Math.floorMod(value, PipeBlockEntity.ExtractFilterMode.values().length)]);
         }
       }

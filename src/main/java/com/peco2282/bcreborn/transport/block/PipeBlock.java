@@ -37,7 +37,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -166,10 +165,8 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     if (pluggable != null) {
       ItemStack[] drops = pluggable.getDropItems(pipe);
       pipe.setPipePluggable(side, null);
-      if (drops != null) {
-        for (ItemStack drop : drops) {
-          if (drop != null && !drop.isEmpty()) Utils.dropTryIntoPlayerInventory(level, pos, drop, player);
-        }
+      for (ItemStack drop : drops) {
+        if (drop != null && !drop.isEmpty()) Utils.dropTryIntoPlayerInventory(level, pos, drop, player);
       }
       return;
     }
@@ -265,14 +262,12 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
       }
-      if (pipeBE.getBehaviour() != null) {
-        // The wrench reaches the pipe while sneaking too (original ItemWrench.doesSneakBypassUse), so pipes such as
-        // Lapis and Daizuli can use sneak + wrench.
-        if (stack.getItem() instanceof IToolWrench) {
-          return pipeBE.getBehaviour().onWrenchUse(pipeBE, level, pos, player, hand, hit);
-        } else if (!player.isShiftKeyDown()) {
-          return pipeBE.getBehaviour().onUse(pipeBE, level, pos, player, hand, hit);
-        }
+      // The wrench reaches the pipe while sneaking too (original ItemWrench.doesSneakBypassUse), so pipes such as
+      // Lapis and Daizuli can use sneak + wrench.
+      if (stack.getItem() instanceof IToolWrench) {
+        return pipeBE.getBehaviour().onWrenchUse(pipeBE, level, pos, player, hand, hit);
+      } else if (!player.isShiftKeyDown()) {
+        return pipeBE.getBehaviour().onUse(pipeBE, level, pos, player, hand, hit);
       }
     }
     return InteractionResult.sidedSuccess(level.isClientSide);
@@ -340,10 +335,8 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       if (pipeBE.hasBlockingPluggable(direction)) return false;
       if (transportType == PipeType.ENERGY && !pipeBE.canTransferEnergy(direction)) return false;
       var behaviour = pipeBE.getBehaviour();
-      if (behaviour != null) {
-        if (!behaviour.canConnectTo(pipeBE, direction, neighborState)) {
-          return false;
-        }
+      if (!behaviour.canConnectTo(pipeBE, direction, neighborState)) {
+        return false;
       }
     }
 
@@ -389,7 +382,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     if (level.isClientSide) return;
     // Every behaviour gets the placement hook (default no-op); Wood, Emzuli, Iron and Daizuli use it.
     BlockEntity thisBE = level.getBlockEntity(pos);
-    if (!(thisBE instanceof PipeBlockEntity pipeBE) || pipeBE.getBehaviour() == null) return;
+    if (!(thisBE instanceof PipeBlockEntity pipeBE)) return;
 
     pipeBE.getBehaviour().onPlace(pipeBE, level, oldState, isMoving);
   }
@@ -418,7 +411,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
   public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean isMoving) {
     super.neighborChanged(state, level, pos, neighborBlock, fromPos, isMoving);
     if (level.isClientSide) return;
-    if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipeBE && pipeBE.getBehaviour() != null) {
+    if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipeBE) {
       pipeBE.getBehaviour().onNeighborChanged(pipeBE, level, fromPos);
     }
   }

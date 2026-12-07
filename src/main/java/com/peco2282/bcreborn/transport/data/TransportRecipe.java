@@ -130,7 +130,6 @@ public class TransportRecipe extends BCRecipeHelper {
 
   private static void buildItemPipe(Consumer<FinishedRecipe> consumer, PipeMaterial material, ItemLike result) {
     ItemLike ingredient = getIngredient(material);
-    if (ingredient == null) return;
 
     shaped(RecipeCategory.MISC, result::asItem, 8)
       .pattern("GMG")

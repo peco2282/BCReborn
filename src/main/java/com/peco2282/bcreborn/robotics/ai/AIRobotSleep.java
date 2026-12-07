@@ -28,7 +28,9 @@ public class AIRobotSleep extends AIRobot<AIRobotSleep> {
 
   @Override
   public void preempt(AIRobot<?> ai) {
-    for (StatementSlot s : robot.getLinkedStation().getActiveActions()) {
+    var station = robot.getLinkedStation();
+    if (station == null) return;
+    for (StatementSlot s : station.getActiveActions()) {
       if (s.statement instanceof ActionRobotWakeUp) {
         terminate();
       }

@@ -59,9 +59,6 @@ public class ZonePlanMenu extends BuildCraftMenu<ZonePlanMenu> {
   private ZonePlanMenu(int id, Inventory playerInventory, ZonePlanBlockEntity iZonePlan, ContainerData progress) {
     super(RoboticsMenuTypes.ZONE_PLAN.get(), id, playerInventory);
     this.map = iZonePlan;
-    if (this.map == null) {
-      throw new IllegalArgumentException("ZonePlanBlockEntity is null at pos");
-    }
     this.progress = progress;
     addDataSlots(progress);
 

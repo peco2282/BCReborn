@@ -301,7 +301,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
     return null;
   }
 
-  protected boolean readyForSlotLookup(AbstractBuilderBlockEntity builder) {
+  protected boolean readyForSlotLookup(@Nullable AbstractBuilderBlockEntity builder) {
     // Original: no builder (a builder robot reserving a slot at a construction marker) is always ready.
     return builder == null || builder.energyAvailable() >= BuilderAPI.BREAK_ENERGY;
   }
@@ -312,7 +312,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
    * returned, possibly for reservation, with no building.
    */
   @org.jetbrains.annotations.Nullable
-  private BuildingSlot internalGetNextBlock(Level world, AbstractBuilderBlockEntity builder) {
+  private BuildingSlot internalGetNextBlock(Level world, @Nullable AbstractBuilderBlockEntity builder) {
     if (!readyForSlotLookup(builder)) {
       return null;
     }
@@ -494,7 +494,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
 
     LinkedList<ItemStack> stacksUsed = new LinkedList<>();
 
-    if (context.world().getServer().getWorldData().getGameType() == GameType.CREATIVE) {
+    if (com.peco2282.bcreborn.common.utils.Utils.server(context.world()).getWorldData().getGameType() == GameType.CREATIVE) {
       stacksUsed.addAll(tmpReq);
 
       return !(builder.energyAvailable() < slot.getEnergyRequirement(stacksUsed));
@@ -561,7 +561,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
 
     }
 
-    if (context.world().getServer().getWorldData().getGameType() == GameType.CREATIVE) {
+    if (com.peco2282.bcreborn.common.utils.Utils.server(context.world()).getWorldData().getGameType() == GameType.CREATIVE) {
       for (ItemStack s : tmpReq) {
         slot.addStackConsumed(s);
       }

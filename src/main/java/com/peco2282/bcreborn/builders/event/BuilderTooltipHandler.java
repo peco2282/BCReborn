@@ -35,7 +35,6 @@ public final class BuilderTooltipHandler {
   public static void onItemTooltip(ItemTooltipEvent event) {
     if (event.getEntity() == null || !(event.getEntity().containerMenu instanceof BuilderMenu menu)) return;
     BuilderBlockEntity builder = menu.getBuilder();
-    if (builder == null) return;
     for (RequirementItemStack need : builder.getNeededItems()) {
       // The list slot draws the requirement's own stack, so the same instance means this tooltip is for it.
       if (need.stack == event.getItemStack()) {

@@ -67,6 +67,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   public Player downloadingPlayer = null;
   private int selected = -1;
   private LibraryId blueprintDownloadId;
+  @org.jetbrains.annotations.Nullable
   private byte[] blueprintDownload;
 
   public BlueprintLibraryBlockEntity(BlockPos pos, BlockState state) {
@@ -313,7 +314,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
 
   @Nullable
   private LibraryTypeHandler findHandler(int slot, LibraryTypeHandler.HandlerType type) {
-    if (getLevel() == null || getLevel().isClientSide) return null;
+    if (getLevel().isClientSide) return null;
     var stack = getItem(slot);
     for (LibraryTypeHandler h : LibraryAPI.getHandlerSet()) {
       if (h.isHandler(stack, type)) {
@@ -359,6 +360,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
     }
   }
 
+  @org.jetbrains.annotations.Nullable
   public byte[] getBlueprintDownload() {
     return blueprintDownload;
   }

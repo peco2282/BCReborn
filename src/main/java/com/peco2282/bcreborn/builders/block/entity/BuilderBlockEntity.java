@@ -122,7 +122,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   public void initialize() {
     super.initialize();
     cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
-    if (level.isClientSide) {
+    if (getLevel().isClientSide) {
       return;
     }
     if (initNBT != null) {
@@ -164,8 +164,8 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     BlueprintBase bpt = BlueprintItem.loadBlueprint(inv.getItem(0));
     if (bpt == null) return null;
     bpt = bpt.adjustToWorld(getLevel(), x, y, z, direction);
-    if (bpt instanceof Blueprint blueprint) return new BptBuilderBlueprint(blueprint, level, x, y, z);
-    if (bpt instanceof Template) return new BptBuilderTemplate(bpt, level, x, y, z);
+    if (bpt instanceof Blueprint blueprint) return new BptBuilderBlueprint(blueprint, getLevel(), x, y, z);
+    if (bpt instanceof Template) return new BptBuilderTemplate(bpt, getLevel(), x, y, z);
     return null;
   }
 
@@ -195,8 +195,9 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       return;
     }
 
+    List<BlockPos> path = this.path;
     if ((currentBuilder == null || currentBuilder.isDone(this) || forceIterate) && path != null && path.size() > 1) {
-      iteratePath();
+      iteratePath(path);
     } else if (currentBuilder == null || currentBuilder.isDone(this) || forceIterate) {
       if (currentBuilder != null && currentBuilder.isDone(this) && recursiveBuilder != null) {
         currentBuilder.postProcessing(getLevel());
@@ -245,7 +246,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   }
 
   /** Original {@code iterateBpt()}, path branch: the next copy on this stretch of the path, or the next stretch. */
-  private void iteratePath() {
+  private void iteratePath(List<BlockPos> path) {
     if (currentPathIterator == null) {
       Iterator<BlockPos> it = path.iterator();
       BlockPos start = it.next();

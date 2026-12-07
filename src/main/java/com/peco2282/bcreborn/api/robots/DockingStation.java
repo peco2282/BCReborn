@@ -116,7 +116,7 @@ public abstract class DockingStation<T extends DockingStation<T>> implements INB
     if (robotTakingId == RobotEntityBase.NULL_ROBOT_ID) {
       return null;
     } else if (robotTaking == null) {
-      robotTaking = RobotManager.registry().getRegistry(world).getLoadedRobot(
+      robotTaking = registry().getLoadedRobot(
         robotTakingId);
     }
 
@@ -147,7 +147,7 @@ public abstract class DockingStation<T extends DockingStation<T>> implements INB
    */
   public boolean takeAsMain(RobotEntityBase robot) {
     if (robotTakingId == RobotEntityBase.NULL_ROBOT_ID) {
-      IRobotRegistry registry = RobotManager.registry().getRegistry(world);
+      IRobotRegistry registry = registry();
       linkIsMain = true;
       robotTaking = robot;
       robotTakingId = robot.getRobotId();
@@ -169,7 +169,7 @@ public abstract class DockingStation<T extends DockingStation<T>> implements INB
    */
   public boolean take(RobotEntityBase robot) {
     if (robotTaking == null) {
-      IRobotRegistry registry = RobotManager.registry().getRegistry(world);
+      IRobotRegistry registry = registry();
       linkIsMain = false;
       robotTaking = robot;
       robotTakingId = robot.getRobotId();
@@ -189,7 +189,7 @@ public abstract class DockingStation<T extends DockingStation<T>> implements INB
    */
   public void release(RobotEntityBase robot) {
     if (robotTaking == robot && !linkIsMain) {
-      IRobotRegistry registry = RobotManager.registry().getRegistry(world);
+      IRobotRegistry registry = registry();
       unsafeRelease(robot);
       registry.registryMarkDirty();
       registry.release(this, robot.getRobotId());
@@ -413,5 +413,11 @@ public abstract class DockingStation<T extends DockingStation<T>> implements INB
 
   public DockingStationType<T> getType() {
     return type;
+  }
+
+  /** Stations work on the server, where every level has a robot registry. */
+  private IRobotRegistry registry() {
+    return java.util.Objects.requireNonNull(RobotManager.registry().getRegistry(world),
+      "The robot registry exists on the server only");
   }
 }

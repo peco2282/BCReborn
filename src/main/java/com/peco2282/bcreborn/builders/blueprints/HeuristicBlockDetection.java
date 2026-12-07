@@ -22,7 +22,6 @@ import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -59,7 +58,7 @@ public final class HeuristicBlockDetection {
           registry.registerSchematicBlock(block, SchematicBlockEntityCreative::new);
         } else if (block instanceof LiquidBlock) {
           registry.registerSchematicBlock(block, () -> new SchematicFluid(block));
-        } else if (block instanceof BushBlock || block instanceof IPlantable || block instanceof BonemealableBlock
+        } else if (block instanceof IPlantable || block instanceof BonemealableBlock
           || block instanceof BasePressurePlateBlock) {
           registry.registerSchematicBlock(block, SchematicBlockFloored::new);
         } else if (block instanceof LeverBlock || block instanceof TorchBlock || block instanceof ButtonBlock) {

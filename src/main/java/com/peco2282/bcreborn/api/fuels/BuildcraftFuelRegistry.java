@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.api.fuels;
 
+import java.util.Objects;
+
 
 public final class BuildcraftFuelRegistry {
   private static IFuelManager fuel;
@@ -21,7 +23,7 @@ public final class BuildcraftFuelRegistry {
   }
 
   public static IFuelManager getFuelManager() {
-    return fuel;
+    return Objects.requireNonNull(fuel, "The fuel manager is registered in common setup");
   }
 
   public static void setFuelManager(IFuelManager manager) {
@@ -32,7 +34,7 @@ public final class BuildcraftFuelRegistry {
   }
 
   public static ICoolantManager getCoolantManager() {
-    return coolant;
+    return Objects.requireNonNull(coolant, "The coolant manager is registered in common setup");
   }
 
   public static void setCoolantManager(ICoolantManager manager) {

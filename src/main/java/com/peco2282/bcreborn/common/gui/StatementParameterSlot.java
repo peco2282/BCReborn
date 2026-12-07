@@ -56,7 +56,7 @@ public abstract class StatementParameterSlot extends AdvancedSlot {
     IStatementParameter parameter = getParameter();
     if (parameter != null) {
       ItemStack stack = parameter.getItemStack();
-      return stack != null ? stack : ItemStack.EMPTY;
+      return stack;
     } else {
       return ItemStack.EMPTY;
     }

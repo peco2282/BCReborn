@@ -37,7 +37,7 @@ public final class BuildingItemRenderer {
 
   public static void render(IBuildingItemsProvider provider, BlockPos origin, Level level, PoseStack poseStack,
                             MultiBufferSource buffer) {
-    if (provider.getBuilders() == null || provider.getBuilders().isEmpty()) return;
+    if (provider.getBuilders().isEmpty()) return;
     var itemRenderer = Minecraft.getInstance().getItemRenderer();
     for (BuildingItem item : List.copyOf(provider.getBuilders())) {
       item.displayUpdate();

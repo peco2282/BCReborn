@@ -45,7 +45,6 @@ public final class PipeWireRenderer {
   }
 
   public static void render(PipeBlockEntity pipe, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-    if (pipe.getLevel() == null) return;
     for (PipeWire wire : PipeWire.VALUES) {
       if (pipe.isWired(wire)) {
         renderWire(pipe, wire, poseStack, buffer, packedLight, packedOverlay);

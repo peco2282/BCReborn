@@ -228,7 +228,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
     outputStack(remaining, null, 0, autoEject);
   }
 
-  protected void outputStack(ItemStack remaining, Container inv, int slot, boolean autoEject) {
+  protected void outputStack(ItemStack remaining, @org.jetbrains.annotations.Nullable Container inv, int slot, boolean autoEject) {
     if (autoEject) {
       if (!remaining.isEmpty()) {
         int added = Utils.addToRandomInventoryAround(getLevel(), worldPosition, remaining);

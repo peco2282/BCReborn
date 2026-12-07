@@ -29,13 +29,13 @@ public final class GateExpansionRedstoneFader extends GateExpansionBuildcraft im
   }
 
   @Override
-  public GateExpansionController makeController(BlockEntity pipeTile) {
+  public GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     return new GateExpansionControllerRedstoneFader(pipeTile);
   }
 
   private class GateExpansionControllerRedstoneFader extends GateExpansionController {
 
-    public GateExpansionControllerRedstoneFader(BlockEntity pipeTile) {
+    public GateExpansionControllerRedstoneFader(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
       super(GateExpansionRedstoneFader.this, pipeTile);
     }
 

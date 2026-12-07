@@ -80,7 +80,7 @@ public class ActionRobotFilter extends BCStatement implements IActionInternal {
     boolean actionFound = false;
 
     for (StatementSlot s : station.getActiveActions()) {
-      if (actionClass.isAssignableFrom(s.statement.getClass())) {
+      if (actionClass.isInstance(s.statement)) {
         StatementParameterStackFilter param = new StatementParameterStackFilter(s.parameters);
 
         if (!param.hasFilter() || param.matches(filter)) {
@@ -97,7 +97,7 @@ public class ActionRobotFilter extends BCStatement implements IActionInternal {
     boolean actionFound = false;
 
     for (StatementSlot s : station.getActiveActions()) {
-      if (actionClass.isAssignableFrom(s.statement.getClass())) {
+      if (actionClass.isInstance(s.statement)) {
         StatementParameterStackFilter param = new StatementParameterStackFilter(s.parameters);
 
         if (!param.hasFilter()) {

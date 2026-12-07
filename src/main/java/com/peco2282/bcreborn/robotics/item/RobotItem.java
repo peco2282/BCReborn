@@ -222,7 +222,10 @@ public class RobotItem extends BuildCraftItem {
 
     DockingStation<?> station = stationPluggable.getStation();
     if (station == null || station.isTaken()) {
-      context.getPlayer().displayClientMessage(Component.literal("Station is already taken"), true);
+      Player player = context.getPlayer();
+      if (player != null) {
+        player.displayClientMessage(Component.literal("Station is already taken"), true);
+      }
       return InteractionResult.FAIL;
     }
 
@@ -231,11 +234,15 @@ public class RobotItem extends BuildCraftItem {
     RedstoneBoardRobotNBT boardNBT = getRobotNBT(cpt);
 
     if (boardNBT instanceof RedstoneBoardRobotEmptyNBT) {
-      context.getPlayer().displayClientMessage(Component.literal("Robot is empty"), true);
+      Player player = context.getPlayer();
+      if (player != null) {
+        player.displayClientMessage(Component.literal("Robot is empty"), true);
+      }
       return InteractionResult.PASS;
     }
 
-    IRobotRegistry registry = RobotManager.registry().getRegistry(level);
+    IRobotRegistry registry = java.util.Objects.requireNonNull(RobotManager.registry().getRegistry(level),
+      "The robot registry exists on the server only");
 
     RobotEntity robot = new RobotEntity(level, boardNBT);
     robot.setUniqueRobotId(registry.getNextRobotId());

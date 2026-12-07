@@ -450,7 +450,7 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
    * Original {@code BlockQuarry.onBlockActivated()} with a wrench: {@code reinitalize()} rebuilds the frame.
    */
   public void reinitialize() {
-    if (getLevel() == null || getLevel().isClientSide) return;
+    if (getLevel().isClientSide) return;
     miner = null;
     frameMiner = null;
     visitList.clear();
@@ -692,7 +692,7 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     data.writeInt(targetZ);
     // Original: green while it works and receives energy, red by the stored energy.
     ledState = (stage != Stage.DONE && getControlMode() != Mode.Off && getTicksSinceEnergyReceived() < 12 ? 16 : 0)
-      | (getBattery() == null || getBattery().getMaxEnergyStored() == 0 ? 0 : getBattery().getEnergyStored() * 15 / getBattery().getMaxEnergyStored());
+      | (getBattery().getMaxEnergyStored() == 0 ? 0 : getBattery().getEnergyStored() * 15 / getBattery().getMaxEnergyStored());
     data.writeByte(ledState);
   }
 

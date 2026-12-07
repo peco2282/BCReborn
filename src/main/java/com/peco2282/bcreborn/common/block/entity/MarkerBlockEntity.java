@@ -206,7 +206,7 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
     if (!getLevel().isLoaded(pos) || !getLevel().getBlockState(pos).is(getBlockState().getBlock())) {
       return null;
     }
-    return level.getBlockEntity(pos) instanceof MarkerBlockEntity marker ? marker : null;
+    return getLevel().getBlockEntity(pos) instanceof MarkerBlockEntity marker ? marker : null;
   }
 
   /**

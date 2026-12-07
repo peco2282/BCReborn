@@ -95,7 +95,7 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
   @Override
   public void explode() {
     getLevel().explode(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 3, Level.ExplosionInteraction.NONE);
-    level.setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+    getLevel().setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
   }
 
   @Override

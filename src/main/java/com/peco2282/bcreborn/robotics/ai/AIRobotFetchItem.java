@@ -33,13 +33,14 @@ public class AIRobotFetchItem extends AIRobot<AIRobotFetchItem> {
   private float maxRange;
   private IStackFilter stackFilter;
   private int pickTime = -1;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
 
   public AIRobotFetchItem(RobotEntityBase iRobot) {
     super(RoboticsAIType.FETCH_ITEM, iRobot);
   }
 
-  public AIRobotFetchItem(RobotEntityBase iRobot, float iMaxRange, IStackFilter iStackFilter, IZone iZone) {
+  public AIRobotFetchItem(RobotEntityBase iRobot, float iMaxRange, IStackFilter iStackFilter, @org.jetbrains.annotations.Nullable IZone iZone) {
     this(iRobot);
 
     maxRange = iMaxRange;

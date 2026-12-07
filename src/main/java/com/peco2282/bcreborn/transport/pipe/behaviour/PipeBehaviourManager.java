@@ -77,8 +77,9 @@ public class PipeBehaviourManager {
 
   public static PipeBehaviour getBehaviour(PipeType type, PipeMaterial material) {
     Map<PipeMaterial, PipeBehaviour> materialMap = BEHAVIOURS.get(type);
-    if (materialMap != null) {
-      return materialMap.get(material);
+    PipeBehaviour behaviour = materialMap == null ? null : materialMap.get(material);
+    if (behaviour != null) {
+      return behaviour;
     }
     throw new IllegalArgumentException("No behaviour registered for " + type + " and " + material);
   }

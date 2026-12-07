@@ -40,9 +40,9 @@ public record ListSwitchButtonPacket(
   public void handle(Supplier<NetworkEvent.Context> supplier) {
     NetworkEvent.Context ctx = supplier.get();
     ctx.enqueueWork(() -> {
-      if (ctx.getSender().containerMenu instanceof ListNewMenu menu) {
+      if (senderMenu(ctx) instanceof ListNewMenu menu) {
         menu.switchButton(lineIndex, button);
-      } else if (ctx.getSender().containerMenu instanceof ListOldMenu menu) {
+      } else if (senderMenu(ctx) instanceof ListOldMenu menu) {
         menu.switchButton(lineIndex, button);
       }
     });

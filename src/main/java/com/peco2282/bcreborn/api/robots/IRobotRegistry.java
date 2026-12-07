@@ -65,7 +65,7 @@ public interface IRobotRegistry {
    * @param resourceId The resource identifier.
    * @return {@code true} if taken, {@code false} otherwise.
    */
-  boolean isTaken(ResourceId<?> resourceId);
+  boolean isTaken(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId);
 
   /**
    * Returns the ID of the robot currently taking the specified resource.
@@ -73,7 +73,7 @@ public interface IRobotRegistry {
    * @param resourceId The resource identifier.
    * @return The robot ID.
    */
-  long robotIdTaking(ResourceId<?> resourceId);
+  long robotIdTaking(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId);
 
   /**
    * Returns the robot entity currently taking the specified resource.
@@ -91,7 +91,7 @@ public interface IRobotRegistry {
    * @param robot      The robot object.
    * @return {@code true} if successful, {@code false} otherwise.
    */
-  boolean take(ResourceId<?> resourceId, Object robot);
+  boolean take(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId, Object robot);
 
   /**
    * Attempts to take a resource for a robot by its ID.
@@ -100,14 +100,14 @@ public interface IRobotRegistry {
    * @param robotId    The robot ID.
    * @return {@code true} if successful, {@code false} otherwise.
    */
-  boolean take(ResourceId<?> resourceId, long robotId);
+  boolean take(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId, long robotId);
 
   /**
    * Releases a resource from the robot that has taken it.
    *
    * @param resourceId The resource identifier.
    */
-  void release(ResourceId<?> resourceId);
+  void release(@org.jetbrains.annotations.Nullable ResourceId<?> resourceId);
 
   /**
    * Releases all resources taken by the specified robot.

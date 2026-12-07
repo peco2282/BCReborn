@@ -89,7 +89,7 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
       if (robot.containsItems()) {
         startDelegateAI(new AIRobotDisposeItems(robot));
       }
-      MinecraftServer server = robot.level().getServer();
+      MinecraftServer server = com.peco2282.bcreborn.common.utils.Utils.server(robot.level());
       GameType gameType = server.getForcedGameType() == null ? server.getDefaultGameType() : server.getForcedGameType();
 
       // Original: outside creative the robot fetches what the slot needs; in creative it needs nothing.
@@ -98,11 +98,6 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
           .getContext());
       } else {
         requirementsToLookFor = new LinkedList<>();
-      }
-
-      if (requirementsToLookFor == null) {
-        launchingDelay = 40;
-        return;
       }
 
       if (requirementsToLookFor.size() > 4) {

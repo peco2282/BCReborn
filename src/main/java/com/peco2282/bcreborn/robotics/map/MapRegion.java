@@ -52,13 +52,11 @@ public class MapRegion implements INBTSerializable {
   public void readTag(CompoundTag tag) {
     chunks.clear();
 
-    if (tag != null) {
-      NbtReader reader = NbtReader.of(tag);
-      for (int i = 0; i < 256; i++) {
-        String key = "r" + i;
-        if (reader.contains(key)) {
-          chunks.put(i, new MapChunk(reader.getCompound(key)));
-        }
+    NbtReader reader = NbtReader.of(tag);
+    for (int i = 0; i < 256; i++) {
+      String key = "r" + i;
+      if (reader.contains(key)) {
+        chunks.put(i, new MapChunk(reader.getCompound(key)));
       }
     }
   }

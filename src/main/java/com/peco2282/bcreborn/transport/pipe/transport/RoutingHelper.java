@@ -111,7 +111,6 @@ class RoutingHelper {
    */
   static boolean canReceive(PipeBlockEntity pipe, Direction dir, ItemStack stack) {
     Level level = pipe.getLevel();
-    if (level == null) return true;
     BlockPos next = pipe.getBlockPos().relative(dir);
     if (!level.isLoaded(next)) return false;
     BlockEntity be = level.getBlockEntity(next);
@@ -126,7 +125,6 @@ class RoutingHelper {
   static boolean isOpenTowards(PipeBlockEntity pipe, Direction dir) {
     if (!pipe.isOutputOpen(dir)) return false;
     Level level = pipe.getLevel();
-    if (level == null) return true;
     BlockPos next = pipe.getBlockPos().relative(dir);
     return !(level.isLoaded(next) && level.getBlockEntity(next) instanceof PipeBlockEntity nextPipe)
       || nextPipe.isInputOpen(dir.getOpposite());

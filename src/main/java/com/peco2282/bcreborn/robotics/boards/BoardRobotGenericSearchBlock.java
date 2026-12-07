@@ -34,6 +34,7 @@ import java.util.ArrayList;
 public abstract class BoardRobotGenericSearchBlock<T extends BoardRobotGenericSearchBlock<T>> extends RedstoneBoardRobot<T> {
 
   private final ArrayList<Block> blockFilter = new ArrayList<>();
+  @org.jetbrains.annotations.Nullable
   private BlockPos blockFound;
 
   public BoardRobotGenericSearchBlock(AIRobotType<T> type, RobotEntityBase iRobot) {
@@ -77,6 +78,7 @@ public abstract class BoardRobotGenericSearchBlock<T extends BoardRobotGenericSe
     releaseBlockFound(true);
   }
 
+  @org.jetbrains.annotations.Nullable
   protected BlockPos blockFound() {
     return blockFound;
   }

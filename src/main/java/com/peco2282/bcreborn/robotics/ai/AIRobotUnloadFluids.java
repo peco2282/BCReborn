@@ -31,7 +31,7 @@ public class AIRobotUnloadFluids extends AIRobot<AIRobotUnloadFluids> {
     setSuccess(false);
   }
 
-  public static int unload(RobotEntityBase robot, DockingStation<?> station, boolean doUnload) {
+  public static int unload(RobotEntityBase robot, @org.jetbrains.annotations.Nullable DockingStation<?> station, boolean doUnload) {
     if (station == null) {
       return 0;
     }

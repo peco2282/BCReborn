@@ -34,7 +34,7 @@ public class FactoryBlockEntityTypes {
 
   @SafeVarargs
   static <T extends BlockEntity> Supplier<BlockEntityType<T>> of(BlockEntityType.BlockEntitySupplier<T> supplier, RegistryObject<? extends Block>... blocks) {
-    return () -> new BlockEntityType<>(supplier, Arrays.stream(blocks).map(RegistryObject::get).collect(Collectors.toUnmodifiableSet()), null);
+    return () -> com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(supplier, Arrays.stream(blocks).map(RegistryObject::get).collect(Collectors.toUnmodifiableSet()));
   }
 
   public static final RegistryObject<BlockEntityType<AutoWorkbenchBlockEntity>> AUTO_WORKBENCH = register("auto_workbench", of(AutoWorkbenchBlockEntity::new, FactoryBlocks.AUTO_WORKBENCH));

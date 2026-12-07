@@ -14,7 +14,6 @@ package com.peco2282.bcreborn.transport.pipe.behaviour.impl.item;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
-import com.peco2282.bcreborn.transport.pipe.TravelingItem;
 import com.peco2282.bcreborn.transport.pipe.behaviour.ItemPipeBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -97,7 +96,6 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
   private boolean suckItem(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state,
                            Direction openDir, int distance, int availableEnergy) {
     AABB box = getSuckingBox(pos, openDir, distance);
-    if (box == null) return false;
 
     List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box);
     for (ItemEntity itemEntity : items) {
@@ -113,7 +111,6 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
    * 指定方向・距離に応じたAABBを返す。
    */
   private AABB getSuckingBox(BlockPos pos, Direction orientation, int distance) {
-    if (orientation == null) return null;
 
     double x = pos.getX();
     double y = pos.getY();

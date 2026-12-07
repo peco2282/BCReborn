@@ -82,6 +82,7 @@ public class StackRequest {
   public DockingStation<?> getStation(Level world) {
     if (station == null) {
       IRobotRegistry robotRegistry = RobotManager.registry().getRegistry(world);
+      if (robotRegistry == null) return null;
       station = robotRegistry.getStation(stationIndex, stationSide);
     }
     return station;

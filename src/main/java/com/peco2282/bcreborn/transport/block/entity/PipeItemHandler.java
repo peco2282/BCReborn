@@ -23,9 +23,10 @@ import net.minecraftforge.items.IItemHandler;
  */
 public class PipeItemHandler implements IItemHandler {
   private final PipeBlockEntity pipe;
+  @org.jetbrains.annotations.Nullable
   private final Direction side;
 
-  public PipeItemHandler(PipeBlockEntity pipe, Direction side) {
+  public PipeItemHandler(PipeBlockEntity pipe, @org.jetbrains.annotations.Nullable Direction side) {
     this.pipe = pipe;
     this.side = side;
   }

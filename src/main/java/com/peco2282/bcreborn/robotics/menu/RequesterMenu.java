@@ -34,9 +34,6 @@ public class RequesterMenu extends BuildCraftMenu<RequesterMenu> {
   public RequesterMenu(int id, Inventory playerInventory, RequesterBlockEntity iRequester) {
     super(RoboticsMenuTypes.REQUESTER.get(), id, playerInventory);
     this.requester = iRequester;
-    if (this.requester == null) {
-      throw new IllegalArgumentException("RequesterBlockEntity is null at pos");
-    }
 
     for (int x = 0; x < 4; ++x) {
       for (int y = 0; y < 5; ++y) {

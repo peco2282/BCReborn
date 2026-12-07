@@ -137,7 +137,7 @@ public class ZonePlanBlockEntity extends BuildCraftBlockEntity implements MenuPr
     if (!Arrays.equals(colors, previewColors)) {
       System.arraycopy(colors, 0, previewColors, 0, colors.length);
       setChanged();
-      level.sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
+      getLevel().sendBlockUpdated(pos, getBlockState(), getBlockState(), 3);
     }
   }
 

@@ -258,9 +258,7 @@ public class GateInterfaceMenu extends BuildCraftMenu<GateInterfaceMenu> {
       }
     }
     pipe.setChanged();
-    if (pipe.getLevel() != null) {
-      pipe.getLevel().sendBlockUpdated(pipe.getBlockPos(), pipe.getBlockState(), pipe.getBlockState(), 3);
-    }
+    pipe.getLevel().sendBlockUpdated(pipe.getBlockPos(), pipe.getBlockState(), pipe.getBlockState(), 3);
     return true;
   }
 

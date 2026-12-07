@@ -123,23 +123,19 @@ public class SchematicPipe extends SchematicBlockEntity {
         if (gateNBT.contains("triggerParameters[" + i + "][" + j + "]")) {
           CompoundTag cpt = gateNBT.getCompound("triggerParameters[" + i + "][" + j + "]");
           IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
-          if (parameter != null) {
-            parameter.readFromNBT(cpt);
-            parameter = parameter.rotateLeft();
-            parameter.writeToNBT(cpt);
-            gateNBT.put("triggerParameters[" + i + "][" + j + "]", cpt);
-          }
+          parameter.readFromNBT(cpt);
+          parameter = parameter.rotateLeft();
+          parameter.writeToNBT(cpt);
+          gateNBT.put("triggerParameters[" + i + "][" + j + "]", cpt);
         }
 
         if (gateNBT.contains("actionParameters[" + i + "][" + j + "]")) {
           CompoundTag cpt = gateNBT.getCompound("actionParameters[" + i + "][" + j + "]");
           IStatementParameter parameter = StatementManager.createParameter(cpt.getString("kind"));
-          if (parameter != null) {
-            parameter.readFromNBT(cpt);
-            parameter = parameter.rotateLeft();
-            parameter.writeToNBT(cpt);
-            gateNBT.put("actionParameters[" + i + "][" + j + "]", cpt);
-          }
+          parameter.readFromNBT(cpt);
+          parameter = parameter.rotateLeft();
+          parameter.writeToNBT(cpt);
+          gateNBT.put("actionParameters[" + i + "][" + j + "]", cpt);
         }
       }
     }

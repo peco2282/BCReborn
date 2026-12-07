@@ -26,7 +26,7 @@ public final class ServerPacketAccess {
   private ServerPacketAccess() {}
 
   public static <BE extends BlockEntity> Optional<BE> getMenuBlockEntity(
-      ServerPlayer player, BlockPos pos, BlockEntityType<BE> type) {
+      @org.jetbrains.annotations.Nullable ServerPlayer player, BlockPos pos, BlockEntityType<BE> type) {
     if (player == null || player.isSpectator() || !player.isAlive()
       || player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64
       || !player.serverLevel().isLoaded(pos)) return Optional.empty();

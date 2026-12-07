@@ -24,7 +24,12 @@ public class AIRobotGotoSleep extends AIRobot<AIRobotGotoSleep> {
   @Override
   public void start() {
     robot.getRegistry().releaseResources(robot);
-    startDelegateAI(new AIRobotGotoStation(robot, robot.getLinkedStation()));
+    var station = robot.getLinkedStation();
+    if (station == null) {
+      terminate();
+      return;
+    }
+    startDelegateAI(new AIRobotGotoStation(robot, station));
   }
 
   @Override

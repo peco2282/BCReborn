@@ -32,7 +32,7 @@ public final class GateExpansionTimer extends GateExpansionBuildcraft implements
   }
 
   @Override
-  public GateExpansionController makeController(BlockEntity pipeTile) {
+  public GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     return new GateExpansionControllerTimer(pipeTile);
   }
 
@@ -41,7 +41,7 @@ public final class GateExpansionTimer extends GateExpansionBuildcraft implements
 
     private final Timer[] timers = new Timer[TriggerClockTimer.Time.VALUES.length];
 
-    public GateExpansionControllerTimer(BlockEntity pipeTile) {
+    public GateExpansionControllerTimer(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
       super(GateExpansionTimer.this, pipeTile);
       for (TriggerClockTimer.Time time : TriggerClockTimer.Time.VALUES) {
         timers[time.ordinal()] = new Timer(time);

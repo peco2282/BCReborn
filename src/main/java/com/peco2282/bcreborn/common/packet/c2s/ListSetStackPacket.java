@@ -43,12 +43,12 @@ public record ListSetStackPacket(
   public void handle(Supplier<NetworkEvent.Context> supplier) {
     NetworkEvent.Context ctx = supplier.get();
     ctx.enqueueWork(() -> {
-      if (ctx.getSender().containerMenu instanceof ListNewMenu menu) {
+      if (senderMenu(ctx) instanceof ListNewMenu menu) {
         menu.setStack(lineIndex, slotIndex, stack);
       }
       // ListOldMenu の場合も同様に処理する必要があるかもしれない
       // しかし receiveCommand のロジックを見ると同じ setStack メソッドを持っている
-      else if (ctx.getSender().containerMenu instanceof ListOldMenu menu) {
+      else if (senderMenu(ctx) instanceof ListOldMenu menu) {
         menu.setStack(lineIndex, slotIndex, stack);
       }
     });

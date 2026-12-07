@@ -37,7 +37,7 @@ public final class WoodPipeLogic {
   /** Original {@code isValidFacing()} / {@code isValidConnectingTile()}. */
   public static boolean isValidSource(PipeBlockEntity pipe, Direction side) {
     Level level = pipe.getLevel();
-    if (level == null || pipe.hasBlockingPluggable(side)) return false;
+    if (pipe.hasBlockingPluggable(side)) return false;
     BlockEntity neighbour = level.getBlockEntity(pipe.getBlockPos().relative(side));
     if (neighbour == null || neighbour instanceof PipeBlockEntity) return false;
     return pipe.getTransportType() == PipeType.FLUID
@@ -70,7 +70,7 @@ public final class WoodPipeLogic {
 
   /** Original {@code switchSourceIfNeeded()} on placement. */
   public static void switchSourceIfNeeded(PipeBlockEntity pipe) {
-    if (pipe.getLevel() == null || pipe.getLevel().isClientSide) return;
+    if (pipe.getLevel().isClientSide) return;
     if (!isValidSource(pipe, pipe.getExtractionSide())) switchSource(pipe);
   }
 
@@ -79,7 +79,7 @@ public final class WoodPipeLogic {
    * the side; {@code PipeBlock.updateShape} puts it into the block state it returns.
    */
   public static void chooseSourceIfNeeded(PipeBlockEntity pipe) {
-    if (pipe.getLevel() == null || pipe.getLevel().isClientSide || isValidSource(pipe, pipe.getExtractionSide())) return;
+    if (pipe.getLevel().isClientSide || isValidSource(pipe, pipe.getExtractionSide())) return;
     int current = pipe.getExtractionSide().ordinal();
     for (int i = current + 1; i <= current + 6; i++) {
       Direction side = Direction.values()[i % 6];

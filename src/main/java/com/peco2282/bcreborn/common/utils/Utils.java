@@ -60,6 +60,11 @@ public final class Utils {
   private Utils() {
   }
 
+  /** The server of a server-side level. Use it only on code paths that run on the logical server. */
+  public static net.minecraft.server.MinecraftServer server(Level level) {
+    return java.util.Objects.requireNonNull(level.getServer(), "Only a server-side level has a server");
+  }
+
   public static boolean isRegistered(Block block) {
     return net.minecraftforge.registries.ForgeRegistries.BLOCKS.containsValue(block);
   }

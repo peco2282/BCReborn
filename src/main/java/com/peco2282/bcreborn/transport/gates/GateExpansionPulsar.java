@@ -34,7 +34,7 @@ public final class GateExpansionPulsar extends GateExpansionBuildcraft implement
   }
 
   @Override
-  public GateExpansionController makeController(BlockEntity pipeTile) {
+  public GateExpansionController makeController(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     return new GateExpansionControllerPulsar(pipeTile);
   }
 
@@ -47,7 +47,7 @@ public final class GateExpansionPulsar extends GateExpansionBuildcraft implement
     private int tick;
     private int count;
 
-    public GateExpansionControllerPulsar(BlockEntity pipeTile) {
+    public GateExpansionControllerPulsar(@org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
       super(GateExpansionPulsar.this, pipeTile);
 
       // by default, initialize tick so that not all gates created at

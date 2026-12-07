@@ -71,7 +71,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
     items.set(0, stack);
     setChanged();
     if (!getLevel().isClientSide) {
-      level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+      getLevel().sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }
   }
 
@@ -125,10 +125,9 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
     ItemStack itemBlueprint = getBlueprint();
     if (!itemBlueprint.isEmpty() && BlueprintItem.getId(itemBlueprint) != null && bluePrintBuilder == null) {
       BlueprintBase bpt = BlueprintItem.loadBlueprint(itemBlueprint);
-      if (bpt instanceof Blueprint) {
-        BlockPos pos1 = getBlockPos();
-        bpt = bpt.adjustToWorld(level, pos1.getX(), pos1.getY(), pos1.getZ(), getDirection());
-        bluePrintBuilder = new BptBuilderBlueprint((Blueprint) bpt, getLevel(), pos1.getX(), pos1.getY(), pos1.getZ());
+      BlockPos pos1 = getBlockPos();
+      if (bpt instanceof Blueprint && bpt.adjustToWorld(getLevel(), pos1.getX(), pos1.getY(), pos1.getZ(), getDirection()) instanceof Blueprint adjusted) {
+        bluePrintBuilder = new BptBuilderBlueprint(adjusted, getLevel(), pos1.getX(), pos1.getY(), pos1.getZ());
         bptContext = bluePrintBuilder.getContext();
         box.initialize(bluePrintBuilder.xMin(), bluePrintBuilder.yMin(), bluePrintBuilder.zMin(), bluePrintBuilder.xMax(), bluePrintBuilder.yMax(), bluePrintBuilder.zMax());
       } else {

@@ -49,7 +49,7 @@ public record SyncRequesterListPacket(BlockPos pos, ItemStack[] requests) implem
   public void handle(Supplier<NetworkEvent.Context> supplier) {
     NetworkEvent.Context ctx = supplier.get();
     ctx.enqueueWork(() -> {
-      AbstractContainerMenu menu = ClientPacketAccess.player().containerMenu;
+      AbstractContainerMenu menu = ClientPacketAccess.menu();
       if (menu instanceof RequesterMenu requesterMenu) {
         requesterMenu.requests = requests;
       }

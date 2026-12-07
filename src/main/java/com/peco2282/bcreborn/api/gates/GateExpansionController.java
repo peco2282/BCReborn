@@ -22,9 +22,10 @@ import java.util.List;
 
 public abstract class GateExpansionController {
   public final IGateExpansion type;
+  @org.jetbrains.annotations.Nullable
   public final BlockEntity pipeTile;
 
-  public GateExpansionController(IGateExpansion type, BlockEntity pipeTile) {
+  public GateExpansionController(IGateExpansion type, @org.jetbrains.annotations.Nullable BlockEntity pipeTile) {
     this.pipeTile = pipeTile;
     this.type = type;
   }

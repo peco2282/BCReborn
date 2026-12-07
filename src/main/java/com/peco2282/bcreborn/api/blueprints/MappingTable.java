@@ -89,7 +89,7 @@ public final class MappingTable<T> implements IdMap<T> {
    *
    * @param value The object to register.
    */
-  public void register(T value) {
+  public void register(@org.jetbrains.annotations.Nullable T value) {
     toObject.add(value);
     toId.put(value, toObject.size() - 1);
   }

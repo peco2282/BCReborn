@@ -80,7 +80,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
   protected void engineUpdate() {
     super.engineUpdate();
     // Fuel registries may not yet be initialized when NBT is loaded.
-    if (burnTime > 0 && currentFuel == null && BuildcraftFuelRegistry.getFuelManager() != null) {
+    if (burnTime > 0 && currentFuel == null) {
       if (currentFuelId != null) {
         java.util.Optional.ofNullable(net.minecraftforge.registries.ForgeRegistries.FLUIDS.getValue(currentFuelId)).ifPresent(fluid ->
           currentFuel = BuildcraftFuelRegistry.getFuelManager().getFuel(fluid));
@@ -125,7 +125,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
   @Override
   public void explode() {
     getLevel().explode(null, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), 4, true, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
-    level.setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
+    getLevel().setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
   }
 
   @Override

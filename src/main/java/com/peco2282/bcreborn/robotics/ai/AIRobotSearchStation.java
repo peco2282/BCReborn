@@ -23,13 +23,14 @@ public class AIRobotSearchStation extends AIRobot<AIRobotSearchStation> {
 
   public DockingStation<?> targetStation;
   private IStationFilter filter;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
 
   public AIRobotSearchStation(RobotEntityBase iRobot) {
     super(RoboticsAIType.SEARCH_STATION, iRobot);
   }
 
-  public AIRobotSearchStation(RobotEntityBase iRobot, IStationFilter iFilter, IZone iZone) {
+  public AIRobotSearchStation(RobotEntityBase iRobot, IStationFilter iFilter, @org.jetbrains.annotations.Nullable IZone iZone) {
     this(iRobot);
 
     filter = iFilter;

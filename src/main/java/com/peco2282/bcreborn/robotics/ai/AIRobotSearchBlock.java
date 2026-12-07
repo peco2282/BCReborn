@@ -48,6 +48,7 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
   private IBlockFilter pathFound;
   private Iterator<BlockPos> blockIter;
   private double maxDistanceToEnd;
+  @org.jetbrains.annotations.Nullable
   private IZone zone;
   private int steps;
 
@@ -94,7 +95,7 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
 
     if (blockScanner.isDone() || steps >= MAX_STEPS) {
       path = blockScanner.getResult();
-      if (path != null && !path.isEmpty()) {
+      if (!path.isEmpty()) {
         // The path may end next to the target (maxDistanceToEnd), so the target is asked for, not taken from
         // the path; the robot stops one step before the end.
         path.removeLast();

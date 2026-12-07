@@ -27,6 +27,13 @@ public interface CustomPacket {
 
   void handle(Supplier<NetworkEvent.Context> supplier);
 
+  /** The open menu of the player who sent this packet, or null when it has no sender. */
+  @org.jetbrains.annotations.Nullable
+  default net.minecraft.world.inventory.AbstractContainerMenu senderMenu(NetworkEvent.Context ctx) {
+    var sender = ctx.getSender();
+    return sender == null ? null : sender.containerMenu;
+  }
+
   default <BE extends BlockEntity> Optional<BE> getMenuBlockEntity(NetworkEvent.Context ctx, BlockPos pos, BlockEntityType<BE> type) {
     return ServerPacketAccess.getMenuBlockEntity(ctx.getSender(), pos, type);
   }

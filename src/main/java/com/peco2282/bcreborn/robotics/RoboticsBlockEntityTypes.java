@@ -31,10 +31,10 @@ public class RoboticsBlockEntityTypes {
   }
 
   public static final RegistryObject<BlockEntityType<RequesterBlockEntity>> REQUESTER = REGISTRY.registerBlockEntityType("requester", () ->
-    BlockEntityType.Builder.of(RequesterBlockEntity::new, RoboticsBlocks.REQUESTER.get()).build(null)
+    com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(RequesterBlockEntity::new, RoboticsBlocks.REQUESTER.get())
   );
 
   public static final RegistryObject<BlockEntityType<ZonePlanBlockEntity>> ZONE_PLAN = REGISTRY.registerBlockEntityType("zone_plan", () ->
-    BlockEntityType.Builder.of(ZonePlanBlockEntity::new, RoboticsBlocks.ZONE_PLAN.get()).build(null)
+    com.peco2282.bcreborn.common.block.entity.BlockEntityTypeFactory.create(ZonePlanBlockEntity::new, RoboticsBlocks.ZONE_PLAN.get())
   );
 }

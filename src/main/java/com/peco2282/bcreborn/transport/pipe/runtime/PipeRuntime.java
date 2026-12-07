@@ -326,7 +326,7 @@ public final class PipeRuntime {
    */
   public void updateWireNetwork(PipeWire wire) {
     Level level = host.getLevel();
-    if (level == null || level.isClientSide) return;
+    if (level.isClientSide) return;
     int index = wire.ordinal();
     if (!wireSet[index]) return;
 
@@ -401,7 +401,6 @@ public final class PipeRuntime {
   @Nullable
   private PipeBlockEntity wireNeighbor(Direction dir, PipeWire wire) {
     Level level = host.getLevel();
-    if (level == null) return null;
     BlockPos pos = host.getBlockPos().relative(dir);
     if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PipeBlockEntity neighbor)) return null;
     if (!neighbor.getRuntime().wireSet[wire.ordinal()]) return null;

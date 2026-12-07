@@ -117,8 +117,6 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
   }
 
   protected void slotClickPhantom(Slot slot, int index, int mouseButton, ClickType clickType, Player player) {
-    ItemStack stack = ItemStack.EMPTY;
-
     if (clickType == ClickType.CLONE) {
       if (((IPhantomSlot) slot).canAdjust()) {
         slot.set(ItemStack.EMPTY);
@@ -128,10 +126,6 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
       slot.setChanged();
       ItemStack stackSlot = slot.getItem();
       ItemStack stackHeld = getCarried();
-
-      if (!stackSlot.isEmpty()) {
-        stack = stackSlot.copy();
-      }
 
       if (stackSlot.isEmpty()) {
         if (!stackHeld.isEmpty() && slot.mayPlace(stackHeld)) {

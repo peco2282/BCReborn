@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.api.recipes;
 
+import java.util.Objects;
 import org.jetbrains.annotations.ApiStatus;
 
 /**
@@ -50,7 +51,7 @@ public final class BuildcraftRecipeRegistry {
    * @return The assembly table recipe manager.
    */
   public static IAssemblyRecipeManager assembly() {
-    return assemblyTable;
+    return Objects.requireNonNull(assemblyTable, "The assembly table recipe manager is registered in common setup");
   }
 
   /**
@@ -59,7 +60,7 @@ public final class BuildcraftRecipeRegistry {
    * @return The integration table recipe manager.
    */
   public static IIntegrationRecipeManager integration() {
-    return integrationTable;
+    return Objects.requireNonNull(integrationTable, "The integration table recipe manager is registered in common setup");
   }
 
   /**
@@ -68,7 +69,7 @@ public final class BuildcraftRecipeRegistry {
    * @return The refinery recipe manager.
    */
   public static IRefineryRecipeManager refinery() {
-    return refinery;
+    return Objects.requireNonNull(refinery, "The refinery recipe manager is registered in common setup");
   }
 
   /**
@@ -77,7 +78,7 @@ public final class BuildcraftRecipeRegistry {
    * @return The programming table recipe manager.
    */
   public static IProgrammingRecipeManager programming() {
-    return programmingTable;
+    return Objects.requireNonNull(programmingTable, "The programming table recipe manager is registered in common setup");
   }
 
   @ApiStatus.Internal

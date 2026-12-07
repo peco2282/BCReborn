@@ -41,7 +41,7 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
   private List<Choice> choices() {
     var choices = new ArrayList<Choice>();
     var manager = BuildcraftRecipeRegistry.programming();
-    if (manager == null || getItem(0).isEmpty()) return choices;
+    if (getItem(0).isEmpty()) return choices;
     for (var recipe : manager.getRecipes().stream().sorted(Comparator.comparing(r -> r.getId().toString())).toList()) {
       if (!recipe.canCraft(getItem(0).copy())) continue;
       for (var option : recipe.getOptions(8, 4)) {

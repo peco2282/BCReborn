@@ -32,7 +32,7 @@ public class AIRobotUnload extends AIRobot<AIRobotUnload> {
     super(RoboticsAIType.UNLOAD, iRobot);
   }
 
-  public static boolean unload(RobotEntityBase robot, DockingStation<?> station, boolean doUnload) {
+  public static boolean unload(RobotEntityBase robot, @org.jetbrains.annotations.Nullable DockingStation<?> station, boolean doUnload) {
     if (station == null) {
       return false;
     }

@@ -46,7 +46,7 @@ public record SyncZonePlanImagePacket(BlockPos pos, int totalSize, int offset, b
   public void handle(Supplier<NetworkEvent.Context> supplier) {
     NetworkEvent.Context ctx = supplier.get();
     ctx.enqueueWork(() -> {
-      AbstractContainerMenu menu = ClientPacketAccess.player().containerMenu;
+      AbstractContainerMenu menu = ClientPacketAccess.menu();
       if (menu instanceof ZonePlanMenu zonePlanMenu && zonePlanMenu.gui != null) {
         zonePlanMenu.gui.applyMapImageBytes(offset, data);
       }

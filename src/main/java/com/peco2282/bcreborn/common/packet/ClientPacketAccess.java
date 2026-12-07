@@ -32,4 +32,11 @@ public final class ClientPacketAccess {
   public static Player player() {
     return Minecraft.getInstance().player;
   }
+
+  /** The open menu of the client player, or null before the player exists. */
+  @Nullable
+  public static net.minecraft.world.inventory.AbstractContainerMenu menu() {
+    Player player = player();
+    return player == null ? null : player.containerMenu;
+  }
 }

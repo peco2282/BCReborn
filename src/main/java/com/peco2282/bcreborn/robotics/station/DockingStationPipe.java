@@ -267,8 +267,7 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     if (slotStmt == null || slotStmt.parameters.length <= param || slotStmt.parameters[param] == null) {
       return ItemStack.EMPTY;
     }
-    ItemStack request = slotStmt.parameters[param].getItemStack();
-    return request == null ? ItemStack.EMPTY : request;
+    return slotStmt.parameters[param].getItemStack();
   }
 
   @Nullable
