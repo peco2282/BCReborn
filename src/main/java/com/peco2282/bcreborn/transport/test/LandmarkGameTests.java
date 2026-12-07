@@ -61,7 +61,7 @@ public class LandmarkGameTests {
   private static MarkerBlockEntity placeMarker(GameTestHelper helper, BlockPos pos) {
     helper.setBlock(pos.below(), Blocks.STONE.defaultBlockState());
     helper.setBlock(pos, CoreBlocks.BLUE_MARKER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
-    MarkerBlockEntity marker = (MarkerBlockEntity) helper.getBlockEntity(pos);
+    MarkerBlockEntity marker = TestBlocks.be(helper, pos, MarkerBlockEntity.class);
     marker.initialize();
     return marker;
   }

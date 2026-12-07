@@ -21,5 +21,6 @@ public interface IMultiButtonState {
 
   IButtonTextureSet getTextureSet();
 
+  @org.jetbrains.annotations.Nullable
   ToolTip getToolTip();
 }

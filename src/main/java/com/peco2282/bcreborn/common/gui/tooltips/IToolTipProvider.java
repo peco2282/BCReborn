@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 
 public interface IToolTipProvider {
 
+  @org.jetbrains.annotations.Nullable
   ToolTip getToolTip();
 
   boolean isToolTipVisible();

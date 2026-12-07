@@ -28,6 +28,7 @@ public class RobotRegistryProvider implements IRobotRegistryProvider {
   private RobotRegistryProvider() {
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public synchronized RobotRegistry getRegistry(Level world) {
     if (!(world instanceof ServerLevel serverLevel)) {

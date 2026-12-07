@@ -38,6 +38,7 @@ public class StatementParameterItemStackExact implements IStatementParameter {
     this.availableSlots = availableSlots;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {

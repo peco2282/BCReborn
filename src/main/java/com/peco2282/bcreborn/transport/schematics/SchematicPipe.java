@@ -55,7 +55,7 @@ public class SchematicPipe extends SchematicBlockEntity {
   }
 
   private Item getPipeItem(PipeBlockEntity pipe) {
-    RegistryObject<PipeBlock> block = TransportBlocks.get(pipe.getTransportType(), pipe.getPipeMaterial());
+    RegistryObject<PipeBlock> block = TransportBlocks.find(pipe.getTransportType(), pipe.getPipeMaterial());
     if (block != null) {
       return block.get().asItem();
     }

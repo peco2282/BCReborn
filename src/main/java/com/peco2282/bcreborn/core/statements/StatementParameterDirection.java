@@ -45,6 +45,7 @@ public class StatementParameterDirection implements IStatementParameter {
     return ItemStack.EMPTY;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {

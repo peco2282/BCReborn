@@ -71,7 +71,7 @@ public class EngineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void ironEngineMenuSyncsLargeEnergyAndTanks(GameTestHelper helper) {
     helper.setBlock(ENGINE, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
-    IronEngineBlockEntity engine = (IronEngineBlockEntity) helper.getBlockEntity(ENGINE);
+    IronEngineBlockEntity engine = TestBlocks.be(helper, ENGINE, IronEngineBlockEntity.class);
     CompoundTag tag = engine.saveWithoutMetadata();
     tag.getCompound("engineEnergy").putInt("Energy", 70000);
     engine.load(tag);
@@ -97,7 +97,7 @@ public class EngineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void stoneEngineShiftClickMovesFuel(GameTestHelper helper) {
     helper.setBlock(ENGINE, EnergyBlocks.STONE_ENGINE.get().defaultBlockState());
-    StoneEngineBlockEntity engine = (StoneEngineBlockEntity) helper.getBlockEntity(ENGINE);
+    StoneEngineBlockEntity engine = TestBlocks.be(helper, ENGINE, StoneEngineBlockEntity.class);
     var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "EngineShiftTest"));
     BlockPos abs = helper.absolutePos(ENGINE);
     player.setPos(abs.getX() + 0.5, abs.getY() + 0.5, abs.getZ() + 0.5);
@@ -115,7 +115,7 @@ public class EngineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void syncDoesNotOverwritePistonPosition(GameTestHelper helper) {
     helper.setBlock(ENGINE, EnergyBlocks.STONE_ENGINE.get().defaultBlockState());
-    StoneEngineBlockEntity engine = (StoneEngineBlockEntity) helper.getBlockEntity(ENGINE);
+    StoneEngineBlockEntity engine = TestBlocks.be(helper, ENGINE, StoneEngineBlockEntity.class);
     engine.progress = 0.3f;
 
     FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());

@@ -88,6 +88,7 @@ public abstract class BptBuilderBase implements IAreaProvider {
 
   protected abstract void internalInit();
 
+  @org.jetbrains.annotations.Nullable
   protected abstract BuildingSlot reserveNextBlock(Level world);
 
   @Nullable

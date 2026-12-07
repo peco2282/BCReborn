@@ -28,7 +28,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -56,8 +55,8 @@ public class StainedPipeModel extends BakedModelWrapper<BakedModel> {
   }
 
   @Override
-  public @NotNull List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, @NotNull RandomSource rand,
-                                           @NotNull ModelData data, @Nullable RenderType renderType) {
+  public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
+                                           ModelData data, @Nullable RenderType renderType) {
     List<BakedQuad> quads = originalModel.getQuads(state, side, rand, data, renderType);
     DyeColor color = data.get(PipeBlockEntity.GLASS_COLOR);
     if (color == null || quads.isEmpty()) return quads;

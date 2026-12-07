@@ -66,6 +66,7 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
     setChanged();
   }
 
+  @org.jetbrains.annotations.Nullable
   private Plan plan() {
     for (Choice choice : choices()) {
       if (!selectedRecipe.equals(choice.recipe().getId().toString())

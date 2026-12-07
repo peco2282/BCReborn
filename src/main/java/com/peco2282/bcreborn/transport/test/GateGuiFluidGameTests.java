@@ -67,7 +67,7 @@ public class GateGuiFluidGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static Gate attachGate(PipeBlockEntity pipe, GateDefinition.GateMaterial material) {
@@ -192,7 +192,7 @@ public class GateGuiFluidGameTests {
 
   private static TankBlockEntity tank(GameTestHelper helper, BlockPos pos) {
     helper.setBlock(pos, FactoryBlocks.TANK.get().defaultBlockState());
-    return (TankBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, TankBlockEntity.class);
   }
 
   /** Original PipeFluidsWood: no energy, no fluid (it used to pull for free every 20 ticks). */
@@ -243,7 +243,7 @@ public class GateGuiFluidGameTests {
     placePipe(helper, PIPE, PipeType.FLUID, PipeMaterial.STONE);
     TankBlockEntity target = tank(helper, PIPE.east());
     // The tank next to it changes the pipe's connections, so the pipe is read again.
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    PipeBlockEntity pipe = TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
     PipeBlockEntity finalPipe = pipe;
     int filled = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElseThrow(IllegalStateException::new)
       .fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
@@ -280,7 +280,7 @@ public class GateGuiFluidGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void gateNextToEngineOffersEngineTriggers(GameTestHelper helper) {
     helper.setBlock(PIPE.east(), com.peco2282.bcreborn.energy.EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
-    var engine = (com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity) helper.getBlockEntity(PIPE.east());
+    var engine = TestBlocks.be(helper, PIPE.east(), com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity.class);
     PipeBlockEntity pipe = placePipe(helper, PIPE, PipeType.ITEM, PipeMaterial.COBBLESTONE);
     Gate gate = attachGate(pipe, GateDefinition.GateMaterial.IRON);
     List<IStatement> triggers = new GateInterfaceMenu(1, player(helper).getInventory(), pipe, Direction.UP).getPotentialTriggers();

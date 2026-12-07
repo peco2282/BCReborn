@@ -84,6 +84,12 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     setBattery(new EnergyStorage((int) (2 * 64 * BuilderAPI.BREAK_ENERGY * multiplier), (int) (1000 * multiplier), 0));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   @Override
   public void initialize() {
     if (!getLevel().isClientSide) {

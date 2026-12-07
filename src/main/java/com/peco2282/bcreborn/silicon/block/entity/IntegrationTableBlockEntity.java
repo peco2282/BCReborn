@@ -110,6 +110,7 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
     return new Plan(next, recipe.getEnergyCost());
   }
 
+  @org.jetbrains.annotations.Nullable
   private Plan plan() {
     IIntegrationRecipe active = activeRecipe();
     if (active != null) return planDynamic(active);

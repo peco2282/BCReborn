@@ -110,7 +110,7 @@ public class BCRebornTransportEvent {
   }
 
   private static void wrapColoredPipe(ModelEvent.ModifyBakingResult event, PipeMaterial material, String texturePrefix, DyeColor builtIn) {
-    var block = TransportBlocks.get(PipeType.ITEM, material);
+    var block = TransportBlocks.find(PipeType.ITEM, material);
     if (block == null) return;
     // Every state of a multipart block shares one baked model; keep sharing one wrapper.
     Map<BakedModel, BakedModel> wrapped = new IdentityHashMap<>();

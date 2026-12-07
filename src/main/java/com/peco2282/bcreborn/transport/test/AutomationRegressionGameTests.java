@@ -63,8 +63,8 @@ public class AutomationRegressionGameTests {
       .setValue(ChestBlock.TYPE, ChestType.LEFT));
     helper.setBlock(right, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH)
       .setValue(ChestBlock.TYPE, ChestType.RIGHT));
-    ChestBlockEntity a = (ChestBlockEntity) helper.getBlockEntity(left);
-    ChestBlockEntity b = (ChestBlockEntity) helper.getBlockEntity(right);
+    ChestBlockEntity a = TestBlocks.be(helper, left, ChestBlockEntity.class);
+    ChestBlockEntity b = TestBlocks.be(helper, right, ChestBlockEntity.class);
     check(helper, InvUtils.getInventory(a).getContainerSize() == 54 && InvUtils.getInventory(b).getContainerSize() == 54,
       "A double chest is one inventory of 54 slots from either half");
 
@@ -80,7 +80,7 @@ public class AutomationRegressionGameTests {
 
     helper.setBlock(right, Blocks.AIR.defaultBlockState());
     helper.setBlock(left, Blocks.CHEST.defaultBlockState());
-    check(helper, InvUtils.getInventory((Container) helper.getBlockEntity(left)).getContainerSize() == 27,
+    check(helper, InvUtils.getInventory(TestBlocks.be(helper, left, Container.class)).getContainerSize() == 27,
       "A single chest stays a single inventory");
     helper.succeed();
   }
@@ -91,7 +91,7 @@ public class AutomationRegressionGameTests {
     BlockPos enginePos = new BlockPos(1, 2, 1);
     helper.setBlock(enginePos, EnergyBlocks.STONE_ENGINE.get().defaultBlockState()
       .setValue(EngineBlock.FACING, Direction.EAST));
-    StoneEngineBlockEntity engine = (StoneEngineBlockEntity) helper.getBlockEntity(enginePos);
+    StoneEngineBlockEntity engine = TestBlocks.be(helper, enginePos, StoneEngineBlockEntity.class);
 
     check(helper, engine.getSlotsForFace(Direction.EAST).length == 0, "Nothing goes through the output side");
     check(helper, engine.getSlotsForFace(Direction.UP).length == 1 && engine.getSlotsForFace(Direction.WEST).length == 1,
@@ -108,7 +108,7 @@ public class AutomationRegressionGameTests {
 
     // A hopper on top pushes a lava bucket into the engine.
     helper.setBlock(enginePos.above(), Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
-    ((Container) helper.getBlockEntity(enginePos.above())).setItem(0, new ItemStack(Items.LAVA_BUCKET));
+    (TestBlocks.be(helper, enginePos.above(), Container.class)).setItem(0, new ItemStack(Items.LAVA_BUCKET));
 
     boolean[] powered = {false};
     helper.succeedWhen(() -> {

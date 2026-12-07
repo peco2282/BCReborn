@@ -23,6 +23,7 @@ public final class ThreadSafeUtils {
 
   }
 
+  @org.jetbrains.annotations.Nullable
   public static LevelChunk getChunk(Level world, int x, int z) {
     LevelChunk chunk;
     chunk = lastChunk.get();

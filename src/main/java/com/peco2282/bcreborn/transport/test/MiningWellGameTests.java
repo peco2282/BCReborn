@@ -43,7 +43,7 @@ public class MiningWellGameTests {
     helper.setBlock(WELL.below(4), Blocks.BEDROCK.defaultBlockState());
     helper.setBlock(CHEST, Blocks.CHEST.defaultBlockState());
     helper.setBlock(WELL, FactoryBlocks.MINING_WELL.get().defaultBlockState());
-    return (MiningWellBlockEntity) helper.getBlockEntity(WELL);
+    return TestBlocks.be(helper, WELL, MiningWellBlockEntity.class);
   }
 
   private static int count(Container container) {
@@ -69,7 +69,7 @@ public class MiningWellGameTests {
           helper.assertBlockPresent(FactoryBlocks.PLAIN_PIPE.get(), WELL.below(d));
         }
         helper.assertBlockPresent(Blocks.BEDROCK, WELL.below(4));
-        helper.assertTrue(count((Container) helper.getBlockEntity(CHEST)) == 2,
+        helper.assertTrue(count(TestBlocks.be(helper, CHEST, Container.class)) == 2,
           "Both mined blocks must go to the adjacent chest");
         helper.assertTrue(!well.hasWork(), "The well must report no work once it reaches bedrock");
         // Original BlockMiningWell.breakBlock(): removing the well removes its pipes.

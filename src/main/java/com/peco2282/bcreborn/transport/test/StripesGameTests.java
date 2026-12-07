@@ -49,7 +49,7 @@ public class StripesGameTests {
 
   private static PipeBlockEntity place(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
     helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, material).get().defaultBlockState());
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   /** A cobblestone pipe behind (west of) a stripes pipe facing east. */

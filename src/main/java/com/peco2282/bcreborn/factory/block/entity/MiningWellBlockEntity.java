@@ -49,6 +49,12 @@ public class MiningWellBlockEntity extends BuildCraftBlockEntity implements IHas
     this.setBattery(new EnergyStorage(2 * 64 * BuilderAPI.BREAK_ENERGY, BuilderAPI.BREAK_ENERGY * 4 + BuilderAPI.BUILD_ENERGY, 0));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   /**
    * Dig the next available piece of land if not done. As soon as it reaches
    * bedrock, lava or goes below 0, it's considered done.

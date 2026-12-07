@@ -60,6 +60,12 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     this.setBattery(new EnergyStorage(10000, 1500, 0));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   @Override
   public void tick(Level level, BlockPos pos, BlockState state) {
     if (level.isClientSide) {

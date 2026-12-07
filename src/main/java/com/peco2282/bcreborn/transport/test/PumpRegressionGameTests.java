@@ -170,9 +170,9 @@ public class PumpRegressionGameTests {
     helper.setBlock(MACHINE, FactoryBlocks.PUMP.get().defaultBlockState());
     helper.setBlock(MACHINE.east(), FactoryBlocks.TANK.get().defaultBlockState());
     // Keep output blocked so tests can account for every mB in the pump itself.
-    TankBlockEntity output = (TankBlockEntity) helper.getBlockEntity(MACHINE.east());
+    TankBlockEntity output = TestBlocks.be(helper, MACHINE.east(), TankBlockEntity.class);
     output.tank.fill(new FluidStack(Fluids.LAVA, 16000), FluidAction.EXECUTE);
-    return (PumpBlockEntity) helper.getBlockEntity(MACHINE);
+    return TestBlocks.be(helper, MACHINE, PumpBlockEntity.class);
   }
 
   private static PumpBlockEntity ready(GameTestHelper helper) {

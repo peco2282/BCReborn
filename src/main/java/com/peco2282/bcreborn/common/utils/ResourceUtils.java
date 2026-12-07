@@ -24,6 +24,7 @@ public final class ResourceUtils {
 
   }
 
+  @org.jetbrains.annotations.Nullable
   public static TextureAtlasSprite getIconPriority(Function<ResourceLocation, TextureAtlasSprite> register, String prefix, String[] suffixes) {
     for (int i = 0; i < suffixes.length; i++) {
       String suffix = suffixes[i];

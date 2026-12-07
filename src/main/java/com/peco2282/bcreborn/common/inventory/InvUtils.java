@@ -81,6 +81,7 @@ public final class InvUtils {
    * @param filter an IStackFilter to match against
    * @return null if nothing was moved, the stack moved otherwise
    */
+  @org.jetbrains.annotations.Nullable
   public static ItemStack moveOneItem(Container source, Direction output, Container dest, Direction intput, IStackFilter filter) {
     ITransactor imSource = Transactor.getTransactorFor(source);
     ItemStack stack = imSource.remove(filter, output, false);

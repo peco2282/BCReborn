@@ -83,7 +83,7 @@ public class PlugLensGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
@@ -96,7 +96,7 @@ public class PlugLensGameTests {
     for (BlockPos pos : new BlockPos[]{WEST, EAST, NORTH, SOUTH}) {
       placePipe(helper, pos, PipeMaterial.COBBLESTONE);
     }
-    return (PipeBlockEntity) helper.getBlockEntity(CENTER);
+    return TestBlocks.be(helper, CENTER, PipeBlockEntity.class);
   }
 
   private static boolean connected(GameTestHelper helper, BlockPos pos, Direction dir) {
@@ -242,7 +242,7 @@ public class PlugLensGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void filterOnTheNextPipeAndLensInFrontOfIt(GameTestHelper helper) {
     PipeBlockEntity pipe = placeCross(helper, PipeMaterial.COBBLESTONE);
-    PipeBlockEntity east = (PipeBlockEntity) helper.getBlockEntity(EAST);
+    PipeBlockEntity east = TestBlocks.be(helper, EAST, PipeBlockEntity.class);
     east.setPipePluggable(Direction.WEST, new LensPluggable(DyeColor.BLUE, true));
     for (int i = 0; i < ROUTING_SAMPLES; i++) {
       check(helper, route(pipe, DyeColor.BLUE) == Direction.EAST, "A filter on the next pipe's facing side must attract its colour");

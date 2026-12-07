@@ -43,6 +43,7 @@ public final class ListOreDictionaryCache {
     return splitLocation >= 0 ? name.substring(0, splitLocation) : name; // No null - this handles things like "record".
   }
 
+  @org.jetbrains.annotations.Nullable
   public static String getMaterial(String name) {
     // Rules for finding material:
     // - For every uppercase character, check if the character is not in

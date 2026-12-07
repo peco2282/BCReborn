@@ -56,7 +56,7 @@ public class IronDiamondPipeGameTests {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     state = Block.updateFromNeighbourShapes(state, helper.getLevel(), absolute);
     helper.setBlock(CENTER, state);
-    return (PipeBlockEntity) helper.getBlockEntity(CENTER);
+    return TestBlocks.be(helper, CENTER, PipeBlockEntity.class);
   }
 
   @PrefixGameTestTemplate(false)

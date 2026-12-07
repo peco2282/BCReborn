@@ -113,7 +113,7 @@ public class RobotEdgeCaseGameTests {
                                                 Direction side, Direction gateSide, IStatement... actions) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), side);
     if (stale != null) {
@@ -143,7 +143,7 @@ public class RobotEdgeCaseGameTests {
   }
 
   private static Gate gate(GameTestHelper helper, BlockPos pos, Direction gateSide) {
-    return ((GatePluggable) ((PipeBlockEntity) helper.getBlockEntity(pos)).getPipePluggable(gateSide)).realGate;
+    return ((GatePluggable) (TestBlocks.be(helper, pos, PipeBlockEntity.class)).getPipePluggable(gateSide)).realGate;
   }
 
   private static RobotEntity spawnRobot(GameTestHelper helper, DockingStation<?> station, RedstoneBoardRobotNBT board, int energy) {
@@ -226,7 +226,7 @@ public class RobotEdgeCaseGameTests {
     for (int i = 0; i < rigs.length; i++) {
       BlockPos pipe = new BlockPos(2 + 3 * (i % 4), 4, 3 + 5 * (i / 4));
       helper.setBlock(pipe.south(), Blocks.CHEST.defaultBlockState());
-      ((Container) helper.getBlockEntity(pipe.south())).setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+      (TestBlocks.be(helper, pipe.south(), Container.class)).setItem(0, new ItemStack(Items.IRON_INGOT, 5));
       stations.add(placeStation(helper, pipe, PipeType.ITEM, PipeMaterial.WOOD, rigs[i][0], rigs[i][1],
         RoboticsStatements.actionStationProvideItems));
     }
@@ -261,7 +261,7 @@ public class RobotEdgeCaseGameTests {
   public void loadingStopsAtRobotCapacity(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(pos.south());
+    Container chest = TestBlocks.be(helper, pos.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
     DockingStation<?> station = placeStation(helper, pos, PipeType.ITEM, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
       RoboticsStatements.actionStationProvideItems);
@@ -306,11 +306,11 @@ public class RobotEdgeCaseGameTests {
   public void fluidLoadingStopsAtTankCapacityAndFluid(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), FactoryBlocks.TANK.get().defaultBlockState());
-    TankBlockEntity tank = (TankBlockEntity) helper.getBlockEntity(pos.south());
+    TankBlockEntity tank = TestBlocks.be(helper, pos.south(), TankBlockEntity.class);
     tank.tank.fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
     DockingStation<?> station = placeStation(helper, pos, PipeType.FLUID, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
       RoboticsStatements.actionStationProvideFluids);
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     pipe.setExtractionSide(Direction.SOUTH);
 
     helper.runAfterDelay(20, () -> {
@@ -345,11 +345,11 @@ public class RobotEdgeCaseGameTests {
   public void fluidUnloadingKeepsWhatTheTargetRefuses(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), FactoryBlocks.TANK.get().defaultBlockState());
-    TankBlockEntity tank = (TankBlockEntity) helper.getBlockEntity(pos.south());
+    TankBlockEntity tank = TestBlocks.be(helper, pos.south(), TankBlockEntity.class);
     tank.tank.fill(new FluidStack(Fluids.LAVA, 1000), IFluidHandler.FluidAction.EXECUTE);
     DockingStation<?> station = placeStation(helper, pos, PipeType.FLUID, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH,
       RoboticsStatements.actionStationAcceptFluids);
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     RobotEntity robot = looseRobot(helper);
     robot.fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
 
@@ -375,13 +375,13 @@ public class RobotEdgeCaseGameTests {
   public void fluidUnloadingFillsOnlyTheRoomLeft(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), FactoryBlocks.TANK.get().defaultBlockState());
-    TankBlockEntity tank = (TankBlockEntity) helper.getBlockEntity(pos.south());
+    TankBlockEntity tank = TestBlocks.be(helper, pos.south(), TankBlockEntity.class);
     int room = 1500;
     tank.tank.fill(new FluidStack(Fluids.WATER, tank.tank.getCapacity() - room), IFluidHandler.FluidAction.EXECUTE);
     int total = tank.tank.getFluidAmount() + 4000;
     DockingStation<?> station = placeStation(helper, pos, PipeType.FLUID, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH,
       RoboticsStatements.actionStationAcceptFluids);
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     RobotEntity robot = looseRobot(helper);
     robot.fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
 
@@ -411,10 +411,10 @@ public class RobotEdgeCaseGameTests {
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void brokenRequestingStationIsDeliveredOnceRebuilt(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
@@ -422,7 +422,7 @@ public class RobotEdgeCaseGameTests {
     DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
     IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
     ResourceIdRequest request = new ResourceIdRequest(target, 0);
-    PipeBlockEntity targetPipe = (PipeBlockEntity) helper.getBlockEntity(JOB);
+    PipeBlockEntity targetPipe = TestBlocks.be(helper, JOB, PipeBlockEntity.class);
 
     RobotEntity[] holder = new RobotEntity[1];
     int[] brokenAt = {-1};
@@ -465,10 +465,10 @@ public class RobotEdgeCaseGameTests {
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void partlyFulfilledRequestResumesAfterReload(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
     requester.setItem(0, new ItemStack(Items.IRON_INGOT, 1));
     check(helper, requester.getRequest(0).getCount() == 2, "A requester holding one of three asks for two, asks " + requester.getRequest(0));
@@ -523,11 +523,11 @@ public class RobotEdgeCaseGameTests {
     helper.setBlock(new BlockPos(1, 2, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
     BlockPos machinePos = new BlockPos(2, 2, 2);
     helper.setBlock(machinePos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    RefineryBlockEntity machine = (RefineryBlockEntity) helper.getBlockEntity(machinePos);
+    RefineryBlockEntity machine = TestBlocks.be(helper, machinePos, RefineryBlockEntity.class);
     BlockPos ironPos = new BlockPos(2, 2, 1);
     DockingStation<?> station = placeStation(helper, ironPos, PipeType.ENERGY, PipeMaterial.IRON, Direction.UP, Direction.NORTH,
       TransportStatements.ACTION_POWER_LIMITER.get(PowerMode.M2).get());
-    PipeBlockEntity iron = (PipeBlockEntity) helper.getBlockEntity(ironPos);
+    PipeBlockEntity iron = TestBlocks.be(helper, ironPos, PipeBlockEntity.class);
     int limit = PowerMode.M2.maxPower;
     int start = RobotEntityBase.SAFETY_ENERGY / 2;
     RobotEntity robot = spawnRobot(helper, station, RoboticsRedstoneRobots.ROBOT_LUMBERJACK.get(), start);

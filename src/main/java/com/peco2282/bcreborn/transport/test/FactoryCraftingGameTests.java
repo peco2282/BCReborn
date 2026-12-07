@@ -36,7 +36,7 @@ public class FactoryCraftingGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void autoWorkbenchRefusesContainerIngredients(GameTestHelper helper) {
     helper.setBlock(POS, FactoryBlocks.AUTO_WORKBENCH.get());
-    AutoWorkbenchBlockEntity bench = (AutoWorkbenchBlockEntity) helper.getBlockEntity(POS);
+    AutoWorkbenchBlockEntity bench = TestBlocks.be(helper, POS, AutoWorkbenchBlockEntity.class);
     ItemStack[] cake = {new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.MILK_BUCKET),
       new ItemStack(Items.SUGAR), new ItemStack(Items.EGG), new ItemStack(Items.SUGAR),
       new ItemStack(Items.WHEAT), new ItemStack(Items.WHEAT), new ItemStack(Items.WHEAT)};
@@ -57,7 +57,7 @@ public class FactoryCraftingGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 600)
   public void autoWorkbenchCraftsFromItsPattern(GameTestHelper helper) {
     helper.setBlock(POS, FactoryBlocks.AUTO_WORKBENCH.get());
-    AutoWorkbenchBlockEntity bench = (AutoWorkbenchBlockEntity) helper.getBlockEntity(POS);
+    AutoWorkbenchBlockEntity bench = TestBlocks.be(helper, POS, AutoWorkbenchBlockEntity.class);
     bench.craftMatrix.setItem(0, new ItemStack(Items.OAK_LOG));
     bench.setItem(0, new ItemStack(Items.OAK_LOG, 2));
     bench.load(bench.saveWithFullMetadata());
@@ -75,8 +75,8 @@ public class FactoryCraftingGameTests {
   public void packagerTakesAnyItemAndUsesNeighbours(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.silicon.SiliconBlocks.PACKAGER.get());
     helper.setBlock(POS.east(), net.minecraft.world.level.block.Blocks.CHEST);
-    var packager = (com.peco2282.bcreborn.silicon.block.entity.PackagerBlockEntity) helper.getBlockEntity(POS);
-    var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(POS.east());
+    var packager = TestBlocks.be(helper, POS, com.peco2282.bcreborn.silicon.block.entity.PackagerBlockEntity.class);
+    var chest = TestBlocks.be(helper, POS.east(), net.minecraft.world.level.block.entity.ChestBlockEntity.class);
     packager.pattern.setItem(0, new ItemStack(Items.DIAMOND));
     packager.setPatternSlot(0, true);
     packager.setPatternSlot(1, true);
@@ -104,8 +104,8 @@ public class FactoryCraftingGameTests {
     BlockPos tablePos = POS.above();
     helper.setBlock(POS, net.minecraft.world.level.block.Blocks.CHEST);
     helper.setBlock(tablePos, com.peco2282.bcreborn.silicon.SiliconBlocks.ADVANCED_CRAFTING_TABLE.get());
-    var chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(POS);
-    var table = (com.peco2282.bcreborn.silicon.block.entity.AdvancedCraftingTableBlockEntity) helper.getBlockEntity(tablePos);
+    var chest = TestBlocks.be(helper, POS, net.minecraft.world.level.block.entity.ChestBlockEntity.class);
+    var table = TestBlocks.be(helper, tablePos, com.peco2282.bcreborn.silicon.block.entity.AdvancedCraftingTableBlockEntity.class);
     chest.setItem(3, new ItemStack(Items.OAK_PLANKS, 10));
     chest.setItem(4, new ItemStack(Items.COBBLESTONE, 10));
     // Two planks above each other make four sticks.
@@ -128,8 +128,8 @@ public class FactoryCraftingGameTests {
   public void pathMarkersLinkWhenClicked(GameTestHelper helper) {
     helper.setBlock(new BlockPos(0, 1, 0), com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
     helper.setBlock(new BlockPos(2, 1, 2), com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
-    var first = (com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity) helper.getBlockEntity(new BlockPos(0, 1, 0));
-    var second = (com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity) helper.getBlockEntity(new BlockPos(2, 1, 2));
+    var first = TestBlocks.be(helper, new BlockPos(0, 1, 0), com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
+    var second = TestBlocks.be(helper, new BlockPos(2, 1, 2), com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
     helper.runAfterDelay(2, first::tryConnection);
     helper.succeedWhen(() -> helper.assertTrue(first.isLinkedTo(second) && second.isLinkedTo(first), "The markers must link"));
   }
@@ -139,14 +139,14 @@ public class FactoryCraftingGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void refineryPumpAndDirectionActionDetails(GameTestHelper helper) {
     helper.setBlock(POS, FactoryBlocks.REFINERY.get());
-    var refinery = (com.peco2282.bcreborn.factory.block.entity.RefineryBlockEntity) helper.getBlockEntity(POS);
+    var refinery = TestBlocks.be(helper, POS, com.peco2282.bcreborn.factory.block.entity.RefineryBlockEntity.class);
     var simulate = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE;
     check(helper, refinery.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), simulate) == 0,
       "Water is no refinery ingredient");
     check(helper, refinery.fill(new net.minecraftforge.fluids.FluidStack(com.peco2282.bcreborn.energy.EnergyFluids.OIL_SOURCE.get(), 1000), simulate) > 0,
       "Oil is refined");
     helper.setBlock(POS.east(), FactoryBlocks.PUMP.get());
-    var pump = (com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity) helper.getBlockEntity(POS.east());
+    var pump = TestBlocks.be(helper, POS.east(), com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
     check(helper, !pump.hasWork(), "A pump over no fluid has no work");
     var north = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.NORTH).get();
     var west = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.WEST).get();

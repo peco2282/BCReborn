@@ -48,7 +48,7 @@ public class ProductionCompatibilityGameTests {
   public void refineryConsumesOnlyWhenOutputFits(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    RefineryBlockEntity refinery = (RefineryBlockEntity) helper.getBlockEntity(pos);
+    RefineryBlockEntity refinery = TestBlocks.be(helper, pos, RefineryBlockEntity.class);
     refinery.fill(new FluidStack(EnergyFluids.OIL_SOURCE.get(), 2), IFluidHandler.FluidAction.EXECUTE);
     refinery.getBattery().setEnergy(240);
     refinery.result.fill(new FluidStack(EnergyFluids.FUEL_SOURCE.get(), 4000), IFluidHandler.FluidAction.EXECUTE);
@@ -66,7 +66,7 @@ public class ProductionCompatibilityGameTests {
   public void assemblyNeedsLaserEnergyAndConsumesIngredients(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, SiliconBlocks.ASSEMBLY_TABLE.get().defaultBlockState());
-    AssemblyTableBlockEntity table = (AssemblyTableBlockEntity) helper.getBlockEntity(pos);
+    AssemblyTableBlockEntity table = TestBlocks.be(helper, pos, AssemblyTableBlockEntity.class);
     var recipe = BuildcraftRecipeRegistry.assembly().getRecipe(ResourceLocation.parse("bcrebornsilicon:redstone_chipset"));
     check(helper, recipe != null, "Assembly recipe was not loaded");
     table.setItem(0, new ItemStack(Items.REDSTONE));
@@ -103,7 +103,7 @@ public class ProductionCompatibilityGameTests {
   public void singlePulsarDoesNotRepeatAfterReload(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.WOOD).get().defaultBlockState());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     Gate gate = new Gate(pipe.getPipe(), GateDefinition.GateMaterial.REDSTONE, GateDefinition.GateLogic.AND, Direction.UP);
     gate.addGateExpansion(GateExpansionPulsar.INSTANCE);
     var controller = gate.expansions.get(GateExpansionPulsar.INSTANCE);
@@ -156,8 +156,8 @@ public class ProductionCompatibilityGameTests {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, TransportBlocks.get(PipeType.ENERGY, PipeMaterial.COBBLESTONE).get().defaultBlockState());
     helper.setBlock(pos.east(), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.DIAMOND).get().defaultBlockState());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
-    PipeBlockEntity output = (PipeBlockEntity) helper.getBlockEntity(pos.east());
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
+    PipeBlockEntity output = TestBlocks.be(helper, pos.east(), PipeBlockEntity.class);
     var module = pipe.getEnergyTransportModule();
     for (int i = 0; i < 80; i++) {
       CompoundTag state = new CompoundTag();

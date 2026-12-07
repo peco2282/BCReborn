@@ -91,7 +91,7 @@ public class SchematicRegistrationGameTests {
   public void chestSchematicRequiresItsContents(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, Blocks.CHEST);
-    ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(pos);
+    ChestBlockEntity chest = TestBlocks.be(helper, pos, ChestBlockEntity.class);
     chest.setItem(0, new ItemStack(Items.DIAMOND, 3));
     chest.setItem(5, new ItemStack(Items.COBBLESTONE, 17));
     BlockPos abs = helper.absolutePos(pos);

@@ -196,6 +196,7 @@ public class GateInterfaceMenu extends BuildCraftMenu<GateInterfaceMenu> {
       && p_38874_.distanceToSqr((double) pipe.getBlockPos().getX() + 0.5D, (double) pipe.getBlockPos().getY() + 0.5D, (double) pipe.getBlockPos().getZ() + 0.5D) <= 64.0D;
   }
 
+  @org.jetbrains.annotations.Nullable
   public Gate getGate() {
     return gateOf(pipe, side);
   }

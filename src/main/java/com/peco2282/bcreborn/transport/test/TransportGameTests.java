@@ -39,7 +39,7 @@ public class TransportGameTests {
     helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
     helper.setBlock(pos.north(), Blocks.CHEST.defaultBlockState());
     helper.runAtTickTime(10, () -> {
-      PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+      PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
       pipe.injectItem(new ItemStack(Items.DIAMOND), Direction.WEST);
       TravelingItem item = pipe.getTravelingItems().get(0);
       if (item.getProgress() != 0 || item.getNextDirection() != Direction.NORTH) {

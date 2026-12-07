@@ -51,7 +51,7 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
 
   @Override
   public <T> LazyOptional<T> getCapability(
-      Capability<T> cap, Direction side) {
+      Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
     if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCapability.cast();
     return super.getCapability(cap, side);
   }
@@ -71,6 +71,12 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
   public HopperBlockEntity(BlockPos pos, BlockState state) {
     super(FactoryBlockEntityTypes.HOPPER.get(), pos, state);
     this.setBattery(new EnergyStorage(10, 10, 0));
+  }
+
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
   }
 
   @Override

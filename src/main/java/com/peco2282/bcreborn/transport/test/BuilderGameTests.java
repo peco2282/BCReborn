@@ -82,7 +82,7 @@ public class BuilderGameTests {
     roof(helper);
     helper.setBlock(BUILDER, BuildersBlock.BUILDER.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
-    BuilderBlockEntity builder = (BuilderBlockEntity) helper.getBlockEntity(BUILDER);
+    BuilderBlockEntity builder = TestBlocks.be(helper, BUILDER, BuilderBlockEntity.class);
     builder.getBattery().setEnergy(builder.getBattery().getMaxEnergyStored());
     return builder;
   }
@@ -212,7 +212,7 @@ public class BuilderGameTests {
     helper.setBlock(SOURCE, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get().defaultBlockState()
       .setValue(com.peco2282.bcreborn.common.block.EngineBlock.FACING, Direction.EAST)
       .setValue(com.peco2282.bcreborn.common.block.EngineBlock.ACTIVE, true));
-    var source = (com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity) helper.getBlockEntity(SOURCE);
+    var source = TestBlocks.be(helper, SOURCE, com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity.class);
     source.setItem(0, new ItemStack(Items.COAL, 5));
     BuilderBlockEntity builder = placeBuilder(helper);
     ItemStack stack = record(helper, new Blueprint(2, 1, 2), "gametest_engine", builder);
@@ -225,7 +225,7 @@ public class BuilderGameTests {
       BlockState built = helper.getBlockState(TARGET);
       helper.assertTrue(built.getValue(com.peco2282.bcreborn.common.block.EngineBlock.FACING) == Direction.EAST,
         "The engine must face east like the original, got " + built);
-      var engine = (com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity) helper.getBlockEntity(TARGET);
+      var engine = TestBlocks.be(helper, TARGET, com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity.class);
       helper.assertTrue(engine.getItem(0).isEmpty(), "The fuel must not be copied, got " + engine.getItem(0));
       helper.assertTrue(builder.getItem(0).isEmpty(), "The finished blueprint must leave the blueprint slot");
       // The finished blueprint moves to the first free slot, which the used engine item left.
@@ -278,7 +278,7 @@ public class BuilderGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void builderWithoutBlueprintIsIdle(GameTestHelper helper) {
     helper.setBlock(new BlockPos(1, 1, 1), BuildersBlock.BUILDER.get().defaultBlockState());
-    BuilderBlockEntity builder = (BuilderBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
+    BuilderBlockEntity builder = TestBlocks.be(helper, new BlockPos(1, 1, 1), BuilderBlockEntity.class);
     builder.setItem(0, new ItemStack(BuildersItems.BLUEPRINT_TEMPLATE.get()));
     helper.runAfterDelay(3, () -> {
       check(helper, builder.getBlueprint() == null && !builder.getBox().isInitialized(),
@@ -310,8 +310,8 @@ public class BuilderGameTests {
     helper.setBlock(last.below(), Blocks.STONE.defaultBlockState());
     helper.setBlock(first, marker);
     helper.setBlock(last, marker);
-    PathMarkerBlockEntity start = (PathMarkerBlockEntity) helper.getBlockEntity(first);
-    start.createAndConnect((PathMarkerBlockEntity) helper.getBlockEntity(last));
+    PathMarkerBlockEntity start = TestBlocks.be(helper, first, PathMarkerBlockEntity.class);
+    start.createAndConnect(TestBlocks.be(helper, last, PathMarkerBlockEntity.class));
     check(helper, start.getPath().size() == 2, "The two markers must form a path");
 
     BuilderBlockEntity builder = placeBuilder(helper);

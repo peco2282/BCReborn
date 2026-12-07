@@ -55,14 +55,14 @@ public class TransportCompatibilityGameTests {
     }
     helper.runAtTickTime(5, () -> {
       for (int i = 0; i < materials.length; i++) {
-        PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(new BlockPos(i, 1, 1));
+        PipeBlockEntity pipe = TestBlocks.be(helper, new BlockPos(i, 1, 1), PipeBlockEntity.class);
         pipe.injectItemWithSpeed(new ItemStack(Items.DIAMOND), Direction.DOWN, 0.05f);
         assertNear(helper, expected[i], pipe.getTravelingItems().get(0).getSpeed());
       }
     });
     helper.runAtTickTime(7, () -> {
       for (int i = 0; i < materials.length; i++) {
-        PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(new BlockPos(i, 1, 1));
+        PipeBlockEntity pipe = TestBlocks.be(helper, new BlockPos(i, 1, 1), PipeBlockEntity.class);
         assertNear(helper, expected[i], pipe.getTravelingItems().get(0).getSpeed());
       }
       helper.succeed();
@@ -77,7 +77,7 @@ public class TransportCompatibilityGameTests {
       helper.setBlock(center.relative(dir), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.DIAMOND).get().defaultBlockState());
     }
     helper.runAtTickTime(5, () -> {
-      PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(center);
+      PipeBlockEntity pipe = TestBlocks.be(helper, center, PipeBlockEntity.class);
       EnergyTransportModule module = pipe.getEnergyTransportModule();
       CompoundTag data = new CompoundTag();
       CompoundTag energy = new CompoundTag();
@@ -90,7 +90,7 @@ public class TransportCompatibilityGameTests {
       module.load(data);
       module.tick(helper.getLevel(), pipe.getBlockPos());
       for (Direction dir : new Direction[]{Direction.WEST, Direction.NORTH, Direction.SOUTH}) {
-        PipeBlockEntity neighbor = (PipeBlockEntity) helper.getBlockEntity(center.relative(dir));
+        PipeBlockEntity neighbor = TestBlocks.be(helper, center.relative(dir), PipeBlockEntity.class);
         CompoundTag saved = new CompoundTag();
         neighbor.getEnergyTransportModule().save(saved);
         double received = saved.getCompound("EnergyTransport").getDouble("internalNextPower" + dir.getOpposite().ordinal());
@@ -107,7 +107,7 @@ public class TransportCompatibilityGameTests {
     helper.setBlock(pos, CoreBlocks.WOODEN_ENGINE.get().defaultBlockState());
     helper.setBlock(pos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     helper.runAtTickTime(5, () -> {
-      WoodEngineBlockEntity engine = (WoodEngineBlockEntity) helper.getBlockEntity(pos);
+      WoodEngineBlockEntity engine = TestBlocks.be(helper, pos, WoodEngineBlockEntity.class);
       if (engine.getCapability(ForgeCapabilities.ENERGY).isPresent()) helper.fail("Wood engine exposes FE capability");
       for (Direction side : Direction.values()) {
         if (engine.getCapability(ForgeCapabilities.ENERGY, side).isPresent()) helper.fail("Wood engine exposes sided FE capability");
@@ -130,14 +130,14 @@ public class TransportCompatibilityGameTests {
     helper.setBlock(receiverPos, FactoryBlocks.HOPPER.get().defaultBlockState());
     helper.setBlock(pos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     helper.runAtTickTime(20, () -> {
-      WoodEngineBlockEntity engine = (WoodEngineBlockEntity) helper.getBlockEntity(pos);
+      WoodEngineBlockEntity engine = TestBlocks.be(helper, pos, WoodEngineBlockEntity.class);
       if (engine.getEnergyStored() <= 0) helper.fail("Wood engine did not buffer a pulse before receiver removal");
       helper.setBlock(receiverPos, Blocks.AIR.defaultBlockState());
     });
     // Piston speed depends on the engine's energy/heat and the world's tick phase.
     // Wait for the active stroke to reach its dispatch point instead of assuming a fixed tick.
     helper.runAtTickTime(21, () -> helper.succeedWhen(() -> {
-      WoodEngineBlockEntity engine = (WoodEngineBlockEntity) helper.getBlockEntity(pos);
+      WoodEngineBlockEntity engine = TestBlocks.be(helper, pos, WoodEngineBlockEntity.class);
       assertNear(helper, 0, engine.getEnergyStored());
     }));
   }

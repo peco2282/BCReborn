@@ -129,6 +129,7 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
     }
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public synchronized RobotEntityBase robotTaking(ResourceId<?> resourceId) {
     long robotId = robotIdTaking(resourceId);

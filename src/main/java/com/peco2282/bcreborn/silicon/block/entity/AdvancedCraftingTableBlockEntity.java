@@ -57,6 +57,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     return grid;
   }
 
+  @org.jetbrains.annotations.Nullable
   private CraftingContainer bindIngredients(CraftingRecipe recipe, int[] used) {
     var grid = patternGrid();
     for (int i = 0; i < grid.getContainerSize(); i++) grid.setItem(i, ItemStack.EMPTY);
@@ -83,6 +84,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     return false;
   }
 
+  @org.jetbrains.annotations.Nullable
   private ItemStack[] plan() {
     if (level == null) return null;
     int[] used = new int[15];

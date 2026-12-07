@@ -50,6 +50,7 @@ public class PatternParameterXZDir implements IStatementParameter {
     return BCReborn.getBasedLocation("filler_parameter_xz_dir");
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {

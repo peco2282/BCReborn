@@ -209,8 +209,7 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
     downloadingPlayer = null;
   }
 
-  @Nullable
-  public static byte[] compress(CompoundTag nbt) {
+  public static byte @Nullable [] compress(CompoundTag nbt) {
     try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
       NbtIo.writeCompressed(nbt, out);
       return out.toByteArray();

@@ -120,8 +120,7 @@ public class AssemblyTableBlockEntity extends LaserTableBaseBlockEntity {
     return recipe != null && recipe.energy() >= 0 && !recipe.result().isEmpty() && consumption(recipe) != null;
   }
 
-  @Nullable
-  private int[] consumption(AssemblyRecipe recipe) {
+  private int @Nullable [] consumption(AssemblyRecipe recipe) {
     int[] used = new int[getContainerSize()];
     return matchIngredients(recipe.ingredients(), 0, used) ? used : null;
   }

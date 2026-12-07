@@ -87,6 +87,12 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
     this.setBattery(new EnergyStorage(16, 16, 0));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   @Override
   public boolean hasWork() {
     return hasWork;

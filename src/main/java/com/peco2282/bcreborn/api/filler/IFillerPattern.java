@@ -25,5 +25,6 @@ public interface IFillerPattern extends IStatement {
    *
    * @return The {@link TextureAtlasSprite}.
    */
+  @org.jetbrains.annotations.Nullable
   TextureAtlasSprite getBlockOverlay();
 }

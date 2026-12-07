@@ -46,7 +46,7 @@ public class QuarryGameTests {
   private static QuarryBlockEntity placeQuarry(GameTestHelper helper) {
     helper.setBlock(QUARRY, BuildersBlock.QUARRY.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.NORTH));
-    QuarryBlockEntity quarry = (QuarryBlockEntity) helper.getBlockEntity(QUARRY);
+    QuarryBlockEntity quarry = TestBlocks.be(helper, QUARRY, QuarryBlockEntity.class);
     quarry.getBattery().addEnergy(0, quarry.getBattery().getMaxEnergyStored(), false);
     return quarry;
   }

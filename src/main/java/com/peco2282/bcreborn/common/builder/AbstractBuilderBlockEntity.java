@@ -140,6 +140,7 @@ public abstract class AbstractBuilderBlockEntity extends BuildCraftBlockEntity i
     return isBuildingMaterial(index);
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public AbstractContainerMenu createMenu(int p_58627_, Inventory p_58628_) {
     return null;

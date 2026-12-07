@@ -79,6 +79,7 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
    * originalのfindDest()に相当。
    * usedFiltersを考慮してフィルター一致方向を探す。
    */
+  @org.jetbrains.annotations.Nullable
   private Direction findMatchingDirection(PipeBlockEntity pipe, TravelingItem item, ItemStack stack) {
     long usedFilters = pipe.getUsedFilters();
     for (Direction dir : Direction.values()) {

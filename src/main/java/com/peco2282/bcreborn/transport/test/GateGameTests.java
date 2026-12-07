@@ -55,7 +55,7 @@ public class GateGameTests {
     BlockPos absolute = helper.absolutePos(PIPE);
     BlockState state = TransportBlocks.get(PipeType.ITEM, material).get().defaultBlockState();
     helper.setBlock(PIPE, Block.updateFromNeighbourShapes(state, helper.getLevel(), absolute));
-    return (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    return TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
   }
 
   /** Attaches a redstone AND gate on {@code side}, as placing a gate item does. */
@@ -157,7 +157,7 @@ public class GateGameTests {
     gate.setAction(0, off);
 
     helper.runAfterDelay(3, () -> {
-      var quarry = (com.peco2282.bcreborn.builders.block.entity.QuarryBlockEntity) helper.getBlockEntity(PIPE.east());
+      var quarry = TestBlocks.be(helper, PIPE.east(), com.peco2282.bcreborn.builders.block.entity.QuarryBlockEntity.class);
       check(helper, quarry.getControlMode() == IControllable.Mode.Off, "The gate must switch the quarry Off");
       helper.succeed();
     });

@@ -58,7 +58,7 @@ public class GateActionGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, PipeType type, PipeMaterial material) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(PIPE, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(PIPE)));
-    return (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    return TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
   }
 
   /** A gate on UP whose rule is always active while the pipe is empty. */

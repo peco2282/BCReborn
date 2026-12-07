@@ -49,7 +49,7 @@ public class FloodGateGameTests {
       }
     }
     helper.setBlock(GATE, FactoryBlocks.FLOOD_GATE.get());
-    return (FloodGateBlockEntity) helper.getBlockEntity(GATE);
+    return TestBlocks.be(helper, GATE, FloodGateBlockEntity.class);
   }
 
   private static boolean isWaterSource(GameTestHelper helper, BlockPos pos) {

@@ -50,8 +50,8 @@ public class ComparatorGameTests {
   public void tankSignalFollowsTheWholeColumn(GameTestHelper helper) {
     helper.setBlock(POS, FactoryBlocks.TANK.get());
     helper.setBlock(POS.above(), FactoryBlocks.TANK.get());
-    TankBlockEntity bottom = (TankBlockEntity) helper.getBlockEntity(POS);
-    TankBlockEntity top = (TankBlockEntity) helper.getBlockEntity(POS.above());
+    TankBlockEntity bottom = TestBlocks.be(helper, POS, TankBlockEntity.class);
+    TankBlockEntity top = TestBlocks.be(helper, POS.above(), TankBlockEntity.class);
     check(helper, signal(helper, POS) == 0, "An empty tank gives no signal");
     int capacity = bottom.getTankCapacity(0);
     top.fill(new FluidStack(Fluids.WATER, capacity), FluidAction.EXECUTE);
@@ -68,7 +68,7 @@ public class ComparatorGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void hopperCountsEverySlot(GameTestHelper helper) {
     helper.setBlock(POS, FactoryBlocks.HOPPER.get());
-    HopperBlockEntity hopper = (HopperBlockEntity) helper.getBlockEntity(POS);
+    HopperBlockEntity hopper = TestBlocks.be(helper, POS, HopperBlockEntity.class);
     check(helper, signal(helper, POS) == 0, "An empty hopper gives no signal");
     hopper.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
     check(helper, signal(helper, POS) == 1, "Any item gives at least 1, got " + signal(helper, POS));
@@ -81,7 +81,7 @@ public class ComparatorGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void requesterCountsRequestedSlots(GameTestHelper helper) {
     helper.setBlock(POS, RoboticsBlocks.REQUESTER.get());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(POS);
+    RequesterBlockEntity requester = TestBlocks.be(helper, POS, RequesterBlockEntity.class);
     check(helper, signal(helper, POS) == 0, "Without requests there is no signal");
     requester.setRequest(0, new ItemStack(Items.COBBLESTONE, 64));
     requester.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
@@ -95,7 +95,7 @@ public class ComparatorGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void filteredBufferCountsFilteredSlots(GameTestHelper helper) {
     helper.setBlock(POS, TransportBlocks.FILTERED_BUFFER.get());
-    FilteredBufferBlockEntity buffer = (FilteredBufferBlockEntity) helper.getBlockEntity(POS);
+    FilteredBufferBlockEntity buffer = TestBlocks.be(helper, POS, FilteredBufferBlockEntity.class);
     buffer.getFilters().setItem(0, new ItemStack(Items.COBBLESTONE));
     buffer.setItem(0, new ItemStack(Items.COBBLESTONE, 64));
     check(helper, signal(helper, POS) == 15, "The only filtered slot is full, got " + signal(helper, POS));

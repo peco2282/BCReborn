@@ -37,7 +37,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -250,7 +249,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   @Override
-  public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+  public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
     if (cap == ForgeCapabilities.FLUID_HANDLER) return fluidHandler.cast();
     return super.getCapability(cap, side);
   }
@@ -268,7 +267,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   @Override
-  public @NotNull FluidStack getFluidInTank(int index) {
+  public FluidStack getFluidInTank(int index) {
     return tank.getFluid();
   }
 
@@ -278,7 +277,7 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   @Override
-  public boolean isFluidValid(int index, @NotNull FluidStack stack) {
+  public boolean isFluidValid(int index, FluidStack stack) {
     return true;
   }
 
@@ -288,12 +287,12 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
   }
 
   @Override
-  public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+  public FluidStack drain(FluidStack resource, FluidAction action) {
     return FluidStack.EMPTY;
   }
 
   @Override
-  public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+  public FluidStack drain(int maxDrain, FluidAction action) {
     return FluidStack.EMPTY;
   }
 }

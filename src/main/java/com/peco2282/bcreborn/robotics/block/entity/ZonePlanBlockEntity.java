@@ -142,8 +142,7 @@ public class ZonePlanBlockEntity extends BuildCraftBlockEntity implements MenuPr
   }
 
   /** Client: the preview colours once after they changed (or always with {@code force}), otherwise null. */
-  @Nullable
-  public byte[] getPreviewTexture(boolean force) {
+  public byte @Nullable [] getPreviewTexture(boolean force) {
     if (previewChanged || force) {
       previewChanged = false;
       return previewColors;

@@ -63,7 +63,7 @@ public class GateExpansionGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper) {
     BlockState state = TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState();
     helper.setBlock(PIPE, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(PIPE)));
-    return (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    return TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
   }
 
   private static Gate attachGate(PipeBlockEntity pipe, Direction side) {
@@ -163,7 +163,7 @@ public class GateExpansionGameTests {
 
   private static StampingTableBlockEntity placeStamper(GameTestHelper helper) {
     helper.setBlock(PIPE, SiliconBlocks.STAMPING_TABLE.get().defaultBlockState());
-    return (StampingTableBlockEntity) helper.getBlockEntity(PIPE);
+    return TestBlocks.be(helper, PIPE, StampingTableBlockEntity.class);
   }
 
   /** Original TileStampingTable: a single item through its one-item recipe for 400 RF per item. */

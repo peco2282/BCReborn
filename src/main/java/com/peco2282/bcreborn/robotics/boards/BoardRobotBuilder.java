@@ -183,6 +183,7 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
     launchingDelay = nbt.getInt("launchingDelay");
   }
 
+  @org.jetbrains.annotations.Nullable
   private ConstructionMarkerBlockEntity findClosestMarker() {
     double minDistance = Double.MAX_VALUE;
     ConstructionMarkerBlockEntity minMarker = null;

@@ -181,6 +181,7 @@ public class PathFinding implements IIterableAlgorithm {
     return findSmallerWeight(nodes);
   }
 
+  @org.jetbrains.annotations.Nullable
   private Node findSmallerWeight(Collection<Node> collection) {
     Node found = null;
 

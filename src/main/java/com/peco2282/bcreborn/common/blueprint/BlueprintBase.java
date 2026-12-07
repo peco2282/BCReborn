@@ -257,6 +257,7 @@ public abstract class BlueprintBase {
     return cachedNbt;
   }
 
+  @org.jetbrains.annotations.Nullable
   public BlueprintBase adjustToWorld(Level world, int x, int y, int z, Direction o) {
     if (buildingPermission == BuildingPermission.NONE
       || (buildingPermission == BuildingPermission.CREATIVE_ONLY

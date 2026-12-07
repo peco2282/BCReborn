@@ -63,7 +63,7 @@ public class PipeWireGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos) {
     BlockState state = TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static PipeBlockEntity[] wiredRow(GameTestHelper helper, PipeWire wire) {

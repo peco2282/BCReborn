@@ -240,6 +240,7 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
    * パイプの開いている出力方向を取得する。
    * originalの getOpenOrientation() に相当。
    */
+  @org.jetbrains.annotations.Nullable
   private Direction getOpenOrientation(PipeBlockEntity pipe, BlockState state) {
     for (Direction dir : Direction.values()) {
       var prop = PipeBlock.PROPERTY_MAP.get(dir);
@@ -250,6 +251,7 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
     return null;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
     return null;

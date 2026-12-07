@@ -107,6 +107,7 @@ public abstract class FillerPattern implements IFillerPattern {
     return "fillerpattern." + tag;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IStatementParameter createParameter(int index) {
     return null;
@@ -134,6 +135,7 @@ public abstract class FillerPattern implements IFillerPattern {
     return this.icon;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getBlockOverlay() {
@@ -165,6 +167,7 @@ public abstract class FillerPattern implements IFillerPattern {
     return new BptBuilderTemplate(getTemplate(box, world, parameters), world, box.xMin, box.yMin, box.zMin);
   }
 
+  @org.jetbrains.annotations.Nullable
   public Blueprint getBlueprint(Box box, Level world, IStatementParameter[] parameters, BlockState meta) {
     Blueprint result = new Blueprint(box.sizeX(), box.sizeY(), box.sizeZ());
 

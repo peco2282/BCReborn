@@ -41,6 +41,7 @@ public class ActionParameterSignal implements IStatementParameter {
 
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {

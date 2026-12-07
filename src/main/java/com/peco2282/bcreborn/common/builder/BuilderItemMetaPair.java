@@ -40,6 +40,7 @@ public class BuilderItemMetaPair {
     this(findStack(context, block));
   }
 
+  @org.jetbrains.annotations.Nullable
   private static ItemStack findStack(IBuilderContext context, BuildingSlotBlock block) {
     List<ItemStack> s = block.getRequirements(context);
     return !s.isEmpty() ? s.get(0) : null;

@@ -267,6 +267,8 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
 
   @Override
   public ResourceLocation getTextureLocation(RobotEntity robot) {
-    return robot.getTexture();
+    // Before the board is synced the robot has no texture yet; the original then showed the plain robot.
+    ResourceLocation texture = robot.getTexture();
+    return texture != null ? texture : BCRebornRobotics.location("textures/entity/robot_base.png");
   }
 }

@@ -47,8 +47,10 @@ public abstract class IntegrationRecipeBC implements IIntegrationRecipe {
 
   @Override
   public List<ItemStack> getExampleInput() {
-    if (exampleInputs != null && exampleInputs.get() != null) {
-      return exampleInputs.get();
+    // Read the soft reference once: a second get() may already see it cleared.
+    List<ItemStack> cached = exampleInputs == null ? null : exampleInputs.get();
+    if (cached != null) {
+      return cached;
     }
     List<ItemStack> list = generateExampleInput();
     exampleInputs = new SoftReference<>(list);
@@ -57,8 +59,10 @@ public abstract class IntegrationRecipeBC implements IIntegrationRecipe {
 
   @Override
   public List<List<ItemStack>> getExampleExpansions() {
-    if (exampleExpansions != null && exampleExpansions.get() != null) {
-      return exampleExpansions.get();
+    // Read the soft reference once: a second get() may already see it cleared.
+    List<List<ItemStack>> cached = exampleExpansions == null ? null : exampleExpansions.get();
+    if (cached != null) {
+      return cached;
     }
     List<List<ItemStack>> list = generateExampleExpansions();
     exampleExpansions = new SoftReference<>(list);
@@ -67,8 +71,10 @@ public abstract class IntegrationRecipeBC implements IIntegrationRecipe {
 
   @Override
   public List<ItemStack> getExampleOutput() {
-    if (exampleOutputs != null && exampleOutputs.get() != null) {
-      return exampleOutputs.get();
+    // Read the soft reference once: a second get() may already see it cleared.
+    List<ItemStack> cached = exampleOutputs == null ? null : exampleOutputs.get();
+    if (cached != null) {
+      return cached;
     }
     List<ItemStack> list = generateExampleOutput();
     exampleOutputs = new SoftReference<>(list);

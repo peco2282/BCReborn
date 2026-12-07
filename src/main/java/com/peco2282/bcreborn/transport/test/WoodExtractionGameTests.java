@@ -43,7 +43,7 @@ public class WoodExtractionGameTests {
 
   private static ChestBlockEntity chest(GameTestHelper helper, ItemStack... stacks) {
     helper.setBlock(CHEST, Blocks.CHEST.defaultBlockState());
-    ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(CHEST);
+    ChestBlockEntity chest = TestBlocks.be(helper, CHEST, ChestBlockEntity.class);
     for (int i = 0; i < stacks.length; i++) chest.setItem(i, stacks[i]);
     return chest;
   }
@@ -51,7 +51,7 @@ public class WoodExtractionGameTests {
   private static PipeBlockEntity pipe(GameTestHelper helper, PipeMaterial material) {
     helper.setBlock(PIPE, TransportBlocks.get(PipeType.ITEM, material).get().defaultBlockState());
     helper.setBlock(PIPE.east(), TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    PipeBlockEntity pipe = TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
     check(helper, pipe.getExtractionSide() == Direction.WEST, "The pipe must extract from the chest, got " + pipe.getExtractionSide());
     return pipe;
   }
@@ -183,7 +183,7 @@ public class WoodExtractionGameTests {
   public void woodenFluidPipeFacesATank(GameTestHelper helper) {
     helper.setBlock(PIPE.north(), com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get());
     helper.setBlock(PIPE, TransportBlocks.get(PipeType.FLUID, PipeMaterial.WOOD).get());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(PIPE);
+    PipeBlockEntity pipe = TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
     check(helper, pipe.getExtractionSide() == Direction.NORTH, "A wooden fluid pipe must face the tank, got " + pipe.getExtractionSide());
     helper.succeed();
   }

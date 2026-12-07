@@ -67,7 +67,7 @@ public class TransportExtrasGameTests {
 
   private static FilteredBufferBlockEntity buffer(GameTestHelper helper) {
     helper.setBlock(POS, TransportBlocks.FILTERED_BUFFER.get());
-    return (FilteredBufferBlockEntity) helper.getBlockEntity(POS);
+    return TestBlocks.be(helper, POS, FilteredBufferBlockEntity.class);
   }
 
   @PrefixGameTestTemplate(false)
@@ -122,7 +122,7 @@ public class TransportExtrasGameTests {
 
   private static Gate gate(GameTestHelper helper, BlockPos pos, GateDefinition.GateMaterial material, GateDefinition.GateLogic logic) {
     helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     Gate gate = new Gate(pipe.getPipe(), material, logic, Direction.UP);
     pipe.setPipePluggable(Direction.UP, new GatePluggable(gate));
     return ((GatePluggable) pipe.getPipePluggable(Direction.UP)).realGate;
@@ -188,7 +188,7 @@ public class TransportExtrasGameTests {
     BlockPos powerPos = new BlockPos(1, 1, 1);
     BlockPos stripesPos = new BlockPos(2, 1, 1);
     helper.setBlock(stripesPos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.STRIPES).get());
-    PipeBlockEntity stripes = (PipeBlockEntity) helper.getBlockEntity(stripesPos);
+    PipeBlockEntity stripes = TestBlocks.be(helper, stripesPos, PipeBlockEntity.class);
     helper.setBlock(powerPos, TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get());
     check(helper, !PipeBlock.isConnected(helper.getBlockState(powerPos), Direction.EAST), "Without an adapter the power pipe stays apart");
     // Installing the adapter afterwards must connect the power pipe already there.
@@ -210,7 +210,7 @@ public class TransportExtrasGameTests {
     helper.setBlock(engine.below(), Blocks.REDSTONE_BLOCK);
     helper.setBlock(engine, EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
     helper.setBlock(new BlockPos(2, 1, 1), TransportBlocks.get(PipeType.ITEM, PipeMaterial.STRIPES).get());
-    PipeBlockEntity stripes = (PipeBlockEntity) helper.getBlockEntity(new BlockPos(2, 1, 1));
+    PipeBlockEntity stripes = TestBlocks.be(helper, new BlockPos(2, 1, 1), PipeBlockEntity.class);
     helper.setBlock(new BlockPos(1, 1, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get());
     helper.runAfterDelay(40, () -> {
       check(helper, !PipeBlock.isConnected(helper.getBlockState(new BlockPos(1, 1, 1)), Direction.EAST), "No adapter, no connection");

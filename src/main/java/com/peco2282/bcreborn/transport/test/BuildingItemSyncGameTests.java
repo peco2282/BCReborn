@@ -76,7 +76,7 @@ public class BuildingItemSyncGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void clientCopyFliesAndLandsWithoutBuilding(GameTestHelper helper) {
     helper.setBlock(MACHINE, BuildersBlock.FILLER.get().defaultBlockState());
-    FillerBlockEntity filler = (FillerBlockEntity) helper.getBlockEntity(MACHINE);
+    FillerBlockEntity filler = TestBlocks.be(helper, MACHINE, FillerBlockEntity.class);
     BlockPos abs = helper.absolutePos(MACHINE);
     // What LaunchItemPacket.handle() does on the client.
     BuildingItem received = flyingItem(abs);
@@ -98,7 +98,7 @@ public class BuildingItemSyncGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
   public void builderForgetsLandedItems(GameTestHelper helper) {
     helper.setBlock(MACHINE, BuildersBlock.BUILDER.get().defaultBlockState());
-    BuilderBlockEntity builder = (BuilderBlockEntity) helper.getBlockEntity(MACHINE);
+    BuilderBlockEntity builder = TestBlocks.be(helper, MACHINE, BuilderBlockEntity.class);
     builder.addAndLaunchBuildingItem(flyingItem(helper.absolutePos(MACHINE)));
     check(helper, builder.getBuilders().size() == 1, "The launched item must be in flight");
     // Previously the Builder kept its own list and never removed finished items.

@@ -44,6 +44,7 @@ public class StatementParameterRedstoneGateSideOnly implements
     return ItemStack.EMPTY;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   @OnlyIn(Dist.CLIENT)
   public TextureAtlasSprite getIcon() {
@@ -55,7 +56,7 @@ public class StatementParameterRedstoneGateSideOnly implements
   }
 
   @Override
-  public void onClick(IStatementContainer source, IStatement stmt, ItemStack stack, StatementMouseClick mouse) {
+  public void onClick(@org.jetbrains.annotations.Nullable IStatementContainer source, @org.jetbrains.annotations.Nullable IStatement stmt, ItemStack stack, StatementMouseClick mouse) {
     isOn = !isOn;
   }
 

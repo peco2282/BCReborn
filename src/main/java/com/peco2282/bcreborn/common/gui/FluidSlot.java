@@ -36,6 +36,7 @@ public class FluidSlot extends AdvancedSlot {
     super.drawSprite(guiGraphics, cornerX, cornerY);
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public TextureAtlasSprite getIcon() {
     if (fluid == null) {

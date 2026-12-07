@@ -66,7 +66,7 @@ public class StainedPipeGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   /** Whether the two pipes at A and B (A west of B) are joined, seen from both. */

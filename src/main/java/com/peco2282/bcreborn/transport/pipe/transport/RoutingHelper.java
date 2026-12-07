@@ -50,6 +50,7 @@ class RoutingHelper {
    * ランダム選択には Level.random (RandomSource) を使用する。
    * java.util.Random は Forge/NeoForge 1.20.1 では非推奨扱いのため使用しない。
    */
+  @org.jetbrains.annotations.Nullable
   Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
     // getEntryDirection() はアイテムが「このパイプに入ってきた方向」を保持する。
     // routing 除外: 来た方向（entryDirection）には戻らない。

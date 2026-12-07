@@ -109,6 +109,12 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     setBattery(new EnergyStorage(10000, 1000, 1000));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   /**
    * Original {@code initialize()}: restores the saved build state, then starts the blueprint.
    */

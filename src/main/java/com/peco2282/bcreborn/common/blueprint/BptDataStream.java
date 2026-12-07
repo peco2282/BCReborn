@@ -144,6 +144,7 @@ public class BptDataStream implements DataInput, DataOutput {
     return Double.parseDouble(builder.toString());
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public String readLine() throws IOException {
     return null;

@@ -118,6 +118,7 @@ public class SpringBlock extends Block {
       return chance;
     }
 
+    @org.jetbrains.annotations.Nullable
     public Block getLiquidBlock() {
       return liquidBlock.get();
     }

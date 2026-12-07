@@ -84,7 +84,8 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
   }
 
   @Override
-  public boolean isTriggerActive(IStatementContainer source, IStatementParameter[] parameters) {
+  public boolean isTriggerActive(@Nullable IStatementContainer source, IStatementParameter[] parameters) {
+    if (source == null) return false;
     BlockEntity tile = source.getTile();
     if (isTriggeringPipe(tile)) {
       return isActive(tile, null);

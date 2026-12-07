@@ -646,6 +646,7 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
     return direction;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public BlockEntity getTile() {
     return pipe.getBlockEntity() instanceof BlockEntity be ? be : null;

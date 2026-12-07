@@ -38,6 +38,7 @@ public abstract class StatementParameterSlot extends AdvancedSlot {
     return getParameter() != null;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public String getDescription() {
     IStatementParameter parameter = getParameter();

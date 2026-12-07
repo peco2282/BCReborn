@@ -38,6 +38,7 @@ public final class ServerPacketAccess {
     return player.serverLevel().getBlockEntity(pos, type).filter(be -> be == target);
   }
 
+  @org.jetbrains.annotations.Nullable
   private static BlockEntity menuTarget(AbstractContainerMenu menu) {
     if (menu instanceof BuilderMenu builder) return builder.getBuilder();
     if (menu instanceof FillerMenu filler) return filler.getFiller();

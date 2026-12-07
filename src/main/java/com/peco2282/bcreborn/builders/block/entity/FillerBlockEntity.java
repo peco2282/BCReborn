@@ -83,6 +83,12 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
     initPatternParameters();
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   @Override
   public void initialize() {
     super.initialize();

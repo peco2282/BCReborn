@@ -60,7 +60,7 @@ public class ChargingTableGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void chargingTableChargesRobot(GameTestHelper helper) {
     helper.setBlock(TABLE, SiliconBlocks.CHARGING_TABLE.get().defaultBlockState());
-    ChargingTableBlockEntity table = (ChargingTableBlockEntity) helper.getBlockEntity(TABLE);
+    ChargingTableBlockEntity table = TestBlocks.be(helper, TABLE, ChargingTableBlockEntity.class);
     check(helper, !table.hasWork() && !table.requiresLaserEnergy(), "An empty table has no work");
 
     ItemStack robot = programmedRobot(helper, RobotEntityBase.MAX_ENERGY - 3000);

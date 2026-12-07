@@ -67,7 +67,7 @@ public class BuildersLeftoverGameTests {
   public void quarryForcesAndReleasesItsChunks(GameTestHelper helper) {
     helper.setBlock(QUARRY, BuildersBlock.QUARRY.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.NORTH));
-    QuarryBlockEntity quarry = (QuarryBlockEntity) helper.getBlockEntity(QUARRY);
+    QuarryBlockEntity quarry = TestBlocks.be(helper, QUARRY, QuarryBlockEntity.class);
     BlockPos abs = helper.absolutePos(QUARRY);
     ServerLevel level = helper.getLevel();
 
@@ -112,7 +112,7 @@ public class BuildersLeftoverGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void fillerGuiChangesParametersAndExcavate(GameTestHelper helper) {
     helper.setBlock(FILLER, BuildersBlock.FILLER.get().defaultBlockState());
-    FillerBlockEntity filler = (FillerBlockEntity) helper.getBlockEntity(FILLER);
+    FillerBlockEntity filler = TestBlocks.be(helper, FILLER, FillerBlockEntity.class);
     filler.setPattern(indexOf(BCFillerPatterns.PYRAMID.getId()));
     FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "FillerGuiTest"));
     FillerMenu menu = new FillerMenu(1, player.getInventory(), filler);

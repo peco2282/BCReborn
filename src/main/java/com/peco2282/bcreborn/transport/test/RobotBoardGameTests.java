@@ -118,7 +118,7 @@ public class RobotBoardGameTests {
                                                 IStatement... actions) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     // The GameTest world is reused: forget a station left behind at this position by an aborted run.
     IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), Direction.UP);
@@ -210,7 +210,7 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void minerFetchesPickaxeAndMinesOre(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    ((Container) helper.getBlockEntity(HOME.south())).setItem(0, new ItemStack(Items.IRON_PICKAXE));
+    (TestBlocks.be(helper, HOME.south(), Container.class)).setItem(0, new ItemStack(Items.IRON_PICKAXE));
     stand(helper, JOB);
     helper.setBlock(JOB, Blocks.IRON_ORE.defaultBlockState());
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
@@ -354,10 +354,10 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void deliveryBringsRequestedItems(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
     check(helper, !requester.isFulfilled(0) && requester.getRequest(0).getCount() == 3, "The requester must ask for three ingots");
 
@@ -382,10 +382,10 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void deadDeliveryRobotReleasesItsReservations(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
@@ -438,10 +438,10 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void deliveryResumesAfterReload(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
@@ -509,12 +509,12 @@ public class RobotBoardGameTests {
     BlockPos home2Pos = new BlockPos(3, 3, 7);
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
     helper.setBlock(home2Pos.south(), Blocks.CHEST.defaultBlockState());
-    Container chest1 = (Container) helper.getBlockEntity(HOME.south());
-    Container chest2 = (Container) helper.getBlockEntity(home2Pos.south());
+    Container chest1 = TestBlocks.be(helper, HOME.south(), Container.class);
+    Container chest2 = TestBlocks.be(helper, home2Pos.south(), Container.class);
     chest1.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     chest2.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
     Container[] containers = {chest1, chest2, requester};
 
@@ -560,11 +560,11 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     chest.setItem(1, new ItemStack(Items.GOLD_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
     requester.setRequest(1, new ItemStack(Items.GOLD_INGOT, 2));
 
@@ -625,10 +625,10 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void robotShutsDownWhenItsMainStationIsBroken(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 8));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
 
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
@@ -671,10 +671,10 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 6000)
   public void deliveryRobotServesTheSameRequestRoundAfterRound(GameTestHelper helper) {
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    Container chest = (Container) helper.getBlockEntity(HOME.south());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
     chest.setItem(0, new ItemStack(Items.IRON_INGOT, 64));
     helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(JOB.south());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
     requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
 
     // Between two rounds nothing is requested and the board goes to sleep for 60 s (original AIRobotSleep);
@@ -819,7 +819,7 @@ public class RobotBoardGameTests {
     helper.setBlock(markerPos.west(), Blocks.STONE.defaultBlockState());
     helper.setBlock(markerPos, BuildersBlock.CONSTRUCTION_MARKER.get().defaultBlockState()
       .setValue(BlockStateProperties.FACING, Direction.EAST));
-    ConstructionMarkerBlockEntity marker = (ConstructionMarkerBlockEntity) helper.getBlockEntity(markerPos);
+    ConstructionMarkerBlockEntity marker = TestBlocks.be(helper, markerPos, ConstructionMarkerBlockEntity.class);
 
     // Record source and its eastern neighbour (as the Architect does); the copy goes two blocks east and south.
     Blueprint bpt = new Blueprint(2, 1, 1);
@@ -836,7 +836,7 @@ public class RobotBoardGameTests {
     marker.setBlueprint(bpt.getStack());
 
     helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
-    ((Container) helper.getBlockEntity(HOME.south())).setItem(0, new ItemStack(Items.STONE_BRICKS, 8));
+    (TestBlocks.be(helper, HOME.south(), Container.class)).setItem(0, new ItemStack(Items.STONE_BRICKS, 8));
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
 
     runBoard(helper, home, RoboticsRedstoneRobots.ROBOT_BUILDER.get(), ItemStack.EMPTY, robot -> {
@@ -856,7 +856,7 @@ public class RobotBoardGameTests {
   public void gateParametersSurviveSaving(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     Gate gate = new Gate(pipe.getPipe(), GateDefinition.GateMaterial.EMERALD, GateDefinition.GateLogic.AND, Direction.NORTH);
     ItemStack map = new ItemStack(CoreItems.MAP_LOCATION.get());
     map.getOrCreateTag().putByte(MapLocationItem.TAG_KIND, MapLocationItem.KIND_AREA);

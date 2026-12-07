@@ -54,7 +54,7 @@ public class ArchitectGameTests {
   private static ArchitectBlockEntity placeArchitect(GameTestHelper helper, BlockPos pos, BlockPos min, BlockPos max) {
     helper.setBlock(pos, BuildersBlock.ARCHITECT.get().defaultBlockState()
       .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
-    ArchitectBlockEntity architect = (ArchitectBlockEntity) helper.getBlockEntity(pos);
+    ArchitectBlockEntity architect = TestBlocks.be(helper, pos, ArchitectBlockEntity.class);
     if (min != null) {
       BlockPos a = helper.absolutePos(min);
       BlockPos b = helper.absolutePos(max);
@@ -112,7 +112,7 @@ public class ArchitectGameTests {
 
         helper.setBlock(BUILDER, BuildersBlock.BUILDER.get().defaultBlockState()
           .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.WEST));
-        BuilderBlockEntity builder = (BuilderBlockEntity) helper.getBlockEntity(BUILDER);
+        BuilderBlockEntity builder = TestBlocks.be(helper, BUILDER, BuilderBlockEntity.class);
         builder.getBattery().setEnergy(builder.getBattery().getMaxEnergyStored());
         builder.setItem(1, new ItemStack(Items.STONE_BRICKS, 4));
         builder.setItem(2, new ItemStack(Items.OAK_PLANKS, 4));

@@ -99,6 +99,7 @@ public class MapManager {
     return world;
   }
 
+  @org.jetbrains.annotations.Nullable
   public MapWorld getWorld(Level world) {
     if (world == null || world.isClientSide) {
       return null;

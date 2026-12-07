@@ -118,6 +118,7 @@ public class BptBuilderTemplate extends BptBuilderBase {
     done = buildList.isEmpty() && clearList.isEmpty();
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public BuildingSlot reserveNextBlock(Level world) {
     return null;

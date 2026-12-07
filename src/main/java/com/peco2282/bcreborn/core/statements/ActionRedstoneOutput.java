@@ -42,6 +42,7 @@ public class ActionRedstoneOutput extends BCStatement implements IActionInternal
     return StringUtils.localize("gate.action.redstone.signal");
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IStatementParameter createParameter(int index) {
     IStatementParameter param = null;

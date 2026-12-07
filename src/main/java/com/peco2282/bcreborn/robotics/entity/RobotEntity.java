@@ -988,6 +988,7 @@ public class RobotEntity extends RobotEntityBase implements
     }
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IZone getZoneToWork() {
     return getZone(ActionRobotWorkInArea.AreaType.WORK);

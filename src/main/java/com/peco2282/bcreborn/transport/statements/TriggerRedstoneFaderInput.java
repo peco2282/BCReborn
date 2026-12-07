@@ -69,6 +69,7 @@ public class TriggerRedstoneFaderInput extends BCStatement implements ITriggerIn
     icon = textureGetter.apply(BCRebornTransport.location(String.format("triggers/redstone_%02d", level)));
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public IStatementParameter createParameter(int index) {
     IStatementParameter param = null;

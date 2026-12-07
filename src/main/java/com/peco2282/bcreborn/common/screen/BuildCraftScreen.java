@@ -48,6 +48,7 @@ public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends Abst
     }
   }
 
+  @org.jetbrains.annotations.Nullable
   protected ResourceLocation getMenuTexture() {
     return null;
   }

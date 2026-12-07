@@ -47,7 +47,7 @@ public class RecheckGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void tankGlowsWithLava(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get());
-    var tank = (com.peco2282.bcreborn.factory.block.entity.TankBlockEntity) helper.getBlockEntity(POS);
+    var tank = TestBlocks.be(helper, POS, com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
     tank.tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000),
       net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
     helper.succeedWhen(() -> helper.assertTrue(helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(POS)) >= 14,

@@ -72,7 +72,7 @@ public class ColorPipeGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
     BlockState state = TransportBlocks.get(PipeType.ITEM, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static FakePlayer player(GameTestHelper helper, BlockPos pos, String name) {
@@ -187,7 +187,7 @@ public class ColorPipeGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
   public void emzuliExtractsOnlyActivePresetAndPaints(GameTestHelper helper) {
     helper.setBlock(A, Blocks.CHEST.defaultBlockState());
-    ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(A);
+    ChestBlockEntity chest = TestBlocks.be(helper, A, ChestBlockEntity.class);
     chest.setItem(0, new ItemStack(Items.DIRT, 16));
     chest.setItem(1, new ItemStack(Items.COBBLESTONE, 16));
     PipeBlockEntity emzuli = placePipe(helper, B, PipeMaterial.EMZULI);
@@ -214,7 +214,7 @@ public class ColorPipeGameTests {
         helper.assertTrue(chest.getItem(1).getCount() < 16, "The blue slot must extract cobblestone");
         helper.assertTrue(chest.getItem(0).getCount() == 16, "The inactive red slot must not extract dirt");
         TravelingItem item = emzuli.getTravelingItems().isEmpty()
-          ? ((PipeBlockEntity) helper.getBlockEntity(C)).getTravelingItems().stream().findFirst().orElse(null)
+          ? (TestBlocks.be(helper, C, PipeBlockEntity.class)).getTravelingItems().stream().findFirst().orElse(null)
           : emzuli.getTravelingItems().get(0);
         helper.assertTrue(item != null && item.getStack().is(Items.COBBLESTONE), "A cobblestone item must travel");
         helper.assertTrue(item.getColor() == DyeColor.YELLOW, "Items from slot 1 must be painted yellow, got " + item.getColor());

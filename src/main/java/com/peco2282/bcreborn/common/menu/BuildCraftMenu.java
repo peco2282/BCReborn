@@ -42,6 +42,7 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
     this.inventorySize = p_38853_.getContainerSize();
   }
 
+  @org.jetbrains.annotations.Nullable
   @SuppressWarnings("unchecked")
   protected static <BE extends BuildCraftBlockEntity> BE getBlockEntity(Inventory inventory, FriendlyByteBuf buf) {
     Level level = inventory.player.level();

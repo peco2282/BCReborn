@@ -55,8 +55,21 @@ public class TransportBlocks {
     return PIPES.getAll();
   }
 
-  @Nullable
+  /**
+   * The pipe of a type and material that exists ({@link PipeType#supports(PipeMaterial)}); asking for one that does
+   * not is a bug in the caller.
+   */
   public static RegistryObject<PipeBlock> get(PipeType type, PipeMaterial material) {
+    RegistryObject<PipeBlock> block = PIPES.get(type, material);
+    if (block == null) {
+      throw new IllegalArgumentException("There is no " + material + " " + type + " pipe");
+    }
+    return block;
+  }
+
+  /** The pipe of a type and material, or null if that combination does not exist. */
+  @Nullable
+  public static RegistryObject<PipeBlock> find(PipeType type, PipeMaterial material) {
     return PIPES.get(type, material);
   }
 

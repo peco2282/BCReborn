@@ -76,14 +76,14 @@ public class ProductionFlowGameTests {
     BlockPos refineryPos = new BlockPos(0, 1, 0);
     BlockPos enginePos = new BlockPos(0, 1, 1);
     helper.setBlock(refineryPos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    RefineryBlockEntity refinery = (RefineryBlockEntity) helper.getBlockEntity(refineryPos);
+    RefineryBlockEntity refinery = TestBlocks.be(helper, refineryPos, RefineryBlockEntity.class);
     refinery.fill(new FluidStack(EnergyFluids.OIL_SOURCE.get(), 10), FluidAction.EXECUTE);
     refinery.getBattery().setEnergy(1200);
     for (int i = 0; i < 10; i++) tick(helper, refinery);
     check(helper, refinery.result.getFluidAmount() == 10 && refinery.tanks[0].isEmpty()
       && refinery.getEnergyStored() == 0, "Refining must consume the exact oil and energy");
     helper.setBlock(enginePos, EnergyBlocks.IRON_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
-    IronEngineBlockEntity engine = (IronEngineBlockEntity) helper.getBlockEntity(enginePos);
+    IronEngineBlockEntity engine = TestBlocks.be(helper, enginePos, IronEngineBlockEntity.class);
     check(helper, engine.fill(refinery.drain(10, FluidAction.EXECUTE), FluidAction.EXECUTE) == 10,
       "Iron engine must accept refined fuel");
     tick(helper, engine);
@@ -93,7 +93,7 @@ public class ProductionFlowGameTests {
     helper.setBlock(new BlockPos(1, 1, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
     helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.MINING_WELL.get().defaultBlockState());
     helper.succeedWhen(() -> {
-      var sink = (BuildCraftBlockEntity) helper.getBlockEntity(new BlockPos(2, 1, 1));
+      var sink = TestBlocks.be(helper, new BlockPos(2, 1, 1), BuildCraftBlockEntity.class);
       check(helper, sink.getBattery().getEnergyStored() > 0, "Refined fuel must deliver FE through a pipe to a machine");
     });
   }
@@ -102,7 +102,7 @@ public class ProductionFlowGameTests {
   public void advancedCraftingKeepsPatternAndStopsWhenFull(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, SiliconBlocks.ADVANCED_CRAFTING_TABLE.get().defaultBlockState());
-    var table = (AdvancedCraftingTableBlockEntity) helper.getBlockEntity(pos);
+    var table = TestBlocks.be(helper, pos, AdvancedCraftingTableBlockEntity.class);
     table.setItem(24, new ItemStack(Items.OAK_PLANKS));
     table.setItem(27, new ItemStack(Items.OAK_PLANKS));
     table.setItem(0, new ItemStack(Items.BIRCH_PLANKS, 2));
@@ -134,7 +134,7 @@ public class ProductionFlowGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void craftingRemaindersNeedOutputSpace(GameTestHelper helper) {
     helper.setBlock(new BlockPos(1, 1, 1), SiliconBlocks.ADVANCED_CRAFTING_TABLE.get().defaultBlockState());
-    var table = (AdvancedCraftingTableBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
+    var table = TestBlocks.be(helper, new BlockPos(1, 1, 1), AdvancedCraftingTableBlockEntity.class);
     var ingredients = new Item[]{Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
       Items.SUGAR, Items.EGG, Items.SUGAR, Items.WHEAT, Items.WHEAT, Items.WHEAT};
     for (int i = 0; i < 9; i++) {
@@ -156,7 +156,7 @@ public class ProductionFlowGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void packagerUsesRealInventoryAndPersistsFilters(GameTestHelper helper) {
     helper.setBlock(new BlockPos(1, 1, 1), SiliconBlocks.PACKAGER.get().defaultBlockState());
-    var table = (PackagerBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
+    var table = TestBlocks.be(helper, new BlockPos(1, 1, 1), PackagerBlockEntity.class);
     table.pattern.setItem(0, new ItemStack(Items.DIAMOND));
     table.pattern.setItem(1, new ItemStack(Items.DIAMOND));
     table.setPatternSlot(0, true);
@@ -185,7 +185,7 @@ public class ProductionFlowGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void programmingAndIntegrationPreserveEnergyAndSelections(GameTestHelper helper) {
     helper.setBlock(new BlockPos(0, 1, 1), SiliconBlocks.PROGRAMMING_TABLE.get().defaultBlockState());
-    var programmer = (ProgrammingTableBlockEntity) helper.getBlockEntity(new BlockPos(0, 1, 1));
+    var programmer = TestBlocks.be(helper, new BlockPos(0, 1, 1), ProgrammingTableBlockEntity.class);
     programmer.setItem(0, new ItemStack(RoboticsItems.REDSTONE_BOARDS.get("clean").get()));
     check(helper, !programmer.canCraft(), "Programming must wait for an explicit selection");
     programmer.cycleOption(1);
@@ -205,7 +205,7 @@ public class ProductionFlowGameTests {
     check(helper, ItemStack.isSameItemSameTags(selected, programmer.getItem(1)) && programmer.getItem(0).isEmpty()
       && programmer.getEnergy() == 0, "Selected program must survive reload and be applied once");
     helper.setBlock(new BlockPos(2, 1, 1), SiliconBlocks.INTEGRATION_TABLE.get().defaultBlockState());
-    var integrator = (IntegrationTableBlockEntity) helper.getBlockEntity(new BlockPos(2, 1, 1));
+    var integrator = TestBlocks.be(helper, new BlockPos(2, 1, 1), IntegrationTableBlockEntity.class);
     integrator.setItem(0, RobotItem.createRobotStack(RoboticsRedstoneRobots.EMPTY.get(), 12345));
     integrator.setItem(1, programmer.getItem(1).copy());
     integrator.setItem(9, new ItemStack(Items.DIRT, 64));
@@ -225,7 +225,7 @@ public class ProductionFlowGameTests {
   public void recipeGhostsCannotBecomeRealItems(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 1, 1);
     helper.setBlock(pos, SiliconBlocks.ADVANCED_CRAFTING_TABLE.get().defaultBlockState());
-    var table = (AdvancedCraftingTableBlockEntity) helper.getBlockEntity(pos);
+    var table = TestBlocks.be(helper, pos, AdvancedCraftingTableBlockEntity.class);
     var player = FakePlayerFactory.get(helper.getLevel(),
       new GameProfile(UUID.randomUUID(), "ProductionMenuTest"));
     var absolute = helper.absolutePos(pos);
@@ -246,7 +246,7 @@ public class ProductionFlowGameTests {
       && drops.stream().noneMatch(e -> e.getItem().is(Items.DIAMOND) || e.getItem().is(Items.DIAMOND_BLOCK)),
       "Breaking a machine must return real materials without duplicating pattern or preview items");
     helper.setBlock(pos, SiliconBlocks.PACKAGER.get().defaultBlockState());
-    var packager = (PackagerBlockEntity) helper.getBlockEntity(pos);
+    var packager = TestBlocks.be(helper, pos, PackagerBlockEntity.class);
     var packagerMenu = new PackagerMenu(2, player.getInventory(), packager);
     packagerMenu.setCarried(new ItemStack(Items.GOLD_INGOT));
     packagerMenu.clicked(10, 0, ClickType.PICKUP, player);
@@ -306,7 +306,7 @@ public class ProductionFlowGameTests {
           public boolean contains(net.minecraft.resources.ResourceLocation key) { return id.equals(key); }
         });
       helper.setBlock(new BlockPos(1, 1, 1), SiliconBlocks.INTEGRATION_TABLE.get().defaultBlockState());
-      var table = (IntegrationTableBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
+      var table = TestBlocks.be(helper, new BlockPos(1, 1, 1), IntegrationTableBlockEntity.class);
       table.setItem(0, new ItemStack(Items.IRON_INGOT));
       table.setItem(1, new ItemStack(Items.REDSTONE));
       table.receiveLaserEnergy(321);
@@ -345,7 +345,7 @@ public class ProductionFlowGameTests {
     helper.setBlock(pos.below(), Blocks.CHEST.defaultBlockState());
     var target = new CapabilityChest(helper.absolutePos(pos.below()), Blocks.CHEST.defaultBlockState());
     helper.getLevel().setBlockEntity(target);
-    var hopper = (HopperBlockEntity) helper.getBlockEntity(pos);
+    var hopper = TestBlocks.be(helper, pos, HopperBlockEntity.class);
     hopper.setItem(0, new ItemStack(Items.DIAMOND, 3));
     helper.succeedWhen(() -> {
       if (helper.getLevel().getGameTime() % 2 != 0) helper.fail("Waiting for hopper interval");

@@ -23,6 +23,7 @@ public final class LaserUtils {
 
   }
 
+  @org.jetbrains.annotations.Nullable
   public static LaserData createLaser(Position p1, Position p2, LaserKind kind) {
     if (p1.equals(p2)) {
       return null;

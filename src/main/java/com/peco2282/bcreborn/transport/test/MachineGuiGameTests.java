@@ -78,7 +78,7 @@ public class MachineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void requesterRequestIsSetFromCursor(GameTestHelper helper) {
     helper.setBlock(POS, RoboticsBlocks.REQUESTER.get().defaultBlockState());
-    RequesterBlockEntity requester = (RequesterBlockEntity) helper.getBlockEntity(POS);
+    RequesterBlockEntity requester = TestBlocks.be(helper, POS, RequesterBlockEntity.class);
     FakePlayer player = player(helper, "requester");
     RequesterMenu menu = (RequesterMenu) requester.createMenu(1, player.getInventory(), player);
 
@@ -101,7 +101,7 @@ public class MachineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 300)
   public void zonePlannerWritesSelectedZoneOntoMap(GameTestHelper helper) {
     helper.setBlock(POS, RoboticsBlocks.ZONE_PLAN.get().defaultBlockState());
-    ZonePlanBlockEntity planner = (ZonePlanBlockEntity) helper.getBlockEntity(POS);
+    ZonePlanBlockEntity planner = TestBlocks.be(helper, POS, ZonePlanBlockEntity.class);
     FakePlayer player = player(helper, "planner");
     check(helper, planner.createMenu(1, player.getInventory(), player) instanceof ZonePlanMenu, "The planner must open its menu (it returned null)");
 
@@ -129,7 +129,7 @@ public class MachineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void zonePlannerImportsZoneFromMap(GameTestHelper helper) {
     helper.setBlock(POS, RoboticsBlocks.ZONE_PLAN.get().defaultBlockState());
-    ZonePlanBlockEntity planner = (ZonePlanBlockEntity) helper.getBlockEntity(POS);
+    ZonePlanBlockEntity planner = TestBlocks.be(helper, POS, ZonePlanBlockEntity.class);
     ZonePlan zone = new ZonePlan();
     zone.set(-20, 30, true);
     ItemStack map = new ItemStack(CoreItems.MAP_LOCATION.get());
@@ -155,7 +155,7 @@ public class MachineGuiGameTests {
   public void zonePlannerComputesMapImage(GameTestHelper helper) {
     check(helper, MapManager.get() != null, "The map manager must run while the server runs");
     helper.setBlock(POS, RoboticsBlocks.ZONE_PLAN.get().defaultBlockState());
-    ZonePlanBlockEntity planner = (ZonePlanBlockEntity) helper.getBlockEntity(POS);
+    ZonePlanBlockEntity planner = TestBlocks.be(helper, POS, ZonePlanBlockEntity.class);
     BlockPos abs = helper.absolutePos(POS);
     byte[] image = RequestZonePlanComputeMapPacket.computeMap(planner, abs.getX(), abs.getZ(), 16, 16, 1.0f);
     int mapped = 0;
@@ -195,7 +195,7 @@ public class MachineGuiGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 300)
   public void libraryStoresAndLoadsBlueprints(GameTestHelper helper) {
     helper.setBlock(POS, BuildersBlock.BLUEPRINT_LIBRARY.get().defaultBlockState());
-    BlueprintLibraryBlockEntity library = (BlueprintLibraryBlockEntity) helper.getBlockEntity(POS);
+    BlueprintLibraryBlockEntity library = TestBlocks.be(helper, POS, BlueprintLibraryBlockEntity.class);
 
     Template template = new Template(1, 1, 1);
     BlockPos abs = helper.absolutePos(POS.above());

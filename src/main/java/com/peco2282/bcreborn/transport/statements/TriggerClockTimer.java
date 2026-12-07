@@ -45,7 +45,7 @@ public class TriggerClockTimer extends BCStatement implements ITriggerInternal {
   }
 
   @Override
-  public boolean isTriggerActive(IStatementContainer source,
+  public boolean isTriggerActive(@org.jetbrains.annotations.Nullable IStatementContainer source,
                                  IStatementParameter[] parameters) {
     return false;
   }

@@ -244,6 +244,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
     return out;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public BuildingSlot reserveNextBlock(Level world) {
     if (getBuildListCount() != 0) {
@@ -310,6 +311,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
    * be verified and performed. Otherwise, the next possible building slot is
    * returned, possibly for reservation, with no building.
    */
+  @org.jetbrains.annotations.Nullable
   private BuildingSlot internalGetNextBlock(Level world, AbstractBuilderBlockEntity builder) {
     if (!readyForSlotLookup(builder)) {
       return null;
@@ -445,6 +447,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
   }
 
   // TODO: Remove recomputeNeededItems() and replace with something more efficient
+  @org.jetbrains.annotations.Nullable
   private BuildingSlot internalGetNextEntity(Level world, AbstractBuilderBlockEntity builder) {
     Iterator<BuildingSlotEntity> it = entityList.iterator();
 

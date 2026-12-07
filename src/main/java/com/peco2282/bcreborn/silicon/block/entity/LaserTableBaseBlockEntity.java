@@ -64,7 +64,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
 
   @Override
   public <T> LazyOptional<T> getCapability(
-      Capability<T> cap, Direction side) {
+      Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
     if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCapability.cast();
     return super.getCapability(cap, side);
   }

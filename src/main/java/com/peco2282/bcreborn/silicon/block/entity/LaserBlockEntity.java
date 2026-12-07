@@ -46,6 +46,12 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
     this.setBattery(new EnergyStorage(10000, 250, 0));
   }
 
+  /** The battery is set in the constructor and never removed, so it is never null here. */
+  @Override
+  public com.peco2282.bcreborn.common.item.EnergyStorage getBattery() {
+    return java.util.Objects.requireNonNull(super.getBattery());
+  }
+
   @Override
   public void initialize() {
     super.initialize();

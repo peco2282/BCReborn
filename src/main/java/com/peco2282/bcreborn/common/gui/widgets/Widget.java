@@ -76,6 +76,7 @@ public class Widget implements IToolTipProvider {
     gui.drawTexturedModalRect(guiGraphics, guiX + x, guiY + y, u, v, w, h);
   }
 
+  @org.jetbrains.annotations.Nullable
   @OnlyIn(Dist.CLIENT)
   @Override
   public ToolTip getToolTip() {

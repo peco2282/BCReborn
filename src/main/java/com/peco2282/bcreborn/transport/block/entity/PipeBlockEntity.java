@@ -60,7 +60,6 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.NotNull;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 import com.peco2282.bcreborn.transport.pipe.behaviour.impl.PipeColorLogic;
@@ -557,7 +556,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   public static final ModelProperty<DyeColor> GLASS_COLOR = new ModelProperty<>();
 
   @Override
-  public @NotNull ModelData getModelData() {
+  public ModelData getModelData() {
     DyeColor glass = runtime.glassColor();
     if (!hasColorTexture() && glass == null) return ModelData.EMPTY;
     ModelData.Builder builder = ModelData.builder();

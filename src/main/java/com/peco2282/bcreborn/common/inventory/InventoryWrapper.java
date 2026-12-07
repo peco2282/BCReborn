@@ -25,6 +25,7 @@ public abstract class InventoryWrapper implements WorldlyContainer {
   }
 
   /* STATIC HELPER */
+  @org.jetbrains.annotations.Nullable
   public static WorldlyContainer getWrappedInventory(Object inventory) {
     if (inventory instanceof WorldlyContainer) {
       return (WorldlyContainer) inventory;

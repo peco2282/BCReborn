@@ -84,7 +84,7 @@ public class RobotGameTests {
   private static DockingStation<?> placeStation(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
     BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     // The GameTest world is reused: forget a station left behind at this position by an aborted run.
     IRobotRegistry registry = RobotManager.registry().getRegistry(helper.getLevel());
     DockingStation<?> stale = registry.getStation(helper.absolutePos(pos), Direction.UP);
@@ -100,7 +100,7 @@ public class RobotGameTests {
 
   /** A gate on NORTH of the station's pipe whose single rule is active as long as there is no redstone signal. */
   private static void stationAction(GameTestHelper helper, BlockPos pos, IStatement action) {
-    PipeBlockEntity pipe = (PipeBlockEntity) helper.getBlockEntity(pos);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
     Gate gate = new Gate(pipe.getPipe(), GateDefinition.GateMaterial.IRON, GateDefinition.GateLogic.AND, Direction.NORTH);
     pipe.setPipePluggable(Direction.NORTH, new GatePluggable(gate));
     gate.setTrigger(0, DefaultTriggerProvider.triggerRedstoneInactive);
@@ -188,8 +188,8 @@ public class RobotGameTests {
     BlockPos target = new BlockPos(8, 2, 3);
     helper.setBlock(source.south(), Blocks.CHEST.defaultBlockState());
     helper.setBlock(target.south(), Blocks.CHEST.defaultBlockState());
-    Container from = (Container) helper.getBlockEntity(source.south());
-    Container to = (Container) helper.getBlockEntity(target.south());
+    Container from = TestBlocks.be(helper, source.south(), Container.class);
+    Container to = TestBlocks.be(helper, target.south(), Container.class);
     from.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
 
     DockingStation<?> home = placeStation(helper, source, PipeMaterial.WOOD);
@@ -268,12 +268,12 @@ public class RobotGameTests {
     BlockPos target = new BlockPos(8, 2, 8);
     helper.setBlock(source.south(), FactoryBlocks.TANK.get().defaultBlockState());
     helper.setBlock(target.south(), FactoryBlocks.TANK.get().defaultBlockState());
-    TankBlockEntity from = (TankBlockEntity) helper.getBlockEntity(source.south());
-    TankBlockEntity to = (TankBlockEntity) helper.getBlockEntity(target.south());
+    TankBlockEntity from = TestBlocks.be(helper, source.south(), TankBlockEntity.class);
+    TankBlockEntity to = TestBlocks.be(helper, target.south(), TankBlockEntity.class);
     from.tank.fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
 
     DockingStation<?> home = placeStation(helper, source, PipeType.FLUID, PipeMaterial.WOOD);
-    ((PipeBlockEntity) helper.getBlockEntity(source)).setExtractionSide(Direction.SOUTH);
+    (TestBlocks.be(helper, source, PipeBlockEntity.class)).setExtractionSide(Direction.SOUTH);
     DockingStation<?> drop = placeStation(helper, target, PipeType.FLUID, PipeMaterial.COBBLESTONE);
     check(helper, home.getFluidInput() != null, "A wooden fluid pipe station takes fluid from the pipe's tank");
     check(helper, drop.getFluidOutput() != null && drop.getFluidInput() == null,
@@ -289,8 +289,8 @@ public class RobotGameTests {
         "A robot has one empty tank of four buckets");
     });
     // Every place the water can be: the two tanks, the two pipes and the robot. It must add up on every tick.
-    PipeBlockEntity sourcePipe = (PipeBlockEntity) helper.getBlockEntity(source);
-    PipeBlockEntity targetPipe = (PipeBlockEntity) helper.getBlockEntity(target);
+    PipeBlockEntity sourcePipe = TestBlocks.be(helper, source, PipeBlockEntity.class);
+    PipeBlockEntity targetPipe = TestBlocks.be(helper, target, PipeBlockEntity.class);
     helper.onEachTick(() -> {
       RobotEntity robot = holder[0];
       int carried = robot != null ? robot.getFluidInTank(0).getAmount() : 0;
@@ -333,7 +333,7 @@ public class RobotGameTests {
     helper.setBlock(new BlockPos(1, 2, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
     BlockPos machinePos = new BlockPos(2, 2, 2);
     helper.setBlock(machinePos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    RefineryBlockEntity machine = (RefineryBlockEntity) helper.getBlockEntity(machinePos);
+    RefineryBlockEntity machine = TestBlocks.be(helper, machinePos, RefineryBlockEntity.class);
     DockingStation<?> station = placeStation(helper, new BlockPos(2, 2, 1), PipeType.ENERGY, PipeMaterial.GOLD);
     check(helper, station.providesPower(), "A station on a power pipe provides power");
 
@@ -369,11 +369,11 @@ public class RobotGameTests {
     helper.setBlock(new BlockPos(1, 2, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
     BlockPos machinePos = new BlockPos(2, 2, 2);
     helper.setBlock(machinePos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    RefineryBlockEntity machine = (RefineryBlockEntity) helper.getBlockEntity(machinePos);
+    RefineryBlockEntity machine = TestBlocks.be(helper, machinePos, RefineryBlockEntity.class);
     DockingStation<?> station = placeStation(helper, new BlockPos(2, 2, 1), PipeType.ENERGY, PipeMaterial.GOLD);
     RobotEntity robot = placeRobot(helper, station, RobotEntityBase.MAX_ENERGY);
     check(helper, robot.getEnergy() == RobotEntityBase.MAX_ENERGY, "The robot starts full, has " + robot.getEnergy());
-    check(helper, ((RobotStationPluggable) ((PipeBlockEntity) helper.getBlockEntity(new BlockPos(2, 2, 1)))
+    check(helper, ((RobotStationPluggable) (TestBlocks.be(helper, new BlockPos(2, 2, 1), PipeBlockEntity.class))
         .getPipePluggable(Direction.UP)).receiveEnergy(1000, true) == 0, "A station with a full robot accepts no energy");
 
     helper.onEachTick(() -> {

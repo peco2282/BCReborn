@@ -23,5 +23,6 @@ public interface IRobotRegistryProvider {
    * @param world The world.
    * @return The robot registry.
    */
+  @org.jetbrains.annotations.Nullable
   IRobotRegistry getRegistry(Level world);
 }

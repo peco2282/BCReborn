@@ -42,7 +42,7 @@ public class ConfigGameTests {
       .getRecipe(net.minecraft.resources.ResourceLocation.parse("bcrebornsilicon:iron_gate"));
     check(helper, gate != null && gate.energy() == 200000, "gateCostMultiplier 1 keeps 200000 RF for an iron gate");
     helper.setBlock(new BlockPos(1, 1, 1), com.peco2282.bcreborn.factory.FactoryBlocks.PUMP.get());
-    var pump = (com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 1));
+    var pump = TestBlocks.be(helper, new BlockPos(1, 1, 1), com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
     check(helper, pump.canConnectRedstoneEngine(Direction.UP), "Redstone engines drive pumps unless pumpsNeedRealPower");
     var pipe = com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
       com.peco2282.bcreborn.transport.pipe.PipeMaterial.COBBLESTONE).get().defaultBlockState();

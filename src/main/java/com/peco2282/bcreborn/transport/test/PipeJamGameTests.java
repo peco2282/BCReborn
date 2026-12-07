@@ -49,7 +49,7 @@ public class PipeJamGameTests {
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeMaterial material) {
     BlockState state = TransportBlocks.get(PipeType.ITEM, material).get().defaultBlockState();
     helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static int droppedCount(GameTestHelper helper, BlockPos pos, net.minecraft.world.item.Item item) {
@@ -81,7 +81,7 @@ public class PipeJamGameTests {
   public void fullInventoryIsNotADestination(GameTestHelper helper) {
     helper.setBlock(PIPE.north(), Blocks.CHEST.defaultBlockState());
     helper.setBlock(PIPE.south(), Blocks.CHEST.defaultBlockState());
-    ChestBlockEntity full = (ChestBlockEntity) helper.getBlockEntity(PIPE.north());
+    ChestBlockEntity full = TestBlocks.be(helper, PIPE.north(), ChestBlockEntity.class);
     for (int i = 0; i < full.getContainerSize(); i++) {
       full.setItem(i, new ItemStack(Items.STONE, 64));
     }
@@ -101,7 +101,7 @@ public class PipeJamGameTests {
   public void ironPipeBouncesInsteadOfDropping(GameTestHelper helper) {
     helper.setBlock(PIPE.west(), Blocks.CHEST.defaultBlockState());
     helper.setBlock(PIPE.east(), Blocks.CHEST.defaultBlockState());
-    ChestBlockEntity full = (ChestBlockEntity) helper.getBlockEntity(PIPE.east());
+    ChestBlockEntity full = TestBlocks.be(helper, PIPE.east(), ChestBlockEntity.class);
     for (int i = 0; i < full.getContainerSize(); i++) {
       full.setItem(i, new ItemStack(Items.STONE, 64));
     }

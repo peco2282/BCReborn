@@ -52,7 +52,7 @@ public class PowerPipeGameTests {
   /** A machine that only stores power (a mining well would dig out of the test area). */
   private static RefineryBlockEntity machine(GameTestHelper helper, BlockPos pos) {
     helper.setBlock(pos, FactoryBlocks.REFINERY.get().defaultBlockState());
-    return (RefineryBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, RefineryBlockEntity.class);
   }
 
   @PrefixGameTestTemplate(false)
@@ -79,7 +79,7 @@ public class PowerPipeGameTests {
     pipe(helper, new BlockPos(2, 2, 1), PipeMaterial.GOLD);
     RefineryBlockEntity beside = machine(helper, new BlockPos(2, 1, 2));
     RefineryBlockEntity far = machine(helper, new BlockPos(2, 2, 0));
-    PipeBlockEntity sandstone = (PipeBlockEntity) helper.getBlockEntity(sandstonePos);
+    PipeBlockEntity sandstone = TestBlocks.be(helper, sandstonePos, PipeBlockEntity.class);
     check(helper, !sandstone.canTransferEnergy(Direction.SOUTH) && sandstone.canTransferEnergy(Direction.WEST)
         && sandstone.canTransferEnergy(Direction.UP),
       "A sandstone power pipe joins pipes but not machines");

@@ -48,7 +48,7 @@ public class IntegrationTableGameTests {
 
   private static IntegrationTableBlockEntity place(GameTestHelper helper) {
     helper.setBlock(TABLE, SiliconBlocks.INTEGRATION_TABLE.get().defaultBlockState());
-    return (IntegrationTableBlockEntity) helper.getBlockEntity(TABLE);
+    return TestBlocks.be(helper, TABLE, IntegrationTableBlockEntity.class);
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {

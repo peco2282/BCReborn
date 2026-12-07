@@ -54,7 +54,7 @@ public class FillerGameTests {
 
   private static FillerBlockEntity placeFiller(GameTestHelper helper) {
     helper.setBlock(FILLER, BuildersBlock.FILLER.get().defaultBlockState());
-    FillerBlockEntity filler = (FillerBlockEntity) helper.getBlockEntity(FILLER);
+    FillerBlockEntity filler = TestBlocks.be(helper, FILLER, FillerBlockEntity.class);
     BlockPos min = helper.absolutePos(BOX_MIN);
     BlockPos max = helper.absolutePos(BOX_MAX);
     filler.box.initialize(min.getX(), min.getY(), min.getZ(), max.getX(), max.getY(), max.getZ());

@@ -246,6 +246,7 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
       super(GateInterfaceScreen.this, x, y, slot);
     }
 
+    @org.jetbrains.annotations.Nullable
     @Override
     public IStatement getStatement() {
       return gate == null ? null : gate.getTrigger(slot);
@@ -257,6 +258,7 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
       super(GateInterfaceScreen.this, x, y, slot);
     }
 
+    @org.jetbrains.annotations.Nullable
     @Override
     public IStatement getStatement() {
       return gate == null ? null : gate.getAction(slot);
@@ -268,6 +270,7 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
       super(GateInterfaceScreen.this, x, y, slot, statementSlot);
     }
 
+    @org.jetbrains.annotations.Nullable
     @Override
     public IStatementParameter getParameter() {
       return gate == null ? null : gate.getTriggerParameter(statementSlot.slot, slot);
@@ -284,6 +287,7 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
       super(GateInterfaceScreen.this, x, y, slot, statementSlot);
     }
 
+    @org.jetbrains.annotations.Nullable
     @Override
     public IStatementParameter getParameter() {
       return gate == null ? null : gate.getActionParameter(statementSlot.slot, slot);

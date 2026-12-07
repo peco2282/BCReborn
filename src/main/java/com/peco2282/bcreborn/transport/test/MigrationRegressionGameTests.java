@@ -175,7 +175,7 @@ public class MigrationRegressionGameTests {
     BlockPos second = first.east();
     helper.setBlock(first, BuildersBlock.FILLER.get().defaultBlockState());
     helper.setBlock(second, BuildersBlock.FILLER.get().defaultBlockState());
-    FillerBlockEntity filler = (FillerBlockEntity) helper.getBlockEntity(first);
+    FillerBlockEntity filler = TestBlocks.be(helper, first, FillerBlockEntity.class);
     var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "MigrationTest"));
     BlockPos pos = filler.getBlockPos();
     player.setPos(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
@@ -204,7 +204,7 @@ public class MigrationRegressionGameTests {
   public void ironEnginePenaltyWaitsForFullCooldownAndSurvivesReload(GameTestHelper helper) {
     BlockPos relative = new BlockPos(1, 1, 1);
     helper.setBlock(relative, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
-    IronEngineBlockEntity engine = (IronEngineBlockEntity) helper.getBlockEntity(relative);
+    IronEngineBlockEntity engine = TestBlocks.be(helper, relative, IronEngineBlockEntity.class);
     engine.overheat();
     var ticker = BuildCraftBlockEntity.<IronEngineBlockEntity>ticker();
     for (int i = 0; i < 5; i++) ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
@@ -262,7 +262,7 @@ public class MigrationRegressionGameTests {
   public void ironEnginePausesAndRestoresConsumedFuel(GameTestHelper helper) {
     BlockPos relative = new BlockPos(1, 1, 1);
     helper.setBlock(relative, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
-    IronEngineBlockEntity engine = (IronEngineBlockEntity) helper.getBlockEntity(relative);
+    IronEngineBlockEntity engine = TestBlocks.be(helper, relative, IronEngineBlockEntity.class);
     var ticker = BuildCraftBlockEntity.<IronEngineBlockEntity>ticker();
     engine.fill(new FluidStack(EnergyFluids.OIL_SOURCE.get(), 1), FluidAction.EXECUTE);
     ticker.tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
@@ -327,7 +327,7 @@ public class MigrationRegressionGameTests {
     helper.setBlock(machine, BuildersBlock.QUARRY.get().defaultBlockState());
     helper.setBlock(target.below(), Blocks.BEDROCK.defaultBlockState());
     helper.setBlock(target, Blocks.OAK_STAIRS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true));
-    QuarryBlockEntity quarry = (QuarryBlockEntity) helper.getBlockEntity(machine);
+    QuarryBlockEntity quarry = TestBlocks.be(helper, machine, QuarryBlockEntity.class);
     BlockPos absolute = helper.absolutePos(target);
     quarry.box.initialize(absolute.getX() - 1, absolute.getY(), absolute.getZ() - 1,
       absolute.getX() + 1, absolute.getY() + 4, absolute.getZ() + 1);
@@ -348,7 +348,7 @@ public class MigrationRegressionGameTests {
     BlockPos frame = new BlockPos(1, 1, 1);
     helper.setBlock(machine, BuildersBlock.QUARRY.get().defaultBlockState());
     helper.setBlock(frame, Blocks.BEDROCK.defaultBlockState());
-    QuarryBlockEntity quarry = (QuarryBlockEntity) helper.getBlockEntity(machine);
+    QuarryBlockEntity quarry = TestBlocks.be(helper, machine, QuarryBlockEntity.class);
     var ticker = BuildCraftBlockEntity.<QuarryBlockEntity>ticker();
     ticker.tick(helper.getLevel(), quarry.getBlockPos(), quarry.getBlockState(), quarry);
     CompoundTag saved = quarry.saveWithFullMetadata();
@@ -372,7 +372,7 @@ public class MigrationRegressionGameTests {
 
   private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
     helper.setBlock(pos, TransportBlocks.get(type, material).get().defaultBlockState());
-    return (PipeBlockEntity) helper.getBlockEntity(pos);
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
   }
 
   private static void seedPower(PipeBlockEntity pipe, int amount) {

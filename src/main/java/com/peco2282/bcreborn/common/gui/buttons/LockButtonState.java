@@ -34,6 +34,7 @@ public enum LockButtonState implements IMultiButtonState {
     return texture;
   }
 
+  @org.jetbrains.annotations.Nullable
   @Override
   public ToolTip getToolTip() {
     return null;

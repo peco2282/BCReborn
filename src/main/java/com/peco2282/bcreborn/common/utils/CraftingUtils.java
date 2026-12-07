@@ -26,6 +26,7 @@ public final class CraftingUtils {
   private CraftingUtils() {
   }
 
+  @org.jetbrains.annotations.Nullable
   public static CraftingRecipe findMatchingRecipe(
     CraftingContainer container, Level level) {
     Optional<CraftingRecipe> recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, container, level);

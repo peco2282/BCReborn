@@ -41,6 +41,7 @@ public class BuildingSlotIterator {
     return current.hasNext() && nbIterations < ITERATIONS_MAX;
   }
 
+  @org.jetbrains.annotations.Nullable
   public BuildingSlotBlock next() {
     BuildingSlotBlock next = current.next();
 
