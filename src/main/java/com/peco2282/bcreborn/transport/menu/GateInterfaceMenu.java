@@ -40,7 +40,7 @@ import net.minecraft.world.inventory.Slot;
  * <p>
  * The trigger and action candidates are worked out on the server when the menu opens (original {@code init()}:
  * every valid statement the gate's material has enough parameter slots for, sorted by id) and sent to the client
- * with the open-screen data ({@link #writeCandidates}). A click on a slot is sent as a vanilla menu button
+ * with the open-screen data ({@code writeCandidates}). A click on a slot is sent as a vanilla menu button
  * ({@link #buttonId}); the server keeps the same lists, so the button id is all it needs. The gate itself reaches
  * the client with the pipe's block update.
  */

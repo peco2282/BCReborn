@@ -257,7 +257,7 @@ public class RobotEdgeCaseGameTests {
 
   /** Original AIRobotLoad.load(): a robot takes only what fits and what was asked for; the rest stays in the chest. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID)
   public void loadingStopsAtRobotCapacity(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), Blocks.CHEST.defaultBlockState());
@@ -302,7 +302,7 @@ public class RobotEdgeCaseGameTests {
 
   /** Original AIRobotLoadFluids.load(): a robot's tank takes at most 4000 mB of one fluid. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID)
   public void fluidLoadingStopsAtTankCapacityAndFluid(GameTestHelper helper) {
     BlockPos pos = new BlockPos(1, 2, 1);
     helper.setBlock(pos.south(), FactoryBlocks.TANK.get().defaultBlockState());

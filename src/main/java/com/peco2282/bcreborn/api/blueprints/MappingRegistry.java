@@ -366,7 +366,7 @@ public class MappingRegistry {
         BLOCK.register(b);
       } else {
         BLOCK.addMissing();
-        BCLog.logger.warn("Can't load block " + name);
+        BCLog.logger.warn("Can't load block {}", name);
       }
     }
 
@@ -387,7 +387,7 @@ public class MappingRegistry {
         ITEM.register(item);
       } else {
         ITEM.addMissing();
-        BCLog.logger.warn("Can't load item " + name);
+        BCLog.logger.warn("Can't load item {}", name);
       }
     }
 
@@ -401,7 +401,7 @@ public class MappingRegistry {
         this::registerEntity,
         () -> {
           ENTITY.addMissing();
-          BCLog.logger.warn("Can't load entity " + name);
+          BCLog.logger.warn("Can't load entity {}", name);
         }
       );
     }

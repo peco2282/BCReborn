@@ -97,7 +97,7 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
     }
     // TileGenericPipe の木エンジン受け入れ条件。電力パイプは対象外。
     if (target instanceof PipeBlockEntity pipe && pipe.getTransportType() != PipeType.ENERGY) {
-      return pipe.getCapability(ForgeCapabilities.ENERGY, face).orElse(null);
+      return pipe.getCapability(ForgeCapabilities.ENERGY, face).resolve().orElse(null);
     }
     return null;
   }

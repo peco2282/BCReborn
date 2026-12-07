@@ -59,7 +59,7 @@ public class FilteredBufferMenu extends BuildCraftMenu<FilteredBufferMenu> {
   }
 
   public FilteredBufferMenu(int id, Inventory playerInventory, FriendlyByteBuf buf) {
-    this(id, playerInventory, BuildCraftMenu.<FilteredBufferBlockEntity>getBlockEntity(playerInventory, buf));
+    this(id, playerInventory, getBlockEntity(playerInventory, buf));
   }
 
   public FilteredBufferBlockEntity getBuffer() {

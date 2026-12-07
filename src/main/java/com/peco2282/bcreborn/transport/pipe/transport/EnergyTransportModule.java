@@ -110,7 +110,7 @@ public class EnergyTransportModule {
       if (neighbor instanceof PipeBlockEntity other && other.getTransportType() == PipeType.ENERGY) {
         receivers[dir.ordinal()] = other.getEnergyTransportModule() != null;
       } else if (neighbor != null) {
-        IEnergyStorage handler = neighbor.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).orElse(null);
+        IEnergyStorage handler = neighbor.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).resolve().orElse(null);
         receivers[dir.ordinal()] = handler != null && handler.canReceive();
       }
     }
@@ -172,7 +172,7 @@ public class EnergyTransportModule {
           // 一般機械（IEnergyStorage）へ転送
           Direction incomingFace = outDir.getOpposite();
           //noinspection DataFlowIssue
-          IEnergyStorage handler = be.getCapability(ForgeCapabilities.ENERGY, incomingFace).orElse(null);
+          IEnergyStorage handler = be.getCapability(ForgeCapabilities.ENERGY, incomingFace).resolve().orElse(null);
           //noinspection ConstantValue
           if (handler != null && handler.canReceive()) {
             int iShare = (int) share;
@@ -237,7 +237,7 @@ public class EnergyTransportModule {
 
       Direction incomingFace = dir.getOpposite();
       //noinspection DataFlowIssue
-      IEnergyStorage handler = be.getCapability(ForgeCapabilities.ENERGY, incomingFace).orElse(null);
+      IEnergyStorage handler = be.getCapability(ForgeCapabilities.ENERGY, incomingFace).resolve().orElse(null);
       //noinspection ConstantValue
       if (handler != null) {
         if (handler.canReceive()) {

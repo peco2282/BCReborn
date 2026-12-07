@@ -146,7 +146,6 @@ public class RobotEntity extends RobotEntityBase implements
   private boolean needsUpdate = false;
   private FluidStack tank;
   private ResourceLocation texture;
-  private ListTag stackRequestNBT;
   private boolean firstUpdateDone = false;
 
   private boolean isActiveClient = false;
@@ -355,7 +354,7 @@ public class RobotEntity extends RobotEntityBase implements
 
       if (getY() < -128) {
         remove(RemovalReason.DISCARDED);
-        BCLog.logger.info("Destroying robot " + this + " - Fallen into Void");
+        BCLog.logger.info("Destroying robot {} - Fallen into Void", this);
         getRegistry().killRobot(this);
       }
 
@@ -417,7 +416,7 @@ public class RobotEntity extends RobotEntityBase implements
 
   private void shutdown(String reason) {
     if (!(mainAI.getDelegateAI() instanceof AIRobotShutdown)) {
-      BCLog.logger.info("Shutting down robot " + this + " - " + reason);
+      BCLog.logger.info("Shutting down robot {} - {}", this, reason);
       mainAI.startDelegateAI(new AIRobotShutdown(this));
     }
   }
@@ -604,7 +603,6 @@ public class RobotEntity extends RobotEntityBase implements
       entityData.set(DATA_BOARD_ID, board.getNBTHandler().getID().toString());
     }
 
-    stackRequestNBT = nbt.getList("stackRequests", ListTag.TAG_COMPOUND);
 
     if (nbt.contains("robotId")) {
       robotId = nbt.getLong("robotId");
@@ -754,11 +752,6 @@ public class RobotEntity extends RobotEntityBase implements
     itemInUse = stack;
     BCNetworkManager.sendEntityClientSetItemInUse(this, this.getId(), stack);
   }
-
-//  @Override
-//  public void setHealth(float par1) {
-//    // deactivate health management
-//  }
 
   public void setSteamDirection(final int x, final int y, final int z) {
     if (!level().isClientSide) {
@@ -1392,11 +1385,6 @@ public class RobotEntity extends RobotEntityBase implements
     return result;
   }
 
-
-//	@Override
-//	public FluidTankInfo[] getTankInfo(ForgeDirection from) {
-//		return new FluidTankInfo[]{new FluidTankInfo(tank, maxFluid)};
-//	}
 
   @Override
   public IFluidHandler getFluidHandler() {

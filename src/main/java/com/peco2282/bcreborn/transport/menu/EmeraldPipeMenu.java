@@ -60,7 +60,7 @@ public class EmeraldPipeMenu extends BuildCraftMenu<EmeraldPipeMenu> {
   }
 
   public EmeraldPipeMenu(int id, Inventory playerInventory, FriendlyByteBuf buf) {
-    this(id, playerInventory, BuildCraftMenu.<PipeBlockEntity>getBlockEntity(playerInventory, buf));
+    this(id, playerInventory, getBlockEntity(playerInventory, buf));
   }
 
   public PipeBlockEntity.ExtractFilterMode getMode() {

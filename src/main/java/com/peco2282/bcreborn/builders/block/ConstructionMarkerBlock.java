@@ -50,11 +50,6 @@ public class ConstructionMarkerBlock extends MarkerBlock {
   }
 
   @Override
-  public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-    builder.add(FACING);
-  }
-
-  @Override
   public boolean isRotatable() {
     return false;
   }
@@ -68,11 +63,6 @@ public class ConstructionMarkerBlock extends MarkerBlock {
   @Override
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
     return createTickerHelper(type, BuildersBlockEntityTypes.CONSTRUCTION_MARKER.get(), BuildCraftBlockEntity.ticker());
-  }
-
-  @Override
-  public RenderShape getRenderShape(BlockState state) {
-    return RenderShape.MODEL;
   }
 
   @Override

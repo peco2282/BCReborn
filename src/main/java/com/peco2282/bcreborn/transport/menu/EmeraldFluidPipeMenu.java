@@ -23,7 +23,7 @@ public class EmeraldFluidPipeMenu extends BuildCraftMenu<EmeraldFluidPipeMenu> {
   private final PipeBlockEntity pipe;
 
   public EmeraldFluidPipeMenu(int p_38852_, Inventory p_38853_, FriendlyByteBuf buf) {
-    this(p_38852_, p_38853_, BuildCraftMenu.<PipeBlockEntity>getBlockEntity(p_38853_, buf));
+    this(p_38852_, p_38853_, getBlockEntity(p_38853_, buf));
   }
 
   public EmeraldFluidPipeMenu(int p_38852_, Inventory p_38853_, PipeBlockEntity pipe) {

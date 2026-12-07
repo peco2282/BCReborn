@@ -129,7 +129,7 @@ public class GateActionGameTests {
       check(helper, !pipe.isInputOpen(Direction.EAST) && pipe.isOutputOpen(Direction.EAST),
         "A direction parameter must only change that side");
       check(helper, !pipe.isOutputOpen(Direction.WEST), "Other sides must keep their previous valve state");
-      var handler = pipe.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.EAST).orElse(null);
+      var handler = pipe.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.EAST).resolve().orElse(null);
       check(helper, handler != null && !handler.insertItem(0, new ItemStack(Items.DIRT), true).isEmpty(),
         "A closed input must refuse items from that side");
       helper.succeed();

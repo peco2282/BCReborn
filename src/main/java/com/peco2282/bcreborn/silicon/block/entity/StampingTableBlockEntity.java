@@ -157,7 +157,7 @@ public class StampingTableBlockEntity extends LaserTableBaseBlockEntity {
       handleLeftoverItems(recipe.getRemainingItems(grid));
       if (player != null) {
         handleLeftoverItems(player.getInventory().items);
-        player.getInventory().items.replaceAll(stack -> ItemStack.EMPTY);
+        java.util.Collections.fill(player.getInventory().items, ItemStack.EMPTY);
       }
 
       for (int i = SLOT_OUTPUT; i <= SLOT_LEFTOVER_LAST && !result.isEmpty(); i++) {

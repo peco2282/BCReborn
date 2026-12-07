@@ -474,11 +474,6 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
   }
 
   @Override
-  public RenderShape getRenderShape(BlockState state) {
-    return RenderShape.MODEL;
-  }
-
-  @Override
   public boolean isRotatable() {
     return false;
   }

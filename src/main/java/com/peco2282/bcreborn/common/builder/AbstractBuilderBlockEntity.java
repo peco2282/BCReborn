@@ -140,10 +140,10 @@ public abstract class AbstractBuilderBlockEntity extends BuildCraftBlockEntity i
     return isBuildingMaterial(index);
   }
 
-  @org.jetbrains.annotations.Nullable
+  /** Machines with a screen override this; the others (the quarry) never open one. */
   @Override
   public AbstractContainerMenu createMenu(int p_58627_, Inventory p_58628_) {
-    return null;
+    throw new IllegalStateException(getClass().getSimpleName() + " has no menu");
   }
 
   @Override

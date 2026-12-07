@@ -133,7 +133,7 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
     BlockEntity outputTile = level.getBlockEntity(pos.below());
     if (outputTile == null) return;
     IItemHandler handler = outputTile.getCapability(
-      ForgeCapabilities.ITEM_HANDLER, Direction.UP).orElse(null);
+      ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve().orElse(null);
     if (handler == null && outputTile instanceof WorldlyContainer sided) {
       handler = new SidedInvWrapper(sided, Direction.UP);
     } else if (handler == null && outputTile instanceof Container container) {

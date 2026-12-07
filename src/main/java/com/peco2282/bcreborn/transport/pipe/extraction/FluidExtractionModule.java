@@ -50,7 +50,7 @@ public class FluidExtractionModule implements ExtractionModule {
     Direction extractDir = pipe.getExtractionSide();
     BlockEntity source = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(extractDir));
     IFluidHandler handler = source == null || source instanceof PipeBlockEntity ? null
-      : source.getCapability(ForgeCapabilities.FLUID_HANDLER, extractDir.getOpposite()).orElse(null);
+      : source.getCapability(ForgeCapabilities.FLUID_HANDLER, extractDir.getOpposite()).resolve().orElse(null);
     if (handler == null) {
       // Original: nothing to pull from, the buffer is dropped.
       battery.setEnergy(0);
@@ -59,7 +59,7 @@ public class FluidExtractionModule implements ExtractionModule {
 
     int flowRate = pipe.getPipeMaterial().getFluidTransferRate();
     int amount = Math.min(battery.getLiquid(), flowRate);
-    IFluidHandler into = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, extractDir).orElse(null);
+    IFluidHandler into = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, extractDir).resolve().orElse(null);
     if (into != null) {
       FluidStack existing = pipe.getFluidTank() != null ? pipe.getFluidTank().getFluid() : FluidStack.EMPTY;
       FluidStack wanted = filter != null ? new FluidStack(filter, amount)

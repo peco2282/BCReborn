@@ -217,8 +217,8 @@ public class ZonePlanScreen extends AdvancedInterfaceScreen<ZonePlanMenu> {
       if (getSlotAtLocation(mouseX, mouseY) != null) {
         drawTooltipForSlotAt(graphics, mouseX, mouseY);
       } else if (isOnMap(mouseX, mouseY) && !inSelection && !inMove) {
-        int x = Math.round(blockStartX() + (float) ((mouseX - mapLeft()) * blocksPerPixel));
-        int z = Math.round(blockStartZ() + (float) ((mouseY - mapTop()) * blocksPerPixel));
+        int x = Math.round(blockStartX() + (mouseX - mapLeft()) * blocksPerPixel);
+        int z = Math.round(blockStartZ() + (mouseY - mapTop()) * blocksPerPixel);
         graphics.renderTooltip(font, Component.literal(x + ", " + z), mouseX, mouseY);
       }
     }

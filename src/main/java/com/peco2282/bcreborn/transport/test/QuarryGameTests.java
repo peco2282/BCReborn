@@ -52,7 +52,7 @@ public class QuarryGameTests {
   }
 
   @PrefixGameTestTemplate(false)
-  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void quarryClearsBlockInFramePathAndBuildsFrame(GameTestHelper helper) {
     helper.setBlock(FIRST_FRAME, Blocks.COBBLESTONE.defaultBlockState());
     placeQuarry(helper);
@@ -61,7 +61,7 @@ public class QuarryGameTests {
   }
 
   @PrefixGameTestTemplate(false)
-  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void quarryOffModeHoldsUntilSwitchedOn(GameTestHelper helper) {
     QuarryBlockEntity quarry = placeQuarry(helper);
     check(helper, quarry.acceptsControlMode(IControllable.Mode.Loop) && !quarry.acceptsControlMode(IControllable.Mode.Mode),
@@ -77,7 +77,7 @@ public class QuarryGameTests {
   }
 
   @PrefixGameTestTemplate(false)
-  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void quarryLoopModeRestartsWhenDone(GameTestHelper helper) {
     QuarryBlockEntity quarry = placeQuarry(helper);
     helper.runAfterDelay(2, () -> {

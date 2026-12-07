@@ -51,7 +51,7 @@ public class ArrayFluidFilter implements IFluidFilter {
   @Override
   public boolean matches(Fluid fluid) {
     for (Fluid filter : fluids) {
-      if (filter != null && fluid == filter) {
+      if (fluid == filter) {
         return true;
       }
     }

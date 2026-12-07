@@ -54,6 +54,7 @@ public class TravelingItem {
   private float progress; // 0.0 to 1.0
   private float prevProgress; // 前tickのprogress（partialTick補間用）
   private boolean centerReached; // 中央到達フラグ（Voidパイプ等で使用）
+  @org.jetbrains.annotations.Nullable
   private Direction nextDirection;
   /** BuildCraft 1.7.10 TransportConstants.PIPE_DEFAULT_SPEED. */
   private float speed = 0.01f;
@@ -101,11 +102,12 @@ public class TravelingItem {
     return CODEC.parse(NbtOps.INSTANCE, tag).resultOrPartial(System.err::println).orElseThrow();
   }
 
+  @org.jetbrains.annotations.Nullable
   public Direction getNextDirection() {
     return nextDirection;
   }
 
-  public void setNextDirection(Direction nextDirection) {
+  public void setNextDirection(@org.jetbrains.annotations.Nullable Direction nextDirection) {
     this.nextDirection = nextDirection;
   }
 

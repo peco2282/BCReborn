@@ -74,11 +74,6 @@ public class TankBlock extends BuildCraftBlock {
   }
 
   @Override
-  public RenderShape getRenderShape(BlockState state) {
-    return RenderShape.MODEL;
-  }
-
-  @Override
   public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(IS_STACKED, LIGHT);
   }

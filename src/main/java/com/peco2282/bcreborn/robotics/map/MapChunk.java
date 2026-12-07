@@ -77,7 +77,7 @@ public class MapChunk implements INBTSerializable {
   public void readTag(CompoundTag compound) {
     int version = compound.getShort("version");
     if (version > MapChunk.VERSION) {
-      BCLog.logger.error("Unsupported MapChunk version: " + version);
+      BCLog.logger.error("Unsupported MapChunk version: {}", version);
       return;
     }
     NbtReader.of(compound)
@@ -86,7 +86,7 @@ public class MapChunk implements INBTSerializable {
       .applyByteArray("data", it -> data = it)
       .done();
     if (data.length != 256) {
-      BCLog.logger.error("Invalid MapChunk data length: " + data.length);
+      BCLog.logger.error("Invalid MapChunk data length: {}", data.length);
       data = new byte[256];
     }
   }

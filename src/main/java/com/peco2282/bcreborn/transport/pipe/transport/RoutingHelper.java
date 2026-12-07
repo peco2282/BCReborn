@@ -119,7 +119,7 @@ class RoutingHelper {
       return nextPipe.getPipeType() == PipeType.ITEM;
     }
     if (be == null) return false;
-    IItemHandler handler = be.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite()).orElse(null);
+    IItemHandler handler = be.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite()).resolve().orElse(null);
     return handler != null && ItemHandlerHelper.insertItemStacked(handler, stack.copy(), true).getCount() < stack.getCount();
   }
 

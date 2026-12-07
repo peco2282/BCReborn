@@ -255,7 +255,6 @@ public class Blueprint extends BlueprintBase {
           entityClass = mapping.getEntityForId(cpt.getInt("entityId"));
         } catch (MappingNotFoundException e) {
           entityClass = null;
-          isComplete = false;
         }
 
         if (entityClass != null) {

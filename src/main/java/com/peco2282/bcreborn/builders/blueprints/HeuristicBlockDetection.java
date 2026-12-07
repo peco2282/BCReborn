@@ -70,7 +70,7 @@ public final class HeuristicBlockDetection {
           registry.registerSchematicBlock(block, SchematicBlock::new);
         }
       } catch (RuntimeException e) {
-        com.peco2282.bcreborn.api.core.BCLog.logger.warn("Builder: no schematic for " + ForgeRegistries.BLOCKS.getKey(block), e);
+        com.peco2282.bcreborn.api.core.BCLog.logger.warn("Builder: no schematic for {}", ForgeRegistries.BLOCKS.getKey(block), e);
       }
     }
   }

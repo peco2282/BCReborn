@@ -139,7 +139,7 @@ public class GateExpansionGameTests {
 
   /** Original GateExpansionLightSensor: bright / dark triggers from the block light in front of the gate. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void lightSensorExpansionSeesBlockLight(GameTestHelper helper) {
     PipeBlockEntity pipe = placePipe(helper);
     Gate gate = attachGate(pipe, Direction.UP);
@@ -168,7 +168,7 @@ public class GateExpansionGameTests {
 
   /** Original TileStampingTable: a single item through its one-item recipe for 400 RF per item. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void stampingTableCraftsSingleItemRecipes(GameTestHelper helper) {
     StampingTableBlockEntity table = placeStamper(helper);
     check(helper, !table.canCraft() && table.getRequiredEnergy() == 0, "An empty table has no work");
@@ -187,7 +187,7 @@ public class GateExpansionGameTests {
 
   /** An item without a one-item recipe goes to the output unchanged; container items go to the leftover slots. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void stampingTablePassesThroughAndKeepsLeftovers(GameTestHelper helper) {
     StampingTableBlockEntity table = placeStamper(helper);
     table.setItem(0, new ItemStack(Items.STICK, 3));

@@ -36,7 +36,7 @@ public class BoardProgrammingRecipe implements IProgrammingRecipe {
     List<ItemStack> options = new ArrayList<>(width * height);
     for (RedstoneBoardNBT<?> nbt : RegistryUtil.getRedstoneBoardsList()) {
       // Original boards.blacklist: a blacklisted board was never registered, so it cannot be programmed.
-      if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.robotics.RoboticsConfig::getBoardsBlacklist, java.util.List.<String>of()).contains(nbt.getID())) continue;
+      if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.robotics.RoboticsConfig::getBoardsBlacklist, java.util.List.<String>of()).contains(nbt.getID().toString())) continue;
       ItemStack stack = new ItemStack(RoboticsItems.REDSTONE_BOARDS.get().get());
       nbt.createBoard(stack.getOrCreateTag());
       options.add(stack);

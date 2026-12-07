@@ -33,7 +33,7 @@ public class ChargingTableBlockEntity extends LaserTableBaseBlockEntity {
   @Nullable
   private IEnergyStorage itemEnergy() {
     ItemStack stack = getItem(0);
-    return stack.isEmpty() ? null : stack.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+    return stack.isEmpty() ? null : stack.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
   }
 
   /** Original updateEntity(): laser energy goes into the item; without anything to charge it drains away. */

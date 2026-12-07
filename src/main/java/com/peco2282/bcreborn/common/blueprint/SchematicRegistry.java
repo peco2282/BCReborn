@@ -220,13 +220,13 @@ public final class SchematicRegistry implements ISchematicRegistry {
       state = block.defaultBlockState();
     }
     if (schematicBlocks.containsKey(state)) {
-      BCLog.logger.warn("Builder: BlockState " + state + " is already associated with a schematic. Skipping.");
+      BCLog.logger.warn("Builder: BlockState {} is already associated with a schematic. Skipping.", state);
       return;
     }
     try {
       schematicBlocks.put(state, factory);
     } catch (IllegalArgumentException e) {
-      BCLog.logger.warn("Builder: Could not register schematic for blockstate " + state + ": " + e.getMessage());
+      BCLog.logger.warn("Builder: Could not register schematic for blockstate {}: {}", state, e.getMessage());
     }
   }
 
@@ -235,13 +235,13 @@ public final class SchematicRegistry implements ISchematicRegistry {
     EntityType<? extends Entity> type,
     SchematicFactory<? extends SchematicEntity> factory) {
     if (schematicEntities.containsKey(type)) {
-      BCLog.logger.warn("Builder: Entity " + EntityType.getKey(type) + " is already associated with a schematic. Skipping.");
+      BCLog.logger.warn("Builder: Entity {} is already associated with a schematic. Skipping.", EntityType.getKey(type));
       return;
     }
     try {
       schematicEntities.put(type, factory);
     } catch (IllegalArgumentException e) {
-      BCLog.logger.warn("Builder: Could not register schematic for entity " + EntityType.getKey(type) + ": " + e.getMessage());
+      BCLog.logger.warn("Builder: Could not register schematic for entity {}: {}", EntityType.getKey(type), e.getMessage());
     }
   }
 

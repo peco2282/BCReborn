@@ -49,7 +49,7 @@ public class WoodenEnergyPipeBehaviour implements EnergyPipeBehaviour {
       if (be == null || be instanceof PipeBlockEntity) continue;
 
       //noinspection DataFlowIssue
-      IEnergyStorage source = be.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).orElse(null);
+      IEnergyStorage source = be.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).resolve().orElse(null);
       //noinspection ConstantValue
       if (source == null || !source.canExtract()) continue;
 

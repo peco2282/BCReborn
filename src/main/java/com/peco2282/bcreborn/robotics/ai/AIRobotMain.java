@@ -36,7 +36,7 @@ public class AIRobotMain extends AIRobot<AIRobotMain> {
     if (robot.getEnergy() <= RobotEntityBase.SHUTDOWN_ENERGY
       && (robot.getDockingStation() == null || !robot.getDockingStation().providesPower())) {
       if (!(ai instanceof AIRobotShutdown)) {
-        BCLog.logger.info("Shutting down robot " + robot.toString() + " - no power");
+        BCLog.logger.info("Shutting down robot {} - no power", robot.toString());
         startDelegateAI(new AIRobotShutdown(robot));
       }
     } else if (robot.getEnergy() < RobotEntityBase.SAFETY_ENERGY) {

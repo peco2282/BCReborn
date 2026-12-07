@@ -154,10 +154,11 @@ public class MapManager {
 
   @SubscribeEvent
   public void worldUnloaded(LevelEvent.Unload event) {
-    if (worldMap.containsKey(event.getLevel())) {
-      worldMap.get(event.getLevel()).save();
+    // The event gives a LevelAccessor; the map is keyed by Level.
+    if (event.getLevel() instanceof Level level && worldMap.containsKey(level)) {
+      worldMap.get(level).save();
       synchronized (worldMap) {
-        worldMap.remove(event.getLevel());
+        worldMap.remove(level);
       }
     }
   }

@@ -149,7 +149,7 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     if (connected == null) {
       return null;
     }
-    return connected.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).orElse(null);
+    return connected.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).resolve().orElse(null);
   }
 
   @Override
@@ -166,7 +166,7 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     if (!(p instanceof BlockEntity entity) || p.getPipeType() != PipeType.FLUID) {
       return null;
     }
-    return entity.getCapability(ForgeCapabilities.FLUID_HANDLER, side()).orElse(null);
+    return entity.getCapability(ForgeCapabilities.FLUID_HANDLER, side()).resolve().orElse(null);
   }
 
   @Override

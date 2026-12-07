@@ -100,7 +100,7 @@ public class AutomationRegressionGameTests {
       && !engine.canPlaceItem(0, new ItemStack(Items.COBBLESTONE)), "Only fuel is accepted");
 
     // Pipes use the item handler capability.
-    IItemHandler handler = engine.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.WEST).orElse(null);
+    IItemHandler handler = engine.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.WEST).resolve().orElse(null);
     check(helper, handler != null && handler.insertItem(0, new ItemStack(Items.COBBLESTONE), true).getCount() == 1
       && handler.insertItem(0, new ItemStack(Items.COAL), true).isEmpty(), "The item handler follows the same rules");
     check(helper, !engine.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.EAST)

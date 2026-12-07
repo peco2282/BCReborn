@@ -52,7 +52,7 @@ public class IntegrationTableGameTests {
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
-    BuildCraftBlockEntity.<BuildCraftBlockEntity>ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
+    BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
   }
 
   @PrefixGameTestTemplate(false)

@@ -251,9 +251,4 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
     return null;
   }
 
-  @org.jetbrains.annotations.Nullable
-  @Override
-  public Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
-    return null;
-  }
 }

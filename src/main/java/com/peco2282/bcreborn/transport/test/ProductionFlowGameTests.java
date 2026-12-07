@@ -68,7 +68,7 @@ public class ProductionFlowGameTests {
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
-    BuildCraftBlockEntity.<BuildCraftBlockEntity>ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
+    BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
   }
 
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)

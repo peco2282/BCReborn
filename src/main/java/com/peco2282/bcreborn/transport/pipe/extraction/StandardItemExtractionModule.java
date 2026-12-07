@@ -72,7 +72,7 @@ public class StandardItemExtractionModule implements ExtractionModule {
     Direction side = pipe.getExtractionSide();
     BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(side));
     if (be == null || be instanceof PipeBlockEntity) return null;
-    return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).orElse(null);
+    return be.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).resolve().orElse(null);
   }
 
   /**

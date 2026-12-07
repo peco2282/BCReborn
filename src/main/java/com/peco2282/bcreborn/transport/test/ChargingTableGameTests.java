@@ -43,7 +43,7 @@ public class ChargingTableGameTests {
   }
 
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
-    BuildCraftBlockEntity.<BuildCraftBlockEntity>ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
+    BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
   }
 
   private static ItemStack programmedRobot(GameTestHelper helper, int energy) {
@@ -91,13 +91,13 @@ public class ChargingTableGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void robotWithoutBoardHoldsNoEnergy(GameTestHelper helper) {
     ItemStack empty = RobotItem.createRobotStack(RoboticsRedstoneRobots.EMPTY.get(), 0);
-    var storage = empty.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+    var storage = empty.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
     check(helper, storage != null, "The robot item exposes energy");
     check(helper, storage.getMaxEnergyStored() == 0 && storage.receiveEnergy(1000, false) == 0
       && RobotItem.getEnergy(empty) == 0, "A robot without a board cannot be charged");
 
     ItemStack robot = programmedRobot(helper, 500);
-    var charged = robot.getCapability(ForgeCapabilities.ENERGY).orElse(null);
+    var charged = robot.getCapability(ForgeCapabilities.ENERGY).resolve().orElse(null);
     check(helper, charged.getEnergyStored() == 500 && charged.getMaxEnergyStored() == RobotEntityBase.MAX_ENERGY,
       "A programmed robot reports its energy");
     check(helper, charged.extractEnergy(800, false) == 500 && RobotItem.getEnergy(robot) == 0,

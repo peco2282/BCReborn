@@ -158,7 +158,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
       for (Direction side : SEARCH_SIDES) {
         BlockEntity neighbour = level.getBlockEntity(worldPosition.relative(side));
         if (neighbour == null) continue;
-        IItemHandler handler = neighbour.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).orElse(null);
+        IItemHandler handler = neighbour.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).resolve().orElse(null);
         if (handler == null) continue;
         for (int slot = 0; slot < handler.getSlots(); slot++) {
           if (!craftingEquivalent(recipe, pattern, handler.getStackInSlot(slot))) continue;

@@ -197,7 +197,7 @@ public class GateGuiFluidGameTests {
 
   /** Original PipeFluidsWood: no energy, no fluid (it used to pull for free every 20 ticks). */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void woodenFluidPipeNeedsEnergy(GameTestHelper helper) {
     TankBlockEntity source = tank(helper, PIPE.west());
     source.tank.fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
@@ -244,17 +244,16 @@ public class GateGuiFluidGameTests {
     TankBlockEntity target = tank(helper, PIPE.east());
     // The tank next to it changes the pipe's connections, so the pipe is read again.
     PipeBlockEntity pipe = TestBlocks.be(helper, PIPE, PipeBlockEntity.class);
-    PipeBlockEntity finalPipe = pipe;
     int filled = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElseThrow(IllegalStateException::new)
       .fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE);
     check(helper, filled == 1000, "The pipe must take 1000 mB, took " + filled);
-    helper.succeedWhen(() -> helper.assertTrue(finalPipe.getFluidTank().isEmpty() && target.tank.getFluidAmount() == 1000,
-      "The pipe must empty into the tank, pipe " + finalPipe.getFluidTank().getFluidAmount() + " tank " + target.tank.getFluidAmount()));
+    helper.succeedWhen(() -> helper.assertTrue(pipe.getFluidTank().isEmpty() && target.tank.getFluidAmount() == 1000,
+      "The pipe must empty into the tank, pipe " + pipe.getFluidTank().getFluidAmount() + " tank " + target.tank.getFluidAmount()));
   }
 
   /** Original PipeFluidsEmerald: with a filter only that fluid is pulled. */
   @PrefixGameTestTemplate(false)
-  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void emeraldFluidPipePullsOnlyItsFilter(GameTestHelper helper) {
     TankBlockEntity source = tank(helper, PIPE.west());
     source.tank.fill(new FluidStack(Fluids.WATER, 4000), IFluidHandler.FluidAction.EXECUTE);
