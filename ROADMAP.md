@@ -311,13 +311,15 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 |---|---|---|
 | `RobotGameTests.robotLinksToStationAndSurvivesSaving` | 生成、ステーションとの相互リンク、登録、ボード、NBT から作ったコピーの ID・電力・ボード、`discard()` でのステーション解放 | コピーをワールドに戻して動作が再開すること、チャンクの再読み込み、死亡時の解放、配送中の予約 |
 | `RobotGameTests.robotWithoutEnergyShutsDown` | 電力 0 で生存したまま Shutdown | 停止中の荷物の保持、再充電後の復帰 |
-| `RobotGameTests.carrierMovesItemsBetweenStations` | 提供アクションなしでは取れない、鉄 5 個を全部運び搬出元が空になる | 満載・部分受け入れ、搬送先満杯、NORTH 以外の面 |
+| `RobotGameTests.carrierMovesItemsBetweenStations` | 提供アクションなしでは取れない、鉄 5 個を全部運び搬出元が空になる | 満載・部分受け入れ、NORTH 以外の面（搬送先満杯は `carrierLoadIsDroppedWhereTheDestinationIsFull`） |
 | `RobotGameTests.powerPipeStationChargesRobot` | 電力パイプのステーションで充電され、充電中はドッキングを保つ | 満充電で止まること、有限の電源、通常の機械との分配 |
 | `RobotGameTests.fluidCarrierMovesFluidBetweenStations` | タンク 1 個・4000 mB・初期は空、木パイプ側から積み、ロボット 1 杯分（4000 mB）以上が届く。毎 tick「元タンク＋元パイプ＋ロボット＋先パイプ＋先タンク = 8000」とロボットの 4000 mB 上限を確認 | 搬送先満杯、別の液体、フィルタ |
-| `RobotGameTests.powerPipeStationSharesNetworkWithMachine` | 同じ電力パイプにステーションと Refinery を置き、両方に電力が届く、どちらも容量を超えない | 有限の電源での分け方、PowerMode での制限 |
+| `RobotGameTests.powerPipeStationSharesNetworkWithMachine` | 同じ電力パイプにステーションと Refinery を置き、両方に電力が届く、どちらも容量を超えない | PowerMode での制限（有限の電源は 2026-12-07 から: Creative Engine が M2 の 20 RF/t になり、受け取った合計が出力を超えないことも確認） |
 | `RobotBoardGameTests.deadDeliveryRobotReleasesItsReservations` | 要求を予約した Delivery ロボットを `kill()` すると、死亡演出（20 tick）のあとに除去された時点で、要求・要求元ステーション・メインステーションが解放され、2 台目が同じ要求を 3 個だけ届ける。死亡演出中は除去前なので予約は残り、AI も動き続ける | 積んだあと・一部を届けたあとの死亡、ステーション破壊 |
 | `RobotBoardGameTests.deliveryResumesAfterReload` | 要求の 3 個を積んだ Delivery ロボットを保存してアンロードし、読み込み直すと、荷物と要求を保ったまま 1 回だけ届ける（チェスト 5 個、要求先 3 個） | 一部を届けたあとの保存、ワールドの再起動そのもの |
-| `RobotGameTests.killedRobotDropsWhatItCarries` | `kill()` したロボットが持っていた鉄 5 個を落とし、ステーションを解放する | 道具・装備品のドロップ |
+| `RobotGameTests.killedRobotDropsWhatItCarries` | `kill()` したロボットが持っていた鉄 5 個を落とし、ステーションを解放する | — （道具・装備品は `killedRobotDropsItsToolAndWearables`） |
+| `RobotGameTests.killedRobotDropsItsToolAndWearables` | 倒されたロボットが手の道具（つるはし）と装備品（革の帽子）を 1 個ずつ落とし、装備品が残らない（原作 EntityRobot.dropEquipment） | — |
+| `RobotGameTests.carrierLoadIsDroppedWhereTheDestinationIsFull` | 搬送先のチェストに 2 個分しか空きがないとき、Carrier は 5 個をすべてステーションのパイプへ下ろし、チェストに 2 個、残り 3 個はパイプが落とす（原作どおり、パイプは行き先がなければ落とす）。なくならない | 落ちたアイテムを誰が拾うか（ほかのテストの Picker が拾うことがある） |
 | `RobotGameTests.fullRobotLeavesPowerToMachine` | 満充電のロボットのステーションは電力を受け取らず、隣の Refinery が満タンになる | 有限の電源 |
 | `RobotBoardGameTests.twoDeliveryRobotsDeliverOneRequestOnce` | 2 台の Delivery ロボット（それぞれのホームとチェスト）と 1 つの要求: 予約した 1 台だけが積み、要求は 1 回だけ届き、毎 tick 鉄の総数が変わらない、終わると要求とステーションが解放される | 3 台以上、要求が複数のとき |
 | `RobotBoardGameTests.deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother` | 2 つの要求の片方を届けたあと、もう片方を積んだまま死んだロボットは荷物を落として要求とステーションを解放し、2 台目が残りを届ける、鉄・金とも増減しない | 落とした荷物を自動で拾い直すこと（テストで箱に戻している） |
@@ -341,7 +343,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotEdgeCaseGameTests.shutDownRobotKeepsItsLoad` / `lowRobotRechargesThenWorks` | 電力切れで停止しても荷物と液体を保つ。安全量を下回ったロボットは電力ステーションで充電してから植える | 停止したロボットはその場では再開しない（原作どおり、回収して充電する） |
 
 ### 残り
-2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
+2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
 

@@ -636,6 +636,8 @@ public class RobotEdgeCaseGameTests {
     roof(helper);
     helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
     helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState());
+    // Dry farmland turns back into dirt on a random tick; water next to it keeps it.
+    helper.setBlock(JOB.north(), Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.WATERLOGGED, true));
     helper.setBlock(JOB.above().south(), Blocks.GLOWSTONE.defaultBlockState());
     DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
     runIdleBoard(helper, home, RoboticsRedstoneRobots.ROBOT_PLANTER.get(), RobotEntityBase.MAX_ENERGY,

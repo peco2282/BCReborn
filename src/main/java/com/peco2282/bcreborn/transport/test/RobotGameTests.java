@@ -352,6 +352,10 @@ public class RobotGameTests {
       helper.assertTrue(robot.getEnergy() > start + 2000,
         "The docked robot must be charged next to a machine, has " + robot.getEnergy() + " running " + robot.mainAI.getActiveAI());
       helper.assertTrue(machine.getEnergyStored() > 0, "The machine must still be supplied next to a robot station");
+      // The creative engine starts at M2: 20 RF a tick is less than both want, so they share a finite supply.
+      int received = robot.getEnergy() - start + machine.getEnergyStored();
+      helper.assertTrue(received <= 20L * helper.getTick(),
+        "The robot and the machine together must not get more than the engine made, got " + received + " in " + helper.getTick() + " ticks");
       helper.assertTrue(robot.getDockingStation() == station, "A robot that recharges stays on its power station");
       robot.discard();
     });
@@ -419,6 +423,89 @@ public class RobotGameTests {
       }
       helper.assertTrue(dropped == 5, "A killed robot must drop the five ingots it carried, dropped " + dropped);
       check(helper, !station.isTaken(), "A killed robot must free its station");
+    });
+  }
+
+  /** Original EntityRobot.dropEquipment(): the tool in the robot's hand and its wearables drop with its load. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void killedRobotDropsItsToolAndWearables(GameTestHelper helper) {
+    DockingStation<?> station = placeStation(helper);
+    RobotEntity robot = placeRobot(helper, station, RobotEntityBase.MAX_ENERGY);
+    robot.setItemInUse(new ItemStack(Items.IRON_PICKAXE));
+    robot.getWearables().add(new ItemStack(Items.LEATHER_HELMET));
+    helper.runAfterDelay(5, robot::kill);
+    helper.onEachTick(() -> {
+      if (helper.getTick() == 190 && !robot.isRemoved()) {
+        robot.discard();
+      }
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(robot.isRemoved(), "The robot is still dying");
+      int pickaxes = 0;
+      int helmets = 0;
+      for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(PIPE)).inflate(4))) {
+        if (item.getItem().is(Items.IRON_PICKAXE)) pickaxes += item.getItem().getCount();
+        if (item.getItem().is(Items.LEATHER_HELMET)) helmets += item.getItem().getCount();
+      }
+      helper.assertTrue(pickaxes == 1 && helmets == 1,
+        "A killed robot must drop its tool and its wearable, dropped " + pickaxes + " pickaxe(s), " + helmets + " helmet(s)");
+      check(helper, robot.getWearables().isEmpty(), "The wearables must not stay on the removed robot");
+    });
+  }
+
+  /**
+   * Original AIRobotUnload / DockingStationPipe: a carrier unloads into the accepting station's pipe, which takes the
+   * whole load; the pipe fills the chest and drops what the chest cannot take (original PipeTransportItems), so
+   * nothing is lost.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "quarry_13x8x13", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 1200)
+  public void carrierLoadIsDroppedWhereTheDestinationIsFull(GameTestHelper helper) {
+    BlockPos source = new BlockPos(3, 2, 3);
+    BlockPos target = new BlockPos(8, 2, 3);
+    helper.setBlock(source.south(), Blocks.CHEST.defaultBlockState());
+    helper.setBlock(target.south(), Blocks.CHEST.defaultBlockState());
+    Container from = TestBlocks.be(helper, source.south(), Container.class);
+    Container to = TestBlocks.be(helper, target.south(), Container.class);
+    from.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+    // Room for two ingots only: every slot is full except the last, which holds 62.
+    for (int i = 0; i < to.getContainerSize() - 1; i++) to.setItem(i, new ItemStack(Items.DIRT, 64));
+    to.setItem(to.getContainerSize() - 1, new ItemStack(Items.IRON_INGOT, 62));
+
+    DockingStation<?> home = placeStation(helper, source, PipeMaterial.WOOD);
+    placeStation(helper, target, PipeMaterial.COBBLESTONE);
+    stationAction(helper, source, RoboticsStatements.actionStationProvideItems);
+    stationAction(helper, target, RoboticsStatements.actionStationAcceptItems);
+
+    RobotEntity[] holder = new RobotEntity[1];
+    helper.runAfterDelay(20, () -> holder[0] = placeRobot(helper, home, RobotEntityBase.MAX_ENERGY,
+      RoboticsRedstoneRobots.ROBOT_CARRIER.get()));
+    helper.onEachTick(() -> {
+      if (helper.getTick() == 1190 && holder[0] != null) {
+        holder[0].discard();
+      }
+    });
+    helper.succeedWhen(() -> {
+      RobotEntity robot = holder[0];
+      if (robot == null) throw new net.minecraft.gametest.framework.GameTestAssertException("The robot is not placed yet");
+      int inTarget = to.getItem(to.getContainerSize() - 1).getCount();
+      int inSource = from.getItem(0).is(Items.IRON_INGOT) ? from.getItem(0).getCount() : 0;
+      int carried = 0;
+      for (int i = 0; i < robot.getContainerSize(); i++) {
+        if (robot.getItem(i).is(Items.IRON_INGOT)) carried += robot.getItem(i).getCount();
+      }
+      int dropped = 0;
+      for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+        new AABB(helper.absolutePos(source)).inflate(12))) {
+        if (item.getItem().is(Items.IRON_INGOT)) dropped += item.getItem().getCount();
+      }
+      helper.assertTrue(inTarget == 64,
+        "The chest must take the two ingots it has room for, has " + inTarget + ", robot holds " + carried);
+      helper.assertTrue(inSource == 0 && carried == 0 && dropped == 3,
+        "The pipe must drop the three ingots the chest refuses, source " + inSource + ", robot " + carried
+          + ", dropped " + dropped);
+      robot.discard();
     });
   }
 
