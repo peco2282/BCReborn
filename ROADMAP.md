@@ -325,10 +325,10 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotBoardGameTests.deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother` | 2 つの要求の片方を届けたあと、もう片方を積んだまま死んだロボットは荷物を落として要求とステーションを解放し、2 台目が残りを届ける、鉄・金とも増減しない | 落とした荷物を自動で拾い直すこと（テストで箱に戻している） |
 | `RobotBoardGameTests.robotShutsDownWhenItsMainStationIsBroken` | 積んだあとにホームのパイプを壊すと、ステーションは登録から消え、ロボットはリンクを失って原作どおりその場で停止（no docking station）、生きたまま荷物を保持 | 停止後に新しいステーションへ付け直す操作 |
 | `RobotBoardGameTests.deliveryRobotServesTheSameRequestRoundAfterRound` | 同じ要求を 5 回続けて届ける（毎回要求側の在庫を消費、ホームに「起こす」アクション）、各回ちょうど 3 個、毎 tick 総数が変わらず、電力切れしない。これで `AIRobotGotoStation` が原作と違いブロック資源を予約して解放せず、同じステーションへ 2 回目以降行けなかった不具合を見つけて修正 | 数万 tick の運転、チャンクのアンロードをまたぐ運転 |
-| `RobotBoardGameTests.pumpTakesFluidSource` | 水源 1 個を汲んでタンクに 1000 mB、水源が消える | 液体がない・フィルタ不一致・タンクの残り容量不足 |
-| `RobotBoardGameTests.planterPlantsSeed` | 耕地に小麦の種を植える | 種でないもの、植えられない地面、植える場所がふさがっている |
+| `RobotBoardGameTests.pumpTakesFluidSource` | 水源 1 個を汲んでタンクに 1000 mB、水源が消える | — （液体がないときは `pumpWithoutSourceSleeps`、フィルタ不一致は `pumpFilterLeavesOtherFluids`。タンクに何か残っていれば先に下ろすので、残り容量不足にはならない） |
+| `RobotBoardGameTests.planterPlantsSeed` | 耕地に小麦の種を植える | — （`RobotEdgeCaseGameTests` の planter の 3 本） |
 | `RobotBoardGameTests.deliveryBringsRequestedItems` | 要求 3 個を届け、要求が満たされ、チェストから 3 個だけ減る | 要求の保存・復元、2 台が同じ要求を取り合う、要求先の消失 |
-| `RobotBoardGameTests`（その他のボード） | Miner / Lumberjack / Harvester / Farmer / Shovelman / Leave Cutter / Picker / Butcher / Knight / Stripes / Builder を実行、Bomber は TNT の点火まで | 失敗時の扱い（道具なし・対象なし） |
+| `RobotBoardGameTests`（その他のボード） | Miner / Lumberjack / Harvester / Farmer / Shovelman / Leave Cutter / Picker / Butcher / Knight / Stripes / Builder を実行、Bomber は TNT の点火まで | 道具が摩耗しきったときの返却（バニラの道具は耐久 0 で壊れるため起きにくい） |
 | `ChargingTableGameTests` | Charging Table でロボットのアイテムを充電、ボードなしは電力を持たない | — |
 | `TransportCompatibilityGameTests.powerSplitExcludesInputAndUsesRemainingDemand` | 電力パイプが入力側を除き、残りの需要で分ける | ステーションと通常の機械が同じ電力網にある場合 |
 | `RobotEdgeCaseGameTests.stationWorksOnEverySide` | ステーション 6 面（UP / DOWN / EAST / WEST / NORTH）とゲートの面の 8 通りで、登録・提供アクション・ロボットのリンクとドッキング | SOUTH（チェスト側）のステーション |
@@ -340,10 +340,11 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotEdgeCaseGameTests.limitedPowerPipeCapsStationAndMachine` | PowerMode M2（20 RF/t）の鉄の電力パイプから、ステーションと Refinery が受け取る合計が 200 tick で上限（＋パイプの蓄え 1 tick 分）を超えない | — |
 | `RobotEdgeCaseGameTests.pumpHoldingOtherFluidLeavesSource` / `pumpFilterLeavesOtherFluids` | 溶岩を持つ Pump、溶岩フィルタの Pump は水源を汲まない | — |
 | `RobotEdgeCaseGameTests.planterKeepsSeedsWithoutSoil` / `planterPlacesNothingThatIsNotASeed` | 石の上には植えず種を減らさない、種でないものは置かない | — |
+| `RobotEdgeCaseGameTests.planterSkipsSoilThatIsCovered` / `pumpWithoutSourceSleeps` / `minerWithoutPickaxeLeavesOre` | 上にじゅうたんがある耕地には植えず種を減らさない、作業範囲に水源がない Pump は何も持たない、ステーションにつるはしがない Miner はシャベルを取らず鉱石を残す。3 本とも最後は眠る（AIRobotSleep）。ブロックの探索は原作どおり 1000 tick で諦めるので、その後で確かめる | — |
 | `RobotEdgeCaseGameTests.shutDownRobotKeepsItsLoad` / `lowRobotRechargesThenWorks` | 電力切れで停止しても荷物と液体を保つ。安全量を下回ったロボットは電力ステーションで充電してから植える | 停止したロボットはその場では再開しない（原作どおり、回収して充電する） |
 
 ### 残り
-2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
+2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。同日、ボードがやることのないときの扱い（植える場所がふさがっている、水源がない、つるはしがない）を追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
 

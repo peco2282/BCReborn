@@ -35,6 +35,7 @@ import com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots;
 import com.peco2282.bcreborn.robotics.ai.AIRobotLoad;
 import com.peco2282.bcreborn.robotics.ai.AIRobotLoadFluids;
 import com.peco2282.bcreborn.robotics.ai.AIRobotShutdown;
+import com.peco2282.bcreborn.robotics.ai.AIRobotSleep;
 import com.peco2282.bcreborn.robotics.ai.AIRobotUnloadFluids;
 import com.peco2282.bcreborn.robotics.block.entity.RequesterBlockEntity;
 import com.peco2282.bcreborn.robotics.entity.RobotEntity;
@@ -85,6 +86,8 @@ public class RobotEdgeCaseGameTests {
   private static final BlockPos HOME = new BlockPos(3, 3, 3);
   private static final BlockPos JOB = new BlockPos(8, 3, 3);
   private static final int TIMEOUT = 1500;
+  /** A block search gives up after 1000 ticks (AIRobotSearchBlock.MAX_STEPS); the robot then sleeps for 1200. */
+  private static final int SEARCH_GIVES_UP = 1250;
 
   @org.jetbrains.annotations.Contract("_, false, _ -> fail")
   private static void check(GameTestHelper helper, boolean condition, String message) {
@@ -645,6 +648,68 @@ public class RobotEdgeCaseGameTests {
         check(helper, helper.getBlockState(JOB.above()).isAir(), "Cobblestone must not be planted, found " + helper.getBlockState(JOB.above()));
         check(helper, helper.getBlockState(JOB).is(Blocks.FARMLAND), "The farmland must stay, found " + helper.getBlockState(JOB));
       });
+  }
+
+  /**
+   * Original CropHandlerPlantable.canSustainPlant(): the block above the soil must be air, so farmland under a carpet
+   * is skipped and the seeds are kept.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 1400)
+  public void planterSkipsSoilThatIsCovered(GameTestHelper helper) {
+    roof(helper);
+    helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
+    helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState());
+    helper.setBlock(JOB.north(), Blocks.STONE_SLAB.defaultBlockState().setValue(SlabBlock.WATERLOGGED, true));
+    helper.setBlock(JOB.above(), Blocks.WHITE_CARPET.defaultBlockState());
+    helper.setBlock(JOB.above().south(), Blocks.GLOWSTONE.defaultBlockState());
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
+    runIdleBoard(helper, home, RoboticsRedstoneRobots.ROBOT_PLANTER.get(), RobotEntityBase.MAX_ENERGY,
+      robot -> robot.setItemInUse(new ItemStack(Items.WHEAT_SEEDS, 4)), SEARCH_GIVES_UP, robot -> {
+        check(helper, helper.getBlockState(JOB.above()).is(Blocks.WHITE_CARPET), "The carpet must stay, found " + helper.getBlockState(JOB.above()));
+        int seeds = count(robot, Items.WHEAT_SEEDS) + (robot.getMainHandItem().is(Items.WHEAT_SEEDS) ? robot.getMainHandItem().getCount() : 0)
+          + dropped(helper, Items.WHEAT_SEEDS);
+        check(helper, seeds == 4, "No seed may be used up on covered soil, counted " + seeds);
+        check(helper, robot.mainAI.getActiveAI() instanceof AIRobotSleep,
+          "A planter with nowhere to plant must go to sleep, runs " + robot.mainAI.getActiveAI());
+      });
+  }
+
+  /** Original BoardRobotPump: with no fluid source in its area the robot goes to sleep with an empty tank. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 1400)
+  public void pumpWithoutSourceSleeps(GameTestHelper helper) {
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
+    runIdleBoard(helper, home, RoboticsRedstoneRobots.ROBOT_PUMP.get(), RobotEntityBase.MAX_ENERGY, robot -> {
+    }, SEARCH_GIVES_UP, robot -> {
+      check(helper, robot.getFluidInTank(0).isEmpty(), "The robot must not hold any fluid, holds " + robot.getFluidInTank(0).getAmount());
+      check(helper, robot.mainAI.getActiveAI() instanceof AIRobotSleep,
+        "A pump with nothing to pump must go to sleep, runs " + robot.mainAI.getActiveAI());
+    });
+  }
+
+  /**
+   * Original BoardRobotGenericBreakBlock: a miner whose station offers no pickaxe takes nothing else, leaves the ore
+   * and goes to sleep.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
+  public void minerWithoutPickaxeLeavesOre(GameTestHelper helper) {
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    Container chest = TestBlocks.be(helper, HOME.south(), Container.class);
+    chest.setItem(0, new ItemStack(Items.IRON_SHOVEL));
+    helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
+    helper.setBlock(JOB, Blocks.IRON_ORE.defaultBlockState());
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
+      RoboticsStatements.actionStationProvideItems);
+    runIdleBoard(helper, home, RoboticsRedstoneRobots.ROBOT_MINER.get(), RobotEntityBase.MAX_ENERGY, robot -> {
+    }, 300, robot -> {
+      check(helper, helper.getBlockState(JOB).is(Blocks.IRON_ORE), "The ore must stay without a pickaxe, found " + helper.getBlockState(JOB));
+      check(helper, robot.getMainHandItem().isEmpty(), "The miner must not take the shovel, holds " + robot.getMainHandItem());
+      check(helper, count(chest, Items.IRON_SHOVEL) == 1, "The shovel must stay in the chest");
+      check(helper, robot.mainAI.getActiveAI() instanceof AIRobotSleep,
+        "A miner without a pickaxe must go to sleep, runs " + robot.mainAI.getActiveAI());
+    });
   }
 
   // ---------------------------------------------------------------- energy loss and recovery
