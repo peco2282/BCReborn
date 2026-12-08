@@ -617,6 +617,67 @@ public class RobotBoardGameTests {
   }
 
   /**
+   * Two delivery robots and two requesters, each next to its own station: every requester gets exactly what it asked
+   * for, once, and no ingot is lost or duplicated at any tick.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void twoDeliveryRobotsServeTwoRequesters(GameTestHelper helper) {
+    BlockPos[] homes = {HOME, new BlockPos(3, 3, 7)};
+    BlockPos[] jobs = {JOB, new BlockPos(8, 3, 7)};
+    int[] asked = {3, 2};
+    Container[] containers = new Container[homes.length + jobs.length];
+    DockingStation<?>[] stations = new DockingStation<?>[homes.length];
+    for (int i = 0; i < homes.length; i++) {
+      helper.setBlock(homes[i].south(), Blocks.CHEST.defaultBlockState());
+      containers[i] = TestBlocks.be(helper, homes[i].south(), Container.class);
+      containers[i].setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+      stations[i] = placeStation(helper, homes[i], PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    }
+    RequesterBlockEntity[] requesters = new RequesterBlockEntity[jobs.length];
+    for (int i = 0; i < jobs.length; i++) {
+      helper.setBlock(jobs[i].south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+      requesters[i] = TestBlocks.be(helper, jobs[i].south(), RequesterBlockEntity.class);
+      requesters[i].setRequest(0, new ItemStack(Items.IRON_INGOT, asked[i]));
+      containers[homes.length + i] = requesters[i];
+      DockingStation<?> target = placeStation(helper, jobs[i], PipeType.ITEM, PipeMaterial.COBBLESTONE);
+      check(helper, target.getRequestProvider() == requesters[i], "Each station offers the requests of its own requester");
+    }
+
+    RobotEntity[] robots = new RobotEntity[homes.length];
+    helper.runAfterDelay(20, () -> {
+      for (int i = 0; i < homes.length; i++) {
+        robots[i] = placeRobot(helper, stations[i], RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY);
+      }
+    });
+    helper.onEachTick(() -> {
+      if (robots[0] == null) return;
+      int total = ironEverywhere(helper, containers, robots);
+      check(helper, total == 16, "No ingot may be lost or duplicated, counted " + total + " at tick " + helper.getTick());
+      for (int i = 0; i < jobs.length; i++) {
+        check(helper, requesters[i].getItem(0).getCount() <= asked[i],
+          "Requester " + i + " must not get more than it asked for, has " + requesters[i].getItem(0));
+      }
+      if (helper.getTick() == TIMEOUT - 10) {
+        for (RobotEntity robot : robots) robot.discard();
+      }
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(robots[0] != null, "The robots are not placed yet");
+      for (int i = 0; i < jobs.length; i++) {
+        helper.assertTrue(requesters[i].isFulfilled(0) && requesters[i].getItem(0).getCount() == asked[i],
+          "Requester " + i + " must get its " + asked[i] + " ingots, has " + requesters[i].getItem(0));
+      }
+      helper.assertTrue(containers[0].getItem(0).getCount() + containers[1].getItem(0).getCount() == 11,
+        "Exactly the requested five ingots must leave the chests");
+      for (RobotEntity robot : robots) {
+        helper.assertTrue(!robot.containsItems(), "No robot may keep ingots");
+      }
+      for (RobotEntity robot : robots) robot.discard();
+    });
+  }
+
+  /**
    * A delivery robot that has delivered one request and dies carrying the next one drops what it carries and
    * releases that request, which another robot then delivers; no ingot or gold is lost or created.
    */

@@ -653,7 +653,8 @@ public class RobotEdgeCaseGameTests {
 
   /**
    * The GameTest world has natural terrain above the test area: a cave's water can fall through the open top of the
-   * structure onto the job. The planter tests check the block above the job, so they get a roof.
+   * structure onto the job. The planter tests check the block above the job, so they get a roof (a recharging
+   * planter too: water once flowed onto its farmland after tests moved).
    */
   private static void roof(GameTestHelper helper) {
     for (int x = 0; x < 13; x++) {
@@ -792,6 +793,7 @@ public class RobotEdgeCaseGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void lowRobotRechargesThenWorks(GameTestHelper helper) {
+    roof(helper);
     helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
     helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState());
     // Recharging takes long enough for dry farmland to turn back into dirt on a random tick; keep it hydrated.
