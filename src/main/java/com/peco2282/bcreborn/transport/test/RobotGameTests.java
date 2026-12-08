@@ -434,7 +434,12 @@ public class RobotGameTests {
     RobotEntity robot = placeRobot(helper, station, RobotEntityBase.MAX_ENERGY);
     robot.setItemInUse(new ItemStack(Items.IRON_PICKAXE));
     robot.getWearables().add(new ItemStack(Items.LEATHER_HELMET));
-    helper.runAfterDelay(5, robot::kill);
+    helper.runAfterDelay(5, () -> {
+      // The GameTest world is reused: the drops of an earlier run may still lie here.
+      helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(PIPE)).inflate(4))
+        .forEach(ItemEntity::discard);
+      robot.kill();
+    });
     helper.onEachTick(() -> {
       if (helper.getTick() == 190 && !robot.isRemoved()) {
         robot.discard();

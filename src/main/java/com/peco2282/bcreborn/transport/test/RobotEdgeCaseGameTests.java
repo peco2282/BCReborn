@@ -642,8 +642,9 @@ public class RobotEdgeCaseGameTests {
     });
   }
 
-  /** A single water source in a stone basin, open at the top. */
+  /** A single water source in a stone basin, open at the top, under the structure's roof. */
   private static void basin(GameTestHelper helper) {
+    roof(helper);
     helper.setBlock(JOB.below(), Blocks.STONE.defaultBlockState());
     for (Direction side : Direction.Plane.HORIZONTAL) {
       helper.setBlock(JOB.relative(side), Blocks.STONE.defaultBlockState());
