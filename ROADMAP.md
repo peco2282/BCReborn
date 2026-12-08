@@ -313,7 +313,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotGameTests.robotWithoutEnergyShutsDown` | 電力 0 で生存したまま Shutdown | 停止中の荷物の保持、再充電後の復帰 |
 | `RobotGameTests.carrierMovesItemsBetweenStations` | 提供アクションなしでは取れない、鉄 5 個を全部運び搬出元が空になる | 満載・部分受け入れ、NORTH 以外の面（搬送先満杯は `carrierLoadIsDroppedWhereTheDestinationIsFull`） |
 | `RobotGameTests.powerPipeStationChargesRobot` | 電力パイプのステーションで充電され、充電中はドッキングを保つ | 満充電で止まること、有限の電源、通常の機械との分配 |
-| `RobotGameTests.fluidCarrierMovesFluidBetweenStations` | タンク 1 個・4000 mB・初期は空、木パイプ側から積み、ロボット 1 杯分（4000 mB）以上が届く。毎 tick「元タンク＋元パイプ＋ロボット＋先パイプ＋先タンク = 8000」とロボットの 4000 mB 上限を確認 | 搬送先満杯、別の液体、フィルタ |
+| `RobotGameTests.fluidCarrierMovesFluidBetweenStations` | タンク 1 個・4000 mB・初期は空、木パイプ側から積み、ロボット 1 杯分（4000 mB）以上が届く。毎 tick「元タンク＋元パイプ＋ロボット＋先パイプ＋先タンク = 8000」とロボットの 4000 mB 上限を確認 | — （搬送先満杯・別の液体は `fluidUnloading*`、フィルタは `fluidLoadingFollowsTheFilters`） |
 | `RobotGameTests.powerPipeStationSharesNetworkWithMachine` | 同じ電力パイプにステーションと Refinery を置き、両方に電力が届く、どちらも容量を超えない | PowerMode での制限（有限の電源は 2026-12-07 から: Creative Engine が M2 の 20 RF/t になり、受け取った合計が出力を超えないことも確認） |
 | `RobotBoardGameTests.deadDeliveryRobotReleasesItsReservations` | 要求を予約した Delivery ロボットを `kill()` すると、死亡演出（20 tick）のあとに除去された時点で、要求・要求元ステーション・メインステーションが解放され、2 台目が同じ要求を 3 個だけ届ける。死亡演出中は除去前なので予約は残り、AI も動き続ける | 積んだあと・一部を届けたあとの死亡、ステーション破壊 |
 | `RobotBoardGameTests.deliveryResumesAfterReload` | 要求の 3 個を積んだ Delivery ロボットを保存してアンロードし、読み込み直すと、荷物と要求を保ったまま 1 回だけ届ける（チェスト 5 個、要求先 3 個） | 一部を届けたあとの保存、ワールドの再起動そのもの |
@@ -331,9 +331,10 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotBoardGameTests`（その他のボード） | Miner / Lumberjack / Harvester / Farmer / Shovelman / Leave Cutter / Picker / Butcher / Knight / Stripes / Builder を実行、Bomber は TNT の点火まで | 道具が摩耗しきったときの返却（バニラの道具は耐久 0 で壊れるため起きにくい） |
 | `ChargingTableGameTests` | Charging Table でロボットのアイテムを充電、ボードなしは電力を持たない | — |
 | `TransportCompatibilityGameTests.powerSplitExcludesInputAndUsesRemainingDemand` | 電力パイプが入力側を除き、残りの需要で分ける | ステーションと通常の機械が同じ電力網にある場合 |
-| `RobotEdgeCaseGameTests.stationWorksOnEverySide` | ステーション 6 面（UP / DOWN / EAST / WEST / NORTH）とゲートの面の 8 通りで、登録・提供アクション・ロボットのリンクとドッキング | SOUTH（チェスト側）のステーション |
+| `RobotEdgeCaseGameTests.stationWorksOnEverySide` | ステーション 6 面（UP / DOWN / EAST / WEST / NORTH / SOUTH）とゲートの面の 9 通りで、登録・提供アクション・ロボットのリンクとドッキング（SOUTH のときはチェストを北に置く） | — |
 | `RobotEdgeCaseGameTests.loadingStopsAtRobotCapacity` | 満載なら積まない、要求数だけ積む、在庫より多く求めたら在るだけ積む。スタックは丸ごと入るスロットにしか入らない（62 個のスロットに 5 個は入らず、2 個なら入る。原作 `isItemValidForSlot` どおり） | — |
 | `RobotEdgeCaseGameTests.fluidLoadingStopsAtTankCapacityAndFluid` | 3999 mB のロボットは 1 mB だけ積み、満タンなら積まない、溶岩を持っていたら水を積まない | — |
+| `RobotEdgeCaseGameTests.fluidLoadingFollowsTheFilters` | 「液体を提供」のパラメータに溶岩を指定したステーションは、水だけ受け取るロボットにも溶岩だけ受け取るロボットにも水を渡さない。水を指定すれば水を受け取るロボットに渡す。原作 ActionRobotFilter.canInteractWithFluid どおり、パラメータはロボットのフィルタとしか照合しないので、フィルタのないロボットは溶岩を指定したステーションからも水を積む | — |
 | `RobotEdgeCaseGameTests.fluidUnloadingKeepsWhatTheTargetRefuses` / `fluidUnloadingFillsOnlyTheRoomLeft` | 別の液体のタンクには混ざらず、空きが少ないタンクは空き分だけ満たす。毎 tick 総量が一定 | — |
 | `RobotEdgeCaseGameTests.brokenRequestingStationIsDeliveredOnceRebuilt` | 要求の予約中に要求元ステーションを壊すと登録から消え、作り直すと 1 回だけ届く。毎 tick 鉄の総数（チェスト＋要求先＋ロボット＋地面）が 8 | メインステーションの破壊 |
 | `RobotEdgeCaseGameTests.partlyFulfilledRequestResumesAfterReload` | 3 個中 1 個を持つ要求先には 2 個だけ積み、積んだまま読み込み直しても 1 回だけ届く | — |
@@ -344,7 +345,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotEdgeCaseGameTests.shutDownRobotKeepsItsLoad` / `lowRobotRechargesThenWorks` | 電力切れで停止しても荷物と液体を保つ。安全量を下回ったロボットは電力ステーションで充電してから植える | 停止したロボットはその場では再開しない（原作どおり、回収して充電する） |
 
 ### 残り
-2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。同日、ボードがやることのないときの扱い（植える場所がふさがっている、水源がない、つるはしがない）を追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
+2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。同日、ボードがやることのないときの扱い（植える場所がふさがっている、水源がない、つるはしがない）を追加。同日、SOUTH 面のステーションと、液体の積み込みのフィルタを追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
 

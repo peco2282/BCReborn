@@ -217,7 +217,7 @@ public class RobotEdgeCaseGameTests {
 
   /**
    * A station works on every side of its pipe and with its gate on any other side: E3 / E5 only used a station on
-   * top and a gate on the north. The chest is always south of the wooden pipe.
+   * top and a gate on the north. The chest is south of the wooden pipe, or north of it for the south station.
    */
   @PrefixGameTestTemplate(false)
   @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
@@ -225,12 +225,14 @@ public class RobotEdgeCaseGameTests {
     Direction[][] rigs = {
       {Direction.UP, Direction.NORTH}, {Direction.UP, Direction.EAST}, {Direction.UP, Direction.WEST},
       {Direction.UP, Direction.DOWN}, {Direction.DOWN, Direction.UP}, {Direction.EAST, Direction.NORTH},
-      {Direction.WEST, Direction.NORTH}, {Direction.NORTH, Direction.UP}};
+      {Direction.WEST, Direction.NORTH}, {Direction.NORTH, Direction.UP}, {Direction.SOUTH, Direction.UP}};
     List<DockingStation<?>> stations = new ArrayList<>();
     for (int i = 0; i < rigs.length; i++) {
-      BlockPos pipe = new BlockPos(2 + 3 * (i % 4), 4, 3 + 5 * (i / 4));
-      helper.setBlock(pipe.south(), Blocks.CHEST.defaultBlockState());
-      (TestBlocks.be(helper, pipe.south(), Container.class)).setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+      BlockPos pipe = new BlockPos(2 + 3 * (i % 4), 4, 3 + 4 * (i / 4));
+      // The chest is south of the pipe, except for the station on the south side.
+      BlockPos chest = rigs[i][0] == Direction.SOUTH ? pipe.north() : pipe.south();
+      helper.setBlock(chest, Blocks.CHEST.defaultBlockState());
+      (TestBlocks.be(helper, chest, Container.class)).setItem(0, new ItemStack(Items.IRON_INGOT, 5));
       stations.add(placeStation(helper, pipe, PipeType.ITEM, PipeMaterial.WOOD, rigs[i][0], rigs[i][1],
         RoboticsStatements.actionStationProvideItems));
     }
@@ -336,6 +338,52 @@ public class RobotEdgeCaseGameTests {
       check(helper, robot.getFluidInTank(0).getFluid() == Fluids.LAVA && robot.getFluidInTank(0).getAmount() == 1000
           && tank.tank.getFluidAmount() + pipeFluid(pipe) == beforeLava,
         "Nothing may be mixed or lost, robot holds " + robot.getFluidInTank(0).getAmount() + " of " + robot.getFluidInTank(0).getFluid());
+      helper.succeed();
+    });
+  }
+
+  /**
+   * Original ActionRobotFilter.canInteractWithFluid(): a provide fluids action with a parameter only opens the station
+   * to robots whose own filter (the gate filter of their home) accepts one of the fluids it names, and the robot then
+   * takes what the pipe gives if its filter accepts that. The parameter itself is not compared with the fluid: as in
+   * the original, a robot without a filter takes water from a station that names lava.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID)
+  public void fluidLoadingFollowsTheFilters(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos.south(), FactoryBlocks.TANK.get().defaultBlockState());
+    TankBlockEntity tank = TestBlocks.be(helper, pos.south(), TankBlockEntity.class);
+    tank.tank.fill(new FluidStack(Fluids.WATER, 8000), IFluidHandler.FluidAction.EXECUTE);
+    DockingStation<?> station = placeStation(helper, pos, PipeType.FLUID, PipeMaterial.WOOD, Direction.UP, Direction.NORTH,
+      RoboticsStatements.actionStationProvideFluids);
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
+    pipe.setExtractionSide(Direction.SOUTH);
+    Gate gate = gate(helper, pos, Direction.NORTH);
+    gate.setActionParameter(0, 0, new StatementParameterItemStack(new ItemStack(Items.LAVA_BUCKET)));
+
+    helper.runAfterDelay(20, () -> {
+      RobotEntity robot = looseRobot(helper);
+      int before = tank.tank.getFluidAmount() + pipeFluid(pipe);
+      check(helper, AIRobotLoadFluids.load(robot, station, fluid -> fluid == Fluids.WATER, true) == 0,
+        "A station that names lava must stay closed to a robot that only takes water");
+      check(helper, AIRobotLoadFluids.load(robot, station, fluid -> fluid == Fluids.LAVA, true) == 0,
+        "A robot that only takes lava must not take the water the pipe gives");
+      check(helper, robot.getFluidInTank(0).isEmpty() && tank.tank.getFluidAmount() + pipeFluid(pipe) == before,
+        "Nothing may move, robot holds " + robot.getFluidInTank(0).getAmount());
+
+      gate.setActionParameter(0, 0, new StatementParameterItemStack(new ItemStack(Items.WATER_BUCKET)));
+      int loaded = AIRobotLoadFluids.load(robot, station, fluid -> fluid == Fluids.WATER, true);
+      check(helper, loaded > 0 && robot.getFluidInTank(0).getFluid() == Fluids.WATER,
+        "A station that names water must give it to a robot that takes water, gave " + loaded);
+      check(helper, before - (tank.tank.getFluidAmount() + pipeFluid(pipe)) == loaded,
+        "The station must give exactly what the robot took");
+
+      gate.setActionParameter(0, 0, new StatementParameterItemStack(new ItemStack(Items.LAVA_BUCKET)));
+      RobotEntity unfiltered = looseRobot(helper);
+      check(helper, AIRobotLoadFluids.load(unfiltered, station, fluid -> true, true) > 0
+          && unfiltered.getFluidInTank(0).getFluid() == Fluids.WATER,
+        "As in the original, a robot without a filter takes water from a station that names lava");
       helper.succeed();
     });
   }
