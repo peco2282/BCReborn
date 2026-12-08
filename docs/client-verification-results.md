@@ -1,0 +1,106 @@
+# Client verification results
+
+- Date: 2026-12-08, computer-use run on Windows 11, `gradlew.bat runClient` (Forge 47.4.8, JEI present)
+- World: `BCR verification` (Creative, cheats, Superflat), language ja_jp unless noted
+- `F3`+`P` (pause on lost focus) could not be sent by computer use; the game window was kept in front instead.
+- Items 2-6, 2-10 and 3-2 were fixed and re-checked in the client on the same day (screenshots 2026-12-08 ~20:19-20:21).
+- "Use Item" was rebound to `G` during the run (a synthetic right-click turns the camera); restored to the right mouse button at the end. Many setups used `/setblock`, `/data merge` and `/advancement grant`.
+
+| Item | Result | What was seen | Evidence |
+|---|---|---|---|
+| 1-1 | PASS | The lower tank filled. The wooden pipe first picked the (empty) tank below as its extraction face; one wrench click moved it to the water tank on the side. | |
+| 1-2 | PASS | Normal wooden texture. | run\screenshots\2026-12-08_19.28.29.png |
+| 1-3 | PARTIAL | Filler: "インベントリ" shown. Builder: the player inventory has no heading at all (no raw key either). Architect: the heading is drawn directly under the name text field and its top is hidden by it. Also on the Architect screen the three option buttons show raw keys (see Other findings). English not checked yet. | run\screenshots (Architect, 2026-12-08 ~19:29) |
+| 1-4 | PASS | No title is drawn over the request slots. | |
+| 1-5 | PASS | Red and blue preset filters and the red paint colour were still there after Save and Quit and rejoin. | |
+| 1-6 | PASS | Not reproduced. Wood -> stone fluid pipes (5 straight, 3 after a horizontal corner, 3 vertical), water and lava, each checked pipe holding 1000 mB. No white blobs or gaps from the side, from above or at the corners (one distance, about 3-8 blocks). | run\screenshots (2026-12-08 19:20-19:23) |
+| 2-1 | PARTIAL | Iron AND gate on an iron pipe: left click = next, right click / wheel down = previous, shift click clears, icons and slot layout look right (checked Iron, Diamond, Emerald), the row lamp lights. Trigger / action names are English with the Japanese language (`Items in Inventory`, `Redstone Signal`, `赤色 Pipe Signal On`). The half-lit lamp was not checked. | run\screenshots (2026-12-08 ~19:40) |
+| 2-2 | PARTIAL | Wire signal parameter (red) and the redstone "Gate Side Only" parameter show icons and cycle. The pipe direction arrow and the other wire colours were not checked. | |
+| 2-3 | PARTIAL | Emerald item pipe: opens with an empty hand; holding a pipe places the pipe instead; 9 filter slots; whitelist / blacklist / round-robin buttons look pressed when selected, tooltips in Japanese; the filter survived wrench use. Emerald fluid pipe: the screen has only 1 filter slot and no mode buttons (confirm that this is intended). | run\screenshots\2026-12-08_19.31.36.png |
+| 2-4 | PASS | 9 filter and 9 storage slots; the filter of an occupied slot did not change. The "インベントリ" heading is drawn over the storage row (see Other findings). | |
+| 2-5 | PASS | Gate + pulsating chipset: the preview slot shows the result. With a robot as input, the 7 expansion slots beyond the recipe limit are crossed out (none for the gate recipe, which has no limit). | |
+| 2-6 | PARTIAL | First run: clicking a recipe did nothing (`ServerPacketAccess.menuTarget()` had no `AssemblyTableMenu` case). **Fixed and re-checked**: a click plans the recipe (red frame) and the energy bar fills, a second click cancels it. The frame for missing materials was not checked. |  |
+| 2-7 | PARTIAL | Powered Filler on a 5x5 landmark area: Fill, Clear and the hollow Cylinder worked; pattern names shown; parameter icons appear (Pyramid, Stairs, Cylinder) and cycle (filled / hollow). Flatten, Frame, Horizon, Pyramid, Stairs and Box were selected but not run. Clearing left Build Tool Box items on the ground (see Other findings). |  |
+| 2-8 | PARTIAL | A blueprint recorded by the Architect was built (2x2 stone bricks); the required-materials list shows the item with 必要数: 4; the fluid tank area is drawn; the blueprint stays in the Builder when done. Not checked: the area frame, a blueprint with water, the tank clear button. The powered Builder's front turns into the missing texture (see Other findings). |  |
+| 2-9 | PARTIAL | Map shown, colour picked, left drag paints, wheel zooms, name field present. Not checked: Shift+drag erase, right-drag pan (computer use cannot send them), writing a map item and the progress bar, preview on the block front. | run\screenshots (2026-12-08 ~19:44) |
+| 2-10 | PASS | First run: the server crashed with `NullPointerException` in `LibraryId.writeData` when a blueprint was added (crash report below). **Fixed and re-checked**: the blueprint is added to the list, the selected entry is written onto a blank blueprint, delete removes it; no crash. The delete button still shows a raw key. | run\crash-reports\crash-2026-12-08_19.49.11-server.txt |
+| 2-11 | PASS | The request slot shows the held item with its count and a tooltip. | |
+| 2-12 | PASS | Stone Engine flame gauge, Iron Engine fuel and coolant tanks drawn with the fluid textures, energy tab on the right. | run\screenshots (2026-12-08 ~19:35) |
+| 2-13 | PASS | First empty-hand click highlights the slot (faintly), the second clears it; clicking with pipes held shows the pipe in the slot. | |
+| 2-14 | PARTIAL | With a powered Laser the table works and the blue progress bar grows. The alternation between two patterns could not be judged from still images. | |
+| 3-1 | PARTIAL | Straight, vertical and corner connections look right. Moving items and the painted-item box were not checked. |  |
+| 3-2 | PARTIAL | First run: painted pipes were opaque boxes. **Fixed and re-checked**: a painted Stone Item Pipe and Lapis Item Pipe show see-through tinted glass. Redraw on wrench / dye change and the tooltip colour were not checked. | run\screenshots\2026-12-08_20.00.23.png |
+| 3-3 | FAIL | Wooden item pipe with its extraction side on a chest: the extraction arm looks the same as a normal arm. The `*_extract_*` models texture only the end faces pointing at the neighbour (`pipe_all_wood_solid`), which the neighbouring block hides. |  |
+| 3-4 | PARTIAL | Vertical pipes form a column, full pipes have no gaps (1-6). Level animation, flow direction and lava glow in the dark were not checked. |  |
+| 3-5 | PARTIAL | Plug shows a plate; the blue lens shows a frame with tinted translucent glass. Removed arm, item icon tint (the red lens icon is tinted) and the Power Adapter were not fully checked. |  |
+| 3-6 | PARTIAL | A phased facade (planks / stone bricks on the red wire) switches to stone bricks when the gate drives the wire. The transparent state was not checked. |  |
+| 3-7 | PASS | The red wire turns bright when a signal is on it. |  |
+| 3-8 | PARTIAL | Red frame appears after connecting. With redstone a vertical beam appears, but it is dark purple, not blue. Late-joining player not checked (needs multiplayer). | run\screenshots (2026-12-08 ~19:47) |
+| 3-9 | PASS | Frame is built, then two beams (X and Z), the column down to the drill and the drill head; textures repeat per block; they follow the drill. Quarry built on a stone platform (superflat is too shallow to see it). The area lines inside the frame look dark purple. | run\screenshots (2026-12-08 ~19:54) |
+| 3-10 | PARTIAL | Mining Well: red LED lit. Pump (energy full): green LED lit, no red LED visible. Filler (7.36k of 10k FE, idle): no LED visible. Quarry and Architect LEDs not checked. | run\screenshots (2026-12-08 ~19:56) |
+| 3-11 | PARTIAL | Items fly from the Filler to their places in an arc. The late-joining player part needs multiplayer. |  |
+| 3-12 | PARTIAL | Wrench on a powered Creative Engine prints `Creative engine output: 40 RF/t`, `80 RF/t`. Piston motion, the full cycle, the selection boxes and the overheat case were not checked. | |
+| 3-13 | FAIL | **Crashes the client.** Placed oil on a glass block with air below and looked up: `NullPointerException` in `FluidDripParticle.sprite` (`energy/block/FluidDripParticle.java:48`, `Minecraft.getTextureAtlas` of an atlas the model manager does not hold), from `BuildCraftFluidBlock.animateTick`. This happens for any oil or fuel above a one-block ceiling, so natural oil over caves can trigger it. Robot power particles and Obsidian Pipe suction not checked. Crash report: run\crash-reports\crash-2026-12-08_21.09.51-client.txt. The `BCR verification` world holds that setup and would crash again. |  |
+| 3-14 | PASS | A tank with lava lights up and lights the ground at night; emptied, it goes dark. | run\screenshots\2026-12-08_19.55.49.png |
+| 3-15 | PARTIAL | In a pool of oil on solid ground the player sank to the bottom; fire lit on the oil spread over it (50 fire blocks) and was still burning after 15 s. Heavy movement was not measured; the view inside the oil did not visibly change; the Nether part was not run. |  |
+| 4-1 | PASS | Using the Gate Copier on a gate prints `ゲートの設定をコピーしました` and the item icon changes. |  |
+| 4-2 | PARTIAL | RF/t and mB/t lines shown (Gold Energy 2560 RF/t, Gold Fluid 80 mB/t); a description line in Japanese on the Stone Item Pipe. Shift lines not checked (computer use cannot hold Shift while looking). | |
+| 4-3 | PARTIAL | The mod's tab appears, toasts show, names and descriptions are Japanese. The two blueprint / template advancements have missing-texture icons. Granted with `/advancement`; unlocking by crafting and the count of 20 on screen were not checked (20 files exist). | run\screenshots (2026-12-08 ~19:59) |
+| 4-4 | SKIPPED (blocked) | Not run: natural oil over caves may hit the drip-particle crash of 3-13 while exploring. Run after that is fixed. |  |
+| 4-5 | PASS | Robots with the Picker board show the board name, its description and フル充電 (green), 60% 充電済み (yellow), 10% 充電済み (dark red), 充電なし. Charge set with `/give` NBT, not a Charging Table. |  |
+| 4-6 | PARTIAL | With the default config the Transport tab lists all facades. The default of `facadeShowAllInCreative` in the code is **true** (`TransportConfig.java:273`), while the checklist expects it to be off by default. The off setting was not tried. |  |
+| 4-7 | FAIL | The List screen draws **no background or slot frames** (`ListNewScreen` never draws its `list_new.png` background); only the title field, the inventory label, the P/T/M buttons and the items float over the world. A water bucket can be put in the first slot, but no example items appeared; after clicking T and M the saved flags were `Ft: 0, Fm: 0` (only `Fp` got set), and the buttons show no pressed state. |  |
+| 4-8 | PARTIAL | Right-clicking one of two path markers draws a line between them. The Builder path part was not checked. |  |
+
+## Other findings (outside the checklist items)
+
+- The Gate screen draws the pipe wire signal action icon (`赤色のパイプ信号`) with the missing texture.
+- **Builder front is drawn with the missing texture while it has power.** `BuilderBlockEntity` is an `ILEDProvider`, so `LedRenderer` draws `builder_block/led_red` / `led_green`, which do not exist.
+- **Filler Clear drops `bcreborncore:build_tool_box` items.** `BptBuilderBase.createDestroyItems` uses it as the flying marker item, and `BuildingItem.build()` drops the consumed stacks when `writeToWorld` returns false.
+- **Japanese translations added later the same day** (`assets/bcreborn/lang/ja_jp.json`, every key of `en_us.json`), plus names for items that had none in any language (paintbrushes, List, Map Location, Redstone Crystal). Checked by key coverage and GameTests only; **then checked in the client**: block and item names, the paintbrush colour, the Filler, Emzuli Pipe, Gate and Stone Engine screens and the gate tooltips are Japanese (the engine energy tab and the config screen were not looked at). A blank blueprint / template showed an empty name `[]` (older bug in `BlueprintItem.getName`); fixed and re-checked, GameTest `blueprintItemIsNamedWhenBlank`.
+- **Fixed and re-checked later the same day**: the blueprint / template item models (clean and used), `Spring` (bedrock, as in the original), `Build Tool` and `Build Tool Box` (the original "unknown" icon; they have no art), the oil / fuel block particle models, the Architect buttons and the Library delete button. Other keys that only the 1.7.10 `en_US.lang` had (blueprint tooltips, robot board names and so on) were added in English, and the Builder screen now uses the existing keys; those were not looked at in the client. Left as they were: blank `Path Marker` / `Blue Marker` item icons, the `bcrebornfactory:refinery` blockstate warning, and the missing Japanese translations.
+- Missing textures in the BCReborn Core creative tab: `Spring`, `Build Tool`, `Build Tool Box`. `Path Marker` and `Blue Marker` have blank item icons.
+- **Blueprint item has no texture.** `bcrebornbuilders:blueprint_standard` is drawn as the purple/black missing model (there is no item model for it under `assets/bcrebornbuilders/models/item/`).
+- Beams that should be blue (landmark axis beam, Architect area box) look dark purple.
+- Electronic Library screen: the delete button shows a raw key (cut off, reads `ui.del`).
+
+- **Laser beam is not visible.** Laser -> Stamping Table works (the laser data has `isVisible: 1b`), but no beam is drawn. `run\logs\latest.log` has `java.io.FileNotFoundException: bcrebornsilicon:textures/entity/laser.png` (the file does not exist). From the code, `LaserBlockEntityRenderer` also translates to `laser.head` while `LaserData.update()` computes the angles for tail -> head (`LaserRenderer` translates to `tail`), so the beam would extend away from the table. **Fixed and re-checked**: `LaserBlockEntityRenderer` now uses the shared `LaserRenderer`; the red beam reaches the table. It appears a few seconds after a table starts needing energy (the laser searches for tables at intervals).
+
+- Filtered Buffer screen: the "インベントリ" label overlaps the storage slot row.
+
+- Wooden-family item pipes (checked: Emerald) connect only to the inventory on their extraction side; with chests above and below, only one gets an arm. This follows `EmeraldItemPipeBehaviour.java:56-61` (`WoodenItemPipeBehaviour` has the same branch); confirm that it matches the original.
+
+- Architect screen: the option buttons show raw keys (`tile.architect.rotate`, `tile.architect.excavate`, `tile.architect.noallowCreative`, cut off by the button width). `ArchitectScreen.java:80-82` uses `tile.architect.*`, which exists only in the legacy `assets/bcreborn/lang/en_US.lang`, not in any `.json` language file.
+- Japanese language: pipe, wrench and several screen strings are English (`Wood Fluid Pipe`, `Filler`, `Fill`, `Filling Resources`, `Extraction Presets`). `bcreborntransport/lang/ja_jp.json` has no pipe block names.
+
+## Errors from the logs
+
+### Server crash (item 2-10)
+
+```
+Description: Ticking block entity
+java.lang.NullPointerException: Cannot read the array length because "p_130088_" is null
+  at net.minecraft.network.FriendlyByteBuf.writeByteArray(FriendlyByteBuf.java:353)
+  at com.peco2282.bcreborn.common.blueprint.LibraryId.writeData(LibraryId.java:159)
+  at com.peco2282.bcreborn.common.packet.s2c.DownloadBlueprintPacket.encode(DownloadBlueprintPacket.java:42)
+  at com.peco2282.bcreborn.common.packet.BCNetworkManager.sendToPlayer(BCNetworkManager.java:231)
+  at com.peco2282.bcreborn.common.packet.BCNetworkManager.sendDownloadBlueprint(BCNetworkManager.java:154)
+  at com.peco2282.bcreborn.builders.block.entity.BlueprintLibraryBlockEntity.storeToPlayer(BlueprintLibraryBlockEntity.java:169)
+  at com.peco2282.bcreborn.builders.block.entity.BlueprintLibraryBlockEntity.tick(BlueprintLibraryBlockEntity.java:131)
+```
+
+### Missing texture
+
+```
+java.io.FileNotFoundException: bcrebornsilicon:textures/entity/laser.png
+```
+
+### Missing models / textures at load (`run\logs\latest.log`)
+
+```
+Unable to load model: bcrebornbuilders:blueprint_standard#inventory, blueprint_template#inventory
+Unable to load model: bcreborncore:build_tool#inventory, build_tool_box#inventory, eternal_spring#inventory
+Unable to load model: bcrebornenergy:block/fluids/oil_still, fuel_still
+Exception loading blockstate definition: bcreborncore:build_tool, bcreborncore:eternal_spring, bcrebornfactory:refinery (missing variants)
+```
+
