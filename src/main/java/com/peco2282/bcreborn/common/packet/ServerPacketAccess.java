@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.common.packet;
 
 import com.peco2282.bcreborn.builders.menu.*;
 import com.peco2282.bcreborn.robotics.menu.ZonePlanMenu;
+import com.peco2282.bcreborn.silicon.menu.AssemblyTableMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -45,6 +46,7 @@ public final class ServerPacketAccess {
     if (menu instanceof ArchitectMenu architect) return architect.getArchitect();
     if (menu instanceof BlueprintLibraryMenu library) return library.getLibrary();
     if (menu instanceof ZonePlanMenu zone) return zone.getTile();
+    if (menu instanceof AssemblyTableMenu assembly) return assembly.getTable();
     return null;
   }
 }

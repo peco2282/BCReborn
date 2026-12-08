@@ -26,7 +26,8 @@ import java.util.Arrays;
 public class LibraryId implements INBTSerializable, Comparable<LibraryId>, IBufferSerializable {
   public static final char BPT_SEP_CHARACTER = '-';
 
-  public byte[] uniqueId;
+  /** Empty until the library that stores the entry derives it from the data ({@link #generateUniqueId}). */
+  public byte[] uniqueId = new byte[0];
   public String name = "";
   public String extension = "tpl";
 
@@ -87,6 +88,7 @@ public class LibraryId implements INBTSerializable, Comparable<LibraryId>, IBuff
       MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
       uniqueId = digest.digest(data);
+      completeId = null;
     } catch (NoSuchAlgorithmException e) {
       throw new RuntimeException(e);
     }

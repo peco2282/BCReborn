@@ -26,6 +26,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 import org.jetbrains.annotations.Nullable;
@@ -54,17 +55,30 @@ public class StainedPipeModel extends BakedModelWrapper<BakedModel> {
     super(original);
   }
 
+  /** The overlay texture is see-through, which the pipe's cutout layer cannot draw: a stained pipe adds a layer. */
+  @Override
+  public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+    ChunkRenderTypeSet base = originalModel.getRenderTypes(state, rand, data);
+    if (data.get(PipeBlockEntity.GLASS_COLOR) == null) return base;
+    return ChunkRenderTypeSet.union(base, ChunkRenderTypeSet.of(RenderType.translucent()));
+  }
+
   @Override
   public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
                                            ModelData data, @Nullable RenderType renderType) {
-    List<BakedQuad> quads = originalModel.getQuads(state, side, rand, data, renderType);
     DyeColor color = data.get(PipeBlockEntity.GLASS_COLOR);
-    if (color == null || quads.isEmpty()) return quads;
+    if (color == null) return originalModel.getQuads(state, side, rand, data, renderType);
+
+    // The translucent layer holds only the overlay, made from the pipe's own quads; without a layer (block
+    // breaking and the like) both are drawn together.
+    boolean glassLayer = renderType == RenderType.translucent();
+    List<BakedQuad> quads = originalModel.getQuads(state, side, rand, data, glassLayer ? RenderType.cutout() : renderType);
+    if (quads.isEmpty() || renderType != null && !glassLayer) return quads;
     TextureAtlasSprite overlay = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(OVERLAY);
     int abgr = abgr(color);
 
     List<BakedQuad> result = new ArrayList<>(quads.size() * 2);
-    result.addAll(quads);
+    if (!glassLayer) result.addAll(quads);
     for (BakedQuad quad : quads) {
       result.add(overlay(quad, overlay, abgr));
     }

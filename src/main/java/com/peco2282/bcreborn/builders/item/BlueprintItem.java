@@ -75,7 +75,10 @@ public abstract class BlueprintItem extends BuildCraftItem implements IBlueprint
 
   @Override
   public Component getName(ItemStack stack) {
-    return Component.literal(stack.getOrCreateTag().getString("name"));
+    // A blank item has no recorded name yet: show the item's own.
+    CompoundTag tag = stack.getTag();
+    String name = tag == null ? "" : tag.getString("name");
+    return name.isEmpty() ? super.getName(stack) : Component.literal(name);
   }
 
   @Override

@@ -20,6 +20,10 @@ import com.peco2282.bcreborn.api.library.LibraryTypeHandler;
 import com.peco2282.bcreborn.api.library.LibraryTypeHandlerNBT;
 import com.peco2282.bcreborn.builders.BuildersBlock;
 import com.peco2282.bcreborn.builders.block.entity.BlueprintLibraryBlockEntity;
+import com.peco2282.bcreborn.builders.blueprints.LibraryDatabase;
+import com.peco2282.bcreborn.common.packet.s2c.DownloadBlueprintPacket;
+import io.netty.buffer.Unpooled;
+import net.minecraft.network.FriendlyByteBuf;
 import com.peco2282.bcreborn.common.Box;
 import com.peco2282.bcreborn.common.blueprint.BptContext;
 import com.peco2282.bcreborn.common.blueprint.LibraryId;
@@ -37,6 +41,10 @@ import com.peco2282.bcreborn.robotics.menu.ZonePlanMenu;
 import com.peco2282.bcreborn.robotics.zone.ZoneChunk;
 import com.peco2282.bcreborn.robotics.zone.ZonePlan;
 import com.peco2282.bcreborn.common.packet.c2s.RequestZonePlanComputeMapPacket;
+import com.peco2282.bcreborn.common.packet.ServerPacketAccess;
+import com.peco2282.bcreborn.silicon.SiliconBlockEntityTypes;
+import com.peco2282.bcreborn.silicon.SiliconBlocks;
+import com.peco2282.bcreborn.silicon.block.entity.AssemblyTableBlockEntity;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -72,6 +80,24 @@ public class MachineGuiGameTests {
     BlockPos abs = helper.absolutePos(POS);
     player.setPos(abs.getX() + 0.5, abs.getY() + 1, abs.getZ() + 0.5);
     return player;
+  }
+
+  /** The server takes a recipe selection only from the player who has that Assembly Table's menu open. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void assemblyTableAcceptsItsScreenRequests(GameTestHelper helper) {
+    helper.setBlock(POS, SiliconBlocks.ASSEMBLY_TABLE.get().defaultBlockState());
+    AssemblyTableBlockEntity table = TestBlocks.be(helper, POS, AssemblyTableBlockEntity.class);
+    FakePlayer player = player(helper, "assembly");
+    BlockPos abs = helper.absolutePos(POS);
+
+    check(helper, ServerPacketAccess.getMenuBlockEntity(player, abs, SiliconBlockEntityTypes.ASSEMBLY_TABLE.get()).isEmpty(),
+      "A player without the table's menu must be refused");
+    player.containerMenu = TestBlocks.req(table.createMenu(1, player.getInventory(), player));
+    check(helper, ServerPacketAccess.getMenuBlockEntity(player, abs, SiliconBlockEntityTypes.ASSEMBLY_TABLE.get()).orElse(null) == table,
+      "The player with the table's menu open must reach the table");
+    player.containerMenu = player.inventoryMenu;
+    helper.succeed();
   }
 
   /** Original GuiRequester: clicking a request slot sets it to the cursor stack (with its count) or clears it. */
@@ -229,6 +255,41 @@ public class MachineGuiGameTests {
         "The stored item must move on to slot 1, progress " + library.progressIn);
       helper.assertTrue(library.progressIn == 0, "The store progress must reset");
     });
+  }
+
+  /**
+   * Storing sends the entry to the player with an id that has only a name and an extension; the player's library
+   * derives the unique id when it saves the data. The packet must be encodable in that state.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void libraryDownloadPacketNeedsNoUniqueId(GameTestHelper helper) {
+    LibraryId id = new LibraryId();
+    id.name = "gametest_download";
+    id.extension = "bpt";
+    FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+    new DownloadBlueprintPacket(helper.absolutePos(POS), id, new byte[]{1, 2, 3}).encode(buffer);
+    DownloadBlueprintPacket decoded = DownloadBlueprintPacket.decode(buffer);
+    check(helper, decoded.libraryId().name.equals("gametest_download") && decoded.libraryId().extension.equals("bpt")
+      && decoded.libraryId().uniqueId.length == 0 && decoded.data().length == 3, "The packet must keep the id and the data");
+
+    LibraryDatabase database = new LibraryDatabase();
+    database.add(decoded.libraryId(), new CompoundTag());
+    check(helper, decoded.libraryId().getCompleteId().startsWith("gametest_download" + LibraryId.BPT_SEP_CHARACTER),
+      "Storing must derive the unique id, got " + decoded.libraryId().getCompleteId());
+    helper.succeed();
+  }
+
+  /** A blank blueprint shows the item's name; a recorded one shows the name recorded on it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void blueprintItemIsNamedWhenBlank(GameTestHelper helper) {
+    ItemStack stack = new ItemStack(com.peco2282.bcreborn.builders.BuildersItems.BLUEPRINT_STANDARD.get());
+    check(helper, !stack.getHoverName().getString().isEmpty(), "A blank blueprint must not have an empty name");
+    check(helper, !stack.hasTag(), "Asking for the name must not tag the blank item");
+    stack.getOrCreateTag().putString("name", "gametest_named");
+    check(helper, stack.getHoverName().getString().equals("gametest_named"), "A recorded blueprint shows its name");
+    helper.succeed();
   }
 
   /** LibraryBookTypeHandler: a written book keeps its title and pages through the library. */

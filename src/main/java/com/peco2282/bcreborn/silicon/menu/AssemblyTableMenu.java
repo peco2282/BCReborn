@@ -47,6 +47,10 @@ public class AssemblyTableMenu extends BuildCraftMenu<AssemblyTableMenu> {
     }
   }
 
+  public AssemblyTableBlockEntity getTable() {
+    return table;
+  }
+
   @Override
   public boolean stillValid(Player entityplayer) {
     return table.stillValid(entityplayer);
