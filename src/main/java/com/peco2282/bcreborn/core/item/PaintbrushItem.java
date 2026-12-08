@@ -71,7 +71,7 @@ public class PaintbrushItem extends BuildCraftItem {
   @Override
   public Component getName(ItemStack stack) {
     if (color == null) return super.getName(stack);
-    return ((MutableComponent) super.getName(stack)).append(" (" + color.getSerializedName() + ")");
+    return ((MutableComponent) super.getName(stack)).append(" (").append(Component.translatable("item.bcreborncore.paintbrush." + color.getSerializedName())).append(")");
   }
 
   @Override

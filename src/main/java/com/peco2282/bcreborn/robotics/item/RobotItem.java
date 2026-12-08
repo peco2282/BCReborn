@@ -224,7 +224,7 @@ public class RobotItem extends BuildCraftItem {
     if (station == null || station.isTaken()) {
       Player player = context.getPlayer();
       if (player != null) {
-        player.displayClientMessage(Component.literal("Station is already taken"), true);
+        player.displayClientMessage(Component.translatable("chat.bcrebornrobotics.station_taken"), true);
       }
       return InteractionResult.FAIL;
     }
@@ -236,7 +236,7 @@ public class RobotItem extends BuildCraftItem {
     if (boardNBT instanceof RedstoneBoardRobotEmptyNBT) {
       Player player = context.getPlayer();
       if (player != null) {
-        player.displayClientMessage(Component.literal("Robot is empty"), true);
+        player.displayClientMessage(Component.translatable("chat.bcrebornrobotics.robot_empty"), true);
       }
       return InteractionResult.PASS;
     }

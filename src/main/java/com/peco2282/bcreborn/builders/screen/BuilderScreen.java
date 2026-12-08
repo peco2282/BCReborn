@@ -135,10 +135,10 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
   protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
     graphics.drawString(this.font, this.title, 178 / 2 - this.font.width(this.title) / 2, 16, 0x404040, false);
     if (!builder.getInventory().getItem(0).isEmpty()) {
-      graphics.drawString(this.font, Component.translatable("gui.building.resources"), 8, 60, 0x404040, false);
+      graphics.drawString(this.font, Component.translatable("screen.building.resources"), 8, 60, 0x404040, false);
       graphics.drawString(this.font, Component.translatable("container.inventory"), 8, imageHeight - 97, 0x404040, false);
-      graphics.drawString(this.font, Component.translatable("gui.needed"), 178, 7, 0x404040, false);
-      graphics.drawString(this.font, Component.translatable("gui.building.fluids"), 178, 133, 0x404040, false);
+      graphics.drawString(this.font, Component.translatable("screen.needed"), 178, 7, 0x404040, false);
+      graphics.drawString(this.font, Component.translatable("screen.building.fluids"), 178, 133, 0x404040, false);
     }
     drawTooltips(graphics, mouseX, mouseY);
   }
@@ -157,7 +157,7 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
             fluidTip.add(Component.literal(tank.getFluid().getAmount() + " mB").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
           }
         } else {
-          fluidTip.add(Component.translatable("gui.fluidtank.empty"));
+          fluidTip.add(Component.translatable("screen.fluidtank.empty"));
         }
         graphics.renderComponentTooltip(font, fluidTip, par1, par2);
         return;

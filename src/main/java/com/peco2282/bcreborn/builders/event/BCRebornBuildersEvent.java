@@ -61,6 +61,12 @@ public class BCRebornBuildersEvent {
       MenuScreens.register(BuildersMenuTypes.ARCHITECT.get(), ArchitectScreen::new);
       MenuScreens.register(BuildersMenuTypes.FILLER.get(), FillerScreen::new);
       MenuScreens.register(BuildersMenuTypes.BLUEPRINT_LIBRARY.get(), BlueprintLibraryScreen::new);
+      // Original ItemBlueprint icons: clean, or used once something is recorded on the item.
+      for (var item : java.util.List.of(com.peco2282.bcreborn.builders.BuildersItems.BLUEPRINT_STANDARD.get(),
+        com.peco2282.bcreborn.builders.BuildersItems.BLUEPRINT_TEMPLATE.get())) {
+        net.minecraft.client.renderer.item.ItemProperties.register(item, BCRebornBuilders.location("used"),
+          (stack, level, entity, seed) -> stack.getTag() != null && stack.getTag().contains("name") ? 1.0F : 0.0F);
+      }
     });
     // Original blueprints.clientDatabaseDirectory: the player's own library ("$MINECRAFT/blueprints" by default).
     String configured = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(

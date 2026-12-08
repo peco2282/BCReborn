@@ -165,6 +165,7 @@ public class BCLanguageProvider extends LanguageProvider {
     // Original Translation
     addGates();
     addScreen();
+    addMessages();
     addConfig();
   }
 
@@ -569,6 +570,104 @@ public class BCLanguageProvider extends LanguageProvider {
     add("gate.trigger.time.18", "Evening");
     add("gate.trigger.fuelLevelBelow", "Fuel level below %d%%");
     add("gate.trigger.coolantLevelBelow", "Coolant level below %d%%");
+  }
+
+  /** Keys the code uses that only the 1.7.10 {@code en_US.lang} had, or that had no text at all. */
+  private void addMessages() {
+    add("item.bcreborncore.paintbrush", "Paintbrush");
+    add("item.bcreborncore.paintbrush_white", "Paintbrush");
+    add("item.bcreborncore.paintbrush_orange", "Paintbrush");
+    add("item.bcreborncore.paintbrush_magenta", "Paintbrush");
+    add("item.bcreborncore.paintbrush_light_blue", "Paintbrush");
+    add("item.bcreborncore.paintbrush_yellow", "Paintbrush");
+    add("item.bcreborncore.paintbrush_lime", "Paintbrush");
+    add("item.bcreborncore.paintbrush_pink", "Paintbrush");
+    add("item.bcreborncore.paintbrush_gray", "Paintbrush");
+    add("item.bcreborncore.paintbrush_light_gray", "Paintbrush");
+    add("item.bcreborncore.paintbrush_cyan", "Paintbrush");
+    add("item.bcreborncore.paintbrush_purple", "Paintbrush");
+    add("item.bcreborncore.paintbrush_blue", "Paintbrush");
+    add("item.bcreborncore.paintbrush_brown", "Paintbrush");
+    add("item.bcreborncore.paintbrush_green", "Paintbrush");
+    add("item.bcreborncore.paintbrush_red", "Paintbrush");
+    add("item.bcreborncore.paintbrush_black", "Paintbrush");
+    add("item.bcreborncore.list", "List");
+    add("item.bcreborncore.map_location", "Map Location");
+    add("item.bcrebornsilicon.redstone_crystal", "Redstone Crystal");
+    add("chat.bcrebornrobotics.station_taken", "Station is already taken");
+    add("chat.bcrebornrobotics.robot_empty", "Robot is empty");
+    add("tile.architect.rotate", "Rotate: On");
+    add("tile.architect.norotate", "Rotate: Off");
+    add("tile.architect.excavate", "Excavate: On");
+    add("tile.architect.noexcavate", "Excavate: Off");
+    add("tile.architect.allowCreative", "Mode: Creative");
+    add("tile.architect.noallowCreative", "Mode: Survival");
+    add("item.blueprint.blank", "Blank");
+    add("item.blueprint.creative_only", "Creative Only");
+    add("item.blueprint.incomplete", "Incomplete");
+    add("item.blueprint.no_build", "No Building");
+    add("item.blueprint.unnamed", "<unnamed>");
+    add("item.FacadePhased.state", "%s: %s");
+    add("item.FacadePhased.state_default", "Default: %s");
+    add("tip.deprecated", "Deprecated");
+    add("tip.list.matches", "Matches");
+    add("buildcraft.boardRobotPicker", "Picker");
+    add("buildcraft.boardRobotLumberjack", "Lumberjack");
+    add("buildcraft.boardRobotPlanter", "Planter");
+    add("buildcraft.boardRobotLeaveCutter", "Leaf Cutter");
+    add("buildcraft.boardRobotCarrier", "Carrier");
+    add("buildcraft.boardRobotFluidCarrier", "Tank");
+    add("buildcraft.boardRobotBomber", "Bomber");
+    add("buildcraft.boardRobotKnight", "Knight");
+    add("buildcraft.boardRobotMiner", "Miner");
+    add("buildcraft.boardRobotFarmer", "Farmer");
+    add("buildcraft.boardRobotHarvester", "Harvester");
+    add("buildcraft.boardRobotShovelman", "Shovelman");
+    add("buildcraft.boardRobotButcher", "Butcher");
+    add("buildcraft.boardRobotBuilder", "Builder");
+    add("buildcraft.boardRobotCrafter", "Crafter");
+    add("buildcraft.boardRobotDelivery", "Delivery");
+    add("buildcraft.boardRobotPump", "Pump");
+    add("buildcraft.boardRobotStripes", "Stripes");
+    add("buildcraft.boardRobotBreaker", "Breaker");
+    add("buildcraft.boardRobotPicker.desc", "Picks up items");
+    add("buildcraft.boardRobotLumberjack.desc", "Breaks logs");
+    add("buildcraft.boardRobotPlanter.desc", "Plants crops");
+    add("buildcraft.boardRobotLeaveCutter.desc", "Cuts leaves");
+    add("buildcraft.boardRobotCarrier.desc", "Moves items between inventories");
+    add("buildcraft.boardRobotFluidCarrier.desc", "Moves fluids between tanks");
+    add("buildcraft.boardRobotBomber.desc", "Bombs locations");
+    add("buildcraft.boardRobotKnight.desc", "Fights mobs");
+    add("buildcraft.boardRobotMiner.desc", "Mines ores");
+    add("buildcraft.boardRobotFarmer.desc", "Hoes dirt");
+    add("buildcraft.boardRobotHarvester.desc", "Harvests mature crops");
+    add("buildcraft.boardRobotShovelman.desc", "Shovels area");
+    add("buildcraft.boardRobotButcher.desc", "Fights animals");
+    add("buildcraft.boardRobotBuilder.desc", "Builds structures");
+    add("buildcraft.boardRobotCrafter.desc", "Crafts items");
+    add("buildcraft.boardRobotDelivery.desc", "Delivers items upon request");
+    add("buildcraft.boardRobotPump.desc", "Pumps out liquids");
+    add("buildcraft.boardRobotStripes.desc", "Uhh... Stripes!");
+    add("buildcraft.boardRobotBreaker.desc", "Mines stone");
+    add("gui.bcrebornrobotics.zone_plan.name", "Name");
+    add("bcreborn.pipe.iron_energy.limit", "Power limit: %s RF/t");
+    add("item.bcreborncore.paintbrush.no_color", "No color");
+    add("item.bcreborncore.paintbrush.white", "White");
+    add("item.bcreborncore.paintbrush.orange", "Orange");
+    add("item.bcreborncore.paintbrush.magenta", "Magenta");
+    add("item.bcreborncore.paintbrush.light_blue", "Light Blue");
+    add("item.bcreborncore.paintbrush.yellow", "Yellow");
+    add("item.bcreborncore.paintbrush.lime", "Lime");
+    add("item.bcreborncore.paintbrush.pink", "Pink");
+    add("item.bcreborncore.paintbrush.gray", "Gray");
+    add("item.bcreborncore.paintbrush.light_gray", "Light Gray");
+    add("item.bcreborncore.paintbrush.cyan", "Cyan");
+    add("item.bcreborncore.paintbrush.purple", "Purple");
+    add("item.bcreborncore.paintbrush.blue", "Blue");
+    add("item.bcreborncore.paintbrush.brown", "Brown");
+    add("item.bcreborncore.paintbrush.green", "Green");
+    add("item.bcreborncore.paintbrush.red", "Red");
+    add("item.bcreborncore.paintbrush.black", "Black");
   }
 
   private void addScreen() {

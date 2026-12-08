@@ -177,6 +177,18 @@ public class BuildersBlockStateProvider extends BlockStateProvider {
     }
 
     simpleBlockItem(BuildersBlock.FRAME.get(), frameCenterModel);
+
+    blueprintItem("blueprint_standard", "blueprint");
+    blueprintItem("blueprint_template", "template");
+  }
+
+  /** Original ItemBlueprint icons: clean, or used once something is recorded on the item. */
+  private void blueprintItem(String name, String textures) {
+    ItemModelBuilder used = itemModels().withExistingParent(name + "_used", mcLoc("item/generated"))
+      .texture("layer0", BCRebornBuilders.location("item/" + textures + "/used"));
+    itemModels().withExistingParent(name, mcLoc("item/generated"))
+      .texture("layer0", BCRebornBuilders.location("item/" + textures + "/clean"))
+      .override().predicate(BCRebornBuilders.location("used"), 1.0F).model(used).end();
   }
 
   private float[] getSideFrom(Direction side) {

@@ -53,7 +53,7 @@ public class EnergyBlockStateProvider extends BCBlockStateHelper {
 
   private void liquidBlock(Block block, ResourceLocation model) {
     // 液体は液体モデルで描画する
-    simpleBlock(block, new ModelFile.UncheckedModelFile(model));
+    simpleBlock(block, models().getBuilder(model.getPath()).texture("particle", model));
   }
 
   private void simpleEngine(Block block) {
