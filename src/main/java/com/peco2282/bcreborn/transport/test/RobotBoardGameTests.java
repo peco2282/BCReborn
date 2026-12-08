@@ -554,6 +554,69 @@ public class RobotBoardGameTests {
   }
 
   /**
+   * Three delivery robots, each with its own home station and chest, and two requests of one requester: each request
+   * is reserved by one robot at a time, so at most two robots load, each request is filled exactly once, and no
+   * ingot is lost or duplicated at any tick.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void threeDeliveryRobotsFillTwoRequestsOnce(GameTestHelper helper) {
+    BlockPos[] homes = {HOME, new BlockPos(3, 3, 7), new BlockPos(3, 3, 11)};
+    Container[] containers = new Container[homes.length + 1];
+    DockingStation<?>[] stations = new DockingStation<?>[homes.length];
+    for (int i = 0; i < homes.length; i++) {
+      helper.setBlock(homes[i].south(), Blocks.CHEST.defaultBlockState());
+      containers[i] = TestBlocks.be(helper, homes[i].south(), Container.class);
+      containers[i].setItem(0, new ItemStack(Items.IRON_INGOT, 8));
+      stations[i] = placeStation(helper, homes[i], PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+    }
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+    requester.setRequest(1, new ItemStack(Items.IRON_INGOT, 2));
+    containers[homes.length] = requester;
+    DockingStation<?> target = placeStation(helper, JOB, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    IRobotRegistry registry = RobotManager.serverRegistry(helper.getLevel());
+
+    RobotEntity[] robots = new RobotEntity[homes.length];
+    helper.runAfterDelay(20, () -> {
+      for (int i = 0; i < homes.length; i++) {
+        robots[i] = placeRobot(helper, stations[i], RoboticsRedstoneRobots.ROBOT_DELIVERY.get(), ItemStack.EMPTY);
+      }
+    });
+    helper.onEachTick(() -> {
+      if (robots[0] == null) return;
+      int total = ironEverywhere(helper, containers, robots);
+      check(helper, total == 24, "No ingot may be lost or duplicated, counted " + total + " at tick " + helper.getTick());
+      check(helper, requester.getItem(0).getCount() <= 3 && requester.getItem(1).getCount() <= 2,
+        "No request may be filled twice, requester has " + requester.getItem(0) + " / " + requester.getItem(1));
+      int loaded = 0;
+      for (RobotEntity robot : robots) {
+        if (carried(robot, Items.IRON_INGOT) > 0) loaded++;
+      }
+      check(helper, loaded <= 2, "Only the robots that reserved a request may load, " + loaded + " carry ingots");
+      if (helper.getTick() == TIMEOUT - 10) {
+        for (RobotEntity robot : robots) robot.discard();
+      }
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(robots[0] != null, "The robots are not placed yet");
+      helper.assertTrue(requester.isFulfilled(0) && requester.isFulfilled(1)
+          && requester.getItem(0).getCount() == 3 && requester.getItem(1).getCount() == 2,
+        "Both requests must be filled, requester has " + requester.getItem(0) + " / " + requester.getItem(1));
+      int left = 0;
+      for (int i = 0; i < homes.length; i++) left += containers[i].getItem(0).getCount();
+      helper.assertTrue(left == 19, "Exactly the requested five ingots must leave the chests, left " + left);
+      for (RobotEntity robot : robots) {
+        helper.assertTrue(!robot.containsItems(), "No robot may keep ingots");
+      }
+      helper.assertTrue(!registry.isTaken(new ResourceIdRequest(target, 0)) && !registry.isTaken(new ResourceIdRequest(target, 1))
+        && !target.isTaken(), "The finished requests and the station are released");
+      for (RobotEntity robot : robots) robot.discard();
+    });
+  }
+
+  /**
    * A delivery robot that has delivered one request and dies carrying the next one drops what it carries and
    * releases that request, which another robot then delivers; no ingot or gold is lost or created.
    */

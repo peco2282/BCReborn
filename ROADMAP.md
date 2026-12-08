@@ -321,7 +321,8 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotGameTests.killedRobotDropsItsToolAndWearables` | 倒されたロボットが手の道具（つるはし）と装備品（革の帽子）を 1 個ずつ落とし、装備品が残らない（原作 EntityRobot.dropEquipment） | — |
 | `RobotGameTests.carrierLoadIsDroppedWhereTheDestinationIsFull` | 搬送先のチェストに 2 個分しか空きがないとき、Carrier は 5 個をすべてステーションのパイプへ下ろし、チェストに 2 個、残り 3 個はパイプが落とす（原作どおり、パイプは行き先がなければ落とす）。なくならない | 落ちたアイテムを誰が拾うか（ほかのテストの Picker が拾うことがある） |
 | `RobotGameTests.fullRobotLeavesPowerToMachine` | 満充電のロボットのステーションは電力を受け取らず、隣の Refinery が満タンになる | 有限の電源 |
-| `RobotBoardGameTests.twoDeliveryRobotsDeliverOneRequestOnce` | 2 台の Delivery ロボット（それぞれのホームとチェスト）と 1 つの要求: 予約した 1 台だけが積み、要求は 1 回だけ届き、毎 tick 鉄の総数が変わらない、終わると要求とステーションが解放される | 3 台以上、要求が複数のとき |
+| `RobotBoardGameTests.twoDeliveryRobotsDeliverOneRequestOnce` | 2 台の Delivery ロボット（それぞれのホームとチェスト）と 1 つの要求: 予約した 1 台だけが積み、要求は 1 回だけ届き、毎 tick 鉄の総数が変わらない、終わると要求とステーションが解放される | — （3 台・要求 2 つは `threeDeliveryRobotsFillTwoRequestsOnce`） |
+| `RobotBoardGameTests.threeDeliveryRobotsFillTwoRequestsOnce` | 3 台の Delivery ロボット（それぞれのホームとチェスト）と、1 つの Requester の 2 つの要求（鉄 3 個・2 個）: 積むのは要求を予約したロボットだけで同時に最大 2 台、それぞれの要求はちょうど 1 回だけ満たされ、毎 tick 鉄の総数（24）が変わらない。終わると要求とステーションが解放される | 要求元が複数の Requester のとき |
 | `RobotBoardGameTests.deliveryRobotDyingAfterPartOfTheRequestsLeavesTheRestToAnother` | 2 つの要求の片方を届けたあと、もう片方を積んだまま死んだロボットは荷物を落として要求とステーションを解放し、2 台目が残りを届ける、鉄・金とも増減しない | 落とした荷物を自動で拾い直すこと（テストで箱に戻している） |
 | `RobotBoardGameTests.robotShutsDownWhenItsMainStationIsBroken` | 積んだあとにホームのパイプを壊すと、ステーションは登録から消え、ロボットはリンクを失って原作どおりその場で停止（no docking station）、生きたまま荷物を保持 | 停止後に新しいステーションへ付け直す操作 |
 | `RobotBoardGameTests.deliveryRobotServesTheSameRequestRoundAfterRound` | 同じ要求を 5 回続けて届ける（毎回要求側の在庫を消費、ホームに「起こす」アクション）、各回ちょうど 3 個、毎 tick 総数が変わらず、電力切れしない。これで `AIRobotGotoStation` が原作と違いブロック資源を予約して解放せず、同じステーションへ 2 回目以降行けなかった不具合を見つけて修正 | 数万 tick の運転、チャンクのアンロードをまたぐ運転 |
@@ -345,7 +346,7 @@ GameTest（`runGameTestServer`）はサーバー側の挙動だけを検証す�
 | `RobotEdgeCaseGameTests.shutDownRobotKeepsItsLoad` / `lowRobotRechargesThenWorks` | 電力切れで停止しても荷物と液体を保つ。安全量を下回ったロボットは電力ステーションで充電してから植える | 停止したロボットはその場では再開しない（原作どおり、回収して充電する） |
 
 ### 残り
-2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。同日、ボードがやることのないときの扱い（植える場所がふさがっている、水源がない、つるはしがない）を追加。同日、SOUTH 面のステーションと、液体の積み込みのフィルタを追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
+2026-11-27 に Delivery ロボットの 2 台同時の取り合い、一部を届けたあとの死亡、メインステーションの破壊、連続運転（5 回）を追加。2026-12-08 に道具・装備品のドロップ、搬送先が満杯のとき、有限の電源での分け方を追加。同日、ボードがやることのないときの扱い（植える場所がふさがっている、水源がない、つるはしがない）を追加。同日、SOUTH 面のステーションと、液体の積み込みのフィルタを追加。同日、3 台で 2 つの要求を分ける場合を追加。乾いた耕地が無作為に土へ戻って `planterPlacesNothingThatIsNotASeed` がまれに失敗していたのを、横に水を置いて直した。残りは上の表の「確認していないこと」の各項目（数万 tick の運転、チャンクのアンロードをまたぐ運転など）。
 
 テストの記録には対象のコミット、テスト名、成功 / 失敗、失敗した tick、期待値と実測値を残す。
 
