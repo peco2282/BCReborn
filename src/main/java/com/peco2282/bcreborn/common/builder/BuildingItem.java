@@ -171,7 +171,8 @@ public class BuildingItem implements IBufferSerializable, IBuildingItem {
           Block.getId(oldState));
       } else if (slotToBuild.stackConsumed != null) {
         for (ItemStack s : slotToBuild.stackConsumed) {
-          if (s != null && !s.isEmpty() && !(s.getItem() instanceof BlockItem && Block.byItem(s.getItem()) == oldBlock)) {
+          // The build tool box only marks a block to destroy (BptBuilderBase.createDestroyItems); it is never a real drop.
+          if (s != null && !s.isEmpty() && !s.is(com.peco2282.bcreborn.core.CoreItems.BUILD_TOOL_BOX.get()) && !(s.getItem() instanceof BlockItem && Block.byItem(s.getItem()) == oldBlock)) {
             InvUtils.dropItems(context.world(), s, destX, destY, destZ);
           }
         }

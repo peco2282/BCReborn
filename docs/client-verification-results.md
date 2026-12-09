@@ -82,6 +82,8 @@
 
 - **4-7 (List examples)**: while re-checking the List it turned out that `ListRegistry.registerHandler` was never called, so the List had no match handlers at all: type / material matching matched nothing and no examples were shown. `BCRebornCore.registerListHandlers()` now registers the Class, Fluid, Tools, Armor and Ore Dictionary handlers; GameTest `listMatchHandlersAreRegistered`. `ListRegistry.itemClassAsType` stays empty (the original filled it for a few item classes).
 
+- **Other defects fixed later on 2026-12-09** (GameTests pass; not looked at in the client yet): the Gate's pipe wire signal action icon (`ActionSignalOutput` pointed at a file that does not exist; it now uses `trigger_pipesignal_<colour>_active`); the Builder front (`LedRenderer` skips an LED sprite that is missing, as the Builder has no LED art); Filler Clear (`BuildingItem.build()` no longer drops the `build_tool_box` marker items); the dark purple blue beams (`LaserRenderer` tinted blue beams to 60/60/255, and the blue texture is already blue; the tint is gone); the blank `Path Marker` / `Blue Marker` item icons (item models now use the block texture). The English strings listed under the Japanese language finding were filled in by the "埋める" fix: `ja_jp.json` now covers every key.
+
 ## Errors from the logs
 
 ### Server crash (item 2-10)

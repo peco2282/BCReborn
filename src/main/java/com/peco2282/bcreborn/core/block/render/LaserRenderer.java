@@ -16,7 +16,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.peco2282.bcreborn.BCRebornCore;
 import com.peco2282.bcreborn.common.LaserData;
-import com.peco2282.bcreborn.common.LaserKind;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
@@ -46,13 +45,7 @@ public class LaserRenderer {
     int g = 255;
     int b = 255;
 
-    // If the texture itself looks purple, we may need to adjust the tint.
-    // Pure blue should have 0 red and 0 green if we want to force it,
-    // but the texture usually provides the base color.
-    if (laser.kind == LaserKind.Blue) {
-      r = 60;  // Reduce red component to fix purple tint
-      g = 60;  // Reduce green slightly; blue stays full
-    }
+    // No tint: the textures carry the colour (blue.png is about 50/115/223). A red/green cut here made it dark purple.
 
     poseStack.pushPose();
 

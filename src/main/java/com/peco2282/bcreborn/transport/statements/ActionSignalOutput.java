@@ -42,7 +42,7 @@ public class ActionSignalOutput extends BCStatement implements IActionInternal {
 
   @Override
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-    icon = textureGetter.apply(BCRebornTransport.location("triggers/action_signal_" + color.name().toLowerCase(Locale.ENGLISH)));
+    icon = textureGetter.apply(BCRebornTransport.location("triggers/trigger_pipesignal_" + color.name().toLowerCase(Locale.ENGLISH) + "_active"));
   }
 
   @Override

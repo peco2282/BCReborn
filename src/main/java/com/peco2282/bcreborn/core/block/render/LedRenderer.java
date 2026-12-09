@@ -20,6 +20,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +65,8 @@ public final class LedRenderer {
       int level = provider.getLEDLevel(i);
       if (level <= 0) continue;
       TextureAtlasSprite sprite = atlas.apply(ResourceLocation.fromNamespaceAndPath(id.getNamespace(), "block/" + id.getPath() + "_block/" + suffixes[i]));
+      // A machine without LED art (the Builder) is an ILEDProvider too: draw nothing rather than the missing texture.
+      if (sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) continue;
       int light = LightTexture.pack(Math.min(15, level), Math.min(15, level));
       BoxQuads.box(poseStack.last(), consumer, sprite, -GROW, -GROW, -GROW, 1 + GROW, 1 + GROW, 1 + GROW,
         1, 1, 1, 1, light, faces);

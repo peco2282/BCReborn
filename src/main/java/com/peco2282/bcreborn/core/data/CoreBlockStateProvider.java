@@ -191,7 +191,7 @@ public class CoreBlockStateProvider extends BCBlockStateHelper {
           .build();
       });
 
-    itemModels().withExistingParent(getName(block), mcLoc("item/generated"));
+    itemModels().withExistingParent(getName(block), mcLoc("item/generated")).texture("layer0", texture);
   }
 
   private ModelFile cubeAllWithBaseTex(Block block, String texturePath) {
