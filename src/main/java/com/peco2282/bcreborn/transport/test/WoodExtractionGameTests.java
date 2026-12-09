@@ -222,4 +222,23 @@ public class WoodExtractionGameTests {
       helper.assertTrue(state.getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.UP)), "also joins the chest above");
     });
   }
+
+  /** Original PipeConnectionBans: wood-family fluid pipes stay apart from each other, but join other fluid pipes and tanks. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void woodFluidPipesDoNotJoinEachOther(GameTestHelper helper) {
+    helper.setBlock(PIPE, TransportBlocks.get(PipeType.FLUID, PipeMaterial.WOOD).get().defaultBlockState());
+    helper.setBlock(PIPE.east(), TransportBlocks.get(PipeType.FLUID, PipeMaterial.WOOD).get().defaultBlockState());
+    helper.setBlock(PIPE.west(), TransportBlocks.get(PipeType.FLUID, PipeMaterial.EMERALD).get().defaultBlockState());
+    helper.setBlock(PIPE.above(), TransportBlocks.get(PipeType.FLUID, PipeMaterial.COBBLESTONE).get().defaultBlockState());
+    helper.setBlock(PIPE.north(), com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get().defaultBlockState());
+    helper.succeedWhen(() -> {
+      var state = helper.getBlockState(PIPE);
+      var props = com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP;
+      helper.assertTrue(!state.getValue(props.get(Direction.EAST)), "a Wood fluid pipe must not join another Wood fluid pipe");
+      helper.assertTrue(!state.getValue(props.get(Direction.WEST)), "a Wood fluid pipe must not join an Emerald fluid pipe");
+      helper.assertTrue(state.getValue(props.get(Direction.UP)), "a Wood fluid pipe joins a Cobblestone fluid pipe");
+      helper.assertTrue(state.getValue(props.get(Direction.NORTH)), "a Wood fluid pipe joins a tank");
+    });
+  }
 }

@@ -11,6 +11,9 @@
  */
 package com.peco2282.bcreborn.transport.pipe.behaviour.impl.fluid;
 
+import com.peco2282.bcreborn.transport.pipe.PipeType;
+import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
+import com.peco2282.bcreborn.transport.block.PipeBlock;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.entity.player.Player;
@@ -34,6 +37,17 @@ public class WoodenFluidPipeBehaviour implements FluidPipeBehaviour {
 
   private WoodenFluidPipeBehaviour() {
   }
+
+  /** Original PipeConnectionBans: Wood and Emerald fluid pipes never connect to each other or to their own kind. */
+  @Override
+  public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
+    if (neighbor.getBlock() instanceof PipeBlock otherPipe) {
+      PipeMaterial otherMat = otherPipe.getPipeMaterial();
+      return otherPipe.getTransportType() != PipeType.FLUID || (otherMat != PipeMaterial.WOOD && otherMat != PipeMaterial.EMERALD);
+    }
+    return true;
+  }
+
 
   /** Original {@code PipeLogicWood}: the side faces a fluid handler and only the wrench turns it. */
   @Override
