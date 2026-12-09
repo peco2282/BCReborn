@@ -88,6 +88,14 @@
 
 - **Pipe connection bans checked against the original `PipeConnectionBans` (2026-12-09)**: the ban table is now one class, `PipeConnectionBans`, used by `PipeBlock.canConnectTo` and by the power transfer (`PipeBlockEntity.canTransferEnergy`). Fixed: Quartz item / fluid pipes did not stay apart from Stone and Cobblestone (the original bans all three pairs, but each kind joins its own); Wood and Emerald power pipes joined each other (the original bans Wood-Wood, Emerald-Emerald and Wood-Emerald); Stone and Cobblestone power pipes did *not* join (the original has no ban for power pipes); Obsidian and Stripes item pipes refused each other (the original only bans Obsidian-Obsidian and Stripes-Stripes). GameTest `connectionBansFollowTheOriginal`; `disconnectedPowerPipesRejectDemandAndEnergy` now uses Wood and Emerald, because it had been built on the wrong Stone / Cobblestone ban. **Checked in the client** with eight pairs side by side (block states read with `/execute if block`): Stone-Quartz, Quartz-Cobblestone, Wood-Emerald power, Wood-Wood power and Quartz-Stone fluid stay apart; Quartz-Quartz item, Obsidian-Stripes and Stone-Cobblestone power join.
 
+- **Second client pass over the PARTIAL items (2026-12-09)**:
+  - 1-3: the Builder shows no "Inventory" / resources headings while it holds no blueprint; the original `GuiBuilder` draws them only with a blueprint, so this is as the original. The Architect drew an "Inventory" label under the name field that the original `GuiArchitect` does not have (it draws only the title): **removed**. The Architect option buttons now read `Rotate: On`, `Excavate: On`, `Mode: Survival` (English).
+  - 2-3: the original `ContainerEmeraldFluidPipe` also has exactly one filter slot, so the Emerald fluid pipe screen is as intended.
+  - 3-1: items move through a Wood -> Stone -> Lapis -> Stone item pipe line into a chest (checked in the client). The painted-item box could not be caught in a still image.
+  - 3-10: a powered Quarry, Architect and Filler show no LED while idle. This follows `getLEDLevel` (Filler: done / working; Architect: working or mode; Quarry: energy state and working); the LED renderer itself is checked with the Mining Well and the Pump.
+  - 4-3: `/advancement grant @s everything` gave 1412 advancements and the screen opens; the mod's own count of 20 was not read off the screen.
+  - Still not checkable with computer use (Shift or a held right button, or two players): 2-9 Shift-drag / right-drag, 4-2 Shift lines, 3-8 and 3-11 late-joining player.
+
 ## Errors from the logs
 
 ### Server crash (item 2-10)
