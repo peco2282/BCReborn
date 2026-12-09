@@ -13,6 +13,12 @@ package com.peco2282.bcreborn;
 
 import com.peco2282.bcreborn.api.core.BuildCraftAPI;
 import com.peco2282.bcreborn.api.crops.CropManager;
+import com.peco2282.bcreborn.api.lists.ListRegistry;
+import com.peco2282.bcreborn.core.list.ListMatchHandlerArmor;
+import com.peco2282.bcreborn.core.list.ListMatchHandlerClass;
+import com.peco2282.bcreborn.core.list.ListMatchHandlerFluid;
+import com.peco2282.bcreborn.core.list.ListMatchHandlerOreDictionary;
+import com.peco2282.bcreborn.core.list.ListMatchHandlerTools;
 import com.peco2282.bcreborn.api.recipes.BuildcraftRecipeRegistry;
 import com.peco2282.bcreborn.common.BCRegistry;
 import com.peco2282.bcreborn.common.bean.ContextProcessor;
@@ -144,6 +150,19 @@ public class BCRebornCore implements BCReborn {
     CropManager.register(CropHandlerPlantable.INSTANCE);
 
     registerWorldProperties();
+    registerListHandlers();
+  }
+
+  /**
+   * Original {@code BuildCraftCore.init()}: the handlers the List uses to match "same type" and "same material".
+   * They were never registered, so the List's type / material modes matched nothing and showed no examples.
+   */
+  private static void registerListHandlers() {
+    ListRegistry.registerHandler(new ListMatchHandlerClass());
+    ListRegistry.registerHandler(new ListMatchHandlerFluid());
+    ListRegistry.registerHandler(new ListMatchHandlerTools());
+    ListRegistry.registerHandler(new ListMatchHandlerArmor());
+    ListRegistry.registerHandler(new ListMatchHandlerOreDictionary());
   }
 
   /**

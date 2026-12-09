@@ -280,6 +280,22 @@ public class MachineGuiGameTests {
     helper.succeed();
   }
 
+  /** The List's match handlers are registered, so "same type" finds the containers of a fluid and an item matches. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void listMatchHandlersAreRegistered(GameTestHelper helper) {
+    check(helper, !com.peco2282.bcreborn.api.lists.ListRegistry.getHandlers().isEmpty(), "The List needs its match handlers");
+
+    com.peco2282.bcreborn.core.list.ListHandlerNew.Line line = new com.peco2282.bcreborn.core.list.ListHandlerNew.Line();
+    line.stacks.set(0, new ItemStack(Items.WATER_BUCKET));
+    line.byType = true;
+    check(helper, line.matches(new ItemStack(Items.LAVA_BUCKET)), "By type, a lava bucket is the same kind of item as a water bucket");
+    check(helper, !line.matches(new ItemStack(Items.IRON_INGOT)), "By type, an ingot is not");
+    boolean hasLava = line.getExamples().stream().anyMatch(stack -> stack.is(Items.LAVA_BUCKET));
+    check(helper, hasLava, "By type, the examples must include the lava bucket, got " + line.getExamples());
+    helper.succeed();
+  }
+
   /** A blank blueprint shows the item's name; a recorded one shows the name recorded on it. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
