@@ -24,12 +24,11 @@ import net.minecraftforge.client.model.generators.BlockStateProvider;
 import net.minecraftforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
 public class TransportBlockStateProvider extends BlockStateProvider {
-  private static final Set<PipeMaterial> EXTRACTION_OVERLAY_MATERIALS = Set.of(
+  private static final Set<PipeMaterial> WOOD_FAMILY = Set.of(
     PipeMaterial.WOOD, PipeMaterial.EMERALD, PipeMaterial.EMZULI
   );
 
@@ -74,17 +73,21 @@ public class TransportBlockStateProvider extends BlockStateProvider {
     // 現時点では基本色のみ対応
     builder.part().modelFile(centerModel).addModel();
 
-    // Connection arms. Iron item/fluid pipes and the Daizuli pipe mirror their output side into EXTRACTION_SIDE
-    // (appearance only): as in the original PipeItemsIron / PipeItemsDaizuli.getIconIndex(), the output arm uses the
-    // standard texture and every other arm uses the material's solid texture.
+    // Connection arms. The side kept in EXTRACTION_SIDE (appearance only) changes the arm's texture:
+    // - Iron item/fluid pipes and the Daizuli pipe mirror their output side into it. As in the original
+    //   PipeItemsIron / PipeItemsDaizuli.getIconIndex(), the output arm uses the standard texture and every other
+    //   arm the material's solid texture.
+    // - Wooden-family item/fluid pipes (Wood, Emerald, Emzuli) keep their extraction side there. As in the original
+    //   PipeItemsWood / PipeFluidsWood.getIconIndex(), the extraction arm uses the solid texture and every other arm
+    //   the standard one.
     boolean ironOutputSkin = (material == PipeMaterial.IRON && type != PipeType.ENERGY) || material == PipeMaterial.DAIZULI;
-    ResourceLocation solidArmTex = modLoc(material == PipeMaterial.DAIZULI
-      ? "block/pipes/pipe_all_daizuli_solid" : "block/pipes/pipe_all_iron_solid");
+    boolean woodExtractSkin = WOOD_FAMILY.contains(material) && (type == PipeType.ITEM || type == PipeType.FLUID);
+    ResourceLocation solidArmTex = solidTexture(material);
     for (Direction side : Direction.values()) {
       ResourceLocation sideTex = getPipeTexture(material, type, side.getName());
       BlockModelBuilder sideModel = buildArmModel("block/pipe/" + baseName + "_" + typeName + "_" + side.getName(), side, sideTex);
 
-      if (!ironOutputSkin) {
+      if (!ironOutputSkin && !woodExtractSkin) {
         builder.part()
           .modelFile(sideModel)
           .addModel()
@@ -93,51 +96,21 @@ public class TransportBlockStateProvider extends BlockStateProvider {
       }
 
       int sideValue = side.get3DDataValue();
+      BlockModelBuilder solidModel = buildArmModel("block/pipe/" + baseName + "_" + typeName + "_" + side.getName() + "_solid",
+        side, solidArmTex);
+      // Iron: the standard arm on the marked side. Wood: the solid arm on the marked side.
+      BlockModelBuilder markedModel = ironOutputSkin ? sideModel : solidModel;
+      BlockModelBuilder otherModel = ironOutputSkin ? solidModel : sideModel;
       builder.part()
-        .modelFile(sideModel)
+        .modelFile(markedModel)
         .addModel()
         .condition(PipeBlock.PROPERTY_MAP.get(side), true)
         .condition(PipeBlock.EXTRACTION_SIDE, sideValue);
-
-      BlockModelBuilder solidModel = buildArmModel("block/pipe/" + baseName + "_" + typeName + "_" + side.getName() + "_solid",
-        side, solidArmTex);
       builder.part()
-        .modelFile(solidModel)
+        .modelFile(otherModel)
         .addModel()
         .condition(PipeBlock.PROPERTY_MAP.get(side), true)
         .condition(PipeBlock.EXTRACTION_SIDE, otherSideValues(sideValue));
-    }
-
-    // 搬入口オーバーレイモデルの追加（対応マテリアルのみ）
-    ResourceLocation overlayTex = getExtractionOverlayTexture(material, type);
-    if (overlayTex != null) {
-      for (Direction side : Direction.values()) {
-        int sideValue = side.get3DDataValue();
-        BlockModelBuilder overlayModel = models().withExistingParent(
-            "block/pipe/" + baseName + "_" + typeName + "_extract_" + side.getName(), "block/block")
-          .texture("particle", overlayTex)
-          .texture("overlay", overlayTex)
-          .renderType("cutout");
-
-        // センター部分のオーバーレイ面
-        overlayModel.element()
-          .from(4, 4, 4).to(12, 12, 12)
-          .face(side).texture("#overlay").uvs(4, 4, 12, 12).end()
-          .end();
-
-        // サイド部分のオーバーレイ面（先端面のみ）
-        float[] from = getSideFrom(side);
-        float[] to = getSideTo(side);
-        overlayModel.element()
-          .from(from[0], from[1], from[2]).to(to[0], to[1], to[2])
-          .face(side).texture("#overlay").uvs(4, 4, 12, 12).end()
-          .end();
-
-        builder.part()
-          .modelFile(overlayModel)
-          .addModel()
-          .condition(PipeBlock.EXTRACTION_SIDE, sideValue);
-      }
     }
 
     // アイテムモデルの作成
@@ -145,16 +118,15 @@ public class TransportBlockStateProvider extends BlockStateProvider {
       .withExistingParent(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath(), centerModel.getLocation());
   }
 
-  @Nullable
-  private ResourceLocation getExtractionOverlayTexture(PipeMaterial material, PipeType type) {
-    if (!EXTRACTION_OVERLAY_MATERIALS.contains(material)) return null;
-    return switch (material) {
-      case WOOD -> modLoc("block/pipes/pipe_all_wood_solid");
-      case EMERALD -> modLoc("block/pipes/pipe_all_emerald_solid");
-      case EMZULI -> modLoc("block/pipes/pipe_all_emzuli_solid");
-      case IRON -> modLoc("block/pipes/pipe_all_iron_solid");
-      default -> null;
-    };
+  /** The material's solid texture (original PipeAll*_Solid), used for the marked or unmarked arms. */
+  private ResourceLocation solidTexture(PipeMaterial material) {
+    return modLoc(switch (material) {
+      case WOOD -> "block/pipes/pipe_all_wood_solid";
+      case EMERALD -> "block/pipes/pipe_all_emerald_solid";
+      case EMZULI -> "block/pipes/pipe_all_emzuli_solid";
+      case DAIZULI -> "block/pipes/pipe_all_daizuli_solid";
+      default -> "block/pipes/pipe_all_iron_solid";
+    });
   }
 
   private ResourceLocation getPipeTexture(PipeMaterial material, PipeType type, String side) {

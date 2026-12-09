@@ -28,7 +28,6 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
@@ -44,10 +43,15 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
   public ListNewScreen(ListNewMenu menu, Inventory inventory, Component title) {
     super(menu, inventory, title);
 
-    width = 176;
-    height = 191;
+    imageWidth = 176;
+    imageHeight = 191;
+    // The player inventory starts at y = 103; the text field takes the title's place.
+    inventoryLabelY = 92;
+  }
 
-    Player player = inventory.player;
+  @Override
+  protected ResourceLocation getMenuTexture() {
+    return TEXTURE_BASE;
   }
 
   private void clearExamplesCache(int lineId) {
@@ -131,10 +135,12 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
   @Override
   protected void renderBg(GuiGraphics graphics, float f, int x, int y) {
     super.renderBg(graphics, f, x, y);
+    graphics.blit(TEXTURE_BASE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
 
     for (int i = 0; i < 2; i++) {
       if (getMenu().lines[i].isOneStackMode()) {
-        graphics.blit(TEXTURE_BASE, leftPos + 6, topPos + 30 + i * 33, 0, 0, 20, 20);
+        // Original: the frame of the one-stack mode sits under the background, at v = ySize.
+        graphics.blit(TEXTURE_BASE, leftPos + 6, topPos + 30 + i * 33, 0, imageHeight, 20, 20);
       }
     }
 
@@ -143,7 +149,7 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
 
   @Override
   protected void renderLabels(GuiGraphics graphics, int par1, int par2) {
-    super.renderLabels(graphics, par1, par2);
+    graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
 
     drawTooltipForSlotAt(graphics, par1, par2);
   }

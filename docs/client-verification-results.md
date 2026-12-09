@@ -4,6 +4,7 @@
 - World: `BCR verification` (Creative, cheats, Superflat), language ja_jp unless noted
 - `F3`+`P` (pause on lost focus) could not be sent by computer use; the game window was kept in front instead.
 - Items 2-6, 2-10 and 3-2 were fixed and re-checked in the client on the same day (screenshots 2026-12-08 ~20:19-20:21).
+- The three FAIL items (3-3, 3-13, 4-7) were fixed on 2026-12-09 (see "Fixes after the run"); they still need a re-check in the client, and 4-4 can now be run.
 - "Use Item" was rebound to `G` during the run (a synthetic right-click turns the camera); restored to the right mouse button at the end. Many setups used `/setblock`, `/data merge` and `/advancement grant`.
 
 | Item | Result | What was seen | Evidence |
@@ -72,6 +73,12 @@
 
 - Architect screen: the option buttons show raw keys (`tile.architect.rotate`, `tile.architect.excavate`, `tile.architect.noallowCreative`, cut off by the button width). `ArchitectScreen.java:80-82` uses `tile.architect.*`, which exists only in the legacy `assets/bcreborn/lang/en_US.lang`, not in any `.json` language file.
 - Japanese language: pipe, wrench and several screen strings are English (`Wood Fluid Pipe`, `Filler`, `Fill`, `Filling Resources`, `Extraction Presets`). `bcreborntransport/lang/ja_jp.json` has no pipe block names.
+
+## Fixes after the run (2026-12-09, not yet re-checked in the client)
+
+- **3-3**: wooden-family item and fluid pipes (Wood, Emerald, Emzuli) now draw the whole extraction arm with the material's solid texture and the other arms with the standard one, as the original `PipeItemsWood` / `PipeFluidsWood.getIconIndex()` does (the Iron output arm in reverse). The `*_extract_*` overlay models, which only textured the hidden end faces, are gone.
+- **3-13**: `FluidDripParticle` takes its drip sprites from the particle atlas that the particle engine registers with the texture manager, not from `Minecraft.getTextureAtlas` (which only knows the model manager's atlases). Oil or fuel above a one-block ceiling should no longer crash the client.
+- **4-7**: the List screen draws its `list_new.png` background (176 x 191) and the one-stack frame from the right place, and no longer draws the title under the label field. `ImageButton` passed 0 as the button id to its listener, so every P / T / M button toggled line 1's P; it now passes its own id, so T and M are saved and the example items appear. The buttons also show the hover states of the original.
 
 ## Errors from the logs
 

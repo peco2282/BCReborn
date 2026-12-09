@@ -96,16 +96,16 @@ public class ImageButton extends Button implements IButtonClickEventTrigger, ITo
   @Override
   public void notifyAllListeners() {
     for (IButtonClickEventListener listener : listeners) {
-      listener.handleButtonClick(this, 0);
+      listener.handleButtonClick(this, id);
     }
   }
 
+  /** Original {@code GuiImageButton.getButtonState()}: 1 / 3 raised / pressed, 2 / 4 the same under the mouse. */
   private int getButtonState(int mouseX, int mouseY) {
-    if (!this.active) {
-      return 1;
-    } else {
-      return 3;
+    if (isMouseOverButton(mouseX, mouseY)) {
+      return active ? 4 : 2;
     }
+    return active ? 3 : 1;
   }
 
   private boolean isMouseOverButton(int mouseX, int mouseY) {
