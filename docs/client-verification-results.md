@@ -4,7 +4,7 @@
 - World: `BCR verification` (Creative, cheats, Superflat), language ja_jp unless noted
 - `F3`+`P` (pause on lost focus) could not be sent by computer use; the game window was kept in front instead.
 - Items 2-6, 2-10 and 3-2 were fixed and re-checked in the client on the same day (screenshots 2026-12-08 ~20:19-20:21).
-- The three FAIL items (3-3, 3-13, 4-7) were fixed on 2026-12-09 (see "Fixes after the run"); they were re-checked in the client the same day, and 4-4 can now be run (see below).
+- The three FAIL items (3-3, 3-13, 4-7) were fixed on 2026-12-09 (see "Fixes after the run"); they were re-checked in the client the same day, and 4-4 was run afterwards and passed.
 - "Use Item" was rebound to `G` during the run (a synthetic right-click turns the camera); restored to the right mouse button at the end. Many setups used `/setblock`, `/data merge` and `/advancement grant`.
 
 | Item | Result | What was seen | Evidence |
@@ -47,7 +47,7 @@
 | 4-1 | PASS | Using the Gate Copier on a gate prints `ゲートの設定をコピーしました` and the item icon changes. |  |
 | 4-2 | PARTIAL | RF/t and mB/t lines shown (Gold Energy 2560 RF/t, Gold Fluid 80 mB/t); a description line in Japanese on the Stone Item Pipe. Shift lines not checked (computer use cannot hold Shift while looking). | |
 | 4-3 | PARTIAL | The mod's tab appears, toasts show, names and descriptions are Japanese. The two blueprint / template advancements have missing-texture icons. Granted with `/advancement`; unlocking by crafting and the count of 20 on screen were not checked (20 files exist). | run\screenshots (2026-12-08 ~19:59) |
-| 4-4 | SKIPPED (blocked) | Not run: natural oil over caves may hit the drip-particle crash of 3-13 while exploring. Run after that is fixed. |  |
+| 4-4 | PASS | Run on 2026-12-09 in a new default-terrain world. `/locate biome bcrebornenergy:oil_desert` found a Desert Oil Field at (-4229, -3834); F3 shows `bcrebornenergy:oil_desert` and the desert-like terrain (a small oil pool was there). `/locate biome bcrebornenergy:oil_ocean` found an Ocean Oil Field at (-3708, -6772); F3 shows `bcrebornenergy:oil_ocean`, and `/clone` counts found several thousand oil blocks around it (3835, 2054, 2423 in 31x31 columns), rendered as dark, near-black patches on the sea floor. No crash or log error while exploring. Not checked: the oil texture and flow animation up close, and the biome tint of the sky and water. |  |
 | 4-5 | PASS | Robots with the Picker board show the board name, its description and フル充電 (green), 60% 充電済み (yellow), 10% 充電済み (dark red), 充電なし. Charge set with `/give` NBT, not a Charging Table. |  |
 | 4-6 | PARTIAL | With the default config the Transport tab lists all facades. The default of `facadeShowAllInCreative` in the code is **true** (`TransportConfig.java:273`), while the checklist expects it to be off by default. The off setting was not tried. |  |
 | 4-7 | PASS | After the 2026-12-09 fixes: the background and slot frames are drawn; the P / T / M buttons are saved per line (`Ft` after T, `Fm` after M). With a water bucket in the first slot and T on, the rest of the row shows a bucket, a lava bucket, an oil bucket and other containers. Material mode only has the water bucket itself in vanilla, so no further examples appear there. Needed the match handlers to be registered (see Fixes). |  |
