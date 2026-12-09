@@ -35,13 +35,7 @@ public abstract class StandardEnergyPipeBehaviour implements EnergyPipeBehaviour
 
   @Override
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    PipeMaterial thisMat = pipe.getPipeMaterial();
-    if (neighbor.getBlock() instanceof PipeBlock otherPipe) {
-      PipeMaterial otherMat = otherPipe.getPipeMaterial();
-      // 石パイプと丸石パイプは互いに接続しない
-      return (thisMat != PipeMaterial.STONE || otherMat != PipeMaterial.COBBLESTONE) &&
-        (thisMat != PipeMaterial.COBBLESTONE || otherMat != PipeMaterial.STONE);
-    }
+    // Original: power pipes have no stone / cobblestone ban (PipeConnectionBans only has Wood / Emerald for them).
     return true;
   }
 }

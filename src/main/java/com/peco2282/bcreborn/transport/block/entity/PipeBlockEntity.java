@@ -893,6 +893,8 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     }
     if (level.getBlockEntity(neighborPos) instanceof PipeBlockEntity other) {
       PipeBehaviour otherBehaviour = other.runtime.behaviour();
+      // Original PipeConnectionBans (Wood / Emerald power pipes) apply to the transfer too, not only to the arms.
+      if (other.runtime.type() == PipeType.ENERGY && !com.peco2282.bcreborn.transport.pipe.PipeConnectionBans.canConnect(PipeType.ENERGY, getPipeMaterial(), other.getPipeMaterial())) return false;
       return other.runtime.type() == PipeType.ENERGY && !other.isRemoved()
         && !other.hasBlockingPluggable(side.getOpposite())
         && otherBehaviour.canConnectTo(other, side.getOpposite(), getBlockState());

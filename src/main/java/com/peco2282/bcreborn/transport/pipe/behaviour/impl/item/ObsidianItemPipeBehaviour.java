@@ -52,14 +52,6 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
 
   @Override
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    Level level = pipe.getLevel();
-    BlockPos neighborPos = pipe.getBlockPos().relative(dir);
-    BlockEntity be = level.getBlockEntity(neighborPos);
-    if (be instanceof PipeBlockEntity neighborPipe) {
-      PipeMaterial mat = neighborPipe.getPipeMaterial();
-      // originalと同様: Obsidian/StripesパイプへはCanConnect不可
-      return mat != PipeMaterial.OBSIDIAN && mat != PipeMaterial.STRIPES;
-    }
     return true;
   }
 

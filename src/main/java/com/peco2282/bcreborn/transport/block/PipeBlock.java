@@ -356,6 +356,11 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         && !PipeGlassColor.canConnect(self.getGlassColor(), other.getGlassColor())) {
         return false;
       }
+      // Original PipeConnectionBans, checked here so that both pipes agree.
+      if (otherPipe.getTransportType() == this.transportType
+        && !com.peco2282.bcreborn.transport.pipe.PipeConnectionBans.canConnect(transportType, material, otherPipe.getPipeMaterial())) {
+        return false;
+      }
       return otherPipe.getTransportType() == this.transportType;
     }
 

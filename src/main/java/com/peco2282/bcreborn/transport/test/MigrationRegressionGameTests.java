@@ -138,9 +138,10 @@ public class MigrationRegressionGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void disconnectedPowerPipesRejectDemandAndEnergy(GameTestHelper helper) {
     BlockPos center = new BlockPos(1, 1, 1);
-    PipeBlockEntity source = placePipe(helper, center, PipeType.ENERGY, PipeMaterial.STONE);
+    PipeBlockEntity source = placePipe(helper, center, PipeType.ENERGY, PipeMaterial.WOOD);
     var cached = source.getCapability(ForgeCapabilities.ENERGY, Direction.EAST).orElseThrow(IllegalStateException::new);
-    PipeBlockEntity target = placePipe(helper, center.east(), PipeType.ENERGY, PipeMaterial.COBBLESTONE);
+    // Original PipeConnectionBans: Wood and Emerald power pipes never join (Stone and Cobblestone power pipes do).
+    PipeBlockEntity target = placePipe(helper, center.east(), PipeType.ENERGY, PipeMaterial.EMERALD);
     var input = source.getEnergyTransportModule();
     var output = target.getEnergyTransportModule();
     check(helper, !source.getCapability(ForgeCapabilities.ENERGY, Direction.EAST).isPresent()

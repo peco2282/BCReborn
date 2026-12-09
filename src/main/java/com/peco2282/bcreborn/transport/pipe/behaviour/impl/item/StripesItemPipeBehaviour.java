@@ -44,7 +44,8 @@ public class StripesItemPipeBehaviour implements ItemPipeBehaviour {
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
     if (neighbor.getBlock() instanceof PipeBlock other) {
       PipeMaterial material = other.getPipeMaterial();
-      return material != PipeMaterial.OBSIDIAN && material != PipeMaterial.STRIPES;
+      // Original PipeItemsStripes.canPipeConnect: only another Stripes pipe is refused.
+      return material != PipeMaterial.STRIPES;
     }
     return true;
   }

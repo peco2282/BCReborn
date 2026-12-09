@@ -241,4 +241,39 @@ public class WoodExtractionGameTests {
       helper.assertTrue(state.getValue(props.get(Direction.NORTH)), "a Wood fluid pipe joins a tank");
     });
   }
+
+  private static boolean joins(GameTestHelper helper, PipeType type, PipeMaterial a, PipeMaterial b) {
+    helper.setBlock(PIPE, Blocks.AIR.defaultBlockState());
+    helper.setBlock(PIPE.east(), Blocks.AIR.defaultBlockState());
+    helper.setBlock(PIPE, TransportBlocks.get(type, a).get().defaultBlockState());
+    helper.setBlock(PIPE.east(), TransportBlocks.get(type, b).get().defaultBlockState());
+    return helper.getBlockState(PIPE).getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.EAST))
+      && helper.getBlockState(PIPE.east()).getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.WEST));
+  }
+
+  /** Original PipeConnectionBans, all of it (the item wood family and the fluid wood / emerald pairs are covered above). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void connectionBansFollowTheOriginal(GameTestHelper helper) {
+    helper.succeedWhen(() -> {
+      PipeType item = PipeType.ITEM;
+      helper.assertTrue(!joins(helper, item, PipeMaterial.STONE, PipeMaterial.QUARTZ), "Stone item pipe must not join Quartz");
+      helper.assertTrue(!joins(helper, item, PipeMaterial.QUARTZ, PipeMaterial.COBBLESTONE), "Quartz item pipe must not join Cobblestone");
+      helper.assertTrue(!joins(helper, item, PipeMaterial.COBBLESTONE, PipeMaterial.STONE), "Cobblestone item pipe must not join Stone");
+      helper.assertTrue(joins(helper, item, PipeMaterial.QUARTZ, PipeMaterial.QUARTZ), "Quartz item pipes join each other");
+      helper.assertTrue(joins(helper, item, PipeMaterial.STONE, PipeMaterial.STONE), "Stone item pipes join each other");
+      helper.assertTrue(!joins(helper, item, PipeMaterial.OBSIDIAN, PipeMaterial.OBSIDIAN), "Obsidian item pipes must not join each other");
+      helper.assertTrue(joins(helper, item, PipeMaterial.OBSIDIAN, PipeMaterial.STRIPES), "Obsidian joins a Stripes pipe in the original");
+      PipeType fluid = PipeType.FLUID;
+      helper.assertTrue(!joins(helper, fluid, PipeMaterial.QUARTZ, PipeMaterial.STONE), "Quartz fluid pipe must not join Stone");
+      helper.assertTrue(!joins(helper, fluid, PipeMaterial.COBBLESTONE, PipeMaterial.QUARTZ), "Cobblestone fluid pipe must not join Quartz");
+      helper.assertTrue(joins(helper, fluid, PipeMaterial.QUARTZ, PipeMaterial.QUARTZ), "Quartz fluid pipes join each other");
+      PipeType energy = PipeType.ENERGY;
+      helper.assertTrue(!joins(helper, energy, PipeMaterial.WOOD, PipeMaterial.WOOD), "Wood power pipes must not join each other");
+      helper.assertTrue(!joins(helper, energy, PipeMaterial.EMERALD, PipeMaterial.EMERALD), "Emerald power pipes must not join each other");
+      helper.assertTrue(!joins(helper, energy, PipeMaterial.WOOD, PipeMaterial.EMERALD), "Wood and Emerald power pipes must not join");
+      helper.assertTrue(joins(helper, energy, PipeMaterial.STONE, PipeMaterial.COBBLESTONE), "Stone and Cobblestone power pipes join (no ban in the original)");
+      helper.assertTrue(joins(helper, energy, PipeMaterial.WOOD, PipeMaterial.STONE), "A Wood power pipe joins a Stone one");
+    });
+  }
 }
