@@ -18,6 +18,7 @@ import com.peco2282.bcreborn.BCRebornCore;
 import com.peco2282.bcreborn.common.LaserData;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -45,7 +46,7 @@ public class LaserRenderer {
     int g = 255;
     int b = 255;
 
-    // No tint: the textures carry the colour (blue.png is about 50/115/223). A red/green cut here made it dark purple.
+    // No tint: the textures carry the colour (blue.png is about 50/115/223). Overlay 0,0 is the red hurt flash of entity render types, which turned blue into purple.
 
     poseStack.pushPose();
 
@@ -81,9 +82,9 @@ public class LaserRenderer {
   }
 
   private static void renderSide(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float x1, float x2, float y1, float y2, float z1, float z2, float u1, float u2, float v1, float v2, float nx, float ny, float nz, int r, int g, int b, int alpha) {
-    consumer.vertex(m4, x1, y1, z1).color(r, g, b, alpha).uv(u1, v1).overlayCoords(0).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x2, y1, z1).color(r, g, b, alpha).uv(u2, v1).overlayCoords(0).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x2, y2, z2).color(r, g, b, alpha).uv(u2, v2).overlayCoords(0).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x1, y2, z2).color(r, g, b, alpha).uv(u1, v2).overlayCoords(0).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x1, y1, z1).color(r, g, b, alpha).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x2, y1, z1).color(r, g, b, alpha).uv(u2, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x2, y2, z2).color(r, g, b, alpha).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x1, y2, z2).color(r, g, b, alpha).uv(u1, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
   }
 }
