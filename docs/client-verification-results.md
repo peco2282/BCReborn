@@ -4,7 +4,7 @@
 - World: `BCR verification` (Creative, cheats, Superflat), language ja_jp unless noted
 - `F3`+`P` (pause on lost focus) could not be sent by computer use; the game window was kept in front instead.
 - Items 2-6, 2-10 and 3-2 were fixed and re-checked in the client on the same day (screenshots 2026-12-08 ~20:19-20:21).
-- The three FAIL items (3-3, 3-13, 4-7) were fixed on 2026-12-09 (see "Fixes after the run"); they still need a re-check in the client, and 4-4 can now be run.
+- The three FAIL items (3-3, 3-13, 4-7) were fixed on 2026-12-09 (see "Fixes after the run"); they were re-checked in the client the same day, and 4-4 can now be run (see below).
 - "Use Item" was rebound to `G` during the run (a synthetic right-click turns the camera); restored to the right mouse button at the end. Many setups used `/setblock`, `/data merge` and `/advancement grant`.
 
 | Item | Result | What was seen | Evidence |
@@ -31,7 +31,7 @@
 | 2-14 | PARTIAL | With a powered Laser the table works and the blue progress bar grows. The alternation between two patterns could not be judged from still images. | |
 | 3-1 | PARTIAL | Straight, vertical and corner connections look right. Moving items and the painted-item box were not checked. |  |
 | 3-2 | PARTIAL | First run: painted pipes were opaque boxes. **Fixed and re-checked**: a painted Stone Item Pipe and Lapis Item Pipe show see-through tinted glass. Redraw on wrench / dye change and the tooltip colour were not checked. | run\screenshots\2026-12-08_20.00.23.png |
-| 3-3 | FAIL | Wooden item pipe with its extraction side on a chest: the extraction arm looks the same as a normal arm. The `*_extract_*` models texture only the end faces pointing at the neighbour (`pipe_all_wood_solid`), which the neighbouring block hides. |  |
+| 3-3 | PASS | After the 2026-12-09 fix: the extraction arm of a wooden item pipe toward the chest is drawn as a solid brown arm, the other arms stay standard. |  |
 | 3-4 | PARTIAL | Vertical pipes form a column, full pipes have no gaps (1-6). Level animation, flow direction and lava glow in the dark were not checked. |  |
 | 3-5 | PARTIAL | Plug shows a plate; the blue lens shows a frame with tinted translucent glass. Removed arm, item icon tint (the red lens icon is tinted) and the Power Adapter were not fully checked. |  |
 | 3-6 | PARTIAL | A phased facade (planks / stone bricks on the red wire) switches to stone bricks when the gate drives the wire. The transparent state was not checked. |  |
@@ -41,7 +41,7 @@
 | 3-10 | PARTIAL | Mining Well: red LED lit. Pump (energy full): green LED lit, no red LED visible. Filler (7.36k of 10k FE, idle): no LED visible. Quarry and Architect LEDs not checked. | run\screenshots (2026-12-08 ~19:56) |
 | 3-11 | PARTIAL | Items fly from the Filler to their places in an arc. The late-joining player part needs multiplayer. |  |
 | 3-12 | PARTIAL | Wrench on a powered Creative Engine prints `Creative engine output: 40 RF/t`, `80 RF/t`. Piston motion, the full cycle, the selection boxes and the overheat case were not checked. | |
-| 3-13 | FAIL | **Crashes the client.** Placed oil on a glass block with air below and looked up: `NullPointerException` in `FluidDripParticle.sprite` (`energy/block/FluidDripParticle.java:48`, `Minecraft.getTextureAtlas` of an atlas the model manager does not hold), from `BuildCraftFluidBlock.animateTick`. This happens for any oil or fuel above a one-block ceiling, so natural oil over caves can trigger it. Robot power particles and Obsidian Pipe suction not checked. Crash report: run\crash-reports\crash-2026-12-08_21.09.51-client.txt. The `BCR verification` world holds that setup and would crash again. |  |
+| 3-13 | PARTIAL | After the 2026-12-09 fix: standing under oil above a one-block ceiling for about 35 s no longer crashes the client (the old test world with that setup was opened). The drip itself was not seen (the oil had spread into a large black mass); the robot power particles and the Obsidian Pipe suction were not checked. |  |
 | 3-14 | PASS | A tank with lava lights up and lights the ground at night; emptied, it goes dark. | run\screenshots\2026-12-08_19.55.49.png |
 | 3-15 | PARTIAL | In a pool of oil on solid ground the player sank to the bottom; fire lit on the oil spread over it (50 fire blocks) and was still burning after 15 s. Heavy movement was not measured; the view inside the oil did not visibly change; the Nether part was not run. |  |
 | 4-1 | PASS | Using the Gate Copier on a gate prints `ゲートの設定をコピーしました` and the item icon changes. |  |
@@ -50,7 +50,7 @@
 | 4-4 | SKIPPED (blocked) | Not run: natural oil over caves may hit the drip-particle crash of 3-13 while exploring. Run after that is fixed. |  |
 | 4-5 | PASS | Robots with the Picker board show the board name, its description and フル充電 (green), 60% 充電済み (yellow), 10% 充電済み (dark red), 充電なし. Charge set with `/give` NBT, not a Charging Table. |  |
 | 4-6 | PARTIAL | With the default config the Transport tab lists all facades. The default of `facadeShowAllInCreative` in the code is **true** (`TransportConfig.java:273`), while the checklist expects it to be off by default. The off setting was not tried. |  |
-| 4-7 | FAIL | The List screen draws **no background or slot frames** (`ListNewScreen` never draws its `list_new.png` background); only the title field, the inventory label, the P/T/M buttons and the items float over the world. A water bucket can be put in the first slot, but no example items appeared; after clicking T and M the saved flags were `Ft: 0, Fm: 0` (only `Fp` got set), and the buttons show no pressed state. |  |
+| 4-7 | PASS | After the 2026-12-09 fixes: the background and slot frames are drawn; the P / T / M buttons are saved per line (`Ft` after T, `Fm` after M). With a water bucket in the first slot and T on, the rest of the row shows a bucket, a lava bucket, an oil bucket and other containers. Material mode only has the water bucket itself in vanilla, so no further examples appear there. Needed the match handlers to be registered (see Fixes). |  |
 | 4-8 | PARTIAL | Right-clicking one of two path markers draws a line between them. The Builder path part was not checked. |  |
 
 ## Other findings (outside the checklist items)
@@ -74,11 +74,13 @@
 - Architect screen: the option buttons show raw keys (`tile.architect.rotate`, `tile.architect.excavate`, `tile.architect.noallowCreative`, cut off by the button width). `ArchitectScreen.java:80-82` uses `tile.architect.*`, which exists only in the legacy `assets/bcreborn/lang/en_US.lang`, not in any `.json` language file.
 - Japanese language: pipe, wrench and several screen strings are English (`Wood Fluid Pipe`, `Filler`, `Fill`, `Filling Resources`, `Extraction Presets`). `bcreborntransport/lang/ja_jp.json` has no pipe block names.
 
-## Fixes after the run (2026-12-09, not yet re-checked in the client)
+## Fixes after the run (2026-12-09, re-checked in the client)
 
 - **3-3**: wooden-family item and fluid pipes (Wood, Emerald, Emzuli) now draw the whole extraction arm with the material's solid texture and the other arms with the standard one, as the original `PipeItemsWood` / `PipeFluidsWood.getIconIndex()` does (the Iron output arm in reverse). The `*_extract_*` overlay models, which only textured the hidden end faces, are gone.
 - **3-13**: `FluidDripParticle` takes its drip sprites from the particle atlas that the particle engine registers with the texture manager, not from `Minecraft.getTextureAtlas` (which only knows the model manager's atlases). Oil or fuel above a one-block ceiling should no longer crash the client.
 - **4-7**: the List screen draws its `list_new.png` background (176 x 191) and the one-stack frame from the right place, and no longer draws the title under the label field. `ImageButton` passed 0 as the button id to its listener, so every P / T / M button toggled line 1's P; it now passes its own id, so T and M are saved and the example items appear. The buttons also show the hover states of the original.
+
+- **4-7 (List examples)**: while re-checking the List it turned out that `ListRegistry.registerHandler` was never called, so the List had no match handlers at all: type / material matching matched nothing and no examples were shown. `BCRebornCore.registerListHandlers()` now registers the Class, Fluid, Tools, Armor and Ore Dictionary handlers; GameTest `listMatchHandlersAreRegistered`. `ListRegistry.itemClassAsType` stays empty (the original filled it for a few item classes).
 
 ## Errors from the logs
 
