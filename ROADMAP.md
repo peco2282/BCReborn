@@ -428,3 +428,24 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 - **GameTest の名前空間**: 有効なのは `bcreborntransport` のみ。他モジュールのテストも `@GameTestHolder(BCRebornTransport.MODID)` で transport 配下に置く。
 - **テンプレート**: `empty_3x3` と、11×11 のフレームが収まる `quarry_13x8x13`（y=0..1 が石）。
 
+## 12. 残りのタスク (2026-12-09 時点)
+実機確認の結果は `docs/client-verification-results.md`。ここは、そこから残ったものと次にやることだけをまとめる。
+
+### 12-1. Obsidian パイプがアイテムを吸わない（未修正）
+実機で確認、原作 `PipeItemsObsidian` / `Pipe.getOpenOrientation` と照合して次の 4 点が原因。修正は一度書いたが、GameTest（`obsidianPipeHasABatteryAndSucksItems`）が通らず、調査の途中で破棄した。
+1. 電力を受ける電池がない。原作は `RFBattery(2560, 640, 0)`。`PipeBlockEntity.usesExtractionBattery()` / `newExtractionBattery()` に Obsidian がない。
+2. 吸う向きが逆。`ObsidianItemPipeBehaviour.getOpenOrientation` は最初に接続した面を返す。原作は、接続がちょうど 1 つのときだけその反対側、0 や複数なら UNKNOWN（吸引ボックスでは NORTH 扱い）。
+3. `tick` が `ticksSincePull % 4 == 0` のときだけ吸う。このパイプではカウンターが 1023 で止まり、約 1 分後から二度と吸わなくなる。原作は毎 tick。
+4. 何も吸わなかったときの消費が距離ごとの 5 RF（最大 20 RF/tick）で、エンジンの供給を使い切る。原作は 1 tick に 1 回 5 RF。
+
+テストは、`empty_3x3` で Obsidian パイプの東にチェストを置き（接続 1 つ）、電池に 500 RF を入れて西側にアイテムを落とし、吸われること（`ItemEntity` が消えること）を見る形にした。修正を入れた状態で、このテストだけが通らなかった（原因は未調査。`pullItemIntoPipe` の戻りと、テスト中のパイプの接続状態を先に確認する）。直したあと、実機（創造エンジンを隣に置き、2 ブロック先にアイテムを落とす）でも確認する。
+
+### 12-2. 実機確認が済んでいない項目
+- 液体パイプの水位アニメーション、溶岩（暗所での発光）、塗られたアイテムの箱、フェーズファサードの透明状態、ロボットの電力パーティクル。
+- Filler の Flatten / Frame / Horizon / Pyramid / Stairs / Box、Assembly Table の材料不足の枠、設計図に液体を含めた Builder、`facadeShowAllInCreative` をオフにした設定。
+- コンピューター操作ではできないもの: Shift や右ボタンを押し続ける操作（2-9 の Shift ドラッグ・右ドラッグ、4-2 の Shift 行）、途中参加のプレイヤー（3-8、3-11）。
+
+### 12-3. メモ
+- GameTest のワールド `run/world` は 2026-12-09 に削除して作り直した。テストを足すと、他のテストが拾う落下物（鉄インゴットなど）の位置が変わる。足したテストは最後に `helper.killAllEntities()` で片付ける。
+- 原作との接続禁止は `PipeConnectionBans` に一本化済み（`PipeBlock.canConnectTo` と `PipeBlockEntity.canTransferEnergy` から使う）。ここと原作の `PipeConnectionBans` は一致。
+- Quarry・Architect・Filler の LED は待機中は点かないのが仕様（`getLEDLevel`）。作業中の見た目は未確認。
