@@ -32,7 +32,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 /**
  * エメラルドアイテムパイプの振る舞い（フィルター付き抽出）
@@ -53,12 +52,9 @@ public class EmeraldItemPipeBehaviour implements ItemPipeBehaviour {
       // Wood-family pipes (Wood, Emerald, Emzuli; original PipeItemsWood subclasses) never connect to each other.
       return otherMat != PipeMaterial.WOOD && otherMat != PipeMaterial.EMERALD && otherMat != PipeMaterial.EMZULI;
     }
-    // 抽出面として設定されている方向のインベントリのみ接続
-    if (pipe.getExtractionSide() == dir) {
-      var be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
-      return be != null && be.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite()).isPresent();
-    }
-    return false;
+    // Original: PipeItemsWood has no connection rule of its own, so like any item pipe it joins every adjacent
+    // inventory (PipeTransportItems.canPipeConnect); only the extraction side is chosen among them.
+    return true;
   }
 
   /** Original PipeItemsEmerald extends PipeItemsWood: it picks its extraction side like the wooden pipe. */

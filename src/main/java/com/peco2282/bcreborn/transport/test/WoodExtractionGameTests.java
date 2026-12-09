@@ -206,4 +206,20 @@ public class WoodExtractionGameTests {
     check(helper, pipe.getEmeraldFilters().getItem(0).is(Items.COBBLESTONE), "The filters stay when the side turns");
     helper.succeed();
   }
+
+  /** Original PipeItemsWood has no connection rule: like any item pipe it joins every adjacent inventory. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void woodPipeJoinsEveryAdjacentInventory(GameTestHelper helper) {
+    chest(helper, new ItemStack(Items.COBBLESTONE, 64));
+    helper.setBlock(PIPE.east(), Blocks.CHEST.defaultBlockState());
+    helper.setBlock(PIPE.above(), Blocks.CHEST.defaultBlockState());
+    helper.setBlock(PIPE, TransportBlocks.get(PipeType.ITEM, PipeMaterial.WOOD).get().defaultBlockState());
+    helper.succeedWhen(() -> {
+      var state = helper.getBlockState(PIPE);
+      helper.assertTrue(state.getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.WEST)), "joins the chest it extracts from");
+      helper.assertTrue(state.getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.EAST)), "also joins the chest on the other side");
+      helper.assertTrue(state.getValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.UP)), "also joins the chest above");
+    });
+  }
 }

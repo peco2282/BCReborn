@@ -26,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 /**
  * 木製アイテムパイプの振る舞い（抽出ロジック）
@@ -47,13 +46,9 @@ public class WoodenItemPipeBehaviour implements ItemPipeBehaviour {
       // Wood-family pipes (Wood, Emerald, Emzuli; original PipeItemsWood subclasses) never connect to each other.
       return otherMat != PipeMaterial.WOOD && otherMat != PipeMaterial.EMERALD && otherMat != PipeMaterial.EMZULI;
     }
-    // 抽出面として設定されている方向のインベントリのみ接続
-    if (pipe.getExtractionSide() == dir) {
-      Level level = pipe.getLevel();
-      var be = level.getBlockEntity(pipe.getBlockPos().relative(dir));
-      return be != null && be.getCapability(ForgeCapabilities.ITEM_HANDLER, dir.getOpposite()).isPresent();
-    }
-    return false;
+    // Original: PipeItemsWood has no connection rule of its own, so like any item pipe it joins every adjacent
+    // inventory (PipeTransportItems.canPipeConnect); only the extraction side is chosen among them.
+    return true;
   }
 
   /** Original {@code PipeLogicWood.blockActivated()}: only the wrench turns the extraction side. */

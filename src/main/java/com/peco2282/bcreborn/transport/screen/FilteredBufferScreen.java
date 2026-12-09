@@ -43,7 +43,8 @@ public class FilteredBufferScreen extends BuildCraftScreen<FilteredBufferMenu> {
   @Override
   protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
     guiGraphics.drawString(this.font, this.title, this.imageWidth / 2 - this.font.width(this.title) / 2, 6, 0x404040, false);
-    guiGraphics.drawString(this.font, this.playerInventoryTitle, 8, this.inventoryLabelY, 0x404040, false);
+    // No inventory label: the background has only 6 px between the storage row and the player inventory, so the
+    // label overlapped the storage slots.
   }
 
   @Override
