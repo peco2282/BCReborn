@@ -16,6 +16,7 @@ import com.peco2282.bcreborn.api.statements.IActionInternal;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
 import com.peco2282.bcreborn.api.transport.PowerMode;
+import com.peco2282.bcreborn.common.utils.StringUtils;
 import com.peco2282.bcreborn.core.statements.BCStatement;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +36,7 @@ public class ActionPowerLimiter extends BCStatement implements IActionInternal {
 
   @Override
   public String getDescription() {
-    return limit.maxPower + " RF/t Limit";
+    return String.format(StringUtils.localize("gate.action.power.limiter"), limit.maxPower);
   }
 
   @Override

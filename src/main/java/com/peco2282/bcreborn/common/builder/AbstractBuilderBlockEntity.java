@@ -148,7 +148,7 @@ public abstract class AbstractBuilderBlockEntity extends BuildCraftBlockEntity i
 
   @Override
   public Component getName() {
-    return Component.literal("Builder");
+    return getBlockState().getBlock().getName();
   }
 
   @Override

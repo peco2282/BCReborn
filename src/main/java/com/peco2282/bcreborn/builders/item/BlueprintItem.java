@@ -100,10 +100,7 @@ public abstract class BlueprintItem extends BuildCraftItem implements IBlueprint
       }
 
       p_41423_.add(
-        Component
-          .translatable("item.blueprint.author")
-          .append(Component.literal(" "))
-          .append(s.getString("author"))
+        Component.translatable("item.blueprint.author", s.getString("author"))
       );
     } else {
       p_41423_.add(Component.translatable("item.blueprint.blank"));

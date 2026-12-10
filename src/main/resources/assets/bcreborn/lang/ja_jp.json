@@ -623,5 +623,19 @@
   "tip.deprecated": "非推奨",
   "tip.filler.excavate.off": "掘削しない",
   "tip.filler.excavate.on": "掘削する",
-  "tip.list.matches": "一致"
+  "tip.list.matches": "一致",
+  "entity.bcrebornrobotics.robot": "ロボット",
+  "entity.bcrebornsilicon.package": "パッケージ",
+  "item.blueprint.author": "作成者: %s",
+  "tip.gate.wires": "§9§o対応するワイヤー:",
+  "tip.gate.wires.redstone": "赤",
+  "tip.gate.wires.iron": "赤、青",
+  "tip.gate.wires.gold": "赤、青、緑",
+  "tip.gate.wires.quartz": "赤、青、緑",
+  "tip.gate.wires.diamond": "赤、青、緑、黄",
+  "tip.gate.wires.emerald": "赤、青、緑、黄",
+  "tip.gate.expansions": "§9§o取り付け済みの拡張:",
+  "gui.list.metadata": "バリエーションも許可",
+  "gui.list.oredict": "同等品も許可",
+  "gate.action.power.limiter": "%s RF/t に制限"
 }

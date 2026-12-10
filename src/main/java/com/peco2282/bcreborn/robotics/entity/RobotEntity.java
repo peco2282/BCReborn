@@ -714,7 +714,7 @@ public class RobotEntity extends RobotEntityBase implements
 
   @Override
   public MutableComponent getDisplayName() {
-    return Component.literal("Display name");
+    return getCustomName() != null ? getCustomName().copy() : Component.translatable("entity.bcrebornrobotics.robot");
   }
 
   @Override

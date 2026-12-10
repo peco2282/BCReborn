@@ -98,6 +98,8 @@
 
 - **2026-12-10**: the `bcrebornfactory:refinery` blockstate warning is gone (a particle-only block model; the block entity renderer draws the refinery). GameTest `clearPatternRemovesBlocksWithoutDrops` covers the Filler Clear fix: it removes the blocks while their removals are in flight, which dropped `build_tool_box` items before the fix.
 
+- **Japanese, 2026-12-10**: keys that only the 1.7.10 `en_US.lang` had (gate wire / expansion tooltip, blueprint author, List buttons) and hard-coded text (robot name "Display name", power limiter "RF/t Limit", builder name) now have keys in both languages. GameTest `japaneseHasEveryEnglishKey` checks that `en_us` and `ja_jp` hold the same keys.
+
 ## Errors from the logs
 
 ### Server crash (item 2-10)

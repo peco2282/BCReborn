@@ -118,6 +118,21 @@ public class BCLanguageProvider extends LanguageProvider {
     add("gui.stored", "Stored");
     add("gui.heat", "Heat");
     add("chat.bcreborn.engine.creative.mode", "Creative engine output: %s RF/t");
+    // Keys that only the 1.7.10 en_US.lang had (1.20 does not read .lang files) and texts that were hard-coded.
+    add("entity.bcrebornrobotics.robot", "Robot");
+    add("entity.bcrebornsilicon.package", "Package");
+    add("item.blueprint.author", "by %s");
+    add("tip.gate.wires", "§9§oCompatible Wires:");
+    add("tip.gate.wires.redstone", "Red");
+    add("tip.gate.wires.iron", "Red, Blue");
+    add("tip.gate.wires.gold", "Red, Blue, Green");
+    add("tip.gate.wires.quartz", "Red, Blue, Green");
+    add("tip.gate.wires.diamond", "Red, Blue, Green, Yellow");
+    add("tip.gate.wires.emerald", "Red, Blue, Green, Yellow");
+    add("tip.gate.expansions", "§9§oInstalled Expansions:");
+    add("gui.list.metadata", "Accept Variations");
+    add("gui.list.oredict", "Accept Equivalents");
+    add("gate.action.power.limiter", "%s RF/t Limit");
     add("chat.bcreborn.quarry.tooSmall", "Quarry area %s x %s is too small (at least 3 x 3) or covers too many chunks to keep loaded (limit %s); using the default area.");
     add("chat.bcreborn.quarry.chunkloadInfo", "The quarry at %s %s %s will keep %s chunks loaded.");
     // Filler GUI (original GuiFiller / pattern parameters)
