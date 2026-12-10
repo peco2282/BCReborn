@@ -160,6 +160,13 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       .setModels(new ConfiguredModel(hopperModel));
     simpleBlockItem(FactoryBlocks.HOPPER.get(), hopperModel);
 
+    // The refinery is drawn by its block entity renderer (ENTITYBLOCK_ANIMATED); the block model only gives the
+    // break particles. Without a blockstate file the game logged a missing definition at every start.
+    getVariantBuilder(FactoryBlocks.REFINERY.get())
+      .partialState()
+      .setModels(new ConfiguredModel(models().getBuilder("refinery")
+        .texture("particle", modLoc("block/refinery_block/refinery"))));
+
     simpleBlockItem(FactoryBlocks.REFINERY.get(), models().getBuilder("refinery_inventory")
       .texture("refinery", modLoc("block/refinery_block/refinery"))
 

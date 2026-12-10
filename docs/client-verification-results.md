@@ -96,6 +96,8 @@
   - 4-3: `/advancement grant @s everything` gave 1412 advancements and the screen opens; the mod's own count of 20 was not read off the screen.
   - Still not checkable with computer use (Shift or a held right button, or two players): 2-9 Shift-drag / right-drag, 4-2 Shift lines, 3-8 and 3-11 late-joining player.
 
+- **2026-12-10**: the `bcrebornfactory:refinery` blockstate warning is gone (a particle-only block model; the block entity renderer draws the refinery). GameTest `clearPatternRemovesBlocksWithoutDrops` covers the Filler Clear fix: it removes the blocks while their removals are in flight, which dropped `build_tool_box` items before the fix.
+
 ## Errors from the logs
 
 ### Server crash (item 2-10)

@@ -106,6 +106,51 @@ public class FillerGameTests {
     });
   }
 
+  /**
+   * Client verification 2-7: Clear removed the blocks but left Build Tool Box items on the ground. A removal whose
+   * block is already gone when its item lands (another pattern or a player removed it first) dropped its consumed
+   * stacks, and for a removal those are the Build Tool Boxes that only mark the flying item. They must never drop.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
+  public void clearPatternRemovesBlocksWithoutDrops(GameTestHelper helper) {
+    for (int x = BOX_MIN.getX(); x <= BOX_MAX.getX(); x++) {
+      for (int z = BOX_MIN.getZ(); z <= BOX_MAX.getZ(); z++) {
+        helper.setBlock(new BlockPos(x, BOX_MIN.getY(), z), Blocks.STONE);
+      }
+    }
+    FillerBlockEntity filler = placeFiller(helper);
+    filler.setPattern(indexOf(com.peco2282.bcreborn.common.utils.RegistryKeys.of(BCFillerPatterns.CLEAR)));
+    var area = new net.minecraft.world.phys.AABB(helper.absolutePos(BOX_MIN)).inflate(4);
+    boolean[] removedFirst = {false};
+    helper.onEachTick(() -> {
+      filler.getBattery().addEnergy(0, filler.getBattery().getMaxEnergyStored(), false);
+      // Take the blocks away while the first removal is still in flight.
+      if (!removedFirst[0] && !filler.getBuilders().isEmpty()) {
+        removedFirst[0] = true;
+        for (int x = BOX_MIN.getX(); x <= BOX_MAX.getX(); x++) {
+          for (int z = BOX_MIN.getZ(); z <= BOX_MAX.getZ(); z++) {
+            helper.setBlock(new BlockPos(x, BOX_MIN.getY(), z), Blocks.AIR);
+          }
+        }
+      }
+      var boxes = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
+        e -> e.getItem().is(com.peco2282.bcreborn.core.CoreItems.BUILD_TOOL_BOX.get()));
+      if (!boxes.isEmpty()) {
+        helper.fail("Clear dropped " + boxes.size() + " Build Tool Box item(s)");
+      }
+    });
+    helper.succeedWhen(() -> {
+      for (int x = BOX_MIN.getX(); x <= BOX_MAX.getX(); x++) {
+        for (int z = BOX_MIN.getZ(); z <= BOX_MAX.getZ(); z++) {
+          helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, BOX_MIN.getY(), z));
+        }
+      }
+      helper.assertTrue(removedFirst[0], "A removal must have been in flight");
+      helper.assertTrue(filler.getBuilders().isEmpty(), "Every flying item must have arrived");
+    });
+  }
+
   @PrefixGameTestTemplate(false)
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
   public void patternParametersAndExcavateSurviveReload(GameTestHelper helper) {
