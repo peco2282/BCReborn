@@ -67,12 +67,27 @@ public class PackageItem extends BuildCraftItem {
 
   @Override
   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-    CompoundTag tag = stack.getOrCreateTag();
-    if (!tag.isEmpty()) {
-      tooltip.add(Component.literal("{{BC_PACKAGE_SPECIAL:0}}"));
-      tooltip.add(Component.literal("{{BC_PACKAGE_SPECIAL:1}}"));
-      tooltip.add(Component.literal("{{BC_PACKAGE_SPECIAL:2}}"));
+    // The contents are drawn as item icons by the tooltip image below (original PackageFontRenderer).
+  }
+
+  /** Original ItemPackage.addInformation + PackageFontRenderer: the 3 x 3 contents as small item icons. */
+  @Override
+  public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage(ItemStack stack) {
+    CompoundTag tag = stack.getTag();
+    if (tag == null || tag.isEmpty()) return java.util.Optional.empty();
+    net.minecraft.core.NonNullList<ItemStack> contents = net.minecraft.core.NonNullList.withSize(9, ItemStack.EMPTY);
+    boolean any = false;
+    for (int slot = 0; slot < 9; slot++) {
+      if (tag.contains("item" + slot)) {
+        contents.set(slot, ItemStack.of(tag.getCompound("item" + slot)));
+        any |= !contents.get(slot).isEmpty();
+      }
     }
+    return any ? java.util.Optional.of(new Contents(contents)) : java.util.Optional.empty();
+  }
+
+  /** The package contents for the tooltip image. */
+  public record Contents(net.minecraft.core.NonNullList<ItemStack> items) implements net.minecraft.world.inventory.tooltip.TooltipComponent {
   }
 
   public static final class DispenseBehaviour extends DefaultDispenseItemBehavior {

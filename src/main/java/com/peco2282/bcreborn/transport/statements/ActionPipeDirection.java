@@ -41,7 +41,8 @@ public class ActionPipeDirection extends BCStatement implements IActionInternal 
 
   @Override
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-    icon = textureGetter.apply(BCRebornTransport.location("triggers/trigger_dir_" + direction.name().toLowerCase(Locale.ENGLISH)));
+    // The direction icons are core textures (item/triggers is stitched as triggers/ for every namespace).
+    icon = textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("triggers/trigger_dir_" + direction.name().toLowerCase(Locale.ENGLISH)));
   }
 
   @Override

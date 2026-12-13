@@ -41,7 +41,8 @@ public class ActionPipeColor extends BCStatement implements IActionInternal {
 
   @Override
   public void registerIcons(Function<ResourceLocation, TextureAtlasSprite> textureGetter) {
-    icon = textureGetter.apply(BCRebornTransport.location("paintbrush/" + color.name().toLowerCase(Locale.ENGLISH)));
+    // The paintbrush textures are core item textures (the blocks atlas holds every item/ texture).
+    icon = textureGetter.apply(com.peco2282.bcreborn.BCRebornCore.location("item/paintbrush/" + color.name().toLowerCase(Locale.ENGLISH)));
   }
 
   @Override

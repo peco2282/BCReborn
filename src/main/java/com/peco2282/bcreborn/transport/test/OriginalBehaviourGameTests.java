@@ -424,4 +424,20 @@ public class OriginalBehaviourGameTests {
       "laser_1..4 by 10 RF/t steps");
     helper.succeed();
   }
+
+  /** Original PackageFontRenderer: a filled package shows its contents (a tooltip image, no raw placeholders). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void packageTooltipShowsItsContents(GameTestHelper helper) {
+    ItemStack pkg = new ItemStack(com.peco2282.bcreborn.silicon.SiliconItems.PACKAGE_ITEM.get());
+    check(pkg.getTooltipImage().isEmpty() && !pkg.hasTag(), "An empty package has no tooltip image and gets no tag");
+    pkg.getOrCreateTag().put("item4", new ItemStack(Items.DIAMOND, 3).save(new net.minecraft.nbt.CompoundTag()));
+    var image = pkg.getTooltipImage();
+    check(image.isPresent() && image.get() instanceof com.peco2282.bcreborn.silicon.item.PackageItem.Contents contents
+      && contents.items().get(4).is(Items.DIAMOND), "The package shows its diamond in the middle");
+    java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+    pkg.getItem().appendHoverText(pkg, helper.getLevel(), lines, net.minecraft.world.item.TooltipFlag.NORMAL);
+    check(lines.stream().noneMatch(c -> c.getString().contains("BC_PACKAGE_SPECIAL")), "No raw placeholder lines");
+    helper.succeed();
+  }
 }
