@@ -300,6 +300,9 @@ public class ItemTransportModule {
       level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepX() * push),
       level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepY() * push),
       level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepZ() * push));
+    if (pipe.getBehaviour() instanceof ItemPipeBehaviour behaviour) {
+      behaviour.onItemDropped(pipe, entity);
+    }
     level.addFreshEntity(entity);
   }
 

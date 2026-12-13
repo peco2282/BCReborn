@@ -193,7 +193,7 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
    */
   private boolean usesExtractionBattery() {
     PipeMaterial material = runtime.material();
-    if (material == PipeMaterial.STRIPES && runtime.type() == PipeType.ITEM) return true;
+    if ((material == PipeMaterial.STRIPES || material == PipeMaterial.OBSIDIAN) && runtime.type() == PipeType.ITEM) return true;
     return (material == PipeMaterial.WOOD || material == PipeMaterial.EMERALD || material == PipeMaterial.EMZULI)
         && (runtime.type() == PipeType.ITEM || runtime.type() == PipeType.FLUID);
   }
@@ -255,6 +255,10 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     if (runtime.type() == PipeType.FLUID) return new FluidExtractionBattery(stored);
     if (runtime.material() == PipeMaterial.STRIPES) {
       return new EnergyStorage(StripesPipe.BATTERY, StripesPipe.MAX_RECEIVE, 0, Math.min(stored, StripesPipe.BATTERY));
+    }
+    if (runtime.material() == PipeMaterial.OBSIDIAN) {
+      // Original PipeItemsObsidian: RFBattery(2560, 640, 0).
+      return new EnergyStorage(2560, 640, 0, Math.min(stored, 2560));
     }
     return new EnergyStorage(2560, 80, 0, Math.min(stored, 2560));
   }
@@ -726,6 +730,9 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     if (cap == ForgeCapabilities.ENERGY && runtime.type() == PipeType.ENERGY) {
       if (side != null) {
         if (!canTransferEnergy(side)) return LazyOptional.empty();
+        // Original: only PipePowerWood / PipePowerEmerald are energy receivers; other power pipes are fed by pipes.
+        EnergyTransportModule module = runtime.energyTransport();
+        if (module == null || !module.isSource()) return LazyOptional.empty();
         return energySideCapsMap.get(side).cast();
       }
       // Transport needs an incoming face, so unsided input is not routed.

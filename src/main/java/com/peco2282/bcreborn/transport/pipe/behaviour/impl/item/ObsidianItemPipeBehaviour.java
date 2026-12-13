@@ -11,234 +11,170 @@
  */
 package com.peco2282.bcreborn.transport.pipe.behaviour.impl.item;
 
+import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
-import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.behaviour.ItemPipeBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Obsidian Pipe: 周囲に落ちているアイテムエンティティを吸い込む。
- * <p>
- * originalの PipeItemsObsidian と同様に、エンジンからエネルギーを消費しながら
- * 距離1〜4の範囲でアイテムエンティティを吸引する。
- * エネルギーがない場合は吸引しない。
- * <p>
- * 接続数の制限はなく、どの接続状態でも吸引動作を行う。
- * 他のObsidian/StripesパイプへのCanConnect制限はoriginalと同様。
+ * Original {@code PipeItemsObsidian}: sucks item entities (and arrows) into the pipe.
+ * <ul>
+ *   <li>Battery {@code RFBattery(2560, 640, 0)}, filled by engines ({@link PipeBlockEntity}).</li>
+ *   <li>Only with exactly one connection: it sucks from the side opposite to it ({@code getOpenOrientation}).</li>
+ *   <li>Every tick, distances 1 to 4 are tried in turn; an idle tick costs 5 RF. An item costs
+ *   {@code 10 * count * distance} RF; an item touching the pipe (distance 0) is free.</li>
+ *   <li>A storage minecart at distance 1 gives one stack for 10 RF.</li>
+ *   <li>Items the pipe dropped itself are left alone for 200 ticks ({@code entityDropTime}).</li>
+ * </ul>
  */
 public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
 
   public static final ObsidianItemPipeBehaviour INSTANCE = new ObsidianItemPipeBehaviour();
 
-  // 吸引を試みるtick間隔
-  private static final int SUCK_INTERVAL = 4;
-  // 距離1あたりのエネルギーコスト (originalと同様: distance * 10 RF)
-  private static final int ENERGY_PER_DISTANCE = 10;
-  // アイテム1個あたりのエネルギーコスト (originalと同様: 10 * stackSize * distance)
-  private static final int ENERGY_PER_ITEM = 10;
+  /** Original {@code entityDropTime}: game time until which an item this pipe dropped is not sucked back. */
+  private static final String DROP_TIME = "bcreborn:obsidian_drop_time";
 
   private ObsidianItemPipeBehaviour() {
   }
 
   @Override
-  public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    return true;
-  }
-
-  @Override
   public void tick(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state) {
     if (level.isClientSide) return;
-    // SUCK_INTERVAL ごとに吸引処理
-    if (pipe.getTicksSincePull() % SUCK_INTERVAL != 0) return;
+    EnergyStorage battery = pipe.getBattery();
+    if (battery == null || battery.getEnergyStored() <= 0) return;
+    for (int distance = 1; distance < 5; distance++) {
+      if (suckItem(pipe, level, pos, state, distance)) return;
+    }
+    battery.useEnergy(0, 5, false);
+  }
 
-    // エネルギーがなければ吸引しない（originalと同様）
-    int energy = pipe.getExtractionEnergy();
-    if (energy <= 0) return;
-
-    // 開いている出力方向を取得（吸引方向の基準）
-    Direction openDir = getOpenOrientation(pipe, state);
-    if (openDir == null) return;
-
-    // originalと同様に距離1〜4で吸引を試みる
-    for (int distance = 1; distance <= 4; distance++) {
-      if (suckItem(pipe, level, pos, state, openDir, distance, energy)) {
-        return;
-      }
-      // 距離ごとに最低限のエネルギーを消費（originalの battery.useEnergy(0, 5, false) に相当）
-      int minCost = Math.min(5, energy);
-      pipe.consumeExtractionEnergy(minCost);
-      energy -= minCost;
-      if (energy <= 0) return;
+  /** Original {@code onEntityCollidedWithBlock}: an item touching the pipe is taken without energy. */
+  public void onEntityInside(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state, Entity entity) {
+    if (level.isClientSide || !entity.isAlive()) return;
+    if (canSuck(pipe, level, entity, 0)) {
+      pullItemIntoPipe(pipe, level, pos, state, entity, 0);
     }
   }
 
-  /**
-   * 指定距離でアイテムを吸引する。
-   * originalの suckItem(int distance) に相当。
-   */
-  private boolean suckItem(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state,
-                           Direction openDir, int distance, int availableEnergy) {
-    AABB box = getSuckingBox(pos, openDir, distance);
+  @Override
+  public void onItemDropped(PipeBlockEntity pipe, ItemEntity entity) {
+    entity.getPersistentData().putLong(DROP_TIME, entity.level().getGameTime() + 200);
+  }
 
-    List<ItemEntity> items = level.getEntitiesOfClass(ItemEntity.class, box);
-    for (ItemEntity itemEntity : items) {
-      if (!canSuck(itemEntity, distance, availableEnergy)) continue;
-      pullItemIntoPipe(pipe, level, pos, state, itemEntity, distance, availableEnergy);
+  private boolean suckItem(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state, int distance) {
+    AABB box = getSuckingBox(pos, getOpenOrientation(state), distance);
+    if (box == null) return false;
+    for (Entity entity : level.getEntities((Entity) null, box, e -> true)) {
+      if (canSuck(pipe, level, entity, distance)) {
+        pullItemIntoPipe(pipe, level, pos, state, entity, distance);
+        return true;
+      }
+      if (distance == 1 && entity instanceof AbstractMinecartContainer cart && cart.isAlive() && pullFromCart(pipe, state, cart)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Original: one stack out of a storage minecart for 10 RF. */
+  private boolean pullFromCart(PipeBlockEntity pipe, BlockState state, AbstractMinecartContainer cart) {
+    for (int slot = 0; slot < cart.getContainerSize(); slot++) {
+      ItemStack stack = cart.getItem(slot);
+      if (stack.isEmpty()) continue;
+      if (pipe.getBattery().useEnergy(10, 10, false) <= 0) return false;
+      Direction open = getOpenOrientation(state);
+      pipe.injectItem(cart.removeItemNoUpdate(slot), open);
+      cart.setChanged();
       return true;
     }
     return false;
   }
 
-  /**
-   * originalの getSuckingBox() に相当。
-   * 指定方向・距離に応じたAABBを返す。
-   */
-  private AABB getSuckingBox(BlockPos pos, Direction orientation, int distance) {
+  /** Original {@code getSuckingBox}: the slab {@code distance} blocks away on the open side, widened by the distance. */
+  private static @Nullable AABB getSuckingBox(BlockPos pos, @Nullable Direction orientation, int distance) {
+    if (orientation == null) return null;
+    AABB box = new AABB(pos).move(orientation.getStepX() * distance, orientation.getStepY() * distance, orientation.getStepZ() * distance);
+    return box.inflate(orientation.getAxis() == Direction.Axis.X ? 0 : distance,
+      orientation.getAxis() == Direction.Axis.Y ? 0 : distance,
+      orientation.getAxis() == Direction.Axis.Z ? 0 : distance);
+  }
 
-    double x = pos.getX();
-    double y = pos.getY();
-    double z = pos.getZ();
-
-    double x1 = x, y1 = y, z1 = z;
-    double x2 = x + 1, y2 = y + 1, z2 = z + 1;
-
-    switch (orientation) {
-      case EAST -> {
-        x1 = x + distance;
-        x2 = x + 1 + distance;
-        y1 = y - distance;
-        y2 = y + 1 + distance;
-        z1 = z - distance;
-        z2 = z + 1 + distance;
-      }
-      case WEST -> {
-        x1 = x - distance;
-        x2 = x - distance + 1;
-        y1 = y - distance;
-        y2 = y + 1 + distance;
-        z1 = z - distance;
-        z2 = z + 1 + distance;
-      }
-      case UP -> {
-        x1 = x - distance;
-        x2 = x + 1 + distance;
-        y1 = y + distance;
-        y2 = y + 1 + distance;
-        z1 = z - distance;
-        z2 = z + 1 + distance;
-      }
-      case DOWN -> {
-        x1 = x - distance;
-        x2 = x + 1 + distance;
-        y1 = y - distance;
-        y2 = y - distance + 1;
-        z1 = z - distance;
-        z2 = z + 1 + distance;
-      }
-      case SOUTH -> {
-        x1 = x - distance;
-        x2 = x + 1 + distance;
-        y1 = y - distance;
-        y2 = y + 1 + distance;
-        z1 = z + distance;
-        z2 = z + 1 + distance;
-      }
-      case NORTH -> {
-        x1 = x - distance;
-        x2 = x + 1 + distance;
-        y1 = y - distance;
-        y2 = y + 1 + distance;
-        z1 = z - distance;
-        z2 = z - distance + 1;
-      }
+  private static boolean canSuck(PipeBlockEntity pipe, Level level, Entity entity, int distance) {
+    if (!entity.isAlive() || pipe.getBattery() == null) return false;
+    int energy = pipe.getBattery().getEnergyStored();
+    if (entity instanceof ItemEntity item) {
+      if (item.getItem().isEmpty()) return false;
+      if (item.getPersistentData().getLong(DROP_TIME) >= level.getGameTime()) return false;
+      return energy >= distance * 10;
     }
-
-    return new AABB(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2),
-      Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
+    if (entity instanceof AbstractArrow arrow) {
+      return arrow.pickup == AbstractArrow.Pickup.ALLOWED && energy >= distance * 10;
+    }
+    return false;
   }
 
-  /**
-   * originalの canSuck() に相当。
-   * エンティティが吸引可能かどうかを判定する。
-   */
-  private boolean canSuck(ItemEntity entity, int distance, int availableEnergy) {
-    if (!entity.isAlive()) return false;
-    ItemStack stack = entity.getItem();
-    if (stack.isEmpty()) return false;
-    // originalと同様: distance * 10 RF 以上のエネルギーが必要
-    return availableEnergy >= distance * ENERGY_PER_DISTANCE;
-  }
-
-  /**
-   * originalの pullItemIntoPipe() に相当。
-   * アイテムエンティティをパイプに吸引する。
-   */
-  private void pullItemIntoPipe(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state,
-                                ItemEntity itemEntity, int distance, int availableEnergy) {
-    if (level.isClientSide) return;
-
-    Direction injectDir = getOpenOrientation(pipe, state);
-    if (injectDir == null) injectDir = Direction.UP;
-    Direction injectDirFinal = injectDir.getOpposite();
-
-    ItemStack contained = itemEntity.getItem();
-    if (contained.isEmpty()) return;
-
-    // Original obsidianPipePickup(): nearby clients see the item fly into the pipe (sent before it is removed).
-    com.peco2282.bcreborn.common.packet.BCNetworkManager.sendToNear(net.minecraft.world.phys.Vec3.atCenterOf(pos), level.dimension(),
-      new com.peco2282.bcreborn.common.packet.s2c.PipePickupPacket(itemEntity.getId(), pos), 64);
-
-    // originalと同様: 10 * stackSize * distance のエネルギーを消費
-    int energyCost = Math.min(ENERGY_PER_ITEM * contained.getCount() * distance, availableEnergy);
-    int itemsCanSuck = (distance == 0) ? contained.getCount() : energyCost / distance / ENERGY_PER_ITEM;
-
-    ItemStack toInject;
-    if (itemsCanSuck >= contained.getCount()) {
-      toInject = contained.copy();
-      itemEntity.discard();
+  private static void pullItemIntoPipe(PipeBlockEntity pipe, Level level, BlockPos pos, BlockState state, Entity entity, int distance) {
+    Direction open = getOpenOrientation(state);
+    if (open == null) return;
+    EnergyStorage battery = pipe.getBattery();
+    level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.2F,
+      ((level.random.nextFloat() - level.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+    ItemStack stack;
+    double speed = 0.01;
+    if (entity instanceof ItemEntity item) {
+      ItemStack contained = item.getItem();
+      // Original obsidianPipePickup(): nearby clients see the item fly into the pipe (sent before it is removed).
+      com.peco2282.bcreborn.common.packet.BCNetworkManager.sendToNear(net.minecraft.world.phys.Vec3.atCenterOf(pos), level.dimension(),
+        new com.peco2282.bcreborn.common.packet.s2c.PipePickupPacket(item.getId(), pos), 64);
+      int energyUsed = Math.min(10 * contained.getCount() * distance, battery.getEnergyStored());
+      if (distance == 0 || energyUsed / distance / 10 == contained.getCount()) {
+        stack = contained.copy();
+        item.discard();
+      } else {
+        stack = contained.split(energyUsed / distance / 10);
+        item.setItem(contained);
+      }
+      battery.useEnergy(energyUsed, energyUsed, false);
+      speed = Math.sqrt(item.getDeltaMovement().lengthSqr()) / 2F - 0.05;
+      if (speed < 0.01) speed = 0.01;
+    } else if (entity instanceof AbstractArrow && battery.useEnergy(distance * 10, distance * 10, false) > 0) {
+      stack = new ItemStack(Items.ARROW);
+      entity.discard();
     } else {
-      toInject = contained.split(itemsCanSuck);
-      if (contained.isEmpty()) {
-        itemEntity.discard();
-      }
+      return;
     }
-
-    pipe.consumeExtractionEnergy(energyCost);
-
-    // アイテムの速度を引き継ぐ（originalと同様）
-    double motionX = itemEntity.getDeltaMovement().x;
-    double motionY = itemEntity.getDeltaMovement().y;
-    double motionZ = itemEntity.getDeltaMovement().z;
-    float speed = (float) Math.sqrt(motionX * motionX + motionY * motionY + motionZ * motionZ);
-    speed = speed / 2f - 0.05f;
-    if (speed < 0.01f) speed = 0.01f;
-
-    pipe.injectItemWithSpeed(toInject, injectDirFinal, speed);
+    if (stack.isEmpty()) return;
+    // The item enters through the open side and travels towards the connection.
+    pipe.injectItemWithSpeed(stack, open, (float) speed);
   }
 
   /**
-   * パイプの開いている出力方向を取得する。
-   * originalの getOpenOrientation() に相当。
+   * Original {@code Pipe.getOpenOrientation()}: the side opposite to the only connection; null (UNKNOWN) with no or
+   * several connections, and then nothing is sucked.
    */
-  @org.jetbrains.annotations.Nullable
-  private Direction getOpenOrientation(PipeBlockEntity pipe, BlockState state) {
+  private static @Nullable Direction getOpenOrientation(BlockState state) {
+    Direction connection = null;
     for (Direction dir : Direction.values()) {
       var prop = PipeBlock.PROPERTY_MAP.get(dir);
       if (prop != null && state.getValue(prop)) {
-        return dir;
+        if (connection != null) return null;
+        connection = dir;
       }
     }
-    return null;
+    return connection == null ? null : connection.getOpposite();
   }
-
 }

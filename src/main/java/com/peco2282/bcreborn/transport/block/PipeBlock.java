@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.transport.block;
 
+import com.peco2282.bcreborn.api.transport.IPipeConnection;
 import com.peco2282.bcreborn.transport.pipe.behaviour.impl.WoodPipeLogic;
 import com.peco2282.bcreborn.transport.pipe.pluggable.PowerAdapterPluggable;
 import com.peco2282.bcreborn.api.transport.PipeWire;
@@ -335,6 +336,15 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       if (pipeBE.hasBlockingPluggable(direction)) return false;
       if (transportType == PipeType.ENERGY && !pipeBE.canTransferEnergy(direction)) return false;
       var behaviour = pipeBE.getBehaviour();
+      // Original TileGenericPipe.canPipeConnect_internal(): the neighbour's IPipeConnection override decides
+      // first (engines refuse item / fluid pipes on their output face, the Quarry and Mining Well take item pipes).
+      if (!behaviour.ignoresConnectionOverrides()
+        && level.getBlockEntity(neighborPos) instanceof IPipeConnection connection) {
+        IPipeConnection.ConnectOverride override = connection.overridePipeConnection(transportType, direction.getOpposite());
+        if (override != IPipeConnection.ConnectOverride.DEFAULT) {
+          return override == IPipeConnection.ConnectOverride.CONNECT;
+        }
+      }
       if (!behaviour.canConnectTo(pipeBE, direction, neighborState)) {
         return false;
       }
@@ -390,6 +400,35 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     if (!(thisBE instanceof PipeBlockEntity pipeBE)) return;
 
     pipeBE.getBehaviour().onPlace(pipeBE, level, oldState, isMoving);
+    // getStateForPlacement() ran before the block entity existed, so the behaviour rules and the neighbours'
+    // IPipeConnection overrides were not applied yet.
+    // A scheduled tick, not a nested setBlock: the chunk would hand the block entity the old state afterwards.
+    if (!oldState.is(this)) {
+      level.scheduleTick(pos, this, 1);
+    }
+  }
+
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+    BlockState updated = state;
+    for (Direction dir : Direction.values()) {
+      updated = updated.setValue(PROPERTY_MAP.get(dir), canConnectTo(level, pos, dir));
+    }
+    if (updated != state) {
+      level.setBlock(pos, updated, Block.UPDATE_ALL);
+    }
+  }
+
+  /** Original {@code BlockGenericPipe.onEntityCollidedWithBlock}: the Obsidian pipe takes items touching it. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+    super.entityInside(state, level, pos, entity);
+    if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe
+      && pipe.getBehaviour() instanceof com.peco2282.bcreborn.transport.pipe.behaviour.impl.item.ObsidianItemPipeBehaviour obsidian) {
+      obsidian.onEntityInside(pipe, level, pos, state, entity);
+    }
   }
 
   /**

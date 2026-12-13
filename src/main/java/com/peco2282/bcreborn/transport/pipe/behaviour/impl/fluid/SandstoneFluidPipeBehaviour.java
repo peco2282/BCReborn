@@ -35,4 +35,10 @@ public class SandstoneFluidPipeBehaviour extends StandardFluidPipeBehaviour {
     }
     return true;
   }
+
+  /** Original {@code ignoreConnectionOverrides}: true on every side. */
+  @Override
+  public boolean ignoresConnectionOverrides() {
+    return true;
+  }
 }

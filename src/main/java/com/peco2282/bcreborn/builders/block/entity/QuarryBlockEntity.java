@@ -56,7 +56,14 @@ import java.util.*;
  * Stages: BUILDING (frame) -> IDLE (pick the next column) -> MOVING (head travels) -> DIGGING (BlockMiner)
  * -> IDLE ... -> DONE. Accepts the Off / On / Loop control modes from gates.
  */
-public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBoxProvider, IControllable, com.peco2282.bcreborn.common.internal.ILEDProvider {
+public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBoxProvider, IControllable, com.peco2282.bcreborn.common.internal.ILEDProvider,
+  com.peco2282.bcreborn.api.transport.IPipeConnection {
+  /** Original {@code TileQuarry.overridePipeConnection}: item pipes always connect. */
+  @Override
+  public ConnectOverride overridePipeConnection(com.peco2282.bcreborn.transport.pipe.PipeType type, net.minecraft.core.Direction with) {
+    return type == com.peco2282.bcreborn.transport.pipe.PipeType.ITEM ? ConnectOverride.CONNECT : ConnectOverride.DEFAULT;
+  }
+
   private final SimpleInventory inv = new SimpleInventory(18, "Quarry", 64);
   private final Deque<int[]> visitList = new LinkedList<>();
   private final Deque<BlockPos> frameList = new LinkedList<>();

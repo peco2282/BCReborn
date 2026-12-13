@@ -11,20 +11,17 @@
  */
 package com.peco2282.bcreborn.transport.pipe.behaviour.impl.energy;
 
+import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.behaviour.EnergyPipeBehaviour;
 import com.peco2282.bcreborn.transport.pipe.transport.EnergyTransportModule;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 木のエネルギーパイプの振る舞い。
- * エネルギーラインの始端（エネルギー源）としてのみ機能する。
- * エンジンなどのエネルギー源からエネルギーを吸い出し、
- * EnergyTransportModule 経由でパイプネットワークへ注入する。
- * 最大 320RF/t（木）、2560RF/t（エメラルド: 原作 PipePowerEmerald は PipePowerWood の派生）。
+ * Original {@code PipePowerWood} / {@code PipePowerEmerald}: the input stage of a kinesis network. It connects to
+ * pipes and to power sources only ({@code PipeTransportPower.canPipeConnect}); its battery and the hand-over to the
+ * network live in {@link EnergyTransportModule} ({@code isSource()}).
  */
 public class WoodenEnergyPipeBehaviour implements EnergyPipeBehaviour {
   public static final WoodenEnergyPipeBehaviour INSTANCE = new WoodenEnergyPipeBehaviour();
@@ -32,41 +29,10 @@ public class WoodenEnergyPipeBehaviour implements EnergyPipeBehaviour {
   private WoodenEnergyPipeBehaviour() {
   }
 
-  /**
-   * エネルギー源からエネルギーを吸い出し、EnergyTransportModule へ注入する。
-   * PipeBlockEntity.tick() → EnergyPipeBehaviour.extractEnergy() の順で呼ばれる。
-   */
   @Override
-  public void extractEnergy(PipeBlockEntity pipe) {
-    EnergyTransportModule module = pipe.getEnergyTransportModule();
-    if (module == null) return;
-
-    // Wood 320 RF/t, Emerald 2560 RF/t (original PipePowerEmerald extends PipePowerWood).
-    int maxTransfer = pipe.getPipeMaterial().getEnergyTransferRate();
-
-    for (Direction dir : Direction.values()) {
-      BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
-      if (be == null || be instanceof PipeBlockEntity) continue;
-
-      //noinspection DataFlowIssue
-      IEnergyStorage source = be.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).resolve().orElse(null);
-      //noinspection ConstantValue
-      if (source == null || !source.canExtract()) continue;
-
-      // 吸い出し可能量を計算（maxPower との差分を上限とする）
-      // 需要がない場合でも、パイプに空きがあれば最小限（1RF）は吸い出すようにして、需要を誘発させる
-      int canReceive = module.receiveEnergy(dir, maxTransfer, true);
-      if (canReceive <= 0) continue;
-
-      int toExtract = Math.min(maxTransfer, canReceive);
-      int extracted = source.extractEnergy(toExtract, true); // simulate
-      if (extracted <= 0) continue;
-
-      // EnergyTransportModule へ注入
-      int accepted = module.receiveEnergy(dir, extracted);
-      if (accepted > 0) {
-        source.extractEnergy(accepted, false); // 実際に抽出
-      }
-    }
+  public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
+    if (neighbor.getBlock() instanceof PipeBlock) return true;
+    var level = pipe.getLevel();
+    return level != null && EnergyTransportModule.isPowerSource(level.getBlockEntity(pipe.getBlockPos().relative(dir)), dir);
   }
 }

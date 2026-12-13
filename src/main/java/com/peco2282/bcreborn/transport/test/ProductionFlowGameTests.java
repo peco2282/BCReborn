@@ -91,10 +91,12 @@ public class ProductionFlowGameTests {
     check(helper, engine.getFluidInTank(0).getAmount() == 10 && engine.getEnergyStored() == 0,
       "Unpowered engine must retain refined fuel");
     helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    // Original PipePowerWood only feeds other pipes: engine -> wood -> stone power pipe -> machine.
     helper.setBlock(new BlockPos(1, 1, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
-    helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.MINING_WELL.get().defaultBlockState());
+    helper.setBlock(new BlockPos(1, 1, 2), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.STONE).get().defaultBlockState());
+    helper.setBlock(new BlockPos(2, 1, 2), FactoryBlocks.MINING_WELL.get().defaultBlockState());
     helper.succeedWhen(() -> {
-      var sink = TestBlocks.be(helper, new BlockPos(2, 1, 1), BuildCraftBlockEntity.class);
+      var sink = TestBlocks.be(helper, new BlockPos(2, 1, 2), BuildCraftBlockEntity.class);
       check(helper, TestBlocks.req(sink.getBattery()).getEnergyStored() > 0, "Refined fuel must deliver FE through a pipe to a machine");
     });
   }

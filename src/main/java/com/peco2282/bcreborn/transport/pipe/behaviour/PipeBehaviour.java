@@ -56,6 +56,14 @@ public interface PipeBehaviour extends PipeBlockEvent {
   }
 
   /**
+   * Original {@code IPipeConnectionForced.ignoreConnectionOverrides}: Sandstone pipes ignore the
+   * {@link com.peco2282.bcreborn.api.transport.IPipeConnection} overrides of their neighbours.
+   */
+  default boolean ignoresConnectionOverrides() {
+    return false;
+  }
+
+  /**
    * 特定の方向から抽出が可能かどうか
    */
   default boolean canExtract(PipeBlockEntity pipe, Direction side) {

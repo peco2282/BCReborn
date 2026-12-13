@@ -84,4 +84,8 @@ public interface ItemPipeBehaviour extends PipeBehaviour {
   default boolean onDropItem(PipeBlockEntity pipe, TravelingItem item, Direction direction) {
     return false;
   }
+
+  /** Original {@code PipeEventItem.DropItem}: called with the entity of an item the pipe has dropped. */
+  default void onItemDropped(PipeBlockEntity pipe, net.minecraft.world.entity.item.ItemEntity entity) {
+  }
 }

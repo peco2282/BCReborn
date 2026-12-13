@@ -30,4 +30,10 @@ public class SandstoneEnergyPipeBehaviour extends StandardEnergyPipeBehaviour {
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
     return neighbor.getBlock() instanceof PipeBlock && super.canConnectTo(pipe, dir, neighbor);
   }
+
+  /** Original {@code ignoreConnectionOverrides}: true on every side. */
+  @Override
+  public boolean ignoresConnectionOverrides() {
+    return true;
+  }
 }

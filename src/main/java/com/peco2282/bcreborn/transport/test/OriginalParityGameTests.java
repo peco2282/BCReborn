@@ -49,6 +49,13 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import com.peco2282.bcreborn.transport.TransportBlocks;
+import com.peco2282.bcreborn.transport.block.PipeBlock;
+import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
+import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
+import com.peco2282.bcreborn.transport.pipe.PipeType;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
+
 import java.util.List;
 
 /**
@@ -238,5 +245,141 @@ public class OriginalParityGameTests {
     sided.writeToNBT(sidedTag);
     check(sided.equals(ResourceId.load(sidedTag)), "A reservation with a side keeps it");
     helper.succeed();
+  }
+
+  private static PipeBlockEntity placePipe(GameTestHelper helper, BlockPos pos, PipeType type, PipeMaterial material) {
+    BlockState state = TransportBlocks.get(type, material).get().defaultBlockState();
+    helper.setBlock(pos, Block.updateFromNeighbourShapes(state, helper.getLevel(), helper.absolutePos(pos)));
+    return TestBlocks.be(helper, pos, PipeBlockEntity.class);
+  }
+
+  private static boolean connected(GameTestHelper helper, BlockPos pipe, Direction side) {
+    return helper.getBlockState(pipe).getValue(PipeBlock.PROPERTY_MAP.get(side));
+  }
+
+  /** Original TileBuilder is an IInventory and TileQuarry / TileEngineBase override the pipe connection. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void itemPipesFeedTheBuilderAndFollowConnectionOverrides(GameTestHelper helper) {
+    helper.setBlock(new BlockPos(2, 1, 1), BuildersBlock.BUILDER.get().defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    check(connected(helper, CENTER, Direction.EAST), "An item pipe connects to the Builder");
+    var builder = TestBlocks.be(helper, new BlockPos(2, 1, 1), Container.class);
+    check(!builder.canPlaceItem(0, new ItemStack(Items.STONE)) && builder.canPlaceItem(1, new ItemStack(Items.STONE)),
+      "The Builder's blueprint slot only takes blueprints");
+
+    // Engine output face: no item pipe; the Quarry: item pipes always connect.
+    helper.setBlock(new BlockPos(1, 1, 0), EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.SOUTH));
+    helper.setBlock(new BlockPos(0, 1, 1), BuildersBlock.QUARRY.get().defaultBlockState());
+    boolean[] injected = {false};
+    helper.succeedWhen(() -> {
+      if (!injected[0]) {
+        check(!connected(helper, CENTER, Direction.NORTH), "An item pipe does not connect to an engine's output face");
+        check(connected(helper, CENTER, Direction.WEST), "An item pipe connects to the Quarry");
+        TestBlocks.be(helper, CENTER, PipeBlockEntity.class).injectItem(new ItemStack(Items.COBBLESTONE, 4), Direction.SOUTH);
+        injected[0] = true;
+      }
+      int count = 0;
+      for (int i = 1; i < builder.getContainerSize(); i++) {
+        if (builder.getItem(i).is(Items.COBBLESTONE)) count += builder.getItem(i).getCount();
+      }
+      helper.assertTrue(count == 4, "The pipe must deliver the cobblestone into the Builder, found " + count);
+    });
+  }
+
+  /** Original PipeItemsObsidian: a 2560 RF battery, sucks on the side opposite its only connection. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void obsidianPipeSucksItemsIntoAChest(GameTestHelper helper) {
+    clearItems(helper, CENTER);
+    helper.setBlock(new BlockPos(1, 1, 0), Blocks.CHEST.defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.OBSIDIAN);
+    check(pipe.getBattery() != null && pipe.getBattery().getMaxEnergyStored() == 2560, "The Obsidian pipe has a 2560 RF battery");
+    check(pipe.getCapability(ForgeCapabilities.ENERGY, Direction.UP).isPresent(), "Engines can power the Obsidian pipe");
+    pipe.getBattery().setEnergy(2560);
+    ItemEntity item = new ItemEntity(helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 2)).getX() + 0.5,
+      helper.absolutePos(new BlockPos(1, 1, 2)).getY() + 0.2, helper.absolutePos(new BlockPos(1, 1, 2)).getZ() + 0.5,
+      new ItemStack(Items.FLINT, 3));
+    item.setDeltaMovement(Vec3.ZERO);
+    helper.getLevel().addFreshEntity(item);
+    ChestBlockEntity chest = TestBlocks.be(helper, new BlockPos(1, 1, 0), ChestBlockEntity.class);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(chest.countItem(Items.FLINT) == 3, "The sucked flint must reach the chest, chest has " + chest.countItem(Items.FLINT));
+      helper.assertTrue(pipe.getBattery().getEnergyStored() < 2560, "Sucking costs energy");
+    });
+  }
+
+  /** Original onEntityCollidedWithBlock: an item touching the pipe is taken without energy. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void obsidianPipeTakesItemsTouchingItForFree(GameTestHelper helper) {
+    clearItems(helper, CENTER);
+    helper.setBlock(new BlockPos(1, 1, 0), Blocks.CHEST.defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.OBSIDIAN);
+    BlockPos abs = helper.absolutePos(CENTER);
+    // Resting on top of the pipe centre (0.75), still inside the pipe block.
+    ItemEntity item = new ItemEntity(helper.getLevel(), abs.getX() + 0.5, abs.getY() + 0.8, abs.getZ() + 0.5, new ItemStack(Items.FLINT, 2));
+    item.setDeltaMovement(Vec3.ZERO);
+    helper.getLevel().addFreshEntity(item);
+    ChestBlockEntity chest = TestBlocks.be(helper, new BlockPos(1, 1, 0), ChestBlockEntity.class);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(chest.countItem(Items.FLINT) == 2, "The touching flint must reach the chest");
+      helper.assertTrue(pipe.getBattery().getEnergyStored() == 0, "Distance 0 needs no energy");
+    });
+  }
+
+  /** Original PipeTransportPower: engines only connect to Wood / Emerald pipes, which take only what was asked. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void enginesKeepTheirPowerWithoutDemand(GameTestHelper helper) {
+    BlockPos enginePos = new BlockPos(0, 1, 1);
+    helper.setBlock(enginePos, EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
+    EngineBlockEntity engine = TestBlocks.be(helper, enginePos, EngineBlockEntity.class);
+    EngineEnergyStorage<?> storage = (EngineEnergyStorage<?>) TestBlocks.req(
+      engine.getCapability(ForgeCapabilities.ENERGY, Direction.WEST).resolve().orElse(null));
+    storage.generateEnergy(5000, false);
+    helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.COBBLESTONE);
+    helper.runAfterDelay(10, () -> {
+      check(!connected(helper, CENTER, Direction.WEST), "A cobblestone power pipe does not connect to an engine");
+      check(engine.getEnergyStored() == 5000, "No power leaves into a pipe that does not take it, engine has " + engine.getEnergyStored());
+      // A Wood pipe with nothing behind it asks for nothing either.
+      placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.WOOD);
+      helper.runAfterDelay(10, () -> {
+        check(connected(helper, CENTER, Direction.WEST), "A wood power pipe connects to the engine");
+        check(engine.getEnergyStored() == 5000, "A wood pipe without demand takes nothing, engine has " + engine.getEnergyStored());
+        helper.succeed();
+      });
+    });
+  }
+
+  /** Original: a Wood power pipe never feeds a machine; it hands power only to other power pipes. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void woodPowerPipeDoesNotFeedMachines(GameTestHelper helper) {
+    BlockPos enginePos = new BlockPos(0, 1, 1);
+    helper.setBlock(enginePos, EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
+    helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.MINING_WELL.get().defaultBlockState());
+    placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.WOOD);
+    var well = TestBlocks.be(helper, new BlockPos(2, 1, 1), com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity.class);
+    helper.runAfterDelay(40, () -> {
+      check(TestBlocks.req(well.getBattery()).getEnergyStored() == 0, "The wood pipe must not feed the Mining Well directly");
+      helper.succeed();
+    });
+  }
+
+  /** Original PipeTransportPower.step(): power a pipe could not send stays for the next tick. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void powerPipesKeepUnsentPower(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.STONE);
+    var module = TestBlocks.req(pipe.getEnergyTransportModule());
+    check(module.receiveEnergy(Direction.WEST, 40) == 40, "The pipe takes 40 RF");
+    helper.runAfterDelay(5, () -> {
+      double kept = module.getInternalPower()[Direction.WEST.ordinal()];
+      check(kept == 40, "Unsent power must be kept without loss, found " + kept);
+      helper.succeed();
+    });
   }
 }

@@ -99,6 +99,41 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
     if (target instanceof PipeBlockEntity pipe && pipe.getTransportType() != PipeType.ENERGY) {
       return pipe.getCapability(ForgeCapabilities.ENERGY, face).resolve().orElse(null);
     }
+    // Original PipePowerWood is an IRedstoneEngineReceiver: the pulse lets it pull from its other sources.
+    if (target instanceof PipeBlockEntity pipe && pipe.getEnergyTransportModule() != null && pipe.getEnergyTransportModule().isSource()) {
+      var module = pipe.getEnergyTransportModule();
+      return new net.minecraftforge.energy.IEnergyStorage() {
+        @Override
+        public int receiveEnergy(int maxReceive, boolean simulate) {
+          return module.receiveFromOutside(face, maxReceive, simulate);
+        }
+
+        @Override
+        public int extractEnergy(int maxExtract, boolean simulate) {
+          return 0;
+        }
+
+        @Override
+        public int getEnergyStored() {
+          return module.getSourceEnergy();
+        }
+
+        @Override
+        public int getMaxEnergyStored() {
+          return 40960;
+        }
+
+        @Override
+        public boolean canExtract() {
+          return false;
+        }
+
+        @Override
+        public boolean canReceive() {
+          return true;
+        }
+      };
+    }
     return null;
   }
 
@@ -158,5 +193,11 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
   public void saveAdditional(CompoundTag tag) {
     super.saveAdditional(tag);
     tag.putBoolean("woodHasSent", hasSent);
+  }
+
+  /** Original {@code TileEngineWood.overridePipeConnection}: no pipe connects to a redstone engine. */
+  @Override
+  public ConnectOverride overridePipeConnection(com.peco2282.bcreborn.transport.pipe.PipeType type, net.minecraft.core.Direction with) {
+    return ConnectOverride.DISCONNECT;
   }
 }

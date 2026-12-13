@@ -41,7 +41,7 @@ import java.util.List;
 
 public abstract class EngineBlockEntity<T extends BlockEntity>
   extends BuildCraftBlockEntity
-  implements IEnergyHandler, IDebuggable {
+  implements IEnergyHandler, IDebuggable, com.peco2282.bcreborn.api.transport.IPipeConnection {
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
   public static final float MIN_HEAT = 20;
   public static final float IDEAL_HEAT = 100;
@@ -100,6 +100,14 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
    */
   protected boolean canSendPower() {
     return true;
+  }
+
+  /** Original {@code TileEngineBase.overridePipeConnection}: no item or fluid pipe on the output face. */
+  @Override
+  public ConnectOverride overridePipeConnection(com.peco2282.bcreborn.transport.pipe.PipeType type, Direction with) {
+    if (type == com.peco2282.bcreborn.transport.pipe.PipeType.ENERGY) return ConnectOverride.DEFAULT;
+    Direction facing = getBlockState().hasProperty(EngineBlock.FACING) ? getBlockState().getValue(EngineBlock.FACING) : orientation;
+    return with == facing ? ConnectOverride.DISCONNECT : ConnectOverride.DEFAULT;
   }
 
   public void setActive(boolean active) {
@@ -412,7 +420,8 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
       int available = energyStorage.getEnergyStored();
       if (available <= 0) return;
       int toSend = Math.min(canExtract, available);
-      int accepted = target.receiveEnergy(toSend, false);
+      // Original getPowerToExtract(): ask first (a Wood power pipe only takes what its network asked for).
+      int accepted = target.receiveEnergy(target.receiveEnergy(toSend, true), false);
       currentOutput = accepted;
       if (accepted > 0) {
         energyStorage.extractEnergy(accepted, false);

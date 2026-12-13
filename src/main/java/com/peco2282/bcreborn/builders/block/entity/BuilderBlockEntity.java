@@ -651,6 +651,12 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     return inv.getContainerSize();
   }
 
+  /** Original {@code TileBuilder.isItemValidForSlot}: slot 0 only takes a blueprint or template. */
+  @Override
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    return slot != 0 || stack.getItem() instanceof com.peco2282.bcreborn.builders.item.BlueprintItem;
+  }
+
   @Override
   public boolean isEmpty() {
     return inv.isEmpty();

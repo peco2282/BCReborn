@@ -36,6 +36,9 @@ public abstract class StandardEnergyPipeBehaviour implements EnergyPipeBehaviour
   @Override
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
     // Original: power pipes have no stone / cobblestone ban (PipeConnectionBans only has Wood / Emerald for them).
-    return true;
+    // PipeTransportPower.canPipeConnect(): "Disregard engines" - only Wood / Emerald pipes take engine power.
+    var level = pipe.getLevel();
+    return level == null || !(level.getBlockEntity(pipe.getBlockPos().relative(dir))
+      instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?>);
   }
 }

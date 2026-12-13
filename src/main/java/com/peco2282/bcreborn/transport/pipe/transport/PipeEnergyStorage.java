@@ -29,7 +29,8 @@ public class PipeEnergyStorage implements IEnergyStorage {
 
   @Override
   public int receiveEnergy(int maxReceive, boolean simulate) {
-    return module.receiveEnergy(side, maxReceive, simulate);
+    // Original: only Wood / Emerald power pipes (IEnergyHandler) take power from outside the network.
+    return module.receiveFromOutside(side, maxReceive, simulate);
   }
 
   @Override
@@ -56,6 +57,6 @@ public class PipeEnergyStorage implements IEnergyStorage {
   @Override
   public boolean canReceive() {
     // Cached capabilities must also respect changes to connections/pluggables.
-    return module.canTransfer(side);
+    return module.isSource() && module.canTransfer(side);
   }
 }

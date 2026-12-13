@@ -43,4 +43,10 @@ public class SandstoneItemPipeBehaviour implements ItemPipeBehaviour {
     float maxSpeed = 0.15f;
     item.setSpeed(Math.max(minSpeed, Math.min(maxSpeed, speed - 0.001f)));
   }
+
+  /** Original {@code ignoreConnectionOverrides}: true on every side. */
+  @Override
+  public boolean ignoresConnectionOverrides() {
+    return true;
+  }
 }

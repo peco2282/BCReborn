@@ -46,9 +46,24 @@ public class EnergyTransportModule {
   private final int[][] powerHistory = new int[6][AVERAGE_WINDOW];
   // 抵抗値（損失率）— PipeMaterial から初期化
   private final float powerResistance;
-  // ダブルバッファ: 現tick / 次tick（double精度でoriginalに合わせる）
-  private final double[] internalPower = new double[6];
-  private final double[] internalNextPower = new double[6];
+  /** Original {@code BuildCraftTransport.usePipeLoss} (config kinesisPowerLossOnTravel, default off). */
+  private final boolean usePipeLoss;
+  // ダブルバッファ: 現tick / 次tick（double精度でoriginalに合わせる）。step() swaps them, so the power a side did
+  // not send is carried into the next tick (original PipeTransportPower.step()).
+  private double[] internalPower = new double[6];
+  private double[] internalNextPower = new double[6];
+
+  /**
+   * Original {@code PipePowerWood} (and {@code PipePowerEmerald}): the only power pipes that take power from outside.
+   * Engines fill this battery (only as much as the network asked for), and it feeds the network.
+   */
+  @Nullable
+  private final com.peco2282.bcreborn.common.item.EnergyStorage sourceBattery;
+  private final boolean[] powerSources = new boolean[6];
+  private int sources;
+  private int requestedEnergy;
+  private int lastRequestedEnergy;
+  private boolean allowExtraction;
   public int[] nextPowerQuery = new int[6];
   // クライアント表示用移動平均（10tick窓）
   public short[] displayPower = new short[6];
@@ -74,8 +89,25 @@ public class EnergyTransportModule {
 
   public EnergyTransportModule(PipeBlockEntity pipe, PipeMaterial material) {
     this.pipe = pipe;
-    this.maxPower = material.getEnergyTransferRate();
+    this.usePipeLoss = lossEnabled();
+    // Original initFromPipe(): with pipe loss every pipe carries 10240 RF/t and loses its resistance instead.
+    this.maxPower = usePipeLoss ? 10240 : material.getEnergyTransferRate();
     this.powerResistance = material.getPowerResistance();
+    this.sourceBattery = material == PipeMaterial.WOOD || material == PipeMaterial.EMERALD
+      ? new com.peco2282.bcreborn.common.item.EnergyStorage(40960, 40960, 0) : null;
+  }
+
+  private static boolean lossEnabled() {
+    try {
+      return com.peco2282.bcreborn.transport.TransportConfig.isKinesisPowerLossOnTravel();
+    } catch (IllegalStateException notLoaded) {
+      return false;
+    }
+  }
+
+  /** Wood and Emerald power pipes: the input stage of a network. */
+  public boolean isSource() {
+    return sourceBattery != null;
   }
 
   // ---- 公開API ----
@@ -268,7 +300,79 @@ public class EnergyTransportModule {
         neighbor.getEnergyTransportModule().requestEnergy(dir.getOpposite(), request);
       }
     }
+    if (sourceBattery != null) tickSource(level, pos);
     pipe.setChanged();
+  }
+
+  /**
+   * Original {@code PipePowerWood.isPowerSource}: a neighbour with energy that is not a BuildCraft machine (engines
+   * excepted) and not a redstone engine.
+   */
+  public static boolean isPowerSource(@Nullable BlockEntity neighbor, Direction side) {
+    if (neighbor == null || neighbor instanceof PipeBlockEntity) return false;
+    if (neighbor instanceof com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity
+      && !(neighbor instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?>)) return false;
+    if (neighbor instanceof com.peco2282.bcreborn.api.power.IRedstoneEngine) return false;
+    return neighbor.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).isPresent();
+  }
+
+  /** Original {@code PipePowerWood.updateEntity()}. */
+  private void tickSource(Level level, BlockPos pos) {
+    sources = 0;
+    for (Direction dir : Direction.values()) {
+      boolean source = pipe.canTransferEnergy(dir) && level.isLoaded(pos.relative(dir))
+        && isPowerSource(level.getBlockEntity(pos.relative(dir)), dir);
+      powerSources[dir.ordinal()] = source;
+      if (source) sources++;
+    }
+    if (sources <= 0) {
+      sourceBattery.useEnergy(0, 50, false);
+      requestedEnergy = 0;
+      return;
+    }
+    if (allowExtraction) {
+      // A redstone engine pulsed the pipe: pull from the sources that let energy out.
+      allowExtraction = false;
+      int maxExtract = Math.min(maxPower, sourceBattery.getMaxEnergyStored() - sourceBattery.getEnergyStored()) / sources;
+      for (Direction dir : Direction.values()) {
+        if (!powerSources[dir.ordinal()]) continue;
+        BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
+        IEnergyStorage provider = neighbor == null ? null
+          : neighbor.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).resolve().orElse(null);
+        if (provider == null || !provider.canExtract()) continue;
+        int added = sourceBattery.addEnergy(0, provider.extractEnergy(maxExtract, true), false);
+        provider.extractEnergy(added, false);
+      }
+    }
+    int energyToRemove = Math.min(sourceBattery.getEnergyStored(), requestedEnergy) / sources;
+    if (sourceBattery.getEnergyStored() > 0) {
+      for (Direction dir : Direction.values()) {
+        if (!powerSources[dir.ordinal()]) continue;
+        sourceBattery.setEnergy(sourceBattery.getEnergyStored() - (int) receiveEnergy(dir, (double) energyToRemove));
+      }
+    }
+    lastRequestedEnergy = requestedEnergy;
+    requestedEnergy = 0;
+  }
+
+  /**
+   * Original {@code PipePowerWood.receiveEnergy(from, maxReceive, simulate)}: what an engine (or another mod's
+   * generator) puts into a Wood / Emerald power pipe. A simulation offers only what the network asked for last tick.
+   */
+  public int receiveFromOutside(Direction from, int maxReceive, boolean simulate) {
+    if (sourceBattery == null || maxReceive <= 0) return 0;
+    Level level = pipe.getLevel();
+    if (level != null && level.getBlockEntity(pipe.getBlockPos().relative(from)) instanceof com.peco2282.bcreborn.api.power.IRedstoneEngine) {
+      if (!simulate) allowExtraction = true;
+      return maxReceive;
+    }
+    if (!powerSources[from.ordinal()]) return 0;
+    int space = sourceBattery.getMaxEnergyStored() - sourceBattery.getEnergyStored();
+    return sourceBattery.receiveEnergy(simulate ? Math.min(maxReceive, lastRequestedEnergy) : Math.min(maxReceive, space), simulate);
+  }
+
+  public int getSourceEnergy() {
+    return sourceBattery == null ? 0 : sourceBattery.getEnergyStored();
   }
 
   /**
@@ -287,7 +391,7 @@ public class EnergyTransportModule {
     step(pipe.getLevel());
 
     double actualInput = receivableEnergy(from, amount);
-    internalNextPower[side] = Math.min(maxPower, internalNextPower[side] + actualInput * (1.0 - powerResistance));
+    internalNextPower[side] = Math.min(maxPower, internalNextPower[side] + actualInput * efficiency());
     currentTickReceived += actualInput;
     if (actualInput > 0) pipe.setChanged();
     return actualInput;
@@ -296,12 +400,19 @@ public class EnergyTransportModule {
   /** No stepping or other mutation: SIMULATE observes the buffer EXECUTE will use. */
   public double receivableEnergy(Direction from, double amount) {
     if (!canTransfer(from) || amount <= 0 || !Double.isFinite(amount)) return 0;
-    double efficiency = 1.0 - powerResistance;
+    double efficiency = efficiency();
     if (efficiency <= 0) return 0;
     Level level = pipe.getLevel();
     boolean newTick = currentDate != level.getGameTime();
-    double stored = newTick ? 0 : internalNextPower[from.get3DDataValue()];
+    // After the step of a new tick the next buffer is this tick's leftover (the buffers swap).
+    double stored = newTick ? internalPower[from.get3DDataValue()] : internalNextPower[from.get3DDataValue()];
+    if (stored >= maxPower) return 0;
     return Math.max(0, Math.min(amount, (maxPower - stored) / efficiency));
+  }
+
+  /** Original: the resistance only applies with {@code kinesisPowerLossOnTravel}. */
+  private double efficiency() {
+    return usePipeLoss ? 1.0 - powerResistance : 1.0;
   }
 
   /**
@@ -329,6 +440,12 @@ public class EnergyTransportModule {
     if (!canTransfer(from)) return;
     step(pipe.getLevel());
     int side = from.get3DDataValue();
+    if (sourceBattery != null) {
+      // Original PipePowerWood.requestEnergy(): only other pipes ask a source pipe for power (it never feeds machines).
+      Level level = pipe.getLevel();
+      if (level == null || !(level.getBlockEntity(pipe.getBlockPos().relative(from)) instanceof PipeBlockEntity)) return;
+      requestedEnergy = (int) Math.min(Integer.MAX_VALUE, (long) requestedEnergy + Math.max(0, amount));
+    }
     nextPowerQuery[side] = (int) Math.min(maxPower, (long) nextPowerQuery[side] + Math.max(0, amount));
   }
 
@@ -386,10 +503,9 @@ public class EnergyTransportModule {
     // バッファスワップ
     // 前のtickで internalNextPower に蓄積されたエネルギーを internalPower に移動し、
     // internalNextPower をクリアして今tickの受信用にする。
-    for (int i = 0; i < 6; i++) {
-      internalPower[i] = internalNextPower[i];
-      internalNextPower[i] = 0;
-    }
+    double[] next = internalPower;
+    internalPower = internalNextPower;
+    internalNextPower = next;
 
     powerQuery = nextPowerQuery;
     nextPowerQuery = new int[6];
@@ -420,6 +536,12 @@ public class EnergyTransportModule {
       energyTag.putInt("nextPowerQuery" + i, nextPowerQuery[i]);
     }
     energyTag.putInt("overload", overload);
+    if (sourceBattery != null) {
+      CompoundTag battery = new CompoundTag();
+      sourceBattery.write(battery);
+      energyTag.put("battery", battery);
+      energyTag.putInt("lastRequestedEnergy", lastRequestedEnergy);
+    }
     tag.put("EnergyTransport", energyTag);
   }
 
@@ -440,6 +562,10 @@ public class EnergyTransportModule {
       nextPowerQuery[i] = energyTag.getInt("nextPowerQuery" + i);
     }
     overload = energyTag.getInt("overload");
+    if (sourceBattery != null) {
+      sourceBattery.read(energyTag.getCompound("battery"));
+      lastRequestedEnergy = energyTag.getInt("lastRequestedEnergy");
+    }
     currentDate = Long.MIN_VALUE;
   }
 }

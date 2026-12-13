@@ -11,6 +11,11 @@
  */
 package com.peco2282.bcreborn.common.builder;
 
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.items.IItemHandler;
 import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import com.peco2282.bcreborn.common.packet.c2s.RequestBuildingItemsPacket;
 import com.peco2282.bcreborn.api.tiles.IDebuggable;
@@ -154,6 +159,24 @@ public abstract class AbstractBuilderBlockEntity extends BuildCraftBlockEntity i
   @Override
   public int getContainerSize() {
     return 0;
+  }
+
+  /** Original TileBuilder / TileFiller are an {@code IInventory}: pipes and hoppers fill them from every side. */
+  private LazyOptional<IItemHandler> itemCapability = LazyOptional.empty();
+
+  @Override
+  public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+    if (cap == ForgeCapabilities.ITEM_HANDLER && getContainerSize() > 0) {
+      if (!itemCapability.isPresent()) itemCapability = LazyOptional.of(() -> new InvWrapper(this));
+      return itemCapability.cast();
+    }
+    return super.getCapability(cap, side);
+  }
+
+  @Override
+  public void invalidateCaps() {
+    super.invalidateCaps();
+    itemCapability.invalidate();
   }
 
   @Override
