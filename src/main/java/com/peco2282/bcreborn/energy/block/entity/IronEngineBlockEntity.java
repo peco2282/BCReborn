@@ -85,9 +85,49 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     return isRedstonePowered && burnTime > 0 && currentFuel != null && penaltyCoolingTime <= 0 && !isOverheated();
   }
 
+  /**
+   * Original {@code TileEngineIron.isItemValidForSlot}: a solid coolant (ice, packed ice) or a container of a fluid
+   * the engine takes.
+   */
+  @Override
+  public boolean canPlaceItem(int slot, ItemStack stack) {
+    if (stack.isEmpty()) return false;
+    if (BuildcraftFuelRegistry.getCoolantManager().getSolidCoolant(com.peco2282.bcreborn.api.core.StackKey.stack(stack.copyWithCount(1))) != null) {
+      return true;
+    }
+    return net.minecraftforge.fluids.FluidUtil.getFluidContained(stack)
+      .map(fluid -> isFluidValid(TANK_FUEL, fluid) || isFluidValid(TANK_COOLANT, fluid)).orElse(false);
+  }
+
+  /**
+   * Original {@code engineUpdate()}: a fluid container in the slot is emptied into the tanks, and above 40 heat a
+   * solid coolant melts into coolant.
+   */
+  private void useSlotItem() {
+    ItemStack stack = getItem(0);
+    if (stack.isEmpty()) return;
+    FluidStack liquid = net.minecraftforge.fluids.FluidUtil.getFluidContained(stack).orElse(FluidStack.EMPTY);
+    if (liquid.isEmpty() && heat > MIN_HEAT * 2) {
+      var coolant = BuildcraftFuelRegistry.getCoolantManager().getSolidCoolant(com.peco2282.bcreborn.api.core.StackKey.stack(stack.copyWithCount(1)));
+      if (coolant != null) liquid = coolant.getFluidFromSolidCoolant(stack.copyWithCount(1));
+    }
+    if (liquid == null || liquid.isEmpty()) return;
+    if (fill(liquid, FluidAction.SIMULATE) == liquid.getAmount()) {
+      fill(liquid, FluidAction.EXECUTE);
+      // Original InvUtils.consumeItem(): a bucket leaves the empty bucket behind.
+      if (stack.getCount() == 1 && stack.hasCraftingRemainingItem()) {
+        setItem(0, stack.getCraftingRemainingItem());
+      } else {
+        stack.shrink(1);
+        setItem(0, stack);
+      }
+    }
+  }
+
   @Override
   protected void engineUpdate() {
     super.engineUpdate();
+    useSlotItem();
     // Fuel registries may not yet be initialized when NBT is loaded.
     if (burnTime > 0 && currentFuel == null) {
       if (currentFuelId != null) {

@@ -507,4 +507,36 @@ public class OriginalParityGameTests {
     check(pipe.isInputOpen(Direction.NORTH) && pipe.isOutputOpen(Direction.NORTH), "Removing the valve reopens the pipe");
     helper.succeed();
   }
+
+  /** Original TileEngineIron: a bucket in the slot fills the tanks and leaves the empty bucket; ice is accepted. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void ironEngineEmptiesBucketsFromItsSlot(GameTestHelper helper) {
+    helper.setBlock(CENTER, EnergyBlocks.IRON_ENGINE.get().defaultBlockState());
+    var engine = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity.class);
+    check(engine.canPlaceItem(0, new ItemStack(Items.WATER_BUCKET)) && engine.canPlaceItem(0, new ItemStack(Items.ICE))
+      && !engine.canPlaceItem(0, new ItemStack(Items.COBBLESTONE)), "The slot takes coolant and fuel containers and solid coolants only");
+    engine.setItem(0, new ItemStack(Items.WATER_BUCKET));
+    helper.succeedWhen(() -> {
+      helper.assertTrue(engine.getFluidInTank(com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity.TANK_COOLANT).getAmount() == 1000,
+        "The water bucket must fill the coolant tank");
+      helper.assertTrue(engine.getItem(0).is(Items.BUCKET), "The empty bucket stays in the slot");
+    });
+  }
+
+  /** Original TileTank.fill(): a column holds one fluid. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void tankColumnHoldsOneFluid(GameTestHelper helper) {
+    helper.setBlock(CENTER, FactoryBlocks.TANK.get().defaultBlockState());
+    helper.setBlock(CENTER.above(), FactoryBlocks.TANK.get().defaultBlockState());
+    var bottom = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    var top = TestBlocks.be(helper, CENTER.above(), com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    var action = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+    check(bottom.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), action) == 1000,
+      "The column takes water");
+    check(top.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000), action) == 0,
+      "The column refuses lava on top of water");
+    helper.succeed();
+  }
 }

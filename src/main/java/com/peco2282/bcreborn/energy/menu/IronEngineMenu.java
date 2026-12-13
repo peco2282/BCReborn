@@ -42,7 +42,7 @@ public class IronEngineMenu extends BuildCraftMenu<IronEngineMenu> implements En
       () -> e.getFluidInTank(IronEngineBlockEntity.TANK_FUEL).getAmount(),
       () -> EngineMenuData.fluidId(e.getFluidInTank(IronEngineBlockEntity.TANK_COOLANT)),
       () -> e.getFluidInTank(IronEngineBlockEntity.TANK_COOLANT).getAmount());
-    addSlot(new Slot(engine, 0, 52, 41));
+    addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotValidated(engine, 0, 52, 41));
 
 
     for (int i = 0; i < 3; i++) {

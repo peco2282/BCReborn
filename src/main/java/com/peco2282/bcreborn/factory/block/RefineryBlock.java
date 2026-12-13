@@ -82,6 +82,11 @@ public class RefineryBlock extends BuildCraftBlock {
     if (!level.isClientSide) {
       BlockEntity entity = level.getBlockEntity(pos);
       if (entity instanceof RefineryBlockEntity provider) {
+        // Original BlockRefinery.onBlockActivated(): a held fluid container fills the refinery.
+        if (net.minecraftforge.fluids.FluidUtil.getFluidContained(held).isPresent()
+          && com.peco2282.bcreborn.energy.fluids.TankUtils.handleRightClick(provider, hit.getDirection(), player, true, false)) {
+          return InteractionResult.SUCCESS;
+        }
         NetworkHooks.openScreen((ServerPlayer) player, provider, pos);
       }
     }

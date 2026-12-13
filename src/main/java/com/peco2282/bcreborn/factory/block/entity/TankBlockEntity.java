@@ -214,6 +214,14 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
 
   private int fillColumn(FluidStack resource, FluidAction action) {
     TankBlockEntity bottom = getBottomTank();
+    // Original TileTank.fill(): the whole column refuses a fluid other than the one in its bottom tank.
+    FluidStack bottomFluid = bottom.tank.getFluid();
+    if (!bottomFluid.isEmpty() && !bottomFluid.isFluidEqual(resource)) return 0;
+    // A column whose bottom is empty must not hold another fluid higher up either.
+    for (TankBlockEntity t = bottom; t != null; t = getTankAbove(t)) {
+      FluidStack held = t.tank.getFluid();
+      if (!held.isEmpty() && !held.isFluidEqual(resource)) return 0;
+    }
     int totalFilled = 0;
     FluidStack toFill = resource.copy();
     TankBlockEntity current = bottom;

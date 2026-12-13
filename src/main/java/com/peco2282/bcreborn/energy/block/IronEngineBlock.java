@@ -47,6 +47,11 @@ public class IronEngineBlock extends EngineBlock {
     if (!p_60504_.isClientSide) {
       BlockEntity entity = p_60504_.getBlockEntity(p_60505_);
       if (entity instanceof IronEngineBlockEntity engine) {
+        // Original TileEngineIron.onBlockActivated(): a held fluid container fills the tanks.
+        if (net.minecraftforge.fluids.FluidUtil.getFluidContained(p_60506_.getItemInHand(p_60507_)).isPresent()
+          && com.peco2282.bcreborn.energy.fluids.TankUtils.handleRightClick(engine, p_60508_.getDirection(), p_60506_, true, false)) {
+          return InteractionResult.SUCCESS;
+        }
         NetworkHooks.openScreen((ServerPlayer) p_60506_, engine, p_60505_);
         return InteractionResult.SUCCESS;
       }
