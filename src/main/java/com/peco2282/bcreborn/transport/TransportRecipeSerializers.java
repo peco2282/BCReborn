@@ -36,6 +36,16 @@ public final class TransportRecipeSerializers {
     BCRebornTransport.getRegistry().registerRecipeSerializer("facade_crafting",
       () -> new SimpleCraftingRecipeSerializer<>(com.peco2282.bcreborn.transport.recipes.FacadeCraftingRecipe::new));
 
+  /** Item pipe recipes: the pipe takes the colour of the stained glass in the grid. */
+  public static final RegistryObject<com.peco2282.bcreborn.transport.recipes.PipeGlassRecipes.ShapedSerializer> PIPE_GLASS_SHAPED =
+    BCRebornTransport.getRegistry().registerRecipeSerializer("pipe_glass_shaped",
+      com.peco2282.bcreborn.transport.recipes.PipeGlassRecipes.ShapedSerializer::new);
+
+  /** Pipe conversions (sealant, redstone and back): the result keeps the glass colour of the pipe. */
+  public static final RegistryObject<com.peco2282.bcreborn.transport.recipes.PipeGlassRecipes.ShapelessSerializer> PIPE_GLASS_SHAPELESS =
+    BCRebornTransport.getRegistry().registerRecipeSerializer("pipe_glass_shapeless",
+      com.peco2282.bcreborn.transport.recipes.PipeGlassRecipes.ShapelessSerializer::new);
+
   private TransportRecipeSerializers() {
   }
 }

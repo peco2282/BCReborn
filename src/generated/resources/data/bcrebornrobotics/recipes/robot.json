@@ -5,14 +5,17 @@
     "C": {
       "item": "bcrebornsilicon:diamond_chipset"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "P": {
+      "tag": "forge:ingots/iron"
+    },
+    "R": {
+      "item": "bcrebornsilicon:redstone_crystal"
     }
   },
   "pattern": [
-    "I I",
-    "ICI",
-    "I I"
+    "PPP",
+    "PRP",
+    "C C"
   ],
   "result": {
     "item": "bcrebornrobotics:robot"

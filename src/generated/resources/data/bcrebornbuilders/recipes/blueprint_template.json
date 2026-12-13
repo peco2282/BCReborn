@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "minecraft:black_dye"
+      "tag": "forge:dyes/black"
     },
     "P": {
       "item": "minecraft:paper"

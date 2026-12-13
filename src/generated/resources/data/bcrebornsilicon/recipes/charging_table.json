@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
+    "C": {
+      "item": "bcrebornsilicon:redstone_chipset"
     },
     "G": {
-      "item": "minecraft:lapis_lazuli"
+      "tag": "forge:gears/gold"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:dusts/redstone"
     },
-    "P": {
-      "item": "minecraft:obsidian"
+    "O": {
+      "tag": "forge:obsidian"
     }
   },
   "pattern": [
-    "IDI",
-    "IGI",
-    "IPI"
+    "OIO",
+    "OCO",
+    "OGO"
   ],
   "result": {
     "item": "bcrebornsilicon:charging_table"

@@ -6,7 +6,7 @@
       "item": "minecraft:redstone"
     },
     "b": {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/stone"
     },
     "c": {
       "tag": "forge:ingots/gold"

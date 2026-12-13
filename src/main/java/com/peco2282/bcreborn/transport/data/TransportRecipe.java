@@ -24,6 +24,10 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraftforge.common.crafting.CompoundIngredient;
+import com.peco2282.bcreborn.common.data.tag.CommonItemTags;
+import com.peco2282.bcreborn.transport.TransportRecipeSerializers;
 import net.minecraft.world.level.ItemLike;
 
 import java.util.function.Consumer;
@@ -41,7 +45,7 @@ public class TransportRecipe extends BCRecipeHelper {
       .pattern("sas")
       .define('s', TransportBlocks.get(PipeType.STRUCTURE, PipeMaterial.COBBLESTONE).get())
       .define('c', Tags.Items.INGOTS_GOLD)
-      .define('b', com.peco2282.bcreborn.core.CoreItems.STONE_GEAR.get())
+      .define('b', CommonItemTags.GEARS_STONE)
       .define('a', Items.REDSTONE)
       .unlockedBy("has_stone_gear", has(com.peco2282.bcreborn.core.CoreItems.STONE_GEAR.get()))
       .save(consumer);
@@ -78,18 +82,26 @@ public class TransportRecipe extends BCRecipeHelper {
         buildItemPipe(consumer, material, block.get());
       } else if (type == PipeType.FLUID) {
         // Original: pipe sealant + item pipe -> fluid pipe.
-        convertItemPipe(consumer, material, block.get(), TransportItems.PIPE_SEALANT.get(), "sealant");
+        convertItemPipe(consumer, material, block.get(), Ingredient.of(TransportItems.PIPE_SEALANT.get()), "sealant");
       } else if (type == PipeType.ENERGY) {
         // Original: redstone + item pipe -> kinesis (power) pipe.
-        convertItemPipe(consumer, material, block.get(), Items.REDSTONE, "redstone");
+        convertItemPipe(consumer, material, block.get(), Ingredient.of(Tags.Items.DUSTS_REDSTONE), "redstone");
       } else if (type == PipeType.STRUCTURE) {
         // Original: cobblestone, gravel, cobblestone -> 8 structure pipes.
         shaped(RecipeCategory.MISC, block.get()::asItem, 8)
           .pattern("CGC")
-          .define('C', Items.COBBLESTONE)
-          .define('G', Items.GRAVEL)
+          .define('C', Tags.Items.COBBLESTONE)
+          .define('G', Tags.Items.GRAVEL)
           .unlockedBy(getHasName(Items.GRAVEL), has(Items.GRAVEL))
           .save(consumer);
+        // Original buildPipe: the stained variants of the structure pipe take stained glass instead of the gravel.
+        shaped(RecipeCategory.MISC, block.get()::asItem, 8)
+          .pattern("CGC")
+          .define('C', Tags.Items.COBBLESTONE)
+          .define('G', Tags.Items.STAINED_GLASS)
+          .unlockedBy("has_stained_glass", has(Tags.Items.STAINED_GLASS))
+          .save(withSerializer(consumer, TransportRecipeSerializers.PIPE_GLASS_SHAPED),
+            BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block.get().asItem()).getPath() + "_stained"));
       }
     });
   }
@@ -113,50 +125,61 @@ public class TransportRecipe extends BCRecipeHelper {
   }
 
   private static void convertItemPipe(Consumer<FinishedRecipe> consumer, PipeMaterial material, ItemLike result,
-                                      ItemLike additive, String additiveName) {
+                                      Ingredient additive, String additiveName) {
     ItemLike itemPipe = TransportBlocks.get(PipeType.ITEM, material).get();
+    // Original buildPipe: both directions keep the glass colour (item damage) of the pipe.
+    Consumer<FinishedRecipe> keepColor = withSerializer(consumer, TransportRecipeSerializers.PIPE_GLASS_SHAPELESS);
     shapeless(RecipeCategory.MISC, result::asItem)
       .requires(itemPipe)
       .requires(additive)
       .unlockedBy(getHasName(itemPipe), has(itemPipe))
-      .save(consumer, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(result.asItem()).getPath() + "_from_" + additiveName));
+      .save(keepColor, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(result.asItem()).getPath() + "_from_" + additiveName));
     // Original buildPipe: the converted pipe crafts back into its item pipe on its own.
     shapeless(RecipeCategory.MISC, itemPipe::asItem)
       .requires(result)
       .unlockedBy(getHasName(result), has(result))
-      .save(consumer, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(itemPipe.asItem()).getPath() + "_from_"
+      .save(keepColor, BCRebornTransport.location(com.peco2282.bcreborn.common.utils.RegistryKeys.of(itemPipe.asItem()).getPath() + "_from_"
         + com.peco2282.bcreborn.common.utils.RegistryKeys.of(result.asItem()).getPath()));
   }
 
+  /**
+   * Original {@code buildPipe(clas, A, "blockGlassColorless", C)}: a row of material, glass, material makes 8 pipes.
+   * Stained glass makes 8 pipes of that colour ({@link com.peco2282.bcreborn.transport.recipes.PipeGlassRecipes}).
+   */
   private static void buildItemPipe(Consumer<FinishedRecipe> consumer, PipeMaterial material, ItemLike result) {
-    ItemLike ingredient = getIngredient(material);
-
+    Ingredient[] sides = getIngredients(material);
     shaped(RecipeCategory.MISC, result::asItem, 8)
-      .pattern("GMG")
-      .define('G', Items.GLASS)
-      .define('M', ingredient)
-      .unlockedBy(getHasName(ingredient), has(ingredient))
-      .save(consumer);
+      .pattern("AGC")
+      .define('A', sides[0])
+      .define('G', CompoundIngredient.of(Ingredient.of(Tags.Items.GLASS_COLORLESS), Ingredient.of(Tags.Items.STAINED_GLASS)))
+      .define('C', sides[1])
+      .unlockedBy("has_glass", has(Tags.Items.GLASS_COLORLESS))
+      .save(withSerializer(consumer, TransportRecipeSerializers.PIPE_GLASS_SHAPED));
   }
 
-  private static ItemLike getIngredient(PipeMaterial material) {
+  /** Original BuildCraftTransport.preInit: the left and right ingredient of each item pipe. */
+  private static Ingredient[] getIngredients(PipeMaterial material) {
     return switch (material) {
-      case WOOD -> Items.OAK_PLANKS;
-      case COBBLESTONE -> Items.COBBLESTONE;
-      case STONE -> Items.STONE;
-      case GOLD -> Items.GOLD_INGOT;
-      case IRON -> Items.IRON_INGOT;
-      case DIAMOND -> Items.DIAMOND;
-      case EMERALD -> Items.EMERALD;
-      case OBSIDIAN -> Items.OBSIDIAN;
-      case QUARTZ -> Items.QUARTZ;
-      case VOID -> Items.INK_SAC;
-      case CLAY -> Items.CLAY_BALL;
-      case SANDSTONE -> Items.SANDSTONE;
-      case LAPIS -> Items.LAPIS_LAZULI;
-      case DAIZULI -> Items.LAPIS_BLOCK;
-      case EMZULI -> Items.EMERALD_BLOCK;
-      case STRIPES -> CoreItems.GOLD_GEAR.get();
+      case WOOD -> both(Ingredient.of(ItemTags.PLANKS));
+      case COBBLESTONE -> both(Ingredient.of(Tags.Items.COBBLESTONE));
+      case STONE -> both(Ingredient.of(Items.STONE));
+      case GOLD -> both(Ingredient.of(Tags.Items.INGOTS_GOLD));
+      case IRON -> both(Ingredient.of(Tags.Items.INGOTS_IRON));
+      case DIAMOND -> both(Ingredient.of(Tags.Items.GEMS_DIAMOND));
+      case EMERALD -> both(Ingredient.of(Tags.Items.GEMS_EMERALD));
+      case OBSIDIAN -> both(Ingredient.of(Tags.Items.OBSIDIAN));
+      case QUARTZ -> both(Ingredient.of(Tags.Items.STORAGE_BLOCKS_QUARTZ));
+      case VOID -> new Ingredient[]{Ingredient.of(Tags.Items.DYES_BLACK), Ingredient.of(Tags.Items.DUSTS_REDSTONE)};
+      case CLAY -> both(Ingredient.of(Items.CLAY));
+      case SANDSTONE -> both(Ingredient.of(Items.SANDSTONE));
+      case LAPIS -> both(Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS));
+      case DAIZULI -> new Ingredient[]{Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS), Ingredient.of(Tags.Items.GEMS_DIAMOND)};
+      case EMZULI -> new Ingredient[]{Ingredient.of(Tags.Items.STORAGE_BLOCKS_LAPIS), Ingredient.of(Tags.Items.GEMS_EMERALD)};
+      case STRIPES -> both(Ingredient.of(CommonItemTags.GEARS_GOLD));
     };
+  }
+
+  private static Ingredient[] both(Ingredient ingredient) {
+    return new Ingredient[]{ingredient, ingredient};
   }
 }

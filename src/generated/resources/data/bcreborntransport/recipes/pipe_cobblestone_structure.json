@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "minecraft:cobblestone"
+      "tag": "forge:cobblestone"
     },
     "G": {
-      "item": "minecraft:gravel"
+      "tag": "forge:gravel"
     }
   },
   "pattern": [

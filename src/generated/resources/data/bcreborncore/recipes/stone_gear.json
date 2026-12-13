@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "minecraft:cobblestone"
+      "tag": "forge:cobblestone"
     },
     "G": {
-      "item": "bcreborncore:wooden_gear"
+      "tag": "forge:gears/wood"
     }
   },
   "pattern": [

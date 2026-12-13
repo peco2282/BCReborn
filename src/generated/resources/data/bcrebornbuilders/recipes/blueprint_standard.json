@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "L": {
-      "item": "minecraft:lapis_lazuli"
+      "tag": "forge:gems/lapis"
     },
     "P": {
       "item": "minecraft:paper"

@@ -3,22 +3,22 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "minecraft:black_dye"
+      "tag": "forge:dyes/black"
     },
     "C": {
       "item": "minecraft:crafting_table"
     },
     "D": {
-      "item": "bcreborncore:diamond_gear"
+      "tag": "forge:gears/diamond"
     },
     "M": {
       "item": "bcreborncore:blue_marker"
     },
     "T": {
-      "item": "bcrebornbuilders:blueprint_template"
+      "item": "bcrebornbuilders:blueprint_standard"
     },
     "Y": {
-      "item": "minecraft:yellow_dye"
+      "tag": "forge:dyes/yellow"
     }
   },
   "pattern": [

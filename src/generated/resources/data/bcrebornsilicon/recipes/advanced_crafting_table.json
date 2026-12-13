@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
+    "C": {
+      "tag": "forge:chests/wooden"
     },
-    "G": {
-      "item": "bcreborncore:gold_gear"
+    "O": {
+      "tag": "forge:obsidian"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "R": {
+      "item": "bcrebornsilicon:redstone_chipset"
     },
-    "P": {
-      "item": "minecraft:obsidian"
+    "W": {
+      "item": "minecraft:crafting_table"
     }
   },
   "pattern": [
-    "IDI",
-    "IGI",
-    "IPI"
+    "OWO",
+    "OCO",
+    "ORO"
   ],
   "result": {
     "item": "bcrebornsilicon:advanced_crafting_table"

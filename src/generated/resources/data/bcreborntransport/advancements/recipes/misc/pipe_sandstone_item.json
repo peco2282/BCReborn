@@ -1,13 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_sandstone": {
+    "has_glass": {
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:sandstone"
-            ]
+            "tag": "forge:glass/colorless"
           }
         ]
       },
@@ -22,7 +20,7 @@
   },
   "requirements": [
     [
-      "has_sandstone",
+      "has_glass",
       "has_the_recipe"
     ]
   ],

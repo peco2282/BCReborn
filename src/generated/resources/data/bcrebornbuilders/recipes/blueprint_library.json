@@ -6,13 +6,13 @@
       "item": "minecraft:bookshelf"
     },
     "G": {
-      "item": "bcreborncore:iron_gear"
+      "tag": "forge:gears/iron"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     },
     "P": {
-      "item": "bcrebornbuilders:blueprint_template"
+      "item": "bcrebornbuilders:blueprint_standard"
     },
     "R": {
       "item": "minecraft:redstone"

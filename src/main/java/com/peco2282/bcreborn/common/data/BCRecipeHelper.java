@@ -15,13 +15,19 @@ import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import com.google.gson.JsonObject;
+import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public abstract class BCRecipeHelper {
@@ -68,5 +74,38 @@ public abstract class BCRecipeHelper {
 
   protected static ItemPredicate get(TagKey<Item> item) {
     return ItemPredicate.Builder.item().of(item).build();
+  }
+
+  /**
+   * Saves recipes through {@code consumer} under another serializer: the JSON stays the vanilla one, only its
+   * {@code type} changes (for recipe classes that extend a vanilla one).
+   */
+  protected static Consumer<FinishedRecipe> withSerializer(Consumer<FinishedRecipe> consumer, Supplier<? extends RecipeSerializer<?>> serializer) {
+    return recipe -> consumer.accept(new FinishedRecipe() {
+      @Override
+      public void serializeRecipeData(JsonObject json) {
+        recipe.serializeRecipeData(json);
+      }
+
+      @Override
+      public ResourceLocation getId() {
+        return recipe.getId();
+      }
+
+      @Override
+      public RecipeSerializer<?> getType() {
+        return serializer.get();
+      }
+
+      @Override
+      public @Nullable JsonObject serializeAdvancement() {
+        return recipe.serializeAdvancement();
+      }
+
+      @Override
+      public @Nullable ResourceLocation getAdvancementId() {
+        return recipe.getAdvancementId();
+      }
+    });
   }
 }

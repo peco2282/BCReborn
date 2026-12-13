@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.core.data;
 
+import com.peco2282.bcreborn.common.data.tag.CommonItemTags;
+import net.minecraftforge.common.Tags;
 import com.peco2282.bcreborn.common.data.BCRecipeHelper;
 import com.peco2282.bcreborn.core.CoreBlocks;
 import com.peco2282.bcreborn.core.CoreItems;
@@ -28,7 +30,7 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" S ")
       .pattern("S S")
       .pattern(" S ")
-      .define('S', Items.STICK)
+      .define('S', Tags.Items.RODS_WOODEN)
       .unlockedBy(getHasName(Items.STICK), has(Items.STICK))
       .save(p_251297_);
 
@@ -36,8 +38,8 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" C ")
       .pattern("CGC")
       .pattern(" C ")
-      .define('C', Items.COBBLESTONE)
-      .define('G', CoreItems.WOODEN_GEAR.get())
+      .define('C', Tags.Items.COBBLESTONE)
+      .define('G', CommonItemTags.GEARS_WOOD)
       .unlockedBy(getHasName(CoreItems.WOODEN_GEAR.get()), inventoryTrigger(get(Items.COBBLESTONE, CoreItems.WOODEN_GEAR.get())))
       .save(p_251297_);
 
@@ -45,8 +47,8 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" I ")
       .pattern("IGI")
       .pattern(" I ")
-      .define('I', Items.IRON_INGOT)
-      .define('G', CoreItems.STONE_GEAR.get())
+      .define('I', Tags.Items.INGOTS_IRON)
+      .define('G', CommonItemTags.GEARS_STONE)
       .unlockedBy(getHasName(CoreItems.STONE_GEAR.get()), inventoryTrigger(get(Items.IRON_INGOT, CoreItems.STONE_GEAR.get())))
       .save(p_251297_);
 
@@ -54,8 +56,8 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" G ")
       .pattern("GIG")
       .pattern(" G ")
-      .define('G', Items.GOLD_INGOT)
-      .define('I', CoreItems.IRON_GEAR.get())
+      .define('G', Tags.Items.INGOTS_GOLD)
+      .define('I', CommonItemTags.GEARS_IRON)
       .unlockedBy(getHasName(CoreItems.IRON_GEAR.get()), inventoryTrigger(get(Items.GOLD_INGOT, CoreItems.IRON_GEAR.get())))
       .save(p_251297_);
 
@@ -63,8 +65,8 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" D ")
       .pattern("DGD")
       .pattern(" D ")
-      .define('D', Items.DIAMOND)
-      .define('G', CoreItems.GOLD_GEAR.get())
+      .define('D', Tags.Items.GEMS_DIAMOND)
+      .define('G', CommonItemTags.GEARS_GOLD)
       .unlockedBy(getHasName(CoreItems.GOLD_GEAR.get()), inventoryTrigger(get(Items.DIAMOND, CoreItems.GOLD_GEAR.get())))
       .save(p_251297_);
 
@@ -72,8 +74,8 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern("I I")
       .pattern(" S ")
       .pattern(" I ")
-      .define('I', Items.IRON_INGOT)
-      .define('S', CoreItems.STONE_GEAR.get())
+      .define('I', Tags.Items.INGOTS_IRON)
+      .define('S', CommonItemTags.GEARS_STONE)
       .unlockedBy(getHasName(CoreItems.STONE_GEAR.get()), inventoryTrigger(get(Items.IRON_INGOT, CoreItems.STONE_GEAR.get())))
       .save(p_251297_);
 
@@ -82,18 +84,20 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern("PYP")
       .pattern("PPP")
       .define('P', Items.PAPER)
-      .define('Y', Items.YELLOW_DYE)
+      .define('Y', Tags.Items.DYES_YELLOW)
       .unlockedBy("has_paper", inventoryTrigger(get(Items.PAPER)))
       .unlockedBy("has_yellow_dye", inventoryTrigger(get(Items.YELLOW_DYE)))
       .save(p_251297_);
 
     shaped(RecipeCategory.MISC, CoreBlocks.WOODEN_ENGINE)
+      // Original: "www", " g ", "GpG" with a piston in the bottom middle.
       .pattern("PPP")
       .pattern(" G ")
-      .pattern("WPW")
+      .pattern("WTW")
       .define('P', ItemTags.PLANKS)
-      .define('G', Items.GLASS)
-      .define('W', CoreItems.WOODEN_GEAR.get())
+      .define('G', Tags.Items.GLASS)
+      .define('W', CommonItemTags.GEARS_WOOD)
+      .define('T', Items.PISTON)
       .unlockedBy("has_plank", inventoryTrigger(get(ItemTags.PLANKS)))
       .unlockedBy("has_glass", inventoryTrigger(get(Items.GLASS)))
       .unlockedBy("has_wooden_gear", inventoryTrigger(get(CoreItems.WOODEN_GEAR.get())))
@@ -102,7 +106,7 @@ public class CoreRecipe extends BCRecipeHelper {
     shaped(RecipeCategory.MISC, CoreBlocks.BLUE_MARKER)
       .pattern("B")
       .pattern("R")
-      .define('B', Items.BLUE_DYE)
+      .define('B', Tags.Items.DYES_BLUE)
       .define('R', Items.REDSTONE_TORCH)
       .unlockedBy("has_blue_dye", inventoryTrigger(get(Items.BLUE_DYE)))
       .unlockedBy("has_redstone_torch", inventoryTrigger(get(Items.REDSTONE_TORCH)))
@@ -111,7 +115,7 @@ public class CoreRecipe extends BCRecipeHelper {
     shaped(RecipeCategory.MISC, CoreBlocks.PATH_MARKER)
       .pattern("G")
       .pattern("R")
-      .define('G', Items.GREEN_DYE)
+      .define('G', Tags.Items.DYES_GREEN)
       .define('R', Items.REDSTONE_TORCH)
       .unlockedBy("has_green_dye", inventoryTrigger(get(Items.GREEN_DYE)))
       .unlockedBy("has_redstone_torch", inventoryTrigger(get(Items.REDSTONE_TORCH)))
@@ -122,9 +126,9 @@ public class CoreRecipe extends BCRecipeHelper {
       .pattern(" GS")
       .pattern("T  ")
       .define('S', Items.STRING)
-      .define('G', CoreItems.WOODEN_GEAR.get())
+      .define('G', CommonItemTags.GEARS_WOOD)
       .define('W', ItemTags.WOOL)
-      .define('T', Items.STICK)
+      .define('T', Tags.Items.RODS_WOODEN)
       .unlockedBy("has_string", inventoryTrigger(get(Items.STRING)))
       .unlockedBy("has_wooden_gear", inventoryTrigger(get(CoreItems.WOODEN_GEAR.get())))
       .unlockedBy("has_wool", inventoryTrigger(get(ItemTags.WOOL)))

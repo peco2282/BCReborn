@@ -6,10 +6,10 @@
       "item": "minecraft:iron_bars"
     },
     "G": {
-      "item": "bcreborncore:iron_gear"
+      "tag": "forge:gears/iron"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     },
     "T": {
       "item": "bcrebornfactory:tank"

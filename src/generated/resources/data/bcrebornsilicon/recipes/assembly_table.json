@@ -3,22 +3,22 @@
   "category": "redstone",
   "key": {
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "forge:gems/diamond"
     },
     "G": {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/diamond"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "O": {
+      "tag": "forge:obsidian"
     },
-    "P": {
-      "item": "minecraft:obsidian"
+    "R": {
+      "tag": "forge:dusts/redstone"
     }
   },
   "pattern": [
-    "IDI",
-    "IGI",
-    "IPI"
+    "ODO",
+    "ORO",
+    "OGO"
   ],
   "result": {
     "item": "bcrebornsilicon:assembly_table"

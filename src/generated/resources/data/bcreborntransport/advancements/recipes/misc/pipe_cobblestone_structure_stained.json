@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stained_glass": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "forge:stained_glass"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "bcreborntransport:pipe_cobblestone_structure_stained"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_stained_glass",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "bcreborntransport:pipe_cobblestone_structure_stained"
+    ]
+  },
+  "sends_telemetry_event": false
+}

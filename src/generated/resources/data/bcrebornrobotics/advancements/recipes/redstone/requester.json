@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_iron_chipset": {
+    "has_piston": {
       "conditions": {
         "items": [
           {
             "items": [
-              "bcrebornsilicon:iron_chipset"
+              "minecraft:piston"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_iron_chipset",
+      "has_piston",
       "has_the_recipe"
     ]
   ],

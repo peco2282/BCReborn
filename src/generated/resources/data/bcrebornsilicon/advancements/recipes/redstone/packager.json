@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_gold_gear": {
+    "has_piston": {
       "conditions": {
         "items": [
           {
             "items": [
-              "bcreborncore:gold_gear"
+              "minecraft:piston"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_gold_gear",
+      "has_piston",
       "has_the_recipe"
     ]
   ],

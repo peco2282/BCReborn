@@ -3,19 +3,25 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "bcrebornsilicon:iron_chipset"
+      "tag": "forge:chests/wooden"
+    },
+    "G": {
+      "tag": "forge:gears/iron"
+    },
+    "I": {
+      "tag": "forge:ingots/iron"
     },
     "P": {
-      "item": "minecraft:paper"
+      "item": "minecraft:piston"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "forge:dusts/redstone"
     }
   },
   "pattern": [
-    "RPR",
-    "RCR",
-    "RPR"
+    "IPI",
+    "GCG",
+    "IRI"
   ],
   "result": {
     "item": "bcrebornrobotics:requester"

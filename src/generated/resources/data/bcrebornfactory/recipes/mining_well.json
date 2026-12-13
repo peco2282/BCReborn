@@ -3,22 +3,22 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "bcreborncore:iron_gear"
+      "tag": "forge:gears/iron"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     },
     "P": {
       "item": "minecraft:iron_pickaxe"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "forge:dusts/redstone"
     }
   },
   "pattern": [
-    "IPI",
+    "IRI",
     "IGI",
-    "IRI"
+    "IPI"
   ],
   "result": {
     "item": "bcrebornfactory:mining_well"

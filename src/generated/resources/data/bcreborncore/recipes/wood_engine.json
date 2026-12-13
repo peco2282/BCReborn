@@ -3,19 +3,22 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "minecraft:glass"
+      "tag": "forge:glass"
     },
     "P": {
       "tag": "minecraft:planks"
     },
+    "T": {
+      "item": "minecraft:piston"
+    },
     "W": {
-      "item": "bcreborncore:wooden_gear"
+      "tag": "forge:gears/wood"
     }
   },
   "pattern": [
     "PPP",
     " G ",
-    "WPW"
+    "WTW"
   ],
   "result": {
     "item": "bcreborncore:wood_engine"

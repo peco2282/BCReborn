@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_iron_chipset": {
+    "has_gold_chipset": {
       "conditions": {
         "items": [
           {
             "items": [
-              "bcrebornsilicon:iron_chipset"
+              "bcrebornsilicon:gold_chipset"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_iron_chipset",
+      "has_gold_chipset",
       "has_the_recipe"
     ]
   ],

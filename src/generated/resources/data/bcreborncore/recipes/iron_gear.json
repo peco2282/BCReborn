@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/stone"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     }
   },
   "pattern": [

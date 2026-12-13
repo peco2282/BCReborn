@@ -1,13 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_ink_sac": {
+    "has_glass": {
       "conditions": {
         "items": [
           {
-            "items": [
-              "minecraft:ink_sac"
-            ]
+            "tag": "forge:glass/colorless"
           }
         ]
       },
@@ -22,7 +20,7 @@
   },
   "requirements": [
     [
-      "has_ink_sac",
+      "has_glass",
       "has_the_recipe"
     ]
   ],

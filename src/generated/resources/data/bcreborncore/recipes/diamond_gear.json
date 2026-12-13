@@ -3,10 +3,10 @@
   "category": "misc",
   "key": {
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "forge:gems/diamond"
     },
     "G": {
-      "item": "bcreborncore:gold_gear"
+      "tag": "forge:gears/gold"
     }
   },
   "pattern": [

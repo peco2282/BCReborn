@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "D": {
-      "item": "bcreborncore:diamond_gear"
+      "tag": "forge:gears/diamond"
     },
     "R": {
       "item": "minecraft:redstone_torch"

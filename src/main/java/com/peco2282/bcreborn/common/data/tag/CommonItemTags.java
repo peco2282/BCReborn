@@ -35,6 +35,18 @@ public class CommonItemTags {
 
   public static final TagKey<Item> CHIPSET = create("chipset");
 
+  /** Forge common gear tags (original ore dictionary {@code gearWood} ... {@code gearDiamond}). */
+  public static final TagKey<Item> GEARS = forge("gears");
+  public static final TagKey<Item> GEARS_WOOD = forge("gears/wood");
+  public static final TagKey<Item> GEARS_STONE = forge("gears/stone");
+  public static final TagKey<Item> GEARS_IRON = forge("gears/iron");
+  public static final TagKey<Item> GEARS_GOLD = forge("gears/gold");
+  public static final TagKey<Item> GEARS_DIAMOND = forge("gears/diamond");
+
+  private static TagKey<Item> forge(String name) {
+    return ItemTags.create(ResourceLocation.fromNamespaceAndPath("forge", name));
+  }
+
   private static TagKey<Item> create(String name) {
     return ItemTags.create(ResourceLocation.fromNamespaceAndPath(MODID, name));
   }

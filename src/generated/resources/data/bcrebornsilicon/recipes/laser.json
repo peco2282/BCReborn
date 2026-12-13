@@ -3,19 +3,19 @@
   "category": "redstone",
   "key": {
     "D": {
-      "item": "minecraft:diamond"
+      "tag": "forge:gems/diamond"
     },
-    "G": {
-      "item": "minecraft:glowstone_dust"
+    "O": {
+      "tag": "forge:obsidian"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "forge:dusts/redstone"
     }
   },
   "pattern": [
-    "RRD",
-    "RGD",
-    "RRD"
+    "ORR",
+    "DDR",
+    "ORR"
   ],
   "result": {
     "item": "bcrebornsilicon:laser"

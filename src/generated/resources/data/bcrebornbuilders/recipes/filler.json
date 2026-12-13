@@ -3,19 +3,19 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "minecraft:black_dye"
+      "tag": "forge:dyes/black"
     },
     "C": {
-      "tag": "forge:chests"
+      "tag": "forge:chests/wooden"
     },
     "G": {
-      "item": "bcreborncore:gold_gear"
+      "tag": "forge:gears/gold"
     },
     "M": {
       "item": "bcreborncore:blue_marker"
     },
     "Y": {
-      "item": "minecraft:yellow_dye"
+      "tag": "forge:dyes/yellow"
     },
     "c": {
       "item": "minecraft:crafting_table"

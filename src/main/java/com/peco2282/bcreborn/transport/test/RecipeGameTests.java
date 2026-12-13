@@ -61,13 +61,13 @@ public class RecipeGameTests {
   }
 
   /** The crafting grid result for the given items, or empty. */
-  private static ItemStack craft(GameTestHelper helper, ItemLike... items) {
+  static ItemStack craft(GameTestHelper helper, ItemLike... items) {
     ItemStack[] stacks = new ItemStack[items.length];
     for (int i = 0; i < items.length; i++) stacks[i] = new ItemStack(items[i]);
     return craft(helper, stacks);
   }
 
-  private static ItemStack craft(GameTestHelper helper, ItemStack... items) {
+  static ItemStack craft(GameTestHelper helper, ItemStack... items) {
     AbstractContainerMenu menu = new AbstractContainerMenu(null, -1) {
       @Override
       public ItemStack quickMoveStack(Player player, int slot) {

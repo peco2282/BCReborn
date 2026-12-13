@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
+    "C": {
+      "tag": "forge:gems/emerald"
     },
     "G": {
-      "item": "minecraft:glowstone_dust"
+      "tag": "forge:gears/diamond"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "O": {
+      "tag": "forge:obsidian"
     },
-    "P": {
-      "item": "minecraft:obsidian"
+    "R": {
+      "item": "bcrebornsilicon:redstone_chipset"
     }
   },
   "pattern": [
-    "IDI",
-    "IGI",
-    "IPI"
+    "OCO",
+    "ORO",
+    "OGO"
   ],
   "result": {
     "item": "bcrebornsilicon:programming_table"

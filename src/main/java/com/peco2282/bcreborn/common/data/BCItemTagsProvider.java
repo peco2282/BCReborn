@@ -64,6 +64,13 @@ public class BCItemTagsProvider extends ItemTagsProvider {
 
   private void gearTag() {
     tag(CommonItemTags.GEAR)
-      .add(CoreItems.WOODEN_GEAR.get(), CoreItems.IRON_GEAR.get(), CoreItems.GOLD_GEAR.get(), CoreItems.DIAMOND_GEAR.get());
+      .add(CoreItems.WOODEN_GEAR.get(), CoreItems.STONE_GEAR.get(), CoreItems.IRON_GEAR.get(), CoreItems.GOLD_GEAR.get(), CoreItems.DIAMOND_GEAR.get());
+    tag(CommonItemTags.GEARS_WOOD).add(CoreItems.WOODEN_GEAR.get());
+    tag(CommonItemTags.GEARS_STONE).add(CoreItems.STONE_GEAR.get());
+    tag(CommonItemTags.GEARS_IRON).add(CoreItems.IRON_GEAR.get());
+    tag(CommonItemTags.GEARS_GOLD).add(CoreItems.GOLD_GEAR.get());
+    tag(CommonItemTags.GEARS_DIAMOND).add(CoreItems.DIAMOND_GEAR.get());
+    tag(CommonItemTags.GEARS).addTags(CommonItemTags.GEARS_WOOD, CommonItemTags.GEARS_STONE, CommonItemTags.GEARS_IRON,
+      CommonItemTags.GEARS_GOLD, CommonItemTags.GEARS_DIAMOND);
   }
 }

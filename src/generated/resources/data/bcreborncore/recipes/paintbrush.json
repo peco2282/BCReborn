@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "G": {
-      "item": "bcreborncore:wooden_gear"
+      "tag": "forge:gears/wood"
     },
     "S": {
       "item": "minecraft:string"
     },
     "T": {
-      "item": "minecraft:stick"
+      "tag": "forge:rods/wooden"
     },
     "W": {
       "tag": "minecraft:wool"

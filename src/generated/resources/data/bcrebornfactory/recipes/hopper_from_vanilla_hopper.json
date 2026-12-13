@@ -6,7 +6,7 @@
       "item": "minecraft:hopper"
     },
     {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/stone"
     }
   ],
   "result": {

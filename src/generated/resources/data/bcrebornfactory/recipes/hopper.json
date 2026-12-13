@@ -3,13 +3,13 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "minecraft:chest"
+      "tag": "forge:chests/wooden"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     },
     "S": {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/stone"
     }
   },
   "pattern": [

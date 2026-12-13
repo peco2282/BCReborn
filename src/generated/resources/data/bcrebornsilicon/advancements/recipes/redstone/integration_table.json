@@ -1,12 +1,12 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_diamond": {
+    "has_redstone_chipset": {
       "conditions": {
         "items": [
           {
             "items": [
-              "minecraft:diamond"
+              "bcrebornsilicon:redstone_chipset"
             ]
           }
         ]
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "has_diamond",
+      "has_redstone_chipset",
       "has_the_recipe"
     ]
   ],

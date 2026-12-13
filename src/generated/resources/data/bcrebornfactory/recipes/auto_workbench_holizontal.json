@@ -6,7 +6,7 @@
       "item": "minecraft:crafting_table"
     },
     "S": {
-      "item": "bcreborncore:stone_gear"
+      "tag": "forge:gears/stone"
     }
   },
   "pattern": [

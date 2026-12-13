@@ -3,16 +3,15 @@
   "category": "misc",
   "key": {
     "C": {
-      "item": "bcrebornsilicon:iron_chipset"
+      "item": "bcrebornsilicon:gold_chipset"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
     }
   },
   "pattern": [
-    "I I",
-    "ICI",
-    "I I"
+    " I ",
+    "ICI"
   ],
   "result": {
     "item": "bcrebornrobotics:robot_station"

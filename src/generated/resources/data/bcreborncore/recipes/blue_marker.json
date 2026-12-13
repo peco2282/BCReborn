@@ -3,7 +3,7 @@
   "category": "misc",
   "key": {
     "B": {
-      "item": "minecraft:blue_dye"
+      "tag": "forge:dyes/blue"
     },
     "R": {
       "item": "minecraft:redstone_torch"

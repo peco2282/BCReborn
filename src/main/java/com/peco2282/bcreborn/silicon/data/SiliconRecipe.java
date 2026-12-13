@@ -12,99 +12,109 @@
 package com.peco2282.bcreborn.silicon.data;
 
 import com.peco2282.bcreborn.common.data.BCRecipeHelper;
-import com.peco2282.bcreborn.core.CoreItems;
+import com.peco2282.bcreborn.common.data.tag.CommonItemTags;
+import com.peco2282.bcreborn.silicon.SiliconItems;
 import com.peco2282.bcreborn.silicon.SiliconBlocks;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.Tags;
 
 import java.util.function.Consumer;
 
 public class SiliconRecipe extends BCRecipeHelper {
+  /** Original BuildCraftSilicon.loadRecipes(): obsidian frames, and a Redstone Chipset for five of the six tables. */
   public static void build(Consumer<FinishedRecipe> consumer) {
-    shaped(RecipeCategory.REDSTONE, SiliconBlocks.LASER)
-      .pattern("RRD")
-      .pattern("RGD")
-      .pattern("RRD")
-      .define('R', Items.REDSTONE)
-      .define('G', Items.GLOWSTONE_DUST)
-      .define('D', Items.DIAMOND)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
-      .save(consumer);
+    // The original registered the laser in all four orientations.
+    String[][] laser = {{"ORR", "DDR", "ORR"}, {"RRO", "RDD", "RRO"}, {"RRR", "RDR", "ODO"}, {"ODO", "RDR", "RRR"}};
+    String[] suffix = {"", "_west", "_up", "_down"};
+    for (int i = 0; i < laser.length; i++) {
+      var builder = shaped(RecipeCategory.REDSTONE, SiliconBlocks.LASER)
+        .pattern(laser[i][0])
+        .pattern(laser[i][1])
+        .pattern(laser[i][2])
+        .define('O', Tags.Items.OBSIDIAN)
+        .define('R', Tags.Items.DUSTS_REDSTONE)
+        .define('D', Tags.Items.GEMS_DIAMOND)
+        .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND));
+      if (i == 0) builder.save(consumer);
+      else builder.save(consumer, com.peco2282.bcreborn.BCRebornSilicon.location("laser" + suffix[i]));
+    }
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.ASSEMBLY_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', CoreItems.STONE_GEAR.get())
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("ODO")
+      .pattern("ORO")
+      .pattern("OGO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('R', Tags.Items.DUSTS_REDSTONE)
+      .define('D', Tags.Items.GEMS_DIAMOND)
+      .define('G', CommonItemTags.GEARS_DIAMOND)
+      .unlockedBy(getHasName(Items.OBSIDIAN), has(Items.OBSIDIAN))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.ADVANCED_CRAFTING_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', CoreItems.GOLD_GEAR.get())
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("OWO")
+      .pattern("OCO")
+      .pattern("ORO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('W', Items.CRAFTING_TABLE)
+      .define('C', Tags.Items.CHESTS_WOODEN)
+      .define('R', SiliconItems.REDSTONE_CHIPSET.get())
+      .unlockedBy(getHasName(SiliconItems.REDSTONE_CHIPSET.get()), has(SiliconItems.REDSTONE_CHIPSET.get()))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.INTEGRATION_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', CoreItems.IRON_GEAR.get())
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("OIO")
+      .pattern("OCO")
+      .pattern("OGO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('I', Tags.Items.INGOTS_GOLD)
+      .define('C', SiliconItems.REDSTONE_CHIPSET.get())
+      .define('G', CommonItemTags.GEARS_DIAMOND)
+      .unlockedBy(getHasName(SiliconItems.REDSTONE_CHIPSET.get()), has(SiliconItems.REDSTONE_CHIPSET.get()))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.CHARGING_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', Items.LAPIS_LAZULI)
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("OIO")
+      .pattern("OCO")
+      .pattern("OGO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('I', Tags.Items.DUSTS_REDSTONE)
+      .define('C', SiliconItems.REDSTONE_CHIPSET.get())
+      .define('G', CommonItemTags.GEARS_GOLD)
+      .unlockedBy(getHasName(SiliconItems.REDSTONE_CHIPSET.get()), has(SiliconItems.REDSTONE_CHIPSET.get()))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.PROGRAMMING_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', Items.GLOWSTONE_DUST)
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("OCO")
+      .pattern("ORO")
+      .pattern("OGO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('C', Tags.Items.GEMS_EMERALD)
+      .define('R', SiliconItems.REDSTONE_CHIPSET.get())
+      .define('G', CommonItemTags.GEARS_DIAMOND)
+      .unlockedBy(getHasName(SiliconItems.REDSTONE_CHIPSET.get()), has(SiliconItems.REDSTONE_CHIPSET.get()))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.STAMPING_TABLE)
-      .pattern("IDI")
-      .pattern("IGI")
-      .pattern("IPI")
-      .define('I', Items.IRON_INGOT)
-      .define('D', Items.DIAMOND)
-      .define('G', Items.IRON_INGOT)
-      .define('P', Items.OBSIDIAN)
-      .unlockedBy(getHasName(Items.DIAMOND), has(Items.DIAMOND))
+      .pattern("OWO")
+      .pattern("ORO")
+      .pattern("OGO")
+      .define('O', Tags.Items.OBSIDIAN)
+      .define('W', Items.CRAFTING_TABLE)
+      .define('R', SiliconItems.REDSTONE_CHIPSET.get())
+      .define('G', CommonItemTags.GEARS_GOLD)
+      .unlockedBy(getHasName(SiliconItems.REDSTONE_CHIPSET.get()), has(SiliconItems.REDSTONE_CHIPSET.get()))
       .save(consumer);
 
     shaped(RecipeCategory.REDSTONE, SiliconBlocks.PACKAGER)
-      .pattern(" G ")
-      .pattern("GIG")
-      .pattern(" G ")
-      .define('G', CoreItems.GOLD_GEAR.get())
-      .define('I', Items.IRON_INGOT)
-      .unlockedBy(getHasName(CoreItems.GOLD_GEAR.get()), has(CoreItems.GOLD_GEAR.get()))
+      .pattern(" I ")
+      .pattern("ICI")
+      .pattern(" P ")
+      .define('I', Tags.Items.INGOTS_IRON)
+      .define('C', Items.CRAFTING_TABLE)
+      .define('P', Items.PISTON)
+      .unlockedBy(getHasName(Items.PISTON), has(Items.PISTON))
       .save(consumer);
   }
 }

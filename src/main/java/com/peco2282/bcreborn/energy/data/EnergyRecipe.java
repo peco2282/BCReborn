@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.energy.data;
 
+import com.peco2282.bcreborn.common.data.tag.CommonItemTags;
+import net.minecraftforge.common.Tags;
 import com.peco2282.bcreborn.common.data.BCRecipeHelper;
 import com.peco2282.bcreborn.core.CoreItems;
 import com.peco2282.bcreborn.energy.EnergyBlocks;
@@ -26,9 +28,9 @@ public class EnergyRecipe extends BCRecipeHelper {
       .pattern("CCC")
       .pattern(" G ")
       .pattern("SPS")
-      .define('C', Items.COBBLESTONE)
-      .define('G', Items.GLASS)
-      .define('S', CoreItems.STONE_GEAR.get())
+      .define('C', Tags.Items.COBBLESTONE)
+      .define('G', Tags.Items.GLASS)
+      .define('S', CommonItemTags.GEARS_STONE)
       .define('P', Items.PISTON)
       .unlockedBy("has_cobblestone", inventoryTrigger(get(Items.COBBLESTONE)))
       .unlockedBy("has_glass", inventoryTrigger(get(Items.GLASS)))
@@ -40,9 +42,9 @@ public class EnergyRecipe extends BCRecipeHelper {
       .pattern("CCC")
       .pattern(" G ")
       .pattern("SPS")
-      .define('C', Items.IRON_INGOT)
-      .define('G', Items.GLASS)
-      .define('S', CoreItems.IRON_GEAR.get())
+      .define('C', Tags.Items.INGOTS_IRON)
+      .define('G', Tags.Items.GLASS)
+      .define('S', CommonItemTags.GEARS_IRON)
       .define('P', Items.PISTON)
       .unlockedBy("has_iron_ingot", inventoryTrigger(get(Items.IRON_INGOT)))
       .unlockedBy("has_glass", inventoryTrigger(get(Items.GLASS)))

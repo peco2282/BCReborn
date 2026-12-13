@@ -2,23 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
-    },
     "G": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:gears/gold"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "O": {
+      "tag": "forge:obsidian"
     },
-    "P": {
-      "item": "minecraft:obsidian"
+    "R": {
+      "item": "bcrebornsilicon:redstone_chipset"
+    },
+    "W": {
+      "item": "minecraft:crafting_table"
     }
   },
   "pattern": [
-    "IDI",
-    "IGI",
-    "IPI"
+    "OWO",
+    "ORO",
+    "OGO"
   ],
   "result": {
     "item": "bcrebornsilicon:stamping_table"

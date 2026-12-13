@@ -1,12 +1,12 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "bcreborntransport:pipe_glass_shapeless",
   "category": "misc",
   "ingredients": [
     {
       "item": "bcreborntransport:pipe_diamond_item"
     },
     {
-      "item": "minecraft:redstone"
+      "tag": "forge:dusts/redstone"
     }
   ],
   "result": {

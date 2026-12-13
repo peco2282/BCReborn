@@ -2,17 +2,20 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "G": {
-      "item": "bcreborncore:gold_gear"
+    "C": {
+      "item": "minecraft:crafting_table"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "forge:ingots/iron"
+    },
+    "P": {
+      "item": "minecraft:piston"
     }
   },
   "pattern": [
-    " G ",
-    "GIG",
-    " G "
+    " I ",
+    "ICI",
+    " P "
   ],
   "result": {
     "item": "bcrebornsilicon:packager"

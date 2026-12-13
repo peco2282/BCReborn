@@ -6,7 +6,7 @@
       "item": "minecraft:paper"
     },
     "Y": {
-      "item": "minecraft:yellow_dye"
+      "tag": "forge:dyes/yellow"
     }
   },
   "pattern": [

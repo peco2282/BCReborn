@@ -1,16 +1,24 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "bcreborntransport:pipe_glass_shaped",
   "category": "misc",
   "key": {
-    "G": {
-      "item": "minecraft:glass"
+    "A": {
+      "tag": "forge:obsidian"
     },
-    "M": {
-      "item": "minecraft:obsidian"
-    }
+    "C": {
+      "tag": "forge:obsidian"
+    },
+    "G": [
+      {
+        "tag": "forge:glass/colorless"
+      },
+      {
+        "tag": "forge:stained_glass"
+      }
+    ]
   },
   "pattern": [
-    "GMG"
+    "AGC"
   ],
   "result": {
     "count": 8,
