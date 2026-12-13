@@ -380,4 +380,22 @@ public class OriginalBehaviourGameTests {
       new ItemStack(Items.BREAD), new ItemStack(Items.APPLE), false), "A List of type matches food with food");
     helper.succeed();
   }
+
+  /** Original BlockGenericPipe: facades (2/16 thick) and other pluggables are part of the pipe's shape. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void pipeShapeIncludesPluggables(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    BlockPos abs = helper.absolutePos(CENTER);
+    check(!helper.getBlockState(CENTER).isFaceSturdy(helper.getLevel(), abs, Direction.NORTH), "A bare pipe has no sturdy face");
+    var stone = new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState[]{
+      new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState(Blocks.STONE.defaultBlockState(), null, false)});
+    pipe.setPipePluggable(Direction.NORTH, stone);
+    var shape = helper.getBlockState(CENTER).getShape(helper.getLevel(), abs);
+    check(shape.bounds().minZ == 0 && shape.max(Direction.Axis.X) == 1, "The facade panel covers the north face");
+    check(helper.getBlockState(CENTER).isFaceSturdy(helper.getLevel(), abs, Direction.NORTH), "A solid facade face is sturdy (torches hold)");
+    var facadeBox = stone.getBoundingBox(Direction.NORTH);
+    check(Math.abs(facadeBox.maxZ - 2.0 / 16.0) < 1e-6, "Facades are 2/16 thick");
+    helper.succeed();
+  }
 }

@@ -43,7 +43,8 @@ public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
     com.peco2282.bcreborn.core.block.render.LedRenderer.render(quarry, poseStack, buffer);
     // Render the box (lasers)
     Box box = quarry.getBox();
-    if (box.isInitialized() && box.lasersData != null) {
+    // Original TileQuarry.createUtilsIfNeeded(): box.isVisible = false once the frame is built (stage != BUILDING).
+    if (box.isInitialized() && box.lasersData != null && quarry.getStage() == QuarryBlockEntity.Stage.BUILDING) {
       poseStack.pushPose();
       poseStack.translate(-quarry.getBlockPos().getX(), -quarry.getBlockPos().getY(), -quarry.getBlockPos().getZ());
       for (LaserData laser : box.lasersData) {

@@ -224,9 +224,8 @@ public class GatePluggable extends PipePluggable<GatePluggable> {
 
   @Override
   public AABB getBoundingBox(Direction side) {
-    float min = 0.25F + 0.05F;
-    float max = 0.75F - 0.05F;
-    return new AABB(min, 0, min, max, 0.1, max); // Placeholder
+    // Original GatePluggable.getBoundingBox(): PIPE_MIN_POS + 0.05 .. PIPE_MAX_POS - 0.05 wide, 0.15..0.25 from the face.
+    return com.peco2282.bcreborn.transport.pipe.pluggable.PluggableBoxes.box(side, 0.25F + 0.05F, 0.75F - 0.05F, 0.15F, 0.25F);
   }
 
   @Override

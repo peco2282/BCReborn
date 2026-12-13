@@ -283,7 +283,28 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         shape = Shapes.or(shape, SIDE_SHAPES.get(direction));
       }
     }
+    // Original addCollisionBoxesToList / getSelectedBoundingBox: facades, gates, plugs and lenses are part of the
+    // pipe's shape (collision, outline, click target), and a solid facade makes that face sturdy.
+    if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) {
+      for (Direction direction : Direction.values()) {
+        var pluggable = pipe.getPipePluggable(direction);
+        if (pluggable instanceof com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable facade) {
+          for (var box : facade.getBoxes(direction)) shape = Shapes.or(shape, Shapes.create(box));
+        } else if (pluggable != null) {
+          shape = Shapes.or(shape, Shapes.create(pluggable.getBoundingBox(direction)));
+        }
+      }
+    }
     return shape;
+  }
+
+  /**
+   * The shape depends on the pluggables in the block entity, so the state's cached shapes (made without a block
+   * entity) must not be used: a solid facade makes its face sturdy (original TileGenericPipe.isSolidOnSide).
+   */
+  @Override
+  public boolean hasDynamicShape() {
+    return true;
   }
 
   @Nullable

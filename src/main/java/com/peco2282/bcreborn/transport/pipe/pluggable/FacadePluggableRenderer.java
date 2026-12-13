@@ -43,80 +43,26 @@ public class FacadePluggableRenderer implements IPipePluggableRenderer {
 
     BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
 
-    poseStack.pushPose();
-
-    float thickness = 1.0f / 16.0f;
+    // The same boxes as the pipe shape (original FACADE_THICKNESS 2/16, hollow hole 4/16..12/16 on every side).
+    // Each box is drawn by scaling the block model into it, with the block's own render types (translucent glass).
+    var model = dispatcher.getBlockModel(state);
+    var renderTypes = model.getRenderTypes(state, net.minecraft.util.RandomSource.create(42), ModelData.EMPTY);
     float offset = Z_FIGHT_OFFSET;
-
-    // 側面に配置するためのトランスフォーム
-    // 1.0.1では、各面に対して適切な移動とスケーリングを行う
-    switch (side) {
-      case DOWN:
-        poseStack.translate(offset, 0, offset);
-        poseStack.scale(1.0f - offset * 2, thickness, 1.0f - offset * 2);
-        break;
-      case UP:
-        poseStack.translate(offset, 1.0f - thickness, offset);
-        poseStack.scale(1.0f - offset * 2, thickness, 1.0f - offset * 2);
-        break;
-      case NORTH:
-        poseStack.translate(offset, offset, 0);
-        poseStack.scale(1.0f - offset * 2, 1.0f - offset * 2, thickness);
-        break;
-      case SOUTH:
-        poseStack.translate(offset, offset, 1.0f - thickness);
-        poseStack.scale(1.0f - offset * 2, 1.0f - offset * 2, thickness);
-        break;
-      case WEST:
-        poseStack.translate(0, offset, offset);
-        poseStack.scale(thickness, 1.0f - offset * 2, 1.0f - offset * 2);
-        break;
-      case EAST:
-        poseStack.translate(1.0f - thickness, offset, offset);
-        poseStack.scale(thickness, 1.0f - offset * 2, 1.0f - offset * 2);
-        break;
+    for (net.minecraft.world.phys.AABB box : facade.getBoxes(side)) {
+      poseStack.pushPose();
+      // Shrink the in-plane edges a little so neighbouring facades do not z-fight.
+      double x0 = side.getAxis() == Direction.Axis.X ? box.minX : Math.max(box.minX, offset);
+      double y0 = side.getAxis() == Direction.Axis.Y ? box.minY : Math.max(box.minY, offset);
+      double z0 = side.getAxis() == Direction.Axis.Z ? box.minZ : Math.max(box.minZ, offset);
+      double x1 = side.getAxis() == Direction.Axis.X ? box.maxX : Math.min(box.maxX, 1 - offset);
+      double y1 = side.getAxis() == Direction.Axis.Y ? box.maxY : Math.min(box.maxY, 1 - offset);
+      double z1 = side.getAxis() == Direction.Axis.Z ? box.maxZ : Math.min(box.maxZ, 1 - offset);
+      poseStack.translate(x0, y0, z0);
+      poseStack.scale((float) (x1 - x0), (float) (y1 - y0), (float) (z1 - z0));
+      for (RenderType type : renderTypes) {
+        dispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, type);
+      }
+      poseStack.popPose();
     }
-
-    // ブロックモデルを描画
-    if (facade.isHollow()) {
-      renderHollow(state, side, thickness, offset, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    } else {
-      dispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, RenderType.cutout());
-    }
-
-    poseStack.popPose();
-  }
-
-  private void renderHollow(BlockState state, Direction side, float thickness, float offset, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, BlockRenderDispatcher dispatcher) {
-    float holeMin = 4.0f / 16.0f;
-    float holeMax = 12.0f / 16.0f;
-
-    // 4つの板を描画して中央を空ける
-    // 1. 上
-    poseStack.pushPose();
-    renderSection(state, 0, holeMax, 1.0f, 1.0f, thickness, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 2. 下
-    poseStack.pushPose();
-    renderSection(state, 0, 0, 1.0f, holeMin, thickness, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 3. 左
-    poseStack.pushPose();
-    renderSection(state, 0, holeMin, holeMin, holeMax, thickness, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 4. 右
-    poseStack.pushPose();
-    renderSection(state, holeMax, holeMin, 1.0f, holeMax, thickness, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-  }
-
-  private void renderSection(BlockState state, float xMin, float yMin, float xMax, float yMax, float thickness, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, BlockRenderDispatcher dispatcher) {
-    poseStack.translate(xMin, yMin, 0);
-    poseStack.scale(xMax - xMin, yMax - yMin, 1.0f);
-    // すでに親のトランスフォームで厚みと向きが調整されている前提
-    dispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, RenderType.cutout());
   }
 }

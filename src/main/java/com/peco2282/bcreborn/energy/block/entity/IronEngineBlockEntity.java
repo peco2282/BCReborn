@@ -74,6 +74,19 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     return false;
   }
 
+  /** Original {@code TileEngineIron.getPistonSpeed()}: 0.07 * heat on the server, 0.04 to 0.07 by stage on the client. */
+  @Override
+  protected float getPistonSpeed() {
+    if (level != null && !level.isClientSide) return Math.max(0.07f * getHeatLevel(), 0.01f);
+    return switch (energyStage) {
+      case BLUE -> 0.04f;
+      case GREEN -> 0.05f;
+      case YELLOW -> 0.06f;
+      case RED -> 0.07f;
+      default -> 0;
+    };
+  }
+
   /** Original {@code TileEngineIron.isActive()}: no power is sent during the cooling penalty. */
   @Override
   protected boolean canSendPower() {

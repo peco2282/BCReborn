@@ -110,15 +110,8 @@ public class RobotStationPluggable extends PipePluggable<RobotStationPluggable> 
 
   @Override
   public AABB getBoundingBox(Direction side) {
-    // Approximate bounding box matching the original shape
-    return switch (side) {
-      case DOWN -> new AABB(0.25, 0.749, 0.25, 0.75, 1.0, 0.75);
-      case UP -> new AABB(0.25, 0.0, 0.25, 0.75, 0.251, 0.75);
-      case NORTH -> new AABB(0.25, 0.25, 0.749, 0.75, 0.75, 1.0);
-      case SOUTH -> new AABB(0.25, 0.25, 0.0, 0.75, 0.75, 0.251);
-      case WEST -> new AABB(0.749, 0.25, 0.25, 1.0, 0.75, 0.75);
-      case EAST -> new AABB(0.0, 0.25, 0.25, 0.251, 0.75, 0.75);
-    };
+    // Original DockingStationPluggable.getBoundingBox(): 0.25..0.75 wide, 0.125..0.251 from the face it is on.
+    return com.peco2282.bcreborn.transport.pipe.pluggable.PluggableBoxes.box(side, 0.25f, 0.75f, 0.125f, 0.251f);
   }
 
   @Override

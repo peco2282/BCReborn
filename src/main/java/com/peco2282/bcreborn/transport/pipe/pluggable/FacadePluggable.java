@@ -181,17 +181,32 @@ public class FacadePluggable extends PipePluggable<FacadePluggable> {
 
   @Override
   public AABB getBoundingBox(Direction side) {
-    float min = 0.0f;
-    float max = 1.0f;
-    float thickness = 1.0f / 16.0f;
+    return panel(side, 0, 1, 0, 1);
+  }
 
+  /** Original {@code TransportConstants.FACADE_THICKNESS}. */
+  public static final double THICKNESS = 2.0 / 16.0;
+
+  /**
+   * The facade's boxes in block space (collision and rendering): the panel, or for a hollow facade the frame around
+   * the 4/16..12/16 hole (original FacadeRenderHelper).
+   */
+  public java.util.List<AABB> getBoxes(Direction side) {
+    if (!isHollow()) return java.util.List.of(panel(side, 0, 1, 0, 1));
+    double lo = 4.0 / 16.0, hi = 12.0 / 16.0;
+    return java.util.List.of(panel(side, 0, 1, 0, lo), panel(side, 0, 1, hi, 1), panel(side, 0, lo, lo, hi), panel(side, hi, 1, lo, hi));
+  }
+
+  /** A panel on {@code side}, THICKNESS deep, spanning [u0, u1] x [v0, v1] of the two other axes. */
+  private static AABB panel(Direction side, double u0, double u1, double v0, double v1) {
+    double t = THICKNESS;
     return switch (side) {
-      case DOWN -> new AABB(min, 0, min, max, thickness, max);
-      case UP -> new AABB(min, 1.0f - thickness, min, max, 1.0, max);
-      case NORTH -> new AABB(min, min, 0, max, max, thickness);
-      case SOUTH -> new AABB(min, min, 1.0f - thickness, max, max, 1.0);
-      case WEST -> new AABB(0, min, min, thickness, max, max);
-      case EAST -> new AABB(1.0f - thickness, min, min, 1.0, max, max);
+      case DOWN -> new AABB(u0, 0, v0, u1, t, v1);
+      case UP -> new AABB(u0, 1 - t, v0, u1, 1, v1);
+      case NORTH -> new AABB(u0, v0, 0, u1, v1, t);
+      case SOUTH -> new AABB(u0, v0, 1 - t, u1, v1, 1);
+      case WEST -> new AABB(0, u0, v0, t, u1, v1);
+      case EAST -> new AABB(1 - t, u0, v0, 1, u1, v1);
     };
   }
 
