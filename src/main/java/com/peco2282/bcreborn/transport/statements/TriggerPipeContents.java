@@ -74,18 +74,57 @@ public class TriggerPipeContents extends BCStatement implements ITriggerInternal
     }
 
     IStatementParameter parameter = parameters.length > 0 ? parameters[0] : null;
+    ItemStack paramStack = parameter == null ? ItemStack.EMPTY : parameter.getItemStack();
 
-    if (kind == PipeContents.empty) {
-      return pipe.getTravelingItems().isEmpty();
-    } else if (kind == PipeContents.containsItems) {
-      if (parameter != null && !parameter.getItemStack().isEmpty()) {
-        for (TravelingItem item : pipe.getTravelingItems()) {
-          if (ItemStack.isSameItemSameTags(parameter.getItemStack(), item.getStack())) {
-            return true;
+    switch (pipe.getTransportType()) {
+      case ITEM -> {
+        if (kind == PipeContents.empty) {
+          return pipe.getTravelingItems().isEmpty();
+        } else if (kind == PipeContents.containsItems) {
+          if (!paramStack.isEmpty()) {
+            // Original StackHelper.isMatchingItemOrList: a List parameter matches what it lists.
+            for (TravelingItem item : pipe.getTravelingItems()) {
+              if (com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(paramStack, item.getStack())) {
+                return true;
+              }
+            }
+          } else {
+            return !pipe.getTravelingItems().isEmpty();
           }
         }
-      } else {
-        return !pipe.getTravelingItems().isEmpty();
+      }
+      case FLUID -> {
+        // Original fluidType: the fluid in the pipe (or the one that just passed through).
+        var module = pipe.getFluidTransportModule();
+        var tank = pipe.getFluidTank();
+        net.minecraftforge.fluids.FluidStack fluid = tank != null && !tank.getFluid().isEmpty() ? tank.getFluid()
+          : module != null ? module.getFlowFluid() : net.minecraftforge.fluids.FluidStack.EMPTY;
+        if (kind == PipeContents.empty) {
+          return fluid.isEmpty();
+        } else if (!paramStack.isEmpty()) {
+          var searched = net.minecraftforge.fluids.FluidUtil.getFluidContained(paramStack);
+          if (searched.isPresent()) {
+            return !fluid.isEmpty() && searched.get().isFluidEqual(fluid);
+          }
+        } else {
+          return !fluid.isEmpty();
+        }
+      }
+      case ENERGY -> {
+        var module = pipe.getEnergyTransportModule();
+        if (module == null) return false;
+        boolean flowing = false;
+        for (short s : module.displayPower) {
+          if (s > 0) flowing = true;
+        }
+        return switch (kind) {
+          case empty -> !flowing;
+          case containsEnergy -> flowing;
+          case requestsEnergy -> module.isQueryingPower();
+          default -> module.isOverloaded();
+        };
+      }
+      default -> {
       }
     }
 

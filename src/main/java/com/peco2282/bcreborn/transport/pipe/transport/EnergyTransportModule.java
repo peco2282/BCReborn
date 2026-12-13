@@ -462,6 +462,14 @@ public class EnergyTransportModule {
     return pluggableReceiver(side) != null || pipe.canTransferEnergy(side);
   }
 
+  /** Original {@code PipeTransportPower.isQueryingPower()}: some side asked for power this tick. */
+  public boolean isQueryingPower() {
+    for (int q : powerQuery) {
+      if (q > 0) return true;
+    }
+    return false;
+  }
+
   public boolean isOverloaded() {
     return overload >= OVERLOAD_TICKS;
   }

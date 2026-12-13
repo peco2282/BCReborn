@@ -94,6 +94,13 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
   }
 
   public void setAction(int position, @org.jetbrains.annotations.Nullable IStatement action) {
+    // Original Gate.setAction ("HUGE HACK"): removing a valve action reopens every side of the pipe.
+    if (actions[position] instanceof com.peco2282.bcreborn.transport.statements.ActionValve
+      && getTile() instanceof PipeBlockEntity pipeBE) {
+      for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+        pipeBE.setValve(side, true, true);
+      }
+    }
     if (action != actions[position]) {
       Arrays.fill(actionParameters[position], null);
     }

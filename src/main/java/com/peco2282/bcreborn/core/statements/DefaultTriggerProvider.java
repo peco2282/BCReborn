@@ -62,6 +62,11 @@ public class DefaultTriggerProvider implements ITriggerProvider {
       blockInventoryTriggers = ((IBlockDefaultTriggers) tile).blockInventoryTriggers(side);
       blockFluidHandlerTriggers = ((IBlockDefaultTriggers) tile).blockFluidHandlerTriggers(side);
     }
+    // Original: a pipe is not an IInventory and reports no tanks, so a neighbouring pipe gets no container triggers.
+    if (tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity) {
+      blockInventoryTriggers = true;
+      blockFluidHandlerTriggers = true;
+    }
 
     if (!blockInventoryTriggers && tile.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).isPresent()) {
       res.add(triggerEmptyInventory);

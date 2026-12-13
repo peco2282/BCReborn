@@ -56,6 +56,14 @@ import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
+import com.peco2282.bcreborn.core.statements.DefaultTriggerProvider;
+import com.peco2282.bcreborn.transport.TransportStatements;
+import com.peco2282.bcreborn.transport.gates.Gate;
+import com.peco2282.bcreborn.transport.gates.GateDefinition;
+import com.peco2282.bcreborn.transport.gates.GatePluggable;
+import com.peco2282.bcreborn.transport.statements.ActionValve;
+import com.peco2282.bcreborn.transport.statements.TriggerPipeContents.PipeContents;
+
 import java.util.List;
 
 /**
@@ -436,5 +444,67 @@ public class OriginalParityGameTests {
         net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) == 0, "It takes no fluid from a non-pipe side");
       helper.succeed();
     });
+  }
+
+  private static Gate attachGate(PipeBlockEntity pipe, Direction side) {
+    Gate gate = new Gate(pipe.getPipe(), GateDefinition.GateMaterial.IRON, GateDefinition.GateLogic.AND, side);
+    pipe.setPipePluggable(side, new GatePluggable(gate));
+    return gate;
+  }
+
+  /** Original: a neighbouring pipe is no inventory or tank, so its gate triggers stay out of the OR. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void neighbourPipesAreNoInventoriesForTriggers(GameTestHelper helper) {
+    placePipe(helper, new BlockPos(2, 1, 1), PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    placePipe(helper, new BlockPos(1, 1, 2), PipeType.FLUID, PipeMaterial.COBBLESTONE);
+    PipeBlockEntity neighbourItem = TestBlocks.be(helper, new BlockPos(2, 1, 1), PipeBlockEntity.class);
+    PipeBlockEntity neighbourFluid = TestBlocks.be(helper, new BlockPos(1, 1, 2), PipeBlockEntity.class);
+    var provider = new DefaultTriggerProvider();
+    check(provider.getExternalTriggers(Direction.EAST, neighbourItem).isEmpty(), "An item pipe offers no inventory triggers");
+    check(provider.getExternalTriggers(Direction.SOUTH, neighbourFluid).isEmpty(), "A fluid pipe offers no tank triggers");
+    check(!DefaultTriggerProvider.triggerEmptyInventory.isTriggerActive(neighbourItem, Direction.EAST, null, new com.peco2282.bcreborn.api.statements.IStatementParameter[3]),
+      "Inventory Empty is not true because of a neighbouring pipe");
+    helper.succeed();
+  }
+
+  /** Original TriggerPipeContents: fluid and power branches. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void pipeContentsTriggersWorkOnFluidAndPowerPipes(GameTestHelper helper) {
+    PipeBlockEntity fluidPipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.COBBLESTONE);
+    Gate fluidGate = attachGate(fluidPipe, Direction.UP);
+    var params = new com.peco2282.bcreborn.api.statements.IStatementParameter[3];
+    var empty = TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.empty).get();
+    var fluids = TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.containsFluids).get();
+    check(empty.isTriggerActive(fluidGate, params) && !fluids.isTriggerActive(fluidGate, params), "An empty fluid pipe is Empty");
+    TestBlocks.req(fluidPipe.getFluidTank()).fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10),
+      net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+    check(!empty.isTriggerActive(fluidGate, params) && fluids.isTriggerActive(fluidGate, params), "Water makes Fluid Traversing true");
+    var lava = new com.peco2282.bcreborn.api.statements.StatementParameterItemStack(new ItemStack(Items.LAVA_BUCKET));
+    check(!fluids.isTriggerActive(fluidGate, new com.peco2282.bcreborn.api.statements.IStatementParameter[]{lava, null, null}),
+      "A lava parameter does not match water");
+
+    PipeBlockEntity powerPipe = placePipe(helper, new BlockPos(1, 2, 1), PipeType.ENERGY, PipeMaterial.STONE);
+    Gate powerGate = attachGate(powerPipe, Direction.UP);
+    var requests = TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.requestsEnergy).get();
+    var powerEmpty = TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.empty).get();
+    check(powerEmpty.isTriggerActive(powerGate, params) && !requests.isTriggerActive(powerGate, params), "An idle power pipe is Empty");
+    helper.succeed();
+  }
+
+  /** Original Gate.setAction: replacing a valve action reopens the pipe. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void removingAValveReopensThePipe(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    Gate gate = attachGate(pipe, Direction.UP);
+    var valve = TransportStatements.ACTION_VALVE.get(ActionValve.ValveState.CLOSED).get();
+    gate.setAction(0, valve);
+    ((com.peco2282.bcreborn.api.statements.IActionInternal) valve).actionActivate(gate, new com.peco2282.bcreborn.api.statements.IStatementParameter[3]);
+    check(!pipe.isInputOpen(Direction.NORTH) && !pipe.isOutputOpen(Direction.NORTH), "The valve closes the pipe");
+    gate.setAction(0, null);
+    check(pipe.isInputOpen(Direction.NORTH) && pipe.isOutputOpen(Direction.NORTH), "Removing the valve reopens the pipe");
+    helper.succeed();
   }
 }

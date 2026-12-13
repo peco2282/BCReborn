@@ -52,6 +52,8 @@ public class TriggerInventory extends BCStatement implements ITriggerExternal {
 
   @Override
   public boolean isTriggerActive(BlockEntity tile, Direction side, IStatementContainer container, IStatementParameter[] parameters) {
+    // Original: pipes are no inventories or tanks for gate triggers (a gate is OR-ed over every neighbour).
+    if (tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity) return false;
     return tile.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).map(handler -> {
       ItemStack searchedStack = ItemStack.EMPTY;
 

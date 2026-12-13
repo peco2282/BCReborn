@@ -55,6 +55,8 @@ public class TriggerInventoryLevel extends BCStatement implements ITriggerExtern
 
   @Override
   public boolean isTriggerActive(BlockEntity tile, Direction side, IStatementContainer container, IStatementParameter[] parameters) {
+    // Original: pipes are no inventories or tanks for gate triggers (a gate is OR-ed over every neighbour).
+    if (tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity) return false;
     // A parameter is required
     if (parameters.length < 1 || parameters[0] == null) {
       return false;

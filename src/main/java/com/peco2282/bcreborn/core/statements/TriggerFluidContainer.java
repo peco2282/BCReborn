@@ -54,6 +54,8 @@ public class TriggerFluidContainer extends BCStatement implements ITriggerExtern
 
   @Override
   public boolean isTriggerActive(BlockEntity tile, Direction side, IStatementContainer statementContainer, IStatementParameter[] parameters) {
+    // Original: pipes are no inventories or tanks for gate triggers (a gate is OR-ed over every neighbour).
+    if (tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity) return false;
     return tile.getCapability(ForgeCapabilities.FLUID_HANDLER, side.getOpposite()).map(handler -> {
       FluidStack searchedFluid = FluidStack.EMPTY;
 
