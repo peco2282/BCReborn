@@ -33,7 +33,7 @@ public class SchematicGravel extends SchematicBlock {
 
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    context.world().setBlock(new BlockPos(x, y, z), Blocks.GRAVEL.defaultBlockState(), 0, 3);
+    context.world().setBlock(new BlockPos(x, y, z), Blocks.GRAVEL.defaultBlockState(), 3); // original setBlock(..., 0, 3): meta 0, flags 3
   }
 
   @Override

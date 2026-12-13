@@ -42,6 +42,6 @@ public class SchematicDirt extends SchematicBlock {
   public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
     BlockState block = context.world().getBlockState(new BlockPos(x, y, z));
 
-    return block.is(Blocks.DIRT) || block.is(Blocks.GRASS) || block.is(Blocks.FARMLAND);
+    return block.is(Blocks.DIRT) || block.is(Blocks.GRASS_BLOCK) || block.is(Blocks.FARMLAND);
   }
 }

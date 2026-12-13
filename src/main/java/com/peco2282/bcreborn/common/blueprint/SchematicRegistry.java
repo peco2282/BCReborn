@@ -55,7 +55,11 @@ public final class SchematicRegistry implements ISchematicRegistry {
     schemes.registerSchematicBlock(Blocks.PISTON_HEAD, SchematicIgnore::new);
 
     schemes.registerSchematicBlock(Blocks.DIRT, SchematicDirt::new);
-    schemes.registerSchematicBlock(Blocks.GRASS, SchematicDirt::new);
+    // 1.7 "grass" is the grass block; the 1.20 Blocks.GRASS is the plant (1.7 tallgrass, ignored like ferns).
+    schemes.registerSchematicBlock(Blocks.GRASS_BLOCK, SchematicDirt::new);
+    schemes.registerSchematicBlock(Blocks.GRASS, SchematicIgnore::new);
+    schemes.registerSchematicBlock(Blocks.FERN, SchematicIgnore::new);
+    schemes.registerSchematicBlock(Blocks.LARGE_FERN, SchematicIgnore::new);
 
     schemes.registerSchematicBlock(Blocks.CACTUS, SchematicCactus::new);
 
@@ -103,8 +107,7 @@ public final class SchematicRegistry implements ISchematicRegistry {
     schemes.registerSchematicBlock(Blocks.IRON_DOOR, () -> new SchematicDoor(new ItemStack(Items.IRON_DOOR)));
 
     schemes.registerSchematicBlock(Blocks.NETHER_PORTAL, SchematicPortal::new);
-    schemes.registerSchematicBlock(Blocks.END_PORTAL, SchematicPortal::new);
-    schemes.registerSchematicBlock(Blocks.END_PORTAL_FRAME, SchematicPortal::new);
+    // Only the nether portal is a SchematicPortal in the original (it places nether portal blocks).
 
     schemes.registerSchematicBlock(Blocks.RAIL, SchematicRail::new);
     schemes.registerSchematicBlock(Blocks.ACTIVATOR_RAIL, SchematicRail::new);

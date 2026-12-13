@@ -539,4 +539,39 @@ public class OriginalParityGameTests {
       "The column refuses lava on top of water");
     helper.succeed();
   }
+
+  /** Original SchematicPipe: the contents are stripped, rotation turns the pipe's sides, and nothing throws. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void pipeSchematicStripsContentsAndRotates(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.IRON);
+    pipe.setIronPipeOutput(Direction.EAST);
+    pipe.injectItem(new ItemStack(Items.FLINT), Direction.WEST);
+    var schematic = new com.peco2282.bcreborn.transport.schematics.SchematicPipe();
+    schematic.state = helper.getBlockState(CENTER);
+    BlockPos abs = helper.absolutePos(CENTER);
+    var context = new com.peco2282.bcreborn.common.blueprint.BptContext(helper.getLevel(),
+      new com.peco2282.bcreborn.common.Box(abs, abs), new com.peco2282.bcreborn.api.blueprints.MappingRegistry());
+    schematic.initializeFromObjectAt(context, abs.getX(), abs.getY(), abs.getZ());
+    check(!schematic.tileNBT.contains("TravelingItems"), "The items in flight are not copied into the blueprint");
+    check(schematic.isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "The same pipe counts as built");
+    schematic.rotateLeft(context);
+    check(Direction.from3DDataValue(schematic.tileNBT.getInt("IronPipeOutput")) == Direction.NORTH,
+      "Turning left takes the Iron output from east to north");
+    helper.succeed();
+  }
+
+  /** 1.20 Blocks.GRASS is the plant: the grass block is the dirt schematic, plants and the end portal are not. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void schematicMappingFollowsThe120Blocks(GameTestHelper helper) {
+    var registry = com.peco2282.bcreborn.common.blueprint.SchematicRegistry.INSTANCE;
+    check(registry.createSchematicBlock(Blocks.GRASS_BLOCK) instanceof com.peco2282.bcreborn.builders.schematics.SchematicDirt,
+      "The grass block is built as dirt");
+    check(registry.createSchematicBlock(Blocks.GRASS) instanceof com.peco2282.bcreborn.common.builder.schematics.SchematicIgnore,
+      "The grass plant is ignored");
+    check(!(registry.createSchematicBlock(Blocks.END_PORTAL_FRAME) instanceof com.peco2282.bcreborn.builders.schematics.SchematicPortal),
+      "The end portal frame does not become a nether portal");
+    helper.succeed();
+  }
 }

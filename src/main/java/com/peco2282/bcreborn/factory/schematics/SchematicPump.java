@@ -42,7 +42,7 @@ public class SchematicPump extends SchematicBlockEntity {
 
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    context.world().setBlock(new BlockPos(x, y, z), state, 0, 3);
+    context.world().setBlock(new BlockPos(x, y, z), state, 3); // original setBlock(..., 0, 3): meta 0, flags 3
   }
 
   @Override

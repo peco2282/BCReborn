@@ -45,13 +45,8 @@ public class SchematicPipe extends SchematicBlockEntity {
     BlockPos pos = new BlockPos(x, y, z);
     PipeBlockEntity pipe = PipeBlock.getPipe(context.world(), pos);
 
-    if (PipeBlock.isValid(pipe)) {
-      int pipeId = tileNBT.getInt("pipeId");
-      Item item = Item.byId(pipeId);
-      return getPipeItem(pipe) == item;
-    } else {
-      return false;
-    }
+    // The pipe kind is its block (the original kept a pipeId item id in the tile NBT).
+    return PipeBlock.isValid(pipe) && pipe.getBlockState().is(state.getBlock());
   }
 
   private Item getPipeItem(PipeBlockEntity pipe) {
@@ -62,42 +57,45 @@ public class SchematicPipe extends SchematicBlockEntity {
     return Items.AIR;
   }
 
+  /**
+   * The blueprint's left turn (original ForgeDirection.getRotation(UP), the same as SchematicBlock.turnLeft): east
+   * becomes north; up and down stay (Direction.getCounterClockWise throws for them).
+   */
+  static Direction turn(Direction dir) {
+    return dir.getAxis() == Direction.Axis.Y ? dir : dir.getCounterClockWise();
+  }
+
+  private static void turnDirectionKey(CompoundTag tag, String key) {
+    if (tag.contains(key)) tag.putInt(key, turn(Direction.from3DDataValue(tag.getInt(key))).get3DDataValue());
+  }
+
   @Override
   public void rotateLeft(IBuilderContext context) {
-    PipeBlockEntity.SideProperties props = new PipeBlockEntity.SideProperties();
-
-    props.readFromNBT(tileNBT);
-    props.rotateLeft();
-    props.writeToNBT(tileNBT);
-
-    Item pipeItem = Item.byId(tileNBT.getInt("pipeId"));
-
+    // Pluggables (gates, facades, plugs, lenses) are in the "SideProperties" tag, one key per side.
+    if (tileNBT.contains("SideProperties")) {
+      CompoundTag sides = tileNBT.getCompound("SideProperties");
+      CompoundTag rotated = new CompoundTag();
+      for (Direction dir : Direction.values()) {
+        String key = "pluggable[" + dir.ordinal() + "]";
+        if (sides.contains(key)) {
+          CompoundTag pluggable = sides.getCompound(key);
+          rotateGateLeft(pluggable);
+          rotated.put("pluggable[" + turn(dir).ordinal() + "]", pluggable);
+        }
+      }
+      tileNBT.put("SideProperties", rotated);
+    }
+    // Original BptPipeRotatable / BptPipeFiltered: the Iron output, the extraction side and the Diamond filters.
+    turnDirectionKey(tileNBT, "IronPipeOutput");
+    turnDirectionKey(tileNBT, "ExtractionSide");
+    if (tileNBT.contains("Filters")) {
+      for (var entry : tileNBT.getList("Filters", 10)) {
+        turnDirectionKey((CompoundTag) entry, "Dir");
+      }
+    }
+    Item pipeItem = state.getBlock().asItem();
     if (BptPipeExtension.contains(pipeItem)) {
       BptPipeExtension.get(pipeItem).rotateLeft(this, context);
-    }
-
-    if (tileNBT.contains("Gate")) {
-      CompoundTag gateNBT = tileNBT.getCompound("Gate");
-      rotateGateLeft(gateNBT);
-    } else {
-      CompoundTag[] gatesNBT = new CompoundTag[6];
-
-      for (int i = 0; i < 6; ++i) {
-        if (tileNBT.contains("Gate[" + i + "]")) {
-          gatesNBT[i] = tileNBT.getCompound("Gate[" + i + "]");
-        }
-      }
-
-      for (int i = 0; i < 6; ++i) {
-        int newI = Direction.values()[i].getClockWise().ordinal();
-
-        if (gatesNBT[i] != null) {
-          rotateGateLeft(gatesNBT[i]);
-          tileNBT.put("Gate[" + newI + "]", gatesNBT[i]);
-        } else {
-          tileNBT.remove("Gate[" + newI + "]");
-        }
-      }
     }
   }
 
@@ -146,7 +144,7 @@ public class SchematicPipe extends SchematicBlockEntity {
 
     if (gateNBT.contains("direction")) {
       int dir = gateNBT.getInt("direction");
-      gateNBT.putInt("direction", Direction.values()[dir].getClockWise().ordinal());
+      gateNBT.putInt("direction", turn(Direction.values()[dir]).ordinal());
     }
   }
 
@@ -172,20 +170,12 @@ public class SchematicPipe extends SchematicBlockEntity {
     if (PipeBlock.isValid(pipe)) {
       tileNBT = pipe.saveWithFullMetadata();
 
-      // remove all pipe contents
-      tileNBT.remove("travelingEntities");
-
-      for (Direction direction : Direction.values()) {
-        tileNBT.remove("tank[" + direction.ordinal() + "]");
-        tileNBT.remove("transferState[" + direction.ordinal() + "]");
-      }
-
-      for (int i = 0; i < 6; ++i) {
-        tileNBT.remove("powerQuery[" + i + "]");
-        tileNBT.remove("nextPowerQuery[" + i + "]");
-        tileNBT.remove("internalPower[" + i + "]");
-        tileNBT.remove("internalNextPower[" + i + "]");
-      }
+      // Original: remove the pipe contents, so the Builder does not recreate the items, fluid and power in flight.
+      tileNBT.remove("TravelingItems");
+      tileNBT.remove("Fluid");
+      tileNBT.remove("FluidModule");
+      tileNBT.remove("EnergyTransport");
+      tileNBT.remove("Energy");
     }
   }
 
@@ -196,9 +186,14 @@ public class SchematicPipe extends SchematicBlockEntity {
 
     if (PipeBlock.isValid(pipe)) {
       ArrayList<ItemStack> items = computeItemDrop(pipe);
+      // The pipe keeps its glass colour; installed wires are needed too (original Pipe.computeItemDrop).
+      for (var wire : com.peco2282.bcreborn.api.transport.PipeWire.VALUES) {
+        if (pipe.isWired(wire)) items.add(wire.getStack());
+      }
       storedRequirements = new ItemStack[items.size() + 1];
       items.toArray(storedRequirements);
-      storedRequirements[storedRequirements.length - 1] = new ItemStack(getPipeItem(pipe));
+      storedRequirements[storedRequirements.length - 1] =
+        com.peco2282.bcreborn.transport.pipe.PipeGlassColor.with(new ItemStack(getPipeItem(pipe)), pipe.getGlassColor());
     }
   }
 
@@ -222,7 +217,7 @@ public class SchematicPipe extends SchematicBlockEntity {
 
   @Override
   public void postProcessing(IBuilderContext context, int x, int y, int z) {
-    Item pipeItem = Item.byId(tileNBT.getInt("pipeId"));
+    Item pipeItem = state.getBlock().asItem();
 
     if (BptPipeExtension.contains(pipeItem)) {
       BptPipeExtension.get(pipeItem).postProcessing(this, context);
