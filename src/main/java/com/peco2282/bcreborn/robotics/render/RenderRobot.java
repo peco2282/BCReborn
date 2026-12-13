@@ -144,7 +144,8 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
     int bodyBlue = robot.hurtTime > 0 ? 153 : 255;
     box.render(poseStack, bodyConsumer, packedLight, OverlayTexture.NO_OVERLAY, bodyRed, bodyGreen, bodyBlue, 255);
 
-    if (robot.isActive()) {
+    // Original RenderRobot.doRenderRobot(isAsleep = robot.isActive()): the lights only while the robot is awake.
+    if (!robot.isActive()) {
       // Overlay
       VertexConsumer redConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(OVERLAY_RED));
       int alpha = (int) (storagePercent * 255);

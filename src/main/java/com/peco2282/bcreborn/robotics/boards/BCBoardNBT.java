@@ -36,7 +36,12 @@ public class BCBoardNBT extends RedstoneBoardRobotNBT {
   public BCBoardNBT(ResourceLocation id, String name, Function<RobotEntityBase, ? extends RedstoneBoardRobot<?>> board, String boardType, int energyCost) {
     this.id = id;
     this.boardType = boardType;
-    this.upperName = name.substring(0, 1).toUpperCase() + name.substring(1);
+    // Original upper names are camel case ("fluidCarrier" -> FluidCarrier), the lang keys follow them.
+    StringBuilder upper = new StringBuilder();
+    for (String part : name.split("_")) {
+      if (!part.isEmpty()) upper.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+    }
+    this.upperName = upper.toString();
     this.texture = BCRebornRobotics.location("textures/entity/robot_" + name + ".png");
     this.boardInit = board;
     this.energyCost = energyCost;
@@ -65,6 +70,11 @@ public class BCBoardNBT extends RedstoneBoardRobotNBT {
   @Override
   public ResourceLocation getRobotTexture() {
     return texture;
+  }
+
+  /** The name used in the lang keys ({@code buildcraft.boardRobot<UpperName>}). */
+  public String getUpperName() {
+    return upperName;
   }
 
   public String getBoardType() {

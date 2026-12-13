@@ -398,4 +398,30 @@ public class OriginalBehaviourGameTests {
     check(Math.abs(facadeBox.maxZ - 2.0 / 16.0) < 1e-6, "Facades are 2/16 thick");
     helper.succeed();
   }
+
+  /** Original BCBoardNBT: a programmed board shows its colour, and the upper names are camel case. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void programmedBoardsShowTheirColour(GameTestHelper helper) {
+    var lumberjack = com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots.ROBOT_LUMBERJACK.get();
+    ItemStack board = com.peco2282.bcreborn.robotics.item.RedstoneBoardItem.createStack(lumberjack);
+    check(board.is(com.peco2282.bcreborn.robotics.RoboticsItems.REDSTONE_BOARDS.get(lumberjack.getBoardType()).get()),
+      "A programmed board uses the item of its colour, got " + board);
+    check(com.peco2282.bcreborn.robotics.item.RedstoneBoardItem.getBoardNBT(board) == lumberjack, "The board keeps its program");
+    var carrier = com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots.ROBOT_FLUID_CARRIER.get();
+    check(carrier.getUpperName().equals("FluidCarrier"), "The fluid carrier's upper name is FluidCarrier, got " + carrier.getUpperName());
+    helper.succeed();
+  }
+
+  /** Original TileLaser.getTexture(): the beam colour follows the average power sent. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void laserColourFollowsThePowerSent(GameTestHelper helper) {
+    var kindFor = (java.util.function.DoubleFunction<com.peco2282.bcreborn.common.LaserKind>)
+      com.peco2282.bcreborn.silicon.block.entity.LaserBlockEntity::kindFor;
+    check(kindFor.apply(5) == com.peco2282.bcreborn.common.LaserKind.Red && kindFor.apply(15) == com.peco2282.bcreborn.common.LaserKind.Yellow
+      && kindFor.apply(25) == com.peco2282.bcreborn.common.LaserKind.Green && kindFor.apply(40) == com.peco2282.bcreborn.common.LaserKind.Blue,
+      "laser_1..4 by 10 RF/t steps");
+    helper.succeed();
+  }
 }

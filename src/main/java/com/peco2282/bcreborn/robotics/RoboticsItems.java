@@ -43,7 +43,11 @@ public class RoboticsItems {
   }
 
   public static void registerCreativeTab(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
-    REDSTONE_BOARDS.getAll().forEach(it -> output.accept(it.get()));
+    // Original creative tab: the empty board and every programmed board (each in its colour).
+    output.accept(REDSTONE_BOARDS.get("clean").get());
+    com.peco2282.bcreborn.api.RegistryUtil.getRedstoneBoardsList().stream()
+      .filter(board -> !(board instanceof com.peco2282.bcreborn.robotics.boards.RedstoneBoardRobotEmptyNBT))
+      .forEach(board -> output.accept(com.peco2282.bcreborn.robotics.item.RedstoneBoardItem.createStack(board)));
 //    output.accept(ROBOT.get());
     RoboticsRedstoneRobots.ALL.forEach(it -> {
       var board = it.get();

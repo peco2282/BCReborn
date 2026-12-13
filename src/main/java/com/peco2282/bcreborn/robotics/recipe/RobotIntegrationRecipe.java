@@ -47,9 +47,7 @@ public class RobotIntegrationRecipe extends IntegrationRecipeBC {
     ArrayList<List<ItemStack>> list = new ArrayList<>();
     ArrayList<ItemStack> example = new ArrayList<>();
     for (RedstoneBoardNBT<?> nbt : RegistryUtil.getRedstoneBoardsList()) {
-      ItemStack stack = new ItemStack(RoboticsItems.REDSTONE_BOARDS.get().get());
-      nbt.createBoard(stack.getOrCreateTag());
-      example.add(stack);
+      example.add(com.peco2282.bcreborn.robotics.item.RedstoneBoardItem.createStack(nbt));
     }
     list.add(example);
     return list;

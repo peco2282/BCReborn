@@ -300,7 +300,8 @@ public class RobotEntity extends RobotEntityBase implements
     if (!level().isClientSide) {
       // The client-side sleep indicator should also display if the robot is charging.
       // To not break gates and other things checking for sleep, this is done here.
-      entityData.set(DATA_ACTIVE, (byte) (isActive() || ticksCharging > 0 ? 1 : 0));
+      // Original watcher 20: isActive() (asleep or shut down) and not charging; the client draws the lights when unset.
+      entityData.set(DATA_ACTIVE, (byte) (isActive() && ticksCharging == 0 ? 1 : 0));
       entityData.set(DATA_ENERGY, getEnergy());
 
       if (needsUpdate) {

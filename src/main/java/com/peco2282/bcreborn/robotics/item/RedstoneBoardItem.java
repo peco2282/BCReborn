@@ -31,8 +31,14 @@ public class RedstoneBoardItem extends BuildCraftItem {
     super(new Properties());
   }
 
+  /**
+   * A board item for {@code boardNBT}. Original BCBoardNBT.getIcon(): the board shows its colour (green, blue, red,
+   * yellow; clean for the empty board), so the coloured item of that type is used.
+   */
   public static ItemStack createStack(RedstoneBoardNBT<?> boardNBT) {
-    ItemStack stack = new ItemStack(RoboticsItems.REDSTONE_BOARDS.get().get());
+    String type = boardNBT instanceof com.peco2282.bcreborn.robotics.boards.BCBoardNBT bc ? bc.getBoardType() : "clean";
+    var item = RoboticsItems.REDSTONE_BOARDS.getMap().get(type);
+    ItemStack stack = new ItemStack(item != null ? item.get() : RoboticsItems.REDSTONE_BOARDS.get().get());
     CompoundTag nbtData = stack.getOrCreateTag();
     boardNBT.createBoard(nbtData);
     return stack;

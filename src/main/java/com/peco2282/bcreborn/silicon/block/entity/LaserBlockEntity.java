@@ -71,6 +71,26 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
     laser.isGlowing = true;
   }
 
+  /** Original {@code powerAverage}: the power sent in each of the last 100 ticks. */
+  private final int[] powerHistory = new int[100];
+  private int powerHistoryIndex;
+  private int sentThisTick;
+
+  /** The average power sent over the last 100 ticks (RF a tick). */
+  public double getPowerAverage() {
+    long sum = 0;
+    for (int p : powerHistory) sum += p;
+    return sum / (double) powerHistory.length;
+  }
+
+  /** Original {@code TileLaser.getTexture()}: laser_1 up to 10 RF/t, laser_2 up to 20, laser_3 up to 30, laser_4 above. */
+  public static com.peco2282.bcreborn.common.LaserKind kindFor(double average) {
+    if (average <= 10) return com.peco2282.bcreborn.common.LaserKind.Red;
+    if (average <= 20) return com.peco2282.bcreborn.common.LaserKind.Yellow;
+    if (average <= 30) return com.peco2282.bcreborn.common.LaserKind.Green;
+    return com.peco2282.bcreborn.common.LaserKind.Blue;
+  }
+
   @Override
   protected void tick(Level level, BlockPos pos, BlockState state) {
     laser.iterateTexture();
@@ -78,6 +98,9 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
     if (level.isClientSide) {
       return;
     }
+    powerHistory[powerHistoryIndex] = sentThisTick;
+    powerHistoryIndex = (powerHistoryIndex + 1) % powerHistory.length;
+    sentThisTick = 0;
 
     if (mode == Mode.Off) {
       removeLaser();
@@ -121,6 +144,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
   }
 
   protected void onPowerSent(int power) {
+    sentThisTick += power;
   }
 
   protected boolean canFindTable() {
@@ -196,7 +220,12 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
       case EAST -> laser.head.x += LASER_OFFSET;
     }
 
-    laser.tail = new Position(laserTarget.getXCoord() + 0.5, laserTarget.getYCoord() + 0.5, laserTarget.getZCoord() + 0.5);
+    // Original TileLaser.updateLaser(): the beam end dances over the table (a new random point every re-aim, 10
+    // ticks) at 9/16 height, and its colour follows the power sent.
+    var random = getLevel().random;
+    laser.tail = new Position(laserTarget.getXCoord() + 0.475 + (random.nextFloat() - 0.5) / 5F,
+      laserTarget.getYCoord() + 9F / 16F, laserTarget.getZCoord() + 0.475 + (random.nextFloat() - 0.5) / 5F);
+    laser.kind = kindFor(getPowerAverage());
     laser.isVisible = true;
 
     sendNetworkUpdate();
