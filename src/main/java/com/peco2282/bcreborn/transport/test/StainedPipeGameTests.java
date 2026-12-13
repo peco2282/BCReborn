@@ -143,7 +143,7 @@ public class StainedPipeGameTests {
     FakePlayer washer = player(helper, clean);
     brush(helper, washer, A, Direction.UP);
     check(helper, a.getGlassColor() == null, "The clean brush must wash the pipe, got " + a.getGlassColor());
-    check(helper, clean.getDamageValue() == 1, "Washing must wear the brush");
+    check(helper, clean.getDamageValue() == 0, "Original: clean paintbrushes never wear");
     check(helper, joined(helper), "The washed pipe must join the blue one again");
     helper.succeed();
   }

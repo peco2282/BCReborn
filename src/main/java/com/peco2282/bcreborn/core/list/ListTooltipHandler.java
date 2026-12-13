@@ -18,10 +18,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-public class ListTooltipHandler {
+/** Original ListTooltipHandler (registered in BuildCraftCore.preInit): "Matches" for items the held List takes. */
+@net.minecraftforge.fml.common.Mod.EventBusSubscriber(modid = com.peco2282.bcreborn.BCRebornCore.MODID, value = net.minecraftforge.api.distmarker.Dist.CLIENT)
+public final class ListTooltipHandler {
+  private ListTooltipHandler() {
+  }
+
   @SubscribeEvent
-  public void itemTooltipEvent(ItemTooltipEvent event) {
-    if (event.getItemStack().isEmpty() && event.getEntity() != null
+  public static void itemTooltipEvent(ItemTooltipEvent event) {
+    if (!event.getItemStack().isEmpty() && event.getEntity() != null
       && event.getEntity().containerMenu instanceof ListNewMenu) {
       ItemStack list = event.getEntity().getMainHandItem();
       if (!list.isEmpty() && list.getItem() instanceof IList) {

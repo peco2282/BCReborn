@@ -283,4 +283,72 @@ public class OriginalBehaviourGameTests {
     robot.discard();
     helper.succeed();
   }
+
+  /** Original facade blacklist (1.20 names) and ItemFacade.registerValidFacades (no block entities). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void facadeBlacklistUses120Names(GameTestHelper helper) {
+    var facade = com.peco2282.bcreborn.transport.item.FacadeItem.class;
+    check(com.peco2282.bcreborn.transport.item.FacadeItem.isBlockBlacklisted(Blocks.OAK_LEAVES), "Leaves are blacklisted");
+    check(com.peco2282.bcreborn.transport.item.FacadeItem.isBlockBlacklisted(Blocks.INFESTED_STONE), "Infested stone is blacklisted");
+    check(!com.peco2282.bcreborn.transport.item.FacadeItem.isBlockValidForCreativeTab(Blocks.SPAWNER.defaultBlockState()), "No spawner facade");
+    check(!com.peco2282.bcreborn.transport.item.FacadeItem.isBlockValidForCreativeTab(Blocks.FURNACE.defaultBlockState()), "No facade of a block entity");
+    check(com.peco2282.bcreborn.transport.item.FacadeItem.isBlockValidForCreativeTab(Blocks.STONE.defaultBlockState()), "Stone facades exist");
+    helper.succeed();
+  }
+
+  private static net.minecraft.world.item.context.UseOnContext useOn(GameTestHelper helper, net.minecraft.world.entity.player.Player player, BlockPos pos) {
+    BlockPos abs = helper.absolutePos(pos);
+    return new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND,
+      new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.UP, abs, false));
+  }
+
+  /** Original ItemWrench: one per stack, and it turns vanilla blocks (chests only while sneaking). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void wrenchTurnsVanillaBlocks(GameTestHelper helper) {
+    ItemStack wrench = new ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get());
+    check(wrench.getMaxStackSize() == 1, "A wrench does not stack");
+    var player = helper.makeMockPlayer();
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wrench);
+    helper.setBlock(CENTER, Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, Direction.NORTH));
+    wrench.onItemUseFirst(useOn(helper, player, CENTER));
+    check(helper.getBlockState(CENTER).getValue(net.minecraft.world.level.block.FurnaceBlock.FACING) == Direction.EAST,
+      "The furnace turns, got " + helper.getBlockState(CENTER));
+    helper.setBlock(CENTER, Blocks.CHEST.defaultBlockState());
+    wrench.onItemUseFirst(useOn(helper, player, CENTER));
+    check(helper.getBlockState(CENTER).getValue(net.minecraft.world.level.block.ChestBlock.FACING) == Direction.NORTH,
+      "A chest only turns while sneaking");
+    helper.succeed();
+  }
+
+  /** Original ItemPaintbrush: vanilla blocks are recoloured, the clean brush never wears, a worn brush becomes clean. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void paintbrushRecoloursVanillaBlocksAndWearsBackToClean(GameTestHelper helper) {
+    check(!new ItemStack(com.peco2282.bcreborn.core.CoreItems.PAINTBRUSH.get()).isDamageableItem(), "The clean brush never wears");
+    var player = helper.makeMockPlayer();
+    ItemStack red = new ItemStack(com.peco2282.bcreborn.core.CoreItems.COLORED_PAINTBRUSH.get(net.minecraft.world.item.DyeColor.RED).get());
+    red.setDamageValue(red.getMaxDamage());
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, red);
+    helper.setBlock(CENTER, Blocks.WHITE_WOOL.defaultBlockState());
+    red.useOn(useOn(helper, player, CENTER));
+    check(helper.getBlockState(CENTER).is(Blocks.RED_WOOL), "White wool becomes red wool");
+    check(player.getMainHandItem().is(com.peco2282.bcreborn.core.CoreItems.PAINTBRUSH.get()), "The worn-out brush is a clean brush again");
+    helper.succeed();
+  }
+
+  /** Original BlockMarker.onBlockActivated(): a Map Location is not swallowed by the marker. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void markersLetTheMapLocationThrough(GameTestHelper helper) {
+    helper.setBlock(CENTER, com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get().defaultBlockState());
+    var player = helper.makeMockPlayer();
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.peco2282.bcreborn.core.CoreItems.MAP_LOCATION.get()));
+    BlockPos abs = helper.absolutePos(CENTER);
+    var result = helper.getBlockState(CENTER).use(helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND,
+      new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.UP, abs, false));
+    check(result == net.minecraft.world.InteractionResult.PASS, "The marker passes the click on to the Map Location");
+    helper.succeed();
+  }
 }

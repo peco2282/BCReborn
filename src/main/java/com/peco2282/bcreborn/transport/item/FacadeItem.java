@@ -87,7 +87,13 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     String name = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).toString();
     boolean whitelist = com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::isFacadeBlacklistAsWhitelist, false);
     for (String listed : com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.transport.TransportConfig::getFacadeBlacklist, java.util.List.<String>of())) {
-      if (name.equals(listed.trim().replace("\"", ""))) return !whitelist;
+      String entry = listed.trim().replace("\"", "");
+      if (entry.startsWith("#")) {
+        net.minecraft.resources.ResourceLocation tag = net.minecraft.resources.ResourceLocation.tryParse(entry.substring(1));
+        if (tag != null && block.defaultBlockState().is(net.minecraft.tags.BlockTags.create(tag))) return !whitelist;
+      } else if (name.equals(entry)) {
+        return !whitelist;
+      }
     }
     return whitelist;
   }
@@ -101,7 +107,8 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     Block block = state.getBlock();
 
     // 技術的に問題がある可能性のあるブロック（TileEntityを持つものなど）を除外
-//    if (block instanceof net.minecraft.world.level.block.EntityBlock) return false;
+    // Original ItemFacade.registerValidFacades(): no block with a tile entity.
+    if (block instanceof net.minecraft.world.level.block.EntityBlock) return false;
     if (block.asItem() instanceof IFacadeItem) return false;
     if (block == Blocks.AIR) return false;
 

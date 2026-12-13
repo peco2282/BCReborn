@@ -42,7 +42,8 @@ public class BlueMarkerBlock extends MarkerBlock {
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState p_60503_, Level p_60504_, BlockPos p_60505_, Player p_60506_, InteractionHand p_60507_, BlockHitResult p_60508_) {
-    if (p_60506_.isShiftKeyDown()) {
+    // Original BlockMarker.onBlockActivated(): a Map Location records the area instead (its own useOn).
+    if (p_60506_.isShiftKeyDown() || p_60506_.getItemInHand(p_60507_).getItem() instanceof com.peco2282.bcreborn.api.items.IMapLocation) {
       return InteractionResult.PASS;
     }
 

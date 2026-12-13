@@ -136,9 +136,13 @@ public class CoreRecipe extends BCRecipeHelper {
 
     CoreItems.COLORED_PAINTBRUSH.forEach((key, value) -> {
       //noinspection DataFlowIssue
+      // Original: any paintbrush (OreDictionary.WILDCARD_VALUE) and a dye make a fresh brush of that colour.
       shapeless(RecipeCategory.MISC, value)
         .requires(value.get().getColoredItem())
-        .requires(CoreItems.PAINTBRUSH.get())
+        .requires(net.minecraft.world.item.crafting.Ingredient.of(java.util.stream.Stream.concat(
+          java.util.stream.Stream.of(CoreItems.PAINTBRUSH.get()),
+          CoreItems.COLORED_PAINTBRUSH.values().stream().map(net.minecraftforge.registries.RegistryObject::get))
+          .map(net.minecraft.world.item.ItemStack::new)))
         .unlockedBy("has_" + key.getSerializedName().toLowerCase(Locale.ROOT) + "_dye", inventoryTrigger(get(value.get().getColoredItem())))
         .unlockedBy("has_nocolor_brush", inventoryTrigger(get(CoreItems.PAINTBRUSH.get())))
         .save(p_251297_);

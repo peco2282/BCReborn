@@ -5,9 +5,59 @@
     {
       "item": "minecraft:brown_dye"
     },
-    {
-      "item": "bcreborncore:paintbrush"
-    }
+    [
+      {
+        "item": "bcreborncore:paintbrush"
+      },
+      {
+        "item": "bcreborncore:paintbrush_white"
+      },
+      {
+        "item": "bcreborncore:paintbrush_orange"
+      },
+      {
+        "item": "bcreborncore:paintbrush_magenta"
+      },
+      {
+        "item": "bcreborncore:paintbrush_light_blue"
+      },
+      {
+        "item": "bcreborncore:paintbrush_yellow"
+      },
+      {
+        "item": "bcreborncore:paintbrush_lime"
+      },
+      {
+        "item": "bcreborncore:paintbrush_pink"
+      },
+      {
+        "item": "bcreborncore:paintbrush_gray"
+      },
+      {
+        "item": "bcreborncore:paintbrush_light_gray"
+      },
+      {
+        "item": "bcreborncore:paintbrush_cyan"
+      },
+      {
+        "item": "bcreborncore:paintbrush_purple"
+      },
+      {
+        "item": "bcreborncore:paintbrush_blue"
+      },
+      {
+        "item": "bcreborncore:paintbrush_brown"
+      },
+      {
+        "item": "bcreborncore:paintbrush_green"
+      },
+      {
+        "item": "bcreborncore:paintbrush_red"
+      },
+      {
+        "item": "bcreborncore:paintbrush_black"
+      }
+    ]
   ],
   "result": {
     "item": "bcreborncore:paintbrush_brown"

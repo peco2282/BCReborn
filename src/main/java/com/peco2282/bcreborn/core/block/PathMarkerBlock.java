@@ -44,7 +44,8 @@ public class PathMarkerBlock extends MarkerBlock {
   public net.minecraft.world.InteractionResult use(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
                                                    net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand,
                                                    net.minecraft.world.phys.BlockHitResult hit) {
-    if (player.isShiftKeyDown()) {
+    // Original BlockMarker.onBlockActivated(): a Map Location records the path instead (its own useOn).
+    if (player.isShiftKeyDown() || player.getItemInHand(hand).getItem() instanceof com.peco2282.bcreborn.api.items.IMapLocation) {
       return net.minecraft.world.InteractionResult.PASS;
     }
     if (level.getBlockEntity(pos) instanceof PathMarkerBlockEntity marker) {

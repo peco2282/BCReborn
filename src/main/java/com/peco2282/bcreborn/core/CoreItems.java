@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 public class CoreItems {
   private static final BCRegistry REGISTRY = BCRebornCore.getRegistry();
 
-  public static final RegistryObject<WrenchItem> WRENCH = register("wrench", () -> new WrenchItem(new Item.Properties()));
+  public static final RegistryObject<WrenchItem> WRENCH = register("wrench", () -> new WrenchItem(new Item.Properties().stacksTo(1))); // original setMaxStackSize(1)
 
   public static final RegistryObject<BuildCraftItem> WOODEN_GEAR = register("wooden_gear", () -> new BuildCraftItem(new Item.Properties()));
   public static final RegistryObject<BuildCraftItem> STONE_GEAR = register("stone_gear", () -> new BuildCraftItem(new Item.Properties()));
@@ -67,6 +67,7 @@ public class CoreItems {
     output.accept(BUILD_TOOL_BOX.get());
     output.accept(LIST.get());
 
+    output.accept(PAINTBRUSH.get()); // original creative tab: the clean brush and the 16 colours
     output.acceptAll(COLORED_PAINTBRUSH.values().stream().map(RegistryObject::get).map(ItemStack::new).toList());
     output.accept(MAP_LOCATION.get());
     output.accept(DEBUGGER.get());

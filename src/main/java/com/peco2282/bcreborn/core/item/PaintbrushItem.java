@@ -56,7 +56,8 @@ public class PaintbrushItem extends BuildCraftItem {
   final DyeColor color;
 
   public PaintbrushItem(@Nullable DyeColor color) {
-    super(new Properties().stacksTo(1).durability(63));
+    // Original: "Clean paintbrushes never damage"; a coloured one wears out after 63 uses.
+    super(color == null ? new Properties().stacksTo(1) : new Properties().stacksTo(1).durability(63));
     this.color = color;
   }
 
@@ -98,14 +99,40 @@ public class PaintbrushItem extends BuildCraftItem {
     if (color == null) {
       if (!(block instanceof IColorRemovable removable)) return InteractionResult.PASS;
       changed = !level.isClientSide && removable.removeColorFromBlock(level, pos, side);
-    } else {
-      if (!(block instanceof IColoredBlock colored)) return InteractionResult.PASS;
+    } else if (block instanceof IColoredBlock colored) {
       changed = !level.isClientSide && colored.recolorBlock(state, level, pos, side, color);
+    } else {
+      // Original Block.recolourBlock(): vanilla wool, carpet, stained terracotta and stained glass (and panes).
+      BlockState recoloured = recolourVanilla(state, color);
+      if (recoloured == null) return InteractionResult.PASS;
+      changed = !level.isClientSide && recoloured != state && level.setBlock(pos, recoloured, 3);
     }
-    if (changed && context.getPlayer() != null) {
-      stack.hurtAndBreak(1, context.getPlayer(), player -> player.broadcastBreakEvent(context.getHand()));
+    if (changed && color != null) {
+      // Original ItemPaintbrush.setDamage(): a worn-out brush loses its colour and becomes a clean brush.
+      stack.setDamageValue(stack.getDamageValue() + 1);
+      if (stack.getDamageValue() > stack.getMaxDamage() && context.getPlayer() != null) {
+        context.getPlayer().setItemInHand(context.getHand(), new ItemStack(com.peco2282.bcreborn.core.CoreItems.PAINTBRUSH.get()));
+      }
     }
-    return InteractionResult.sidedSuccess(level.isClientSide);
+    return changed || level.isClientSide ? InteractionResult.sidedSuccess(level.isClientSide) : InteractionResult.PASS;
+  }
+
+  private static final String[] VANILLA_COLOURED = {"_wool", "_carpet", "_terracotta", "_stained_glass", "_stained_glass_pane"};
+
+  /** The same vanilla block in {@code color}, or null if the block has no colour variants. */
+  static @Nullable BlockState recolourVanilla(BlockState state, DyeColor color) {
+    var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(state.getBlock());
+    if (key == null || !key.getNamespace().equals("minecraft")) return null;
+    for (DyeColor current : DyeColor.values()) {
+      for (String suffix : VANILLA_COLOURED) {
+        if (key.getPath().equals(current.getName() + suffix)) {
+          Block target = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", color.getName() + suffix));
+          return target == null ? null : target.withPropertiesOf(state);
+        }
+      }
+    }
+    return null;
   }
 
   @Override

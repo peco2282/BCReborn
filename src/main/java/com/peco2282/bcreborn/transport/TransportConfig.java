@@ -97,7 +97,14 @@ public class TransportConfig {
     return slimeballWaterproofRecipe.get();
   }
 
+  /** The default written by earlier versions: 1.7.10 names that match no 1.20 block. */
+  private static final List<String> OLD_FACADE_BLACKLIST = List.of("minecraft:end_portal_frame", "minecraft:grass",
+    "minecraft:leaves", "minecraft:lit_pumpkin", "minecraft:lit_redstone_lamp", "minecraft:mob_spawner",
+    "minecraft:monster_egg", "minecraft:redstone_lamp", "minecraft:sponge");
+
   public static List<? extends String> getFacadeBlacklist() {
+    // A config file still holding the old default gets the 1.20 names of the same blocks.
+    if (OLD_FACADE_BLACKLIST.equals(facadeBlacklist.get())) return facadeBlacklist.getDefault();
     return facadeBlacklist.get();
   }
 
@@ -277,15 +284,22 @@ public class TransportConfig {
       .defineInRange("gateCostMultiplier", 1.0, 0.0, Double.MAX_VALUE);
     kinesisPowerLossOnTravel = builder.comment("Should kinesis pipes lose power over distance (think IC2 or BC pre-3.7)?")
       .define("kinesisPowerLossOnTravel", false);
-    facadeBlacklist = builder.comment("What block types should be blacklisted from being a facade?")
+    // The original list with the 1.20 block names (grass -> grass_block, leaves -> #leaves, lit_pumpkin ->
+    // jack_o_lantern, mob_spawner -> spawner, monster_egg -> infested_*). "#namespace:tag" names a block tag.
+    facadeBlacklist = builder.comment("What block types should be blacklisted from being a facade? (\"#namespace:tag\" for a block tag)")
       .defineList("facadeBlacklist", List.of(
         "minecraft:end_portal_frame",
-        "minecraft:grass",
-        "minecraft:leaves",
-        "minecraft:lit_pumpkin",
-        "minecraft:lit_redstone_lamp",
-        "minecraft:mob_spawner",
-        "minecraft:monster_egg",
+        "minecraft:grass_block",
+        "#minecraft:leaves",
+        "minecraft:jack_o_lantern",
+        "minecraft:spawner",
+        "minecraft:infested_stone",
+        "minecraft:infested_cobblestone",
+        "minecraft:infested_stone_bricks",
+        "minecraft:infested_mossy_stone_bricks",
+        "minecraft:infested_cracked_stone_bricks",
+        "minecraft:infested_chiseled_stone_bricks",
+        "minecraft:infested_deepslate",
         "minecraft:redstone_lamp",
         "minecraft:sponge"
       ), e -> e instanceof String);
