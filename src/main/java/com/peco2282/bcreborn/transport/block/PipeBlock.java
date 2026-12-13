@@ -450,6 +450,24 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     return level.getBlockEntity(pos) instanceof PipeBlockEntity pipe ? pipe.getGateRedstoneOutput(direction.getOpposite()) : 0;
   }
 
+  /** Original {@code isProvidingStrongPower} = {@code isProvidingWeakPower}: a gate strongly powers the block beside it. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+    return getSignal(state, level, pos, direction);
+  }
+
+  /** Original {@code Pipe.canConnectRedstone()}: dust connects to a pipe with a gate, and always to Iron pipes. */
+  @Override
+  public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+    if (material == PipeMaterial.IRON) return true;
+    if (!(level.getBlockEntity(pos) instanceof PipeBlockEntity pipe)) return false;
+    for (Direction side : Direction.values()) {
+      if (pipe.getPipePluggable(side) instanceof com.peco2282.bcreborn.transport.gates.GatePluggable) return true;
+    }
+    return false;
+  }
+
   @Override
   @SuppressWarnings("deprecation")
   public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean isMoving) {

@@ -56,7 +56,8 @@ public class TriggerLightSensor extends BCStatement implements ITriggerInternal 
       pos = pos.relative(sided.getSide());
     }
 
-    int lightLevel = level.getBrightness(LightLayer.BLOCK, pos);
+    // Original World.getBlockLightValue(): sky light (darkened at night) or block light, whichever is higher.
+    int lightLevel = level.getMaxLocalRawBrightness(pos);
 
     return (lightLevel < 8) ^ bright;
   }

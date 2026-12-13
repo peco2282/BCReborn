@@ -96,6 +96,18 @@ public class BCRebornBuilders implements BCReborn {
     com.peco2282.bcreborn.api.blueprints.SchematicFactory.registerSchematicFactory(
       com.peco2282.bcreborn.api.blueprints.SchematicEntity.class, new com.peco2282.bcreborn.builders.schematics.SchematicFactoryEntity());
     event.enqueueWork(() -> {
+      // Original BuildCraftBuilders.init() / BuildCraftCore: the Filler pattern actions and their parameters.
+      com.peco2282.bcreborn.api.statements.StatementManager.registerParameterFactory(
+        com.peco2282.bcreborn.common.builder.patterns.PatternParameterYDir::new);
+      com.peco2282.bcreborn.api.statements.StatementManager.registerParameterFactory(
+        com.peco2282.bcreborn.common.builder.patterns.PatternParameterXZDir::new);
+      com.peco2282.bcreborn.api.statements.StatementManager.registerParameterFactory(
+        com.peco2282.bcreborn.common.builder.patterns.PatternParameterCenter::new);
+      com.peco2282.bcreborn.api.statements.StatementManager.registerParameterFactory(
+        com.peco2282.bcreborn.common.builder.patterns.PatternParameterHollow::new);
+      com.peco2282.bcreborn.api.statements.StatementManager.registerActionProvider(
+        com.peco2282.bcreborn.builders.statements.BuildersActionProvider.INSTANCE);
+      com.peco2282.bcreborn.builders.statements.BuildersActionProvider.INSTANCE.registerActions();
       SchematicRegistry.init();
       HeuristicBlockDetection.start();
       // Original debug.printBlueprintSchematicList.

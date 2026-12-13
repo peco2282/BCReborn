@@ -223,4 +223,38 @@ public class OriginalBehaviourGameTests {
       "Paper does not go in from a side without a pattern asking for it");
     helper.succeed();
   }
+
+  /** Original BuildersActionProvider: a gate next to a Filler offers the pattern actions, and saved gates find them. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void gatesOfferFillerPatternActions(GameTestHelper helper) {
+    helper.setBlock(CENTER.east(), BuildersBlock.FILLER.get().defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    var gate = new com.peco2282.bcreborn.transport.gates.Gate(pipe.getPipe(),
+      com.peco2282.bcreborn.transport.gates.GateDefinition.GateMaterial.IRON, com.peco2282.bcreborn.transport.gates.GateDefinition.GateLogic.AND, Direction.UP);
+    pipe.setPipePluggable(Direction.UP, new com.peco2282.bcreborn.transport.gates.GatePluggable(gate));
+    var filler = gate.getAllValidActions().stream()
+      .filter(a -> a instanceof com.peco2282.bcreborn.builders.statements.ActionFiller).toList();
+    check(!filler.isEmpty(), "The gate offers the Filler pattern actions");
+    var action = filler.get(0);
+    check(com.peco2282.bcreborn.api.statements.StatementManager.getStatement(action.getUniqueTag()) == action,
+      "A saved gate finds the Filler action by its tag");
+    helper.succeed();
+  }
+
+  /** Original Pipe.canConnectRedstone(): redstone dust connects to a pipe with a gate or an Iron pipe only. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void redstoneDustOnlyConnectsToGatedOrIronPipes(GameTestHelper helper) {
+    PipeBlockEntity plain = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    BlockPos abs = helper.absolutePos(CENTER);
+    check(!helper.getBlockState(CENTER).canRedstoneConnectTo(helper.getLevel(), abs, Direction.NORTH), "No dust on a bare pipe");
+    plain.setPipePluggable(Direction.UP, new com.peco2282.bcreborn.transport.gates.GatePluggable(new com.peco2282.bcreborn.transport.gates.Gate(plain.getPipe(),
+      com.peco2282.bcreborn.transport.gates.GateDefinition.GateMaterial.REDSTONE, com.peco2282.bcreborn.transport.gates.GateDefinition.GateLogic.AND, Direction.UP)));
+    check(helper.getBlockState(CENTER).canRedstoneConnectTo(helper.getLevel(), abs, Direction.NORTH), "Dust connects to a gated pipe");
+    placePipe(helper, CENTER.east(), PipeType.ITEM, PipeMaterial.IRON);
+    check(helper.getBlockState(CENTER.east()).canRedstoneConnectTo(helper.getLevel(), helper.absolutePos(CENTER.east()), Direction.NORTH),
+      "Dust connects to an Iron pipe");
+    helper.succeed();
+  }
 }

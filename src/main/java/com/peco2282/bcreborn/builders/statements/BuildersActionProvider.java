@@ -26,7 +26,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.*;
 
 public class BuildersActionProvider implements IActionProvider {
+  public static final BuildersActionProvider INSTANCE = new BuildersActionProvider();
   private final HashMap<ResourceLocation, ActionFiller> actionMap = new HashMap<>();
+
+  /** Original ActionFiller registers itself: a saved gate finds its Filler action again by its tag. */
+  public void registerActions() {
+    for (IFillerPattern p : RegistryUtil.getFillerPatterns().stream().map(Map.Entry::getValue).toList()) {
+      if (p instanceof FillerPattern pattern) {
+        ActionFiller action = actionMap.computeIfAbsent(p.getUniqueTag(), tag -> new ActionFiller(pattern));
+        com.peco2282.bcreborn.api.statements.StatementManager.registerStatement(action);
+      }
+    }
+  }
 
   @Override
   public Collection<IActionInternal> getInternalActions(IStatementContainer container) {

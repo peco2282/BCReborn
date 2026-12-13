@@ -36,7 +36,8 @@ public record ActionFiller(FillerPattern pattern) implements IActionExternal {
 
   @Override
   public ResourceLocation getUniqueTag() {
-    return BCRebornBuilders.location("filler." + pattern.getUniqueTag());
+    // The pattern id's path only: a whole "namespace:path" in a path is not a valid ResourceLocation.
+    return BCRebornBuilders.location("filler." + pattern.getUniqueTag().getPath());
   }
 
   @Override
