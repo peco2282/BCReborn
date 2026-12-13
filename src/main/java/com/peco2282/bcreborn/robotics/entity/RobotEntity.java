@@ -770,8 +770,11 @@ public class RobotEntity extends RobotEntityBase implements
   public boolean hurt(DamageSource source, float f) {
     if (source.is(DamageTypes.GENERIC_KILL)) return super.hurt(source, f); // By /kill command
     // Ignore hits from mobs or when docked.
-    Entity src = source.getEntity();
-    if (src != null && !(src instanceof Fallable) && !(src instanceof Mob) && currentDockingStation == null) {
+    // Original: the direct entity (getSourceOfDamage) is checked, and only falling blocks and hostile mobs (IMob) are
+    // ignored; wolves, golems and arrows shot by skeletons hurt robots.
+    Entity src = source.getDirectEntity();
+    if (src != null && !(src instanceof net.minecraft.world.entity.item.FallingBlockEntity)
+      && !(src instanceof net.minecraft.world.entity.monster.Enemy) && currentDockingStation == null) {
       // The 1.7.10 hook returned true when the attack was cancelled; the 1.20.1 one returns true when it is allowed.
       if (!ForgeHooks.onLivingAttack(this, source, f)) {
         return false;

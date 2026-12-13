@@ -68,7 +68,8 @@ public class AIRobotHarvest extends AIRobot<AIRobotHarvest> {
 
   @Override
   public int getEnergyCost() {
-    return 20;
+    // Original AIRobotHarvest has no override: the default 1 RF a tick.
+    return 1;
   }
 
   @Override

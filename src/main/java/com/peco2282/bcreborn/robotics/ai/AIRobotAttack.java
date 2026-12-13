@@ -89,6 +89,7 @@ public class AIRobotAttack extends AIRobot<AIRobotAttack> {
 
   @Override
   public int getEnergyCost() {
-    return 10;
+    // Original AIRobotAttack: BREAK_ENERGY * 2 / 20 = 16 RF a tick.
+    return com.peco2282.bcreborn.api.blueprints.BuilderAPI.BREAK_ENERGY * 2 / 20;
   }
 }

@@ -51,7 +51,10 @@ public class AIRobotBreak extends AIRobot<AIRobotBreak> {
 
   private void readBlock() {
     blockState = robot.level().getBlockState(blockToBreak);
-    hardness = blockState.getDestroySpeed(robot.level(), blockToBreak);
+    // Original BlockUtils.getBlockHardnessMining(): -1 (unbreakable) for blocks a protection mod denies the BC fake
+    // player, unless miningBreaksPlayerProtectedBlocks is on.
+    hardness = com.peco2282.bcreborn.common.utils.BlockUtils.getBlockHardnessMining(robot.level(), blockToBreak,
+      blockState.getBlock(), robot.getMainHandItem());
     speed = getBreakSpeed(robot.getMainHandItem(), blockState);
   }
 
@@ -127,7 +130,8 @@ public class AIRobotBreak extends AIRobot<AIRobotBreak> {
 
   @Override
   public int getEnergyCost() {
-    return 10;
+    // Original AIRobotBreak: ceil(BREAK_ENERGY * 2 / 30) = 11 RF a tick.
+    return (int) Math.ceil(com.peco2282.bcreborn.api.blueprints.BuilderAPI.BREAK_ENERGY * 2 / 30.0);
   }
 
   @Override

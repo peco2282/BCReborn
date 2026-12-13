@@ -257,4 +257,30 @@ public class OriginalBehaviourGameTests {
       "Dust connects to an Iron pipe");
     helper.succeed();
   }
+
+  /** Original AI costs (Attack 16, Break 11, Harvest 1 RF a tick) and the attackers robots ignore. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void robotEnergyCostsAndAttackers(GameTestHelper helper) {
+    var robot = new com.peco2282.bcreborn.robotics.entity.RobotEntity(helper.getLevel(),
+      com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots.ROBOT_LUMBERJACK.get());
+    check(new com.peco2282.bcreborn.robotics.ai.AIRobotAttack(robot).getEnergyCost() == 16, "Attack costs 16 RF a tick");
+    check(new com.peco2282.bcreborn.robotics.ai.AIRobotBreak(robot).getEnergyCost() == 11, "Break costs 11 RF a tick");
+    check(new com.peco2282.bcreborn.robotics.ai.AIRobotHarvest(robot).getEnergyCost() == 1, "Harvest costs 1 RF a tick");
+
+    net.minecraft.world.phys.Vec3 at = helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.5, 1.5));
+    robot.setPos(at.x, at.y, at.z);
+    robot.getBattery().receiveEnergy(com.peco2282.bcreborn.robotics.entity.RobotEntity.MAX_ENERGY, false);
+    check(helper.getLevel().addFreshEntity(robot), "The robot must spawn");
+    var wolf = net.minecraft.world.entity.EntityType.WOLF.create(helper.getLevel());
+    var zombie = net.minecraft.world.entity.EntityType.ZOMBIE.create(helper.getLevel());
+    int before = robot.getBattery().getEnergyStored();
+    robot.hurt(helper.getLevel().damageSources().mobAttack(TestBlocks.req(zombie)), 1F);
+    check(robot.getBattery().getEnergyStored() == before, "A hostile mob's hit is ignored");
+    robot.invulnerableTime = 0;
+    robot.hurt(helper.getLevel().damageSources().mobAttack(TestBlocks.req(wolf)), 1F);
+    check(robot.getBattery().getEnergyStored() < before, "A wolf's bite hurts the robot");
+    robot.discard();
+    helper.succeed();
+  }
 }
