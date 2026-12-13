@@ -63,7 +63,7 @@ public final class IronPipeLogic {
    */
   public static InteractionResult onWrenchUse(PipeBlockEntity pipe, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-    if (!(player.getItemInHand(hand).getItem() instanceof IToolWrench wrench) || !wrench.canWrench(player, pos)) {
+    if (!(com.peco2282.bcreborn.common.utils.Wrenches.asWrench(player.getItemInHand(hand)) instanceof IToolWrench wrench) || !wrench.canWrench(player, pos)) {
       return InteractionResult.PASS;
     }
     if (!level.isClientSide) {

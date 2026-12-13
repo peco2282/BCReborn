@@ -74,7 +74,7 @@ public class RefineryBlock extends BuildCraftBlock {
     ItemStack held = player.getItemInHand(hand);
     if (!held.isEmpty()) {
       Item equipped = held.getItem();
-      if (player.isShiftKeyDown() && equipped instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+      if (player.isShiftKeyDown() && com.peco2282.bcreborn.common.utils.Wrenches.asWrench(held) instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
         wrench.wrenchUsed(player, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
       }

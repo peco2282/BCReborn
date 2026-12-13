@@ -68,7 +68,7 @@ public class FloodGateBlock extends BuildCraftBlock {
     ItemStack held = player.getItemInHand(hand);
     if (!held.isEmpty()) {
       Item equipped = held.getItem();
-      if (equipped instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+      if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(held) instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
         // Original BlockFloodGate: the top restarts the search, any other side is blocked or opened.
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FloodGateBlockEntity gate) {
           if (hit.getDirection() == Direction.UP) {

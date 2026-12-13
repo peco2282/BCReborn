@@ -121,7 +121,5 @@ public class BCRebornBuilders implements BCReborn {
   // You can use SubscribeEvent apply let the Event Bus discover methods to call
   @SubscribeEvent
   public void onServerStarting(ServerStartingEvent event) {
-    // Do something when the server starts
-    LOGGER.info("HELLO from server starting");
   }
 }

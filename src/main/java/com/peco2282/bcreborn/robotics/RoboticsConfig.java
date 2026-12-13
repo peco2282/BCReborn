@@ -53,12 +53,12 @@ public class RoboticsConfig {
   public static ForgeConfigSpec.Builder load(ForgeConfigSpec.Builder builder) {
     builder.comment("Robotics settings").push("robotics");
 
-    builder.comment("Robotics item enable/disable").push("items");
+    builder.comment("Robotics item enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("items");
     robot = builder.define("robot", true);
     robotStation = builder.define("robotStation", true);
     builder.pop();
 
-    builder.comment("Robotics block enable/disable").push("blocks");
+    builder.comment("Robotics block enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("blocks");
     architectBlock = builder.define("architectBlock", true);
     constructionMarkerBlock = builder.define("constructionMarkerBlock", true);
     builder.pop();
@@ -85,6 +85,7 @@ public class RoboticsConfig {
       ConfigEntry.booleanOf("constructionMarkerBlock", Component.translatable("screen.config.entry.robotics.constructionMarkerBlock.title"), Component.translatable("screen.config.entry.robotics.constructionMarkerBlock.tooltip"), constructionMarkerBlock)
     ).build();
 
-    return new ConfigSection[]{items, blocks};
+    // None of these flags is read (everything is always registered), so the screen leaves them out.
+    return new ConfigSection[0];
   }
 }

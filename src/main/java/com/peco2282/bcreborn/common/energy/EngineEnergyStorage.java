@@ -98,14 +98,14 @@ public class EngineEnergyStorage<E extends EngineBlockEntity<?>> implements IEne
     if (!simulate) {
       this.energy += maxGenerate;
       currentTickGenerated += maxGenerate;
-      this.engine.setChanged();
+      this.engine.markEnergyChanged();
     }
   }
 
   public void clearEnergy() {
     if (energy == 0) return;
     energy = 0;
-    engine.setChanged();
+    engine.markEnergyChanged();
   }
 
   /**
@@ -124,7 +124,7 @@ public class EngineEnergyStorage<E extends EngineBlockEntity<?>> implements IEne
     if (!simulate) {
       this.energy -= toExtract;
       currentTickExtracted += toExtract;
-      this.engine.setChanged();
+      this.engine.markEnergyChanged();
     }
     return toExtract;
   }

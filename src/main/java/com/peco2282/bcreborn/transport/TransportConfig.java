@@ -304,7 +304,7 @@ public class TransportConfig {
         "minecraft:sponge"
       ), e -> e instanceof String);
 
-    builder.comment("Item pipe enable/disable").push("items");
+    builder.comment("Item pipe enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("items");
     pipeItemsWood = builder.define("PipeItemsWood", true);
     pipeItemsCobblestone = builder.define("PipeItemsCobblestone", true);
     pipeItemsStone = builder.define("PipeItemsStone", true);
@@ -323,7 +323,7 @@ public class TransportConfig {
     pipeItemsStripes = builder.define("PipeItemsStripes", true);
     builder.pop();
 
-    builder.comment("Fluid pipe enable/disable").push("fluids");
+    builder.comment("Fluid pipe enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("fluids");
     pipeFluidsWood = builder.define("PipeFluidsWood", true);
     pipeFluidsCobblestone = builder.define("PipeFluidsCobblestone", true);
     pipeFluidsStone = builder.define("PipeFluidsStone", true);
@@ -337,7 +337,7 @@ public class TransportConfig {
     pipeFluidsQuartz = builder.define("PipeFluidsQuartz", true);
     builder.pop();
 
-    builder.comment("Power pipe enable/disable").push("power");
+    builder.comment("Power pipe enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("power");
     pipePowerWood = builder.define("PipePowerWood", true);
     pipePowerCobblestone = builder.define("PipePowerCobblestone", true);
     pipePowerStone = builder.define("PipePowerStone", true);
@@ -464,6 +464,7 @@ public class TransportConfig {
       ConfigEntry.booleanOf("pipeStructureCobblestone", Component.translatable("screen.config.entry.transport.pipeStructureCobblestone.title"), Component.translatable("screen.config.entry.transport.pipeStructureCobblestone.tooltip"), pipeStructureCobblestone)
     ).build();
 
-    return new ConfigSection[]{general, items, fluids, power};
+    // The pipe enable flags are not read (every pipe is always registered), so the screen leaves them out.
+    return new ConfigSection[]{general};
   }
 }

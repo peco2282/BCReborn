@@ -21,8 +21,7 @@ public class BCRebornConfigTab extends GridLayoutTab {
     new BCRebornConfigTab(ConfigModule.CORE),
     new BCRebornConfigTab(ConfigModule.BUILDER),
     new BCRebornConfigTab(ConfigModule.ENERGY),
-    new BCRebornConfigTab(ConfigModule.FACTORY),
-    new BCRebornConfigTab(ConfigModule.ROBOTICS),
+    // Factory and Robotics have no option that is read (their enable flags are not), so they have no tab.
     new BCRebornConfigTab(ConfigModule.SILICON),
     new BCRebornConfigTab(ConfigModule.TRANSPORT),
   };

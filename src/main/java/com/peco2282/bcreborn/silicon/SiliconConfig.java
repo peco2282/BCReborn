@@ -86,7 +86,7 @@ public class SiliconConfig {
   public static ForgeConfigSpec.Builder load(ForgeConfigSpec.Builder builder) {
     builder.comment("Silicon settings").push("silicon");
 
-    builder.comment("Silicon item enable/disable").push("items");
+    builder.comment("Silicon item enable/disable (only gateCopier is read; the rest are always registered)").push("items");
     redstoneChipset = builder.define("redstoneChipset", true);
     redstoneCrystal = builder.define("redstoneCrystal", true);
     redstoneBoard = builder.define("redstone_board", true);
@@ -96,7 +96,7 @@ public class SiliconConfig {
     pipeWire = builder.define("pipeWire", true);
     builder.pop();
 
-    builder.comment("Silicon block enable/disable").push("blocks");
+    builder.comment("Silicon block enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("blocks");
     laserBlock = builder.define("laserBlock", true);
     laserTableBlock = builder.define("laserTableBlock", true);
     libraryBlock = builder.define("libraryBlock", true);
@@ -116,13 +116,7 @@ public class SiliconConfig {
     var items = ConfigSection.builder(
       Component.translatable("screen.config.section.silicon.items.title")
     ).addEntries(
-      ConfigEntry.booleanOf("redstoneChipset", Component.translatable("screen.config.entry.silicon.redstoneChipset.title"), Component.translatable("screen.config.entry.silicon.redstoneChipset.tooltip"), redstoneChipset),
-      ConfigEntry.booleanOf("redstoneCrystal", Component.translatable("screen.config.entry.silicon.redstoneCrystal.title"), Component.translatable("screen.config.entry.silicon.redstoneCrystal.tooltip"), redstoneCrystal),
-      ConfigEntry.booleanOf("redstoneBoard", Component.translatable("screen.config.entry.silicon.redstoneBoard.title"), Component.translatable("screen.config.entry.silicon.redstoneBoard.tooltip"), redstoneBoard),
-      ConfigEntry.booleanOf("gateCopier", Component.translatable("screen.config.entry.silicon.gateCopier.title"), Component.translatable("screen.config.entry.silicon.gateCopier.tooltip"), gateCopier),
-      ConfigEntry.booleanOf("pipeGate", Component.translatable("screen.config.entry.silicon.pipeGate.title"), Component.translatable("screen.config.entry.silicon.pipeGate.tooltip"), pipeGate),
-      ConfigEntry.booleanOf("pipeLens", Component.translatable("screen.config.entry.silicon.pipeLens.title"), Component.translatable("screen.config.entry.silicon.pipeLens.tooltip"), pipeLens),
-      ConfigEntry.booleanOf("pipeWire", Component.translatable("screen.config.entry.silicon.pipeWire.title"), Component.translatable("screen.config.entry.silicon.pipeWire.tooltip"), pipeWire)
+      ConfigEntry.booleanOf("gateCopier", Component.translatable("screen.config.entry.silicon.gateCopier.title"), Component.translatable("screen.config.entry.silicon.gateCopier.tooltip"), gateCopier)
     ).build();
 
     var blocks = ConfigSection.builder(
@@ -146,6 +140,7 @@ public class SiliconConfig {
       )
     ).build();
 
-    return new ConfigSection[]{items, blocks, power};
+    // Only gateCopier of the enable flags is read, so the screen shows just that one.
+    return new ConfigSection[]{items, power};
   }
 }

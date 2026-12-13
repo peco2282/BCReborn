@@ -197,7 +197,9 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
       setPumping(true);
       if (burnTime <= 0) {
-        setActive(false);
+        // Take the next mB at once, so the ACTIVE block state does not flip off and on for every mB burnt.
+        updateProgress();
+        if (burnTime <= 0) setActive(false);
       }
     } else {
       setPumping(false);

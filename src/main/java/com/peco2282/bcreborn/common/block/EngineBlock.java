@@ -109,7 +109,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     ItemStack stack = player.getItemInHand(hand);
-    if (stack.getItem() instanceof IToolWrench wrench) {
+    if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(stack) instanceof IToolWrench wrench) {
       if (wrench.canWrench(player, pos)) {
         // The engine's own wrench action (reset after overheating, the creative engine's power mode) comes first.
         if (!level.isClientSide

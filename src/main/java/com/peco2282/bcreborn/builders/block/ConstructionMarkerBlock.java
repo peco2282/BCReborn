@@ -106,7 +106,7 @@ public class ConstructionMarkerBlock extends MarkerBlock {
         ConstructionMarkerBlockItem.link(player.getItemInHand(hand), level, pos);
         return InteractionResult.SUCCESS;
       }
-    } else if ((heldItem.isEmpty() || heldItem.getItem() instanceof IToolWrench) && player.isShiftKeyDown()) {
+    } else if ((heldItem.isEmpty() || com.peco2282.bcreborn.common.utils.Wrenches.asWrench(heldItem) != null) && player.isShiftKeyDown()) {
       return dropMarkerIfPresent(level, pos, false);
     }
     return InteractionResult.PASS;

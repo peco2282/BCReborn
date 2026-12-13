@@ -21,6 +21,8 @@ public class ListMatchHandlerClass extends ListMatchHandler {
   @Override
   public boolean matches(Type type, ItemStack stack, ItemStack target, boolean precise) {
     if (type == Type.TYPE) {
+      // Original itemClassAsType.add(ItemFood.class): in 1.20 food is a property, not a class.
+      if (stack.isEdible()) return target.isEdible();
       Class<? extends Item> kl = stack.getItem().getClass();
       return ListRegistry.itemClassAsType.contains(kl) && kl.equals(target.getItem().getClass());
     }
@@ -30,6 +32,7 @@ public class ListMatchHandlerClass extends ListMatchHandler {
   @Override
   public boolean isValidSource(Type type, ItemStack stack) {
     if (type == Type.TYPE) {
+      if (stack.isEdible()) return true;
       Class<? extends Item> kl = stack.getItem().getClass();
       return ListRegistry.itemClassAsType.contains(kl);
     }

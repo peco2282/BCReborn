@@ -69,14 +69,14 @@ public class FactoryConfig {
   public static ForgeConfigSpec.Builder load(ForgeConfigSpec.Builder builder) {
     builder.comment("Factory settings").push("factory");
 
-    builder.comment("Factory block enable/disable").push("blocks");
+    builder.comment("Factory block enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("blocks");
     autoWorkbenchBlock = builder.define("autoWorkbenchBlock", true);
     filteredBufferBlock = builder.define("filteredBufferBlock", true);
     packagerBlock = builder.define("packagerBlock", true);
     requester = builder.define("requester", true);
     builder.pop();
 
-    builder.comment("Factory item enable/disable").push("items");
+    builder.comment("Factory item enable/disable (not read: BCReborn always registers these; kept so older config files load)").push("items");
     blueprintItem = builder.define("blueprintItem", true);
     templateItem = builder.define("templateItem", true);
     list = builder.define("list", true);
@@ -108,6 +108,7 @@ public class FactoryConfig {
       ConfigEntry.booleanOf("packageItem", Component.translatable("screen.config.entry.factory.packageItem.title"), Component.translatable("screen.config.entry.factory.packageItem.tooltip"), packageItem)
     ).build();
 
-    return new ConfigSection[]{blocks, items};
+    // None of these flags is read (everything is always registered), so the screen leaves them out.
+    return new ConfigSection[0];
   }
 }

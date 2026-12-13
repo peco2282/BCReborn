@@ -36,6 +36,8 @@ public class BCItemTagsProvider extends ItemTagsProvider {
   protected void addTags(HolderLookup.Provider p_256380_) {
     gearTag();
     chipsetTag();
+    // The shared wrench tag: other mods' wrenches work on BuildCraft blocks and the BuildCraft wrench on theirs.
+    tag(com.peco2282.bcreborn.common.utils.Wrenches.WRENCH_TAG).add(CoreItems.WRENCH.get());
     fuelBucketTag();
 
     tag(CommonItemTags.BUILDERS);

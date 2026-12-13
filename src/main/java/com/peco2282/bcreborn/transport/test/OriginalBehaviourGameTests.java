@@ -351,4 +351,33 @@ public class OriginalBehaviourGameTests {
     check(result == net.minecraft.world.InteractionResult.PASS, "The marker passes the click on to the Map Location");
     helper.succeed();
   }
+
+  /** Original API: BlockInteractionEvent can veto using a BuildCraft block; the wrench is in forge:tools/wrench. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void apiEventsAndWrenchTag(GameTestHelper helper) {
+    check(new ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()).is(com.peco2282.bcreborn.common.utils.Wrenches.WRENCH_TAG),
+      "The wrench is in forge:tools/wrench");
+    helper.setBlock(CENTER, BuildersBlock.FILLER.get().defaultBlockState());
+    var player = helper.makeMockPlayer();
+    BlockPos abs = helper.absolutePos(CENTER);
+    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs), Direction.UP, abs, false);
+    boolean[] seen = {false};
+    java.util.function.Consumer<com.peco2282.bcreborn.api.events.BlockInteractionEvent> veto = e -> {
+      seen[0] = true;
+      e.setCanceled(true);
+    };
+    net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(veto);
+    try {
+      var event = new net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player,
+        net.minecraft.world.InteractionHand.MAIN_HAND, abs, hit);
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(event);
+      check(seen[0] && event.isCanceled(), "A vetoed BlockInteractionEvent cancels the click");
+    } finally {
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(veto);
+    }
+    check(new com.peco2282.bcreborn.core.list.ListMatchHandlerClass().matches(com.peco2282.bcreborn.api.lists.ListMatchHandler.Type.TYPE,
+      new ItemStack(Items.BREAD), new ItemStack(Items.APPLE), false), "A List of type matches food with food");
+    helper.succeed();
+  }
 }

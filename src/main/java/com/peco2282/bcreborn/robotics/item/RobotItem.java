@@ -244,6 +244,11 @@ public class RobotItem extends BuildCraftItem {
     IRobotRegistry registry = RobotManager.serverRegistry(level);
 
     RobotEntity robot = new RobotEntity(level, boardNBT);
+    // Original ItemRobot.onItemUse(): a protection mod may veto the placement.
+    if (net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(
+      new com.peco2282.bcreborn.api.events.RobotEvent.Place(robot, context.getPlayer()))) {
+      return InteractionResult.FAIL;
+    }
     robot.setUniqueRobotId(registry.getNextRobotId());
     robot.setPos(station.x() + 0.5, station.y() + 0.5, station.z() + 0.5);
     robot.getBattery().receiveEnergy(getEnergy(cpt), false);

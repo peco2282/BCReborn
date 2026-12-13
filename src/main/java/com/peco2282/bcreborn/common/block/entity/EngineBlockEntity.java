@@ -285,6 +285,14 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     return isPoweredTile(orientation);
   }
 
+  /**
+   * The stored energy changed: saved with the chunk, but not sent to clients (original TileEngineBase only sent an
+   * update when the stage or the pumping flag changed; the GUI reads the energy through its menu).
+   */
+  public void markEnergyChanged() {
+    if (level != null) net.minecraft.world.level.block.entity.BlockEntity.setChanged(level, worldPosition, getBlockState());
+  }
+
   /** A neighbour changed: check the output face on the next tick (original onNeighborUpdate). */
   public void onNeighborChanged() {
     checkOrientation = true;

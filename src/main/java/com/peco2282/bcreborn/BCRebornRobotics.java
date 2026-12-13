@@ -75,9 +75,6 @@ public class BCRebornRobotics implements BCReborn {
   }
 
   private void commonSetup(final FMLCommonSetupEvent event) {
-    // Some common setup code
-    LOGGER.info("HELLO FROM COMMON SETUP");
-    LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
 
     RedstoneBoardNBT.setEmpty(RoboticsRedstoneRobots.EMPTY);
     RoboticsStatements.init();
@@ -86,6 +83,8 @@ public class BCRebornRobotics implements BCReborn {
     RobotManager.registry(RobotRegistryProvider.INSTANCE);
     RobotManager.setEmpty(RoboticsAIType.EMPTY);
     event.enqueueWork(() -> {
+      // Original BuildCraftRobotics.init(): robots with any board are one List "type".
+      com.peco2282.bcreborn.api.lists.ListRegistry.itemClassAsType.add(com.peco2282.bcreborn.robotics.item.RobotItem.class);
       ProgrammingRecipeManager.INSTANCE.register(new BoardProgrammingRecipe());
       // Original BuildCraftRobotics: robots take their board on the Integration Table.
       IntegrationRecipeManager.INSTANCE.addRecipe(new RobotIntegrationRecipe());

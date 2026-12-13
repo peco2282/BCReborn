@@ -85,9 +85,9 @@ public class CoreConfig {
       .defineInRange("builderMaxIterationsPerItemFactor", 1024, 1, Integer.MAX_VALUE);
     canEnginesExplode = builder.comment("Should engines explode upon overheat?")
       .define("canEnginesExplode", false);
-    useServerDataOnClient = builder.comment("Allows BCReborn to use the integrated server's data on the client on singleplayer worlds. Disable if you're getting the odd crash caused by it.")
+    useServerDataOnClient = builder.comment("Allows BCReborn to use the integrated server's data on the client on singleplayer worlds. Disable if you're getting the odd crash caused by it. (not read by BCReborn)")
       .define("useServerDataOnClient", true);
-    updateCheck = builder.comment("Should I check the BCReborn version on startup?")
+    updateCheck = builder.comment("Should I check the BCReborn version on startup? (not read by BCReborn)")
       .define("updateCheck", true);
     miningBreaksPlayerProtectedBlocks = builder.comment("Should BCReborn miners be allowed to break blocks using player-specific protection?")
       .define("miningBreaksPlayerProtectedBlocks", false);
@@ -96,7 +96,7 @@ public class CoreConfig {
     builder.comment("Network settings").push("network");
     updateFactor = builder.comment("How often, in ticks, should network update packets be sent? Increasing this might help network performance.")
       .defineInRange("updateFactor", 10, 1, Integer.MAX_VALUE);
-    longUpdateFactor = builder.comment("How often, in ticks, should full network sync packets be sent? Increasing this might help network performance.")
+    longUpdateFactor = builder.comment("How often, in ticks, should full network sync packets be sent? Increasing this might help network performance. (not read by BCReborn)")
       .defineInRange("longUpdateFactor", 40, 1, Integer.MAX_VALUE);
     builder.pop();
 
@@ -141,18 +141,6 @@ public class CoreConfig {
         canEnginesExplode
       ),
       ConfigEntry.booleanOf(
-        "useServerDataOnClient",
-        Component.translatable("screen.config.entry.core.useServerDataOnClient.title"),
-        Component.translatable("screen.config.entry.core.useServerDataOnClient.tooltip"),
-        useServerDataOnClient
-      ),
-      ConfigEntry.booleanOf(
-        "updateCheck",
-        Component.translatable("screen.config.entry.core.updateCheck.title"),
-        Component.translatable("screen.config.entry.core.updateCheck.tooltip"),
-        updateCheck
-      ),
-      ConfigEntry.booleanOf(
         "miningBreaksPlayerProtectedBlocks",
         Component.translatable("screen.config.entry.core.miningBreaksPlayerProtectedBlocks.title"),
         Component.translatable("screen.config.entry.core.miningBreaksPlayerProtectedBlocks.tooltip"),
@@ -168,13 +156,6 @@ public class CoreConfig {
         Component.translatable("screen.config.entry.core.updateFactor.title"),
         Component.translatable("screen.config.entry.core.updateFactor.tooltip"),
         updateFactor,
-        ConfigEntry.range(1, Integer.MAX_VALUE)
-      ),
-      ConfigEntry.integerOf(
-        "longUpdateFactor",
-        Component.translatable("screen.config.entry.core.longUpdateFactor.title"),
-        Component.translatable("screen.config.entry.core.longUpdateFactor.tooltip"),
-        longUpdateFactor,
         ConfigEntry.range(1, Integer.MAX_VALUE)
       )
     ).build();

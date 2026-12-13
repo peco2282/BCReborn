@@ -265,7 +265,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       }
       // The wrench reaches the pipe while sneaking too (original ItemWrench.doesSneakBypassUse), so pipes such as
       // Lapis and Daizuli can use sneak + wrench.
-      if (stack.getItem() instanceof IToolWrench) {
+      if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(stack) != null) {
         return pipeBE.getBehaviour().onWrenchUse(pipeBE, level, pos, player, hand, hit);
       } else if (!player.isShiftKeyDown()) {
         return pipeBE.getBehaviour().onUse(pipeBE, level, pos, player, hand, hit);

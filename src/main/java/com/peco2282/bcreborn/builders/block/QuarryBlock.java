@@ -91,7 +91,7 @@ public class QuarryBlock extends BuildCraftBlock {
     if (player.isShiftKeyDown()) {
       return InteractionResult.PASS;
     }
-    if (player.getItemInHand(hand).getItem() instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+    if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(player.getItemInHand(hand)) instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
       if (!level.isClientSide && level.getBlockEntity(pos) instanceof QuarryBlockEntity quarry) {
         quarry.reinitialize();
         wrench.wrenchUsed(player, pos);

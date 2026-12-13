@@ -80,14 +80,6 @@ public class BCRebornCore implements BCReborn {
 
   private static final BCRegistry REGISTRY = BCRegistry.getRegistry(MODID);
   private static final ContextProcessor processor = ContextProcessor.create(MODID);
-  public static boolean debugWorldgen = false;
-  public static boolean modifyWorld = false;
-  public static boolean colorBlindMode = false;
-  public static boolean hidePowerNumbers = false;
-  public static boolean hideFluidNumbers = false;
-  public static boolean alphaPassBugPresent = true;
-  public static int updateFactor = 10;
-  public static long longUpdateFactor = 40;
 
   public BCRebornCore(FMLJavaModLoadingContext context) {
     IEventBus modEventBus = context.getModEventBus();
@@ -137,9 +129,6 @@ public class BCRebornCore implements BCReborn {
   }
 
   private void commonSetup(final FMLCommonSetupEvent event) {
-    // Some common setup code
-    LOGGER.info("HELLO FROM COMMON SETUP");
-    LOGGER.info("DIRT BLOCK >> {}", ForgeRegistries.BLOCKS.getKey(Blocks.DIRT));
 
     BuildcraftRecipeRegistry.assembly(AssemblyRecipeManager.INSTANCE);
     BuildcraftRecipeRegistry.integration(IntegrationRecipeManager.INSTANCE);
@@ -188,8 +177,6 @@ public class BCRebornCore implements BCReborn {
   // You can use SubscribeEvent apply let the Event Bus discover methods to call
   @SubscribeEvent
   public void onServerStarting(ServerStartingEvent event) {
-    // Do something when the server starts
-    LOGGER.info("HELLO from server starting");
   }
 
   public enum RenderMode {
