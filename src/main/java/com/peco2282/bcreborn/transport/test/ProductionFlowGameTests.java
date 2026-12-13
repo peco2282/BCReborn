@@ -90,6 +90,9 @@ public class ProductionFlowGameTests {
     tick(helper, engine);
     check(helper, engine.getFluidInTank(0).getAmount() == 10 && engine.getEnergyStored() == 0,
       "Unpowered engine must retain refined fuel");
+    // The refinery is a power receiver next to the engine, which (original switchOrientation) turned to it while the
+    // east face was empty; with the refinery gone the engine turns to the wood pipe.
+    helper.setBlock(refineryPos, Blocks.AIR.defaultBlockState());
     helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     // Original PipePowerWood only feeds other pipes: engine -> wood -> stone power pipe -> machine.
     helper.setBlock(new BlockPos(1, 1, 1), TransportBlocks.get(PipeType.ENERGY, PipeMaterial.WOOD).get().defaultBlockState());
@@ -360,8 +363,13 @@ public class ProductionFlowGameTests {
       check(helper, hopper.getItem(0).getCount() == 2 && target.isEmpty(), "Full capability must not fall back to the container");
       helper.setBlock(pos.below(), TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
       tick(helper, hopper);
-      check(helper, hopper.getItem(0).getCount() == 1, "Hopper must insert into item pipe capability");
+      check(helper, hopper.getItem(0).getCount() == 2, "Original TileHopper: feeding a pipe needs 10 RF");
+      hopper.getBattery().setEnergy(10);
+      tick(helper, hopper);
+      check(helper, hopper.getItem(0).getCount() == 1 && hopper.getEnergyStored() == 0,
+        "With 10 RF the hopper puts one item into the pipe");
       helper.setBlock(pos.below(), TransportBlocks.get(PipeType.ITEM, PipeMaterial.WOOD).get().defaultBlockState());
+      hopper.getBattery().setEnergy(10);
       tick(helper, hopper);
       check(helper, hopper.getItem(0).getCount() == 1, "A rejecting pipe must leave source items untouched");
     });

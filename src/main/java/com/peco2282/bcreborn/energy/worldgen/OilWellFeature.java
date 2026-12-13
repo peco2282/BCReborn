@@ -218,10 +218,19 @@ public class OilWellFeature extends Feature<NoneFeatureConfiguration> {
 
   // blocksMotion() is the 1.7 Material.blocksMovement() the original checked; 1.20.1 has no replacement.
   @SuppressWarnings("deprecation")
-  private static boolean isReplaceableForLake(WorldGenLevel level, int x, int y, int z) {
+  /** Public for GameTests. */
+  public static boolean isReplaceableForLake(WorldGenLevel level, int x, int y, int z) {
     BlockPos pos = new BlockPos(x, y, z);
     BlockState state = level.getBlockState(pos);
     if (state.isAir() || !state.blocksMotion() || state.getBlock() instanceof BushBlock) return true;
+    // Original OilPopulate.isReplaceableForLake(): also the biome's top and filler blocks and stone (replaceable by
+    // ore generation). 1.20 surface blocks come from surface rules, so the usual ones are matched by tag.
+    if (state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.SAND)
+      || state.is(net.minecraft.tags.BlockTags.TERRACOTTA) || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD)
+      || state.is(Blocks.GRAVEL) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)
+      || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY)) {
+      return true;
+    }
     return !state.isSolidRender(level, pos);
   }
 

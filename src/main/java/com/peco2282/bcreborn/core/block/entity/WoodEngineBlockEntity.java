@@ -87,11 +87,22 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
     hasSent = false;
   }
 
+  /** Original TileEngineWood: only redstone engine receivers (and non-power pipes) take its pulses. */
+  @Override
+  public boolean isPoweredTile(Direction side) {
+    return getReceiver(side) != null;
+  }
+
   @Nullable
   private IEnergyStorage getReceiver() {
+    return getReceiver(orientation);
+  }
+
+  @Nullable
+  private IEnergyStorage getReceiver(Direction side) {
     if (level == null) return null;
-    BlockEntity target = level.getBlockEntity(worldPosition.relative(orientation));
-    Direction face = orientation.getOpposite();
+    BlockEntity target = level.getBlockEntity(worldPosition.relative(side));
+    Direction face = side.getOpposite();
     if (target instanceof IRedstoneEngineReceiver receiver && receiver.canConnectRedstoneEngine(face)) {
       return receiver;
     }

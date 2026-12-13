@@ -46,7 +46,8 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   public static final float MIN_HEAT = 20;
   public static final float IDEAL_HEAT = 100;
   public static final float MAX_HEAT = 250;
-  private final boolean checkOrientation = false;
+  /** Original {@code checkOrientation}: set on load and on a neighbour change; the engine then turns to a receiver. */
+  private boolean checkOrientation = true;
   public boolean isRedstonePowered = false;
   public float progress;
   /** Original {@code currentOutput}: RF sent in the last active tick, shown in the engine ledger. */
@@ -68,7 +69,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     super(p_155228_, p_155229_, p_155230_);
     // デフォルト（サブクラスで上書き推奨）
     this.energyStorage = new EngineEnergyStorage<>(this).setMaxEnergy(20000).setMaxExtract(80);
-    this.energyCap = LazyOptional.of(() -> this.energyStorage);
+    this.energyCap = LazyOptional.of(() -> new EngineEnergyView(this.energyStorage));
   }
 
   protected static int getBurningTime(ItemStack stack) {
@@ -206,6 +207,11 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     if (state.hasProperty(EngineBlock.FACING)) {
       orientation = state.getValue(EngineBlock.FACING);
     }
+    // Original updateEntity(): when the output face has no receiver any more, turn to one (pipes first).
+    if (checkOrientation) {
+      checkOrientation = false;
+      if (!isPoweredTile(orientation)) switchOrientation(true);
+    }
 
     if (isOverheated()) {
       if (energyStorage != null) {
@@ -276,11 +282,64 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
   protected boolean canPushEnergy() {
-    BlockPos outPos = getBlockPos().relative(orientation);
-    BlockEntity be = getLevel().getBlockEntity(outPos);
+    return isPoweredTile(orientation);
+  }
+
+  /** A neighbour changed: check the output face on the next tick (original onNeighborUpdate). */
+  public void onNeighborChanged() {
+    checkOrientation = true;
+  }
+
+  /**
+   * Original {@code isPoweredTile}: the neighbour on {@code side} takes power from this engine. Another engine takes
+   * it through its back face ({@code IEngine.canReceiveFromEngine}), anything else through an energy receiver.
+   */
+  public boolean isPoweredTile(Direction side) {
+    if (level == null) return false;
+    BlockEntity be = level.getBlockEntity(worldPosition.relative(side));
     if (be == null) return false;
-    LazyOptional<IEnergyStorage> cap = be.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite());
-    return cap.isPresent();
+    if (be instanceof EngineBlockEntity<?> engine) return engine.getBlockState().getValue(EngineBlock.FACING) == side;
+    // Original PipePowerWood.canConnectEnergy() is true on every side; its connection follows the engine's facing.
+    if (be instanceof com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity pipe) {
+      var module = pipe.getEnergyTransportModule();
+      return module != null && module.isSource();
+    }
+    return be.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).map(IEnergyStorage::canReceive).orElse(false);
+  }
+
+  /** Original {@code switchOrientation}: turn to the next face with a receiver, pipes first if asked. */
+  public boolean switchOrientation(boolean preferPipe) {
+    return preferPipe && switchOrientationDo(true) || switchOrientationDo(false);
+  }
+
+  private boolean switchOrientationDo(boolean pipesOnly) {
+    for (int i = orientation.ordinal() + 1; i <= orientation.ordinal() + 6; i++) {
+      Direction side = Direction.values()[i % 6];
+      if (pipesOnly && !(level.getBlockEntity(worldPosition.relative(side))
+        instanceof com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity)) continue;
+      if (isPoweredTile(side)) {
+        orientation = side;
+        BlockState state = getBlockState();
+        if (state.hasProperty(EngineBlock.FACING) && state.getValue(EngineBlock.FACING) != side) {
+          level.setBlock(worldPosition, state.setValue(EngineBlock.FACING, side), 3);
+        }
+        setChanged();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Original {@code IEngine.receiveEnergyFromEngine}: an engine takes power from the engine behind it, up to its free
+   * capacity.
+   */
+  public int receiveEnergyFromEngine(Direction from, int amount, boolean simulate) {
+    if (energyStorage == null || from != orientation.getOpposite()) return 0;
+    int space = energyStorage.getMaxEnergyStored() - energyStorage.getEnergyStored();
+    int accepted = Math.max(0, Math.min(amount, space));
+    if (!simulate && accepted > 0) energyStorage.generateEnergy(accepted, false);
+    return accepted;
   }
 
   protected final void setPumping(boolean active) {
@@ -414,6 +473,17 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     BlockEntity be = getLevel().getBlockEntity(outPos);
     if (be == null) return;
 
+    // Original getPowerToExtract / sendPower: an engine in front takes the power through its back (IEngine).
+    if (be instanceof EngineBlockEntity<?> engine) {
+      int canExtract = Math.min(energyStorage.getMaxExtract(), getCurrentOutputLimit());
+      int toSend = Math.min(canExtract, energyStorage.getEnergyStored());
+      if (toSend <= 0) return;
+      int accepted = engine.receiveEnergyFromEngine(orientation.getOpposite(), toSend, false);
+      currentOutput = accepted;
+      if (accepted > 0) energyStorage.extractEnergy(accepted, false);
+      return;
+    }
+
     be.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite()).ifPresent(target -> {
       int canExtract = Math.min(energyStorage.getMaxExtract(), getCurrentOutputLimit());
       if (canExtract <= 0) return;
@@ -500,7 +570,9 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   @Override
   public <C> LazyOptional<C> getCapability(Capability<C> cap, @Nullable Direction side) {
     if (cap == ForgeCapabilities.ENERGY) {
-      return energyCap.cast();
+      // Original canConnectEnergy / getEnergyStored(from): only the output face, and nothing can be pulled out.
+      Direction facing = getBlockState().hasProperty(EngineBlock.FACING) ? getBlockState().getValue(EngineBlock.FACING) : orientation;
+      return side == null || side == facing ? energyCap.cast() : LazyOptional.empty();
     }
     return super.getCapability(cap, side);
   }
@@ -525,5 +597,43 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     public boolean isOverheated() {
       return this == OVERHEAT;
     }
+  }
+
+  /** What the engine shows outside: its stored power, nothing to put in and nothing to pull out. */
+  private record EngineEnergyView(IEnergyStorage storage) implements IEnergyStorage {
+    @Override
+    public int receiveEnergy(int maxReceive, boolean simulate) {
+      return 0;
+    }
+
+    @Override
+    public int extractEnergy(int maxExtract, boolean simulate) {
+      return 0;
+    }
+
+    @Override
+    public int getEnergyStored() {
+      return storage.getEnergyStored();
+    }
+
+    @Override
+    public int getMaxEnergyStored() {
+      return storage.getMaxEnergyStored();
+    }
+
+    @Override
+    public boolean canExtract() {
+      return false;
+    }
+
+    @Override
+    public boolean canReceive() {
+      return false;
+    }
+  }
+
+  /** The engine's own buffer (tests and the engine GUI). */
+  public com.peco2282.bcreborn.common.energy.EngineEnergyStorage<?> getEngineStorage() {
+    return energyStorage;
   }
 }

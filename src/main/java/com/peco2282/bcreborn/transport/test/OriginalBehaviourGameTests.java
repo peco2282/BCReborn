@@ -136,4 +136,49 @@ public class OriginalBehaviourGameTests {
         .anyMatch(e -> e.getItem().is(Items.FLINT)), "The item must be dropped");
     });
   }
+
+  /** Original TileEngineBase: energy only on the output face, nothing to pull out; engines pass power forward. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void enginesShowEnergyOnTheirOutputFaceAndChain(GameTestHelper helper) {
+    var facing = com.peco2282.bcreborn.common.block.EngineBlock.FACING;
+    BlockPos back = new BlockPos(0, 1, 1);
+    BlockPos front = new BlockPos(1, 1, 1);
+    helper.setBlock(new BlockPos(2, 1, 1), BuildersBlock.BUILDER.get().defaultBlockState());
+    helper.setBlock(front, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(facing, Direction.EAST));
+    helper.setBlock(back, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(facing, Direction.EAST));
+    var backEngine = TestBlocks.be(helper, back, com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.class);
+    com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> frontEngine = TestBlocks.be(helper, front, com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.class);
+    check(!frontEngine.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, Direction.WEST).isPresent(),
+      "No energy on a side face");
+    net.minecraftforge.energy.IEnergyStorage out = frontEngine.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY, Direction.EAST).resolve().orElseThrow();
+    TestBlocks.req(frontEngine.getEngineStorage()).generateEnergy(100, false);
+    check(!out.canExtract() && out.extractEnergy(100, false) == 0, "Nothing can be pulled out of an engine");
+    TestBlocks.req(frontEngine.getEngineStorage()).extractEnergy(100, false);
+    TestBlocks.req(backEngine.getEngineStorage()).generateEnergy(5000, false);
+    helper.setBlock(back.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    helper.setBlock(front.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    var builder = TestBlocks.be(helper, new BlockPos(2, 1, 1), com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity.class);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(backEngine.getEnergyStored() < 5000, "The back engine must send its power into the front engine");
+      helper.assertTrue(TestBlocks.req(builder.getBattery()).getEnergyStored() > 0, "The power must reach the Builder through the front engine");
+    });
+  }
+
+  /** Original OilPopulate.isReplaceableForLake(): the surface blocks (grass, sand, stone) can become a lake. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void oilLakesCanReplaceSurfaceBlocks(GameTestHelper helper) {
+    for (Block block : new Block[]{Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.STONE, Blocks.DIRT}) {
+      helper.setBlock(CENTER, block.defaultBlockState());
+      BlockPos abs = helper.absolutePos(CENTER);
+      check(com.peco2282.bcreborn.energy.worldgen.OilWellFeature.isReplaceableForLake(helper.getLevel(), abs.getX(), abs.getY(), abs.getZ()),
+        block + " must be replaceable by an oil lake");
+    }
+    helper.setBlock(CENTER, Blocks.OBSIDIAN.defaultBlockState());
+    BlockPos abs = helper.absolutePos(CENTER);
+    check(!com.peco2282.bcreborn.energy.worldgen.OilWellFeature.isReplaceableForLake(helper.getLevel(), abs.getX(), abs.getY(), abs.getZ()),
+      "Obsidian is not replaced");
+    helper.succeed();
+  }
 }

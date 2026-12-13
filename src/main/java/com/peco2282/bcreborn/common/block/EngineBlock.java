@@ -91,19 +91,18 @@ public abstract class EngineBlock extends BuildCraftBlock {
 
   @Override
   public BlockState getStateForPlacement(BlockPlaceContext context) {
-    for (Direction dir : Direction.values()) {
-      BlockPos neighborPos = context.getClickedPos().relative(dir);
-      BlockEntity be = context.getLevel().getBlockEntity(neighborPos);
-      if (be != null) {
-        if (be.getCapability(ForgeCapabilities.ENERGY, dir.getOpposite()).isPresent()) {
-          return this.defaultBlockState().setValue(FACING, dir).setValue(ACTIVE, false);
-        } else if (be instanceof PipeBlockEntity pbe && (pbe.getPipeMaterial() == PipeMaterial.WOOD || pbe.getPipeMaterial() == PipeMaterial.EMERALD)) {
-          return this.defaultBlockState().setValue(FACING, dir).setValue(ACTIVE, false);
-        }
-      }
+    // Original BlockEngineBase.onPostBlockPlaced(): start facing up; the block entity then turns to a receiver
+    // (pipes first) on its first tick.
+    return this.defaultBlockState().setValue(FACING, Direction.UP).setValue(ACTIVE, false);
+  }
+
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public void neighborChanged(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.block.Block block, BlockPos fromPos, boolean moving) {
+    super.neighborChanged(state, level, pos, block, fromPos, moving);
+    if (!level.isClientSide && level.getBlockEntity(pos) instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> engine) {
+      engine.onNeighborChanged();
     }
-    Direction facing = context.getClickedFace().getOpposite();
-    return this.defaultBlockState().setValue(FACING, facing).setValue(ACTIVE, false);
   }
 
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
@@ -119,11 +118,12 @@ public abstract class EngineBlock extends BuildCraftBlock {
           wrench.wrenchUsed(player, pos);
           return InteractionResult.SUCCESS;
         }
-        Direction current = state.getValue(FACING);
-        Direction next = Direction.values()[(current.ordinal() + 1) % Direction.values().length];
-        level.setBlock(pos, state.setValue(FACING, next), 3);
-        wrench.wrenchUsed(player, pos);
-        return InteractionResult.SUCCESS;
+        // Original BlockEngineBase.rotateBlock(): switchOrientation(false), only to a face with a receiver.
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> engine
+          && engine.switchOrientation(false)) {
+          wrench.wrenchUsed(player, pos);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
       }
     }
     return super.use(state, level, pos, player, hand, hit);

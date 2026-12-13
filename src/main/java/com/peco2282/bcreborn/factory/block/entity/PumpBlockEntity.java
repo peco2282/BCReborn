@@ -84,119 +84,52 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
 
     if (Double.isNaN(tubeY)) {
       tubeY = pos.getY();
-      aimY = pos.getY() - 1;
+      aimY = pos.getY(); // original createTube(): the scan every 128 ticks finds the fluid below
       setChanged();
     }
 
     pushToConsumers();
 
-    // The pump buffers fluid internally. An adjacent consumer is optional;
-    // only a full internal tank prevents further pumping.
-    if (tank.getFluidAmount() >= tank.getCapacity()) {
+    // Original TilePump.updateEntity(): the tube moves down 0.01 a tick for free until it reaches aimY.
+    if (tubeY - aimY > 0.01) {
+      tubeY = Math.max(aimY, tubeY - 0.01);
+      setChanged();
+      return;
+    }
+    tubeY = aimY;
+
+    tick++;
+    // One attempt every 16 ticks: a source block (1000 mB) for 100 RF.
+    if (tick % 16 != 0) {
       return;
     }
 
-    // Update tube height
-    double targetTubeY = aimY;
-    double tubeSpeed = 0.05; // 通常の下降速度
-
-    // 液体面までの下降ロジック
-    // 下に液体があれば、一定のエネルギーで下降する
-    if (Math.abs(tubeY - aimY) < 0.01) {
-      BlockPos tubePos = pos.atY(aimY);
-      if (isBlocked(tubePos)) {
-        // ブロックがある場合はそれ以上伸ばせないが、液体があればそこを基準にする
-        //noinspection StatementWithEmptyBody
-        if (!isPumpableFluid(tubePos)) {
-          // 液体でもなく、ブロックされているなら終了
+    BlockPos index = getNextIndexToPump(false);
+    FluidStack fluidToPump = index != BlockPos.ZERO ? BlockUtils.drainBlock(level, index, false) : FluidStack.EMPTY;
+    if (!fluidToPump.isEmpty()) {
+      if (isFluidAllowed(fluidToPump.getFluid()) && tank.fill(fluidToPump, FluidAction.SIMULATE) == fluidToPump.getAmount()
+        && getBattery().useEnergy(100, 100, false) > 0) {
+        // Water is not removed from a pool of 9 or more sources unless pumpsConsumeWater is on.
+        if (fluidToPump.getFluid() != Fluids.WATER || EnergyConfig.isPumpsConsumeWater() || numFluidBlocksFound < 9) {
+          index = getNextIndexToPump(true);
+          if (index != BlockPos.ZERO) BlockUtils.drainBlock(level, index, true);
         }
-      } else //noinspection StatementWithEmptyBody
-        if (!isPumpableFluid(tubePos)) {
-          // ブロックされておらず、液体でもないなら下に伸ばす
-          // エネルギーを消費して下降（一定のエネルギー量 10RF/tick 程度を想定）
-          if (getBattery().useEnergy(10, 10, false) > 0) {
-            if (aimY > level.getMinBuildHeight()) {
-              aimY--;
-              setChanged();
-            }
-          }
-        } else {
-          // The tube is on the liquid surface: it stays here and the suction below pumps the layer.
-        }
-    }
-
-    if (tubeY > targetTubeY + 0.01) {
-      tubeY -= tubeSpeed;
-      if (tubeY < targetTubeY) {
-        tubeY = targetTubeY;
+        tank.fill(fluidToPump, FluidAction.EXECUTE);
+        tickPumped = tick;
+        setChanged();
       }
-    } else if (tubeY < targetTubeY - 0.01) {
-      tubeY += tubeSpeed;
-      if (tubeY > targetTubeY) {
-        tubeY = targetTubeY;
-      }
-    }
-
-    tick++;
-
-    // 吸引処理
-    // 液体面についたら少しずつ吸う（毎チック判定するが、エネルギーとタンク容量に依存）
-    if (Math.abs(tubeY - aimY) < 0.01) {
-      BlockPos index = getNextIndexToPump(false);
-      FluidStack fluidToPump = FluidStack.EMPTY;
-
-      if (index != BlockPos.ZERO && index.getY() != -1) {
-        fluidToPump = BlockUtils.drainBlock(level, index, false);
-        if (fluidToPump.isEmpty() || !isFluidAllowed(fluidToPump.getFluid())) {
-          fluidToPump = FluidStack.EMPTY;
-          getNextIndexToPump(true); // 汲み出せないのでスキップ
-        }
-      }
-
-      if (!fluidToPump.isEmpty()) {
-        // 1回あたり100mBずつ吸う（少しずつ吸う感じを出す）
-        int amountToDrain = Math.min(fluidToPump.getAmount(), 100);
-        FluidStack smallFluid = new FluidStack(fluidToPump.getFluid(), amountToDrain);
-
-        if (tank.fill(smallFluid, FluidAction.SIMULATE) == smallFluid.getAmount()) {
-          boolean consumeWater = EnergyConfig.isPumpsConsumeWater();
-          // 無限水源チェック: 水であり、かつ9ブロック以上の水源がある場合
-          boolean infiniteWater = smallFluid.getFluid() == Fluids.WATER && numFluidBlocksFound >= 9 && !consumeWater;
-
-          if (infiniteWater) {
-            // Infinite water is produced in 100 mB increments, so charge the
-            // corresponding 10 RF atomically for each increment.
-            if (getBattery().useEnergy(10, 10, false) == 10) {
-              tank.fill(smallFluid, FluidAction.EXECUTE);
-              tickPumped = tick;
-            }
-          } else if (tank.fill(fluidToPump, FluidAction.SIMULATE) == fluidToPump.getAmount()
-            && getBattery().useEnergy(100, 100, true) == 100) {
-            // A finite source costs 100 RF as one transaction. Do not consume
-            // a 10 RF deposit when the remaining 90 RF is unavailable.
-            index = getNextIndexToPump(true);
-            if (index != BlockPos.ZERO) {
-              FluidStack drained = BlockUtils.drainBlock(level, index, true);
-              if (!drained.isEmpty() && getBattery().useEnergy(100, 100, false) == 100) {
-                tank.fill(drained, FluidAction.EXECUTE);
-                tickPumped = tick;
-              }
-            }
-          }
-        }
-      } else {
-        // 吸引対象がない場合、またはキューが空の場合
-        if (tick % 16 == 0) {
-          rebuildQueue();
-
-          BlockPos next = getNextIndexToPump(false);
-          if (next == BlockPos.ZERO || next.getY() == -1) {
-            // 現在の層および接続されている全層に液体がないなら管をさらに下に伸ばす
-            BlockPos p = pos.atY(aimY - 1);
-            if (aimY > level.getMinBuildHeight() && !isBlocked(p) && isPumpableFluid(p)) {
-              aimY--;
-              setChanged();
-            }
+    } else if (tick % 128 == 0) {
+      rebuildQueue();
+      if (getNextIndexToPump(false) == BlockPos.ZERO) {
+        // Original: scan down from the pump for the next fluid, stopping at the first solid block.
+        for (int y = pos.getY() - 1; y > level.getMinBuildHeight(); y--) {
+          BlockPos p = pos.atY(y);
+          if (isPumpableFluid(p)) {
+            aimY = y;
+            setChanged();
+            return;
+          } else if (isBlocked(p)) {
+            return;
           }
         }
       }
@@ -282,40 +215,22 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     }
 
     Set<BlockPos> visitedBlocks = new HashSet<>();
-    Deque<BlockPos> fluidsToExpand = new LinkedList<>();
+    Deque<BlockPos> fluidsFound = new LinkedList<>();
+    queueForPumping(tubePos, visitedBlocks, fluidsFound, pumpingFluid);
 
-    // 初回のチェック（無限水源保護のためのカウント）
-    if (pumpingFluid == Fluids.WATER) {
-      checkInfiniteWater(tubePos, pumpingFluid);
-    }
-
-    queueForPumping(tubePos, visitedBlocks, fluidsToExpand, pumpingFluid);
-
-    while (!fluidsToExpand.isEmpty()) {
-      BlockPos index = fluidsToExpand.pollFirst();
-
-      // 6方向を探索
-      queueForPumping(index.above(), visitedBlocks, fluidsToExpand, pumpingFluid);
-      queueForPumping(index.below(), visitedBlocks, fluidsToExpand, pumpingFluid);
-      queueForPumping(index.east(), visitedBlocks, fluidsToExpand, pumpingFluid);
-      queueForPumping(index.west(), visitedBlocks, fluidsToExpand, pumpingFluid);
-      queueForPumping(index.south(), visitedBlocks, fluidsToExpand, pumpingFluid);
-      queueForPumping(index.north(), visitedBlocks, fluidsToExpand, pumpingFluid);
-
-      // 探索上限（安全のため。半径64の円内に収まるはずだが、念のため多めに設定）
-      if (visitedBlocks.size() > 64 * 64 * 4) {
-        break;
-      }
-    }
-  }
-
-  private void checkInfiniteWater(BlockPos center, Fluid water) {
-    numFluidBlocksFound = 0;
-    for (int x = -1; x <= 1; x++) {
-      for (int z = -1; z <= 1; z++) {
-        BlockPos p = center.offset(x, 0, z);
-        if (getLevel().getFluidState(p).getType() == water && getLevel().getFluidState(p).isSource()) {
-          numFluidBlocksFound++;
+    // Original: breadth first, upwards and sideways only; for water, 9 drainable blocks are enough to know the
+    // pool is infinite.
+    while (!fluidsFound.isEmpty()) {
+      Deque<BlockPos> fluidsToExpand = fluidsFound;
+      fluidsFound = new LinkedList<>();
+      for (BlockPos index : fluidsToExpand) {
+        queueForPumping(index.above(), visitedBlocks, fluidsFound, pumpingFluid);
+        queueForPumping(index.east(), visitedBlocks, fluidsFound, pumpingFluid);
+        queueForPumping(index.west(), visitedBlocks, fluidsFound, pumpingFluid);
+        queueForPumping(index.south(), visitedBlocks, fluidsFound, pumpingFluid);
+        queueForPumping(index.north(), visitedBlocks, fluidsFound, pumpingFluid);
+        if (pumpingFluid == Fluids.WATER && !EnergyConfig.isPumpsConsumeWater() && numFluidBlocksFound >= 9) {
+          return;
         }
       }
     }
@@ -342,10 +257,10 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
 
       if (fluidAt == pumpingFluid) {
         fluidsToExpand.add(pos);
-
-        if (canDrainBlock(block, pos, pumpingFluid)) {
-          getLayerQueue(pos.getY()).add(pos);
-        }
+      }
+      if (canDrainBlock(block, pos, pumpingFluid)) {
+        getLayerQueue(pos.getY()).add(pos);
+        numFluidBlocksFound++;
       }
     }
   }

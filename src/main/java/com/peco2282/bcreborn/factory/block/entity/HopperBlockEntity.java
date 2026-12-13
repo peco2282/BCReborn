@@ -53,6 +53,11 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
   public <T> LazyOptional<T> getCapability(
       Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
     if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCapability.cast();
+    // Original TileHopper.canConnectEnergy(): the four horizontal sides only, and not towards a pipe.
+    if (cap == ForgeCapabilities.ENERGY && side != null && (side.getAxis() == Direction.Axis.Y
+      || (level != null && level.getBlockEntity(worldPosition.relative(side)) instanceof com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity))) {
+      return LazyOptional.empty();
+    }
     return super.getCapability(cap, side);
   }
 
@@ -132,6 +137,22 @@ public class HopperBlockEntity extends BuildCraftBlockEntity implements Containe
     if (!level.isLoaded(pos.below())) return;
     BlockEntity outputTile = level.getBlockEntity(pos.below());
     if (outputTile == null) return;
+    // Original TileHopper: a pipe below (IInjectable, no inventory) costs 10 RF per item; inventories are free.
+    // The pipe's own rules (inputs, valves, Wood refusing machines) still apply through its item handler.
+    if (outputTile instanceof com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity) {
+      if (getBattery().getEnergyStored() < 10) return;
+      getBattery().useEnergy(10, 10, false);
+      IItemHandler pipeHandler = outputTile.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve().orElse(null);
+      if (pipeHandler == null) return;
+      for (int slot = 0; slot < getContainerSize(); slot++) {
+        if (getItem(slot).isEmpty()) continue;
+        if (ItemHandlerHelper.insertItemStacked(pipeHandler, getItem(slot).copyWithCount(1), false).isEmpty()) {
+          removeItem(slot, 1);
+        }
+        break;
+      }
+      return;
+    }
     IItemHandler handler = outputTile.getCapability(
       ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve().orElse(null);
     if (handler == null && outputTile instanceof WorldlyContainer sided) {

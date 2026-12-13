@@ -40,7 +40,8 @@ public class PumpRegressionGameTests {
   public void freshPumpCollectsItsFirstSource(GameTestHelper helper) {
     PumpBlockEntity pump = setup(helper);
     pump.getBattery().setEnergy(100);
-    for (int i = 0; i < 100 && pump.tank.isEmpty(); i++) tick(helper, pump);
+    // Original timing: a scan for fluid below every 128 ticks, the tube moves 0.01 a tick, one try every 16 ticks.
+    for (int i = 0; i < 400 && pump.tank.isEmpty(); i++) tick(helper, pump);
     check(helper, pump.tank.getFluidAmount() == 1000 && pump.tank.getFluidType() == Fluids.WATER,
       "A fresh pump must find and collect water below itself");
     check(helper, helper.getBlockState(SOURCE).isAir() && pump.getEnergyStored() == 0,
@@ -50,7 +51,7 @@ public class PumpRegressionGameTests {
     helper.succeed();
   }
 
-  /** The tube goes down through air (10 RF a block), stops on the liquid surface and pumps from there. */
+  /** The tube goes down through air for free (original 0.01 block a tick), stops on the liquid and pumps there. */
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void pumpLowersItsTubeToTheLiquidSurface(GameTestHelper helper) {
     PumpBlockEntity pump = setup(helper);
@@ -58,12 +59,10 @@ public class PumpRegressionGameTests {
     helper.setBlock(deep, Blocks.WATER.defaultBlockState());
     helper.setBlock(SOURCE, Blocks.AIR.defaultBlockState());
     pump.getBattery().setEnergy(110);
-    for (int i = 0; i < 300 && pump.tank.isEmpty(); i++) tick(helper, pump);
+    for (int i = 0; i < 600 && pump.tank.isEmpty(); i++) tick(helper, pump);
     check(helper, pump.tank.getFluidAmount() == 1000, "The pump must reach the water one block further down, has " + pump.tank.getFluidAmount());
-    // The tube is lowered for 10 RF, or for free when the 16-tick queue rebuild finds the fluid first (the pump's
-    // tick counter starts at random), so 0 or 10 RF are left.
-    check(helper, helper.getBlockState(deep).isAir() && (pump.getEnergyStored() == 0 || pump.getEnergyStored() == 10),
-      "The source costs 100 RF and lowering the tube at most 10 RF, left " + pump.getEnergyStored());
+    check(helper, helper.getBlockState(deep).isAir() && pump.getEnergyStored() == 10,
+      "The source costs 100 RF and lowering the tube nothing, left " + pump.getEnergyStored());
     helper.succeed();
   }
 
@@ -76,7 +75,7 @@ public class PumpRegressionGameTests {
     for (int i = 0; i < 100; i++) tick(helper, pump);
     check(helper, pump.tank.isEmpty() && helper.getBlockState(SOURCE).is(Blocks.WATER), "A powered pump must not pump");
     helper.setBlock(MACHINE.above(), Blocks.AIR.defaultBlockState());
-    for (int i = 0; i < 100 && pump.tank.isEmpty(); i++) tick(helper, pump);
+    for (int i = 0; i < 400 && pump.tank.isEmpty(); i++) tick(helper, pump);
     check(helper, pump.tank.getFluidAmount() == 1000, "Without the signal the pump works again");
     helper.succeed();
   }
@@ -91,7 +90,7 @@ public class PumpRegressionGameTests {
         && helper.getBlockState(SOURCE).is(Blocks.WATER), "Failed pumping must consume neither FE nor source");
     }
     pump.getBattery().setEnergy(100);
-    tick(helper, pump);
+    for (int i = 0; i < 16 && pump.tank.isEmpty(); i++) tick(helper, pump); // one try every 16 ticks
     check(helper, pump.tank.getFluidAmount() == 1000 && pump.getEnergyStored() == 0,
       "Queued source must resume when the full energy cost is available");
     helper.succeed();
@@ -106,7 +105,7 @@ public class PumpRegressionGameTests {
     check(helper, pump.tank.getFluidAmount() == 15500 && pump.getEnergyStored() == 100
       && helper.getBlockState(SOURCE).is(Blocks.WATER), "Partial bucket space must not spend FE or delete the source");
     pump.tank.drain(500, FluidAction.EXECUTE);
-    tick(helper, pump);
+    for (int i = 0; i < 16 && pump.tank.getFluidAmount() < 16000; i++) tick(helper, pump); // one try every 16 ticks
     check(helper, pump.tank.getFluidAmount() == 16000 && pump.getEnergyStored() == 0,
       "Pumping must resume when the entire bucket fits");
     helper.succeed();

@@ -138,8 +138,7 @@ public class OriginalParityGameTests {
     helper.setBlock(receiverPos, BuildersBlock.BUILDER.get().defaultBlockState());
     helper.setBlock(enginePos, EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
     EngineBlockEntity engine = TestBlocks.be(helper, enginePos, EngineBlockEntity.class);
-    EngineEnergyStorage<?> storage = (EngineEnergyStorage<?>) TestBlocks.req(
-      engine.getCapability(ForgeCapabilities.ENERGY, Direction.WEST).resolve().orElse(null));
+    EngineEnergyStorage<?> storage = TestBlocks.req(engine.getEngineStorage());
     storage.generateEnergy(5000, false);
     helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     var receiver = TestBlocks.req(helper.getBlockEntity(receiverPos))
@@ -343,8 +342,7 @@ public class OriginalParityGameTests {
     BlockPos enginePos = new BlockPos(0, 1, 1);
     helper.setBlock(enginePos, EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.EAST));
     EngineBlockEntity engine = TestBlocks.be(helper, enginePos, EngineBlockEntity.class);
-    EngineEnergyStorage<?> storage = (EngineEnergyStorage<?>) TestBlocks.req(
-      engine.getCapability(ForgeCapabilities.ENERGY, Direction.WEST).resolve().orElse(null));
+    EngineEnergyStorage<?> storage = TestBlocks.req(engine.getEngineStorage());
     storage.generateEnergy(5000, false);
     helper.setBlock(enginePos.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
     placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.COBBLESTONE);
