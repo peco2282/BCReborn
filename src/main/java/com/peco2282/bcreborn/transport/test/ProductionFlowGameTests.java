@@ -72,6 +72,11 @@ public class ProductionFlowGameTests {
     BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
   }
 
+  /** One work cycle of the Integration Table (original CYCLE_LENGTH 16). */
+  private static void cycle(GameTestHelper helper, BuildCraftBlockEntity entity) {
+    for (int i = 0; i < 16; i++) tick(helper, entity);
+  }
+
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
   public void refinedOilPowersAnEnergyConsumer(GameTestHelper helper) {
     BlockPos refineryPos = new BlockPos(0, 1, 0);
@@ -117,10 +122,12 @@ public class ProductionFlowGameTests {
     for (int i = 15; i < 24; i++) table.setItem(i, new ItemStack(Items.DIRT, 64));
     table.receiveLaserEnergy(5000);
     tick(helper, table);
-    check(helper, table.getEnergy() == 5000 && table.getItem(0).getCount() == 2, "Full output must retain inputs and laser energy");
+    // Original TileAdvancedCraftingTable: when it cannot output, the laser energy is lost; the inputs stay.
+    check(helper, table.getEnergy() == 0 && table.getItem(0).getCount() == 2, "Full output must retain inputs");
     var saved = table.saveWithFullMetadata();
     table.load(saved);
     table.setItem(15, ItemStack.EMPTY);
+    table.receiveLaserEnergy(5000);
     tick(helper, table);
     check(helper, table.getItem(15).is(Items.STICK) && table.getItem(15).getCount() == 4
       && table.getItem(0).isEmpty() && table.getEnergy() == 0 && table.getItem(24).is(Items.OAK_PLANKS),
@@ -150,9 +157,10 @@ public class ProductionFlowGameTests {
     for (int i = 16; i < 24; i++) table.setItem(i, new ItemStack(Items.DIRT, 64));
     table.receiveLaserEnergy(5000);
     tick(helper, table);
-    check(helper, table.getItem(0).is(Items.MILK_BUCKET) && table.getEnergy() == 5000,
-      "A craft must reserve space for buckets as well as its result");
+    check(helper, table.getItem(0).is(Items.MILK_BUCKET) && table.getEnergy() == 0,
+      "A craft must reserve space for buckets as well as its result (the energy is lost meanwhile)");
     table.setItem(16, ItemStack.EMPTY);
+    table.receiveLaserEnergy(5000);
     tick(helper, table);
     check(helper, table.getItem(15).is(Items.CAKE) && table.getItem(16).is(Items.BUCKET)
       && table.getItem(16).getCount() == 3 && table.getEnergy() == 0, "Craft must return all three buckets exactly once");
@@ -216,10 +224,12 @@ public class ProductionFlowGameTests {
     integrator.setItem(1, programmer.getItem(1).copy());
     integrator.setItem(9, new ItemStack(Items.DIRT, 64));
     integrator.receiveLaserEnergy(IntegrationTableBlockEntity.ROBOT_INTEGRATION_ENERGY);
-    tick(helper, integrator);
-    check(helper, integrator.getEnergy() == IntegrationTableBlockEntity.ROBOT_INTEGRATION_ENERGY && !integrator.getItem(0).isEmpty(), "Full integration output must not consume anything");
+    cycle(helper, integrator);
+    // Original TileIntegrationTable: with no room for the output the laser energy is lost, the items stay.
+    check(helper, integrator.getEnergy() == 0 && !integrator.getItem(0).isEmpty(), "Full integration output must not consume the items");
     integrator.setItem(9, ItemStack.EMPTY);
-    tick(helper, integrator);
+    integrator.receiveLaserEnergy(IntegrationTableBlockEntity.ROBOT_INTEGRATION_ENERGY);
+    cycle(helper, integrator);
     check(helper, integrator.getItem(0).isEmpty() && integrator.getItem(1).isEmpty() && integrator.getEnergy() == 0
       && RobotItem.getEnergy(integrator.getItem(9)) == 12345
       && TestBlocks.req(integrator.getItem(9).getTag()).getCompound("board").equals(selected.getTag()),
@@ -317,12 +327,14 @@ public class ProductionFlowGameTests {
       table.setItem(0, new ItemStack(Items.IRON_INGOT));
       table.setItem(1, new ItemStack(Items.REDSTONE));
       table.receiveLaserEnergy(321);
-      tick(helper, table);
-      check(helper, table.getItem(9).isEmpty() && table.getEnergy() == 321 && table.getItem(0).getCount() == 1,
+      cycle(helper, table);
+      // Original: without a valid recipe the laser energy is lost.
+      check(helper, table.getItem(9).isEmpty() && table.getEnergy() == 0 && table.getItem(0).getCount() == 1,
         "One redstone must not satisfy two expansion requirements");
       table.setItem(2, new ItemStack(Items.REDSTONE));
       table.load(table.saveWithFullMetadata());
-      tick(helper, table);
+      table.receiveLaserEnergy(321);
+      cycle(helper, table);
       check(helper, table.getItem(9).is(Items.COMPASS) && table.getEnergy() == 0
         && table.getItem(0).isEmpty() && table.getItem(1).isEmpty() && table.getItem(2).isEmpty(),
         "Data-driven integration must consume each required ingredient and the exact cost");

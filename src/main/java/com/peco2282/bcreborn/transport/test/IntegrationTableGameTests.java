@@ -52,8 +52,11 @@ public class IntegrationTableGameTests {
     return TestBlocks.be(helper, TABLE, IntegrationTableBlockEntity.class);
   }
 
+  /** One work cycle: the original Integration Table works every 16 ticks (CYCLE_LENGTH). */
   private static void tick(GameTestHelper helper, BuildCraftBlockEntity entity) {
-    BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
+    for (int i = 0; i < 16; i++) {
+      BuildCraftBlockEntity.ticker().tick(helper.getLevel(), entity.getBlockPos(), entity.getBlockState(), entity);
+    }
   }
 
   @PrefixGameTestTemplate(false)

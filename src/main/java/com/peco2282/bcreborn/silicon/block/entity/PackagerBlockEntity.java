@@ -55,13 +55,25 @@ public class PackagerBlockEntity extends BuildCraftBlockEntity implements MenuPr
   @Override
   public <T> LazyOptional<T> getCapability(
       Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
-    if (cap == ForgeCapabilities.ITEM_HANDLER) return itemCapability.cast();
+    if (cap == ForgeCapabilities.ITEM_HANDLER) {
+      // Original canInsertItem / canExtractItem: pipes and hoppers on a side follow the face rules.
+      if (side != null) return sidedCapabilities[side.ordinal()].cast();
+      return itemCapability.cast();
+    }
     return super.getCapability(cap, side);
   }
 
-  @Override public void invalidateCaps() { super.invalidateCaps(); itemCapability.invalidate(); }
+  private LazyOptional<? extends IItemHandler>[] sidedCapabilities =
+    net.minecraftforge.items.wrapper.SidedInvWrapper.create(this, Direction.values());
+
+  @Override public void invalidateCaps() {
+    super.invalidateCaps();
+    itemCapability.invalidate();
+    for (var capability : sidedCapabilities) capability.invalidate();
+  }
   @Override public void reviveCaps() {
     super.reviveCaps();
+    sidedCapabilities = net.minecraftforge.items.wrapper.SidedInvWrapper.create(this, Direction.values());
     itemCapability = LazyOptional.of(() ->
       new MachineItemHandler(this, slot -> slot >= 0 && slot <= 9, slot -> slot == 11));
   }

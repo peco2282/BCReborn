@@ -88,4 +88,11 @@ public class LaserBlock extends BuildCraftBlock {
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
     return createTickerHelper(type, SiliconBlockEntityTypes.LASER.get(), LaserBlockEntity.ticker());
   }
+
+  /** Original {@code BlockLaser.onBlockPlaced()}: the laser points away from the block it is placed on. */
+  @Override
+  public @org.jetbrains.annotations.Nullable net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+    var state = super.getStateForPlacement(context);
+    return state == null ? null : state.setValue(FACING, context.getClickedFace());
+  }
 }

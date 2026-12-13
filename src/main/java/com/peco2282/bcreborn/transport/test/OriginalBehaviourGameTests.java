@@ -181,4 +181,46 @@ public class OriginalBehaviourGameTests {
       "Obsidian is not replaced");
     helper.succeed();
   }
+
+  /** Original TileLaser.findTable(): only tables in front of the laser head count. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void laserOnlyPowersTablesInFrontOfIt(GameTestHelper helper) {
+    var laserFacing = com.peco2282.bcreborn.silicon.block.LaserBlock.FACING;
+    BlockPos tablePos = new BlockPos(1, 1, 1);
+    helper.setBlock(tablePos, com.peco2282.bcreborn.silicon.SiliconBlocks.INTEGRATION_TABLE.get().defaultBlockState());
+    var table = TestBlocks.be(helper, tablePos, com.peco2282.bcreborn.silicon.block.entity.IntegrationTableBlockEntity.class);
+    table.setItem(0, com.peco2282.bcreborn.transport.gates.ItemGate.makeGateItem(
+      com.peco2282.bcreborn.transport.gates.GateDefinition.GateMaterial.GOLD, com.peco2282.bcreborn.transport.gates.GateDefinition.GateLogic.AND));
+    table.setItem(1, new ItemStack(com.peco2282.bcreborn.silicon.SiliconItems.REDSTONE_CHIPSET.get()));
+    check(table.requiresLaserEnergy(), "The table has a recipe and needs energy");
+
+    BlockPos laserPos = new BlockPos(1, 2, 1);
+    helper.setBlock(laserPos, com.peco2282.bcreborn.silicon.SiliconBlocks.LASER.get().defaultBlockState().setValue(laserFacing, Direction.UP));
+    var laser = TestBlocks.be(helper, laserPos, com.peco2282.bcreborn.silicon.block.entity.LaserBlockEntity.class);
+    laser.findTable();
+    check(laser.getLaserTarget() == null, "A laser facing up does not power the table below it");
+    helper.setBlock(laserPos, com.peco2282.bcreborn.silicon.SiliconBlocks.LASER.get().defaultBlockState().setValue(laserFacing, Direction.DOWN));
+    laser = TestBlocks.be(helper, laserPos, com.peco2282.bcreborn.silicon.block.entity.LaserBlockEntity.class);
+    laser.findTable();
+    check(laser.getLaserTarget() == table, "A laser facing down powers the table below it");
+    helper.succeed();
+  }
+
+  /** Original TilePackager.canInsertItem(): from the top only paper into slot 9, from the sides only pattern items. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void packagerFollowsItsSideRulesForPipes(GameTestHelper helper) {
+    helper.setBlock(CENTER, com.peco2282.bcreborn.silicon.SiliconBlocks.PACKAGER.get().defaultBlockState());
+    var packager = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.silicon.block.entity.PackagerBlockEntity.class);
+    var top = packager.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve().orElseThrow();
+    check(net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(top, new ItemStack(Items.DIAMOND), true).getCount() == 1,
+      "A diamond does not go in from the top");
+    check(net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(top, new ItemStack(Items.PAPER), true).isEmpty(),
+      "Paper goes in from the top");
+    var side = packager.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, Direction.NORTH).resolve().orElseThrow();
+    check(net.minecraftforge.items.ItemHandlerHelper.insertItemStacked(side, new ItemStack(Items.PAPER), true).getCount() == 1,
+      "Paper does not go in from a side without a pattern asking for it");
+    helper.succeed();
+  }
 }

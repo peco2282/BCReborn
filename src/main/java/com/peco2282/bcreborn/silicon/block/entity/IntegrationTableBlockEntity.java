@@ -168,11 +168,22 @@ public class IntegrationTableBlockEntity extends LaserTableBaseBlockEntity {
     if (!ItemStack.matches(output, preview.getItem(0))) preview.setItem(0, output);
     Plan plan = plan();
     clientRequiredEnergy = plan == null ? 0 : plan.energy();
-    if (plan == null || getEnergy() < plan.energy()) return;
+    // Original TileIntegrationTable: without a recipe (or room for the output) the laser energy is lost, it works
+    // every 16 ticks (CYCLE_LENGTH), and a craft empties the energy, surplus included.
+    if (plan == null) {
+      if (getEnergy() > 0) setEnergy(0);
+      return;
+    }
+    if (++cycle % CYCLE_LENGTH != 0) return;
+    if (getEnergy() < plan.energy()) return;
+    setEnergy(0);
     MachineInventory.commit(this, plan.items());
-    subtractEnergy(plan.energy());
     setChanged();
   }
+
+  /** Original {@code CYCLE_LENGTH}. */
+  private static final int CYCLE_LENGTH = 16;
+  private int cycle;
   public IntegrationTableBlockEntity(BlockPos pos, BlockState state) {
     super(SiliconBlockEntityTypes.INTEGRATION_TABLE.get(), pos, state);
   }

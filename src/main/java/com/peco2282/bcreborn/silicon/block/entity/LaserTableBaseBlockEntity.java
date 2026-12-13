@@ -236,7 +236,8 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
       }
 
       if (!remaining.isEmpty()) {
-        int added = Utils.addToRandomInjectableAround(getLevel(), worldPosition, Direction.UP, remaining);
+        // Original outputStack(): ForgeDirection.UNKNOWN, a pipe on any of the six sides (also below).
+        int added = Utils.addToRandomInjectableAround(getLevel(), worldPosition, null, remaining);
         remaining.shrink(added);
       }
     }

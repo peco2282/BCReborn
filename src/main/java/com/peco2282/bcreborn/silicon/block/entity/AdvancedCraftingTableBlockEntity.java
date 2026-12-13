@@ -112,9 +112,13 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     if (!ItemStack.matches(getItem(PREVIEW), preview)) setItem(PREVIEW, preview);
     clientRequiredEnergy = preview.isEmpty() ? 0 : ENERGY_PER_CRAFT;
     if (recipe != null) searchNeighborsForIngredients(recipe);
-    if (getEnergy() < ENERGY_PER_CRAFT) return;
     var next = plan();
-    if (next == null) return;
+    // Original TileAdvancedCraftingTable: when it cannot craft and output, the laser energy is lost.
+    if (next == null) {
+      if (getEnergy() > 0) setEnergy(0);
+      return;
+    }
+    if (getEnergy() < ENERGY_PER_CRAFT) return;
     MachineInventory.commit(this, next);
     subtractEnergy(ENERGY_PER_CRAFT);
     setChanged();

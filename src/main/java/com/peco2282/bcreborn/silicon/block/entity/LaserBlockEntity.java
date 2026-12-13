@@ -41,6 +41,11 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
   public LaserData laser = new LaserData();
   private ILaserTarget laserTarget;
 
+  /** The table this laser powers, or null (GameTests). */
+  public @org.jetbrains.annotations.Nullable ILaserTarget getLaserTarget() {
+    return laserTarget;
+  }
+
   public LaserBlockEntity(BlockPos pos, BlockState state) {
     super(SiliconBlockEntityTypes.LASER.get(), pos, state);
     this.setBattery(new EnergyStorage(10000, 250, 0));
@@ -138,42 +143,41 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
     return tile == laserTarget;
   }
 
-  protected void findTable() {
+  /**
+   * Original {@code TileLaser.findTable()}: the tables needing energy within 5 blocks in front of the laser head
+   * (the box is cut at the laser's own plane on the side it faces), one of them at random.
+   */
+  public void findTable() {
     laserTarget = null;
+    int minX = worldPosition.getX() - 5, maxX = worldPosition.getX() + 5;
+    int minY = worldPosition.getY() - 5, maxY = worldPosition.getY() + 5;
+    int minZ = worldPosition.getZ() - 5, maxZ = worldPosition.getZ() + 5;
+    switch (getBlockState().getValue(LaserBlock.FACING)) {
+      case WEST -> maxX = worldPosition.getX();
+      case EAST -> minX = worldPosition.getX();
+      case DOWN -> maxY = worldPosition.getY();
+      case UP -> minY = worldPosition.getY();
+      case NORTH -> maxZ = worldPosition.getZ();
+      case SOUTH -> minZ = worldPosition.getZ();
+    }
+    minY = Math.max(minY, getLevel().getMinBuildHeight());
+    maxY = Math.min(maxY, getLevel().getMaxBuildHeight() - 1);
 
     List<ILaserTarget> targets = new LinkedList<>();
-
-    for (int x = worldPosition.getX() - 5; x <= worldPosition.getX() + 5; x++) {
-      for (int y = worldPosition.getY() - 5; y <= worldPosition.getY() + 5; y++) {
-        for (int z = worldPosition.getZ() - 5; z <= worldPosition.getZ() + 5; z++) {
+    for (int y = minY; y <= maxY; y++) {
+      for (int x = minX; x <= maxX; x++) {
+        for (int z = minZ; z <= maxZ; z++) {
           BlockPos p = new BlockPos(x, y, z);
-          if (getLevel().getBlockState(p).getBlock() instanceof ILaserTargetBlock) {
-            BlockEntity tile = getLevel().getBlockEntity(p);
-
-            if (tile instanceof ILaserTarget table) {
-              if (table.requiresLaserEnergy()) {
-                targets.add(table);
-              }
-            }
+          if (getLevel().getBlockState(p).getBlock() instanceof ILaserTargetBlock
+            && getLevel().getBlockEntity(p) instanceof ILaserTarget table && table.requiresLaserEnergy()) {
+            targets.add(table);
           }
         }
       }
     }
-
-    double minDistance = Double.MAX_VALUE;
-
-    for (ILaserTarget target : targets) {
-      double distance = worldPosition.distSqr(new BlockPos((int) target.getXCoord(), (int) target.getYCoord(), (int) target.getZCoord()));
-
-      if (distance < minDistance) {
-        minDistance = distance;
-        laserTarget = target;
-      }
-    }
-
-    if (laserTarget != null) {
-      updateLaser();
-    }
+    if (targets.isEmpty()) return;
+    laserTarget = targets.get(getLevel().random.nextInt(targets.size()));
+    updateLaser();
   }
 
   protected void updateLaser() {

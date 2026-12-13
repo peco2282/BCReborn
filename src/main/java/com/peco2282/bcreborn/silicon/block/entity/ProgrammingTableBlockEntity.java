@@ -90,7 +90,8 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
     clientRequiredEnergy = plan == null ? 0 : plan.energy();
     if (plan == null || getEnergy() < plan.energy()) return;
     MachineInventory.commit(this, plan.items());
-    subtractEnergy(plan.energy());
+    // Original TileProgrammingTable: a craft empties the energy, surplus included.
+    setEnergy(0);
     setChanged();
   }
 
