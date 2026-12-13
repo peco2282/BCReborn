@@ -431,14 +431,8 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 ## 12. 残りのタスク (2026-12-09 時点)
 実機確認の結果は `docs/client-verification-results.md`。ここは、そこから残ったものと次にやることだけをまとめる。
 
-### 12-1. Obsidian パイプがアイテムを吸わない（未修正）
-実機で確認、原作 `PipeItemsObsidian` / `Pipe.getOpenOrientation` と照合して次の 4 点が原因。修正は一度書いたが、GameTest（`obsidianPipeHasABatteryAndSucksItems`）が通らず、調査の途中で破棄した。
-1. 電力を受ける電池がない。原作は `RFBattery(2560, 640, 0)`。`PipeBlockEntity.usesExtractionBattery()` / `newExtractionBattery()` に Obsidian がない。
-2. 吸う向きが逆。`ObsidianItemPipeBehaviour.getOpenOrientation` は最初に接続した面を返す。原作は、接続がちょうど 1 つのときだけその反対側、0 や複数なら UNKNOWN（吸引ボックスでは NORTH 扱い）。
-3. `tick` が `ticksSincePull % 4 == 0` のときだけ吸う。このパイプではカウンターが 1023 で止まり、約 1 分後から二度と吸わなくなる。原作は毎 tick。
-4. 何も吸わなかったときの消費が距離ごとの 5 RF（最大 20 RF/tick）で、エンジンの供給を使い切る。原作は 1 tick に 1 回 5 RF。
-
-テストは、`empty_3x3` で Obsidian パイプの東にチェストを置き（接続 1 つ）、電池に 500 RF を入れて西側にアイテムを落とし、吸われること（`ItemEntity` が消えること）を見る形にした。修正を入れた状態で、このテストだけが通らなかった（原因は未調査。`pullItemIntoPipe` の戻りと、テスト中のパイプの接続状態を先に確認する）。直したあと、実機（創造エンジンを隣に置き、2 ブロック先にアイテムを落とす）でも確認する。
+### 12-1. Obsidian パイプがアイテムを吸わない（2026-12-14 修正）
+原作 `PipeItemsObsidian` に合わせて書き直した（13 章）。電池 `RFBattery(2560, 640, 0)`、接続がちょうど 1 つのときだけその反対側から毎 tick 吸う、何も吸わなかった tick は 5 RF、触れたアイテムは無料、矢とトロッコの中身、自分で落としたアイテムは 200 tick 吸わない。GameTest `obsidianPipeSucksItemsIntoAChest` / `obsidianPipeTakesItemsTouchingItForFree` で検証。実機の確認はまだ（創造エンジンを隣に置き、2 ブロック先にアイテムを落とす）。
 
 ### 12-2. 実機確認が済んでいない項目
 - 液体パイプの水位アニメーション、溶岩（暗所での発光）、塗られたアイテムの箱、フェーズファサードの透明状態、ロボットの電力パーティクル。
@@ -449,3 +443,22 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 - GameTest のワールド `run/world` は 2026-12-09 に削除して作り直した。テストを足すと、他のテストが拾う落下物（鉄インゴットなど）の位置が変わる。足したテストは最後に `helper.killAllEntities()` で片付ける。
 - 原作との接続禁止は `PipeConnectionBans` に一本化済み（`PipeBlock.canConnectTo` と `PipeBlockEntity.canTransferEnergy` から使う）。ここと原作の `PipeConnectionBans` は一致。
 - Quarry・Architect・Filler の LED は待機中は点かないのが仕様（`getLEDLevel`）。作業中の見た目は未確認。
+
+## 13. 原作との比較レポートの対応 (2026-12-14)
+`docs/original-comparison.md`（2026-12-13、193 件）の 9 章の優先順位に沿って修正した。各修正は GameTest で検証している（`OriginalParityGameTests`、`RecipeParityGameTests`、`OriginalBehaviourGameTests`、既存テストの更新）。原作と違う前提で書かれていた既存テストは、原作の挙動に合わせて書き換えた（各コミットに記載）。
+
+### 13-1. 対応済み
+- **P0（全 14 件）**: 機械を壊したときの中身のドロップと硬さ、ロボットの被ダメージ、燃料切れのエンジンの送電、Obsidian パイプ、パイプと Builder / Filler の接続と `IPipeConnection`、電力パイプ（余剰の持ち越し、損失は設定時のみ、Wood / Emerald だけが外部から受電）、液体パイプ（Diamond / Clay の行き先、Sandstone、抜き取り禁止と流量制限）、ゲートのトリガー（隣のパイプ、液体・電力の中身、Valve の解除）、Iron エンジンのスロットとバケツ、タンクの液体混在、パイプのスキーマティック・1.20 のブロック対応・flags、`/robot` の権限、Construction Marker、Requester と予約の保存。
+- **P1（全 6 件）**: アイテムパイプ・silicon・robotics・Quarry ほかのレシピを原作どおりに。色付きガラスのパイプと、変換で色を保つレシピ。`forge:gears/*` タグとタグを使うレシピ。
+- **P2（全 16 件）**: ブロック破壊のエネルギー式、Builder / Filler の電池、Pump の速度、アイテムパイプの減速、Iron / Diamond の経路と List 対応のフィルター、`itemLifespan`、Hopper の電力、Laser の探索と向き、Packager の面、テーブルの余剰エネルギーと周期、Light Sensor、Filler のパターンアクション、Quarry の `IHasWork` と溶岩、ゲートのレッドストーン、ロボットの消費電力・攻撃者・保護ブロック、エンジンの出力面・連結・向き・爆発、ファサードのブラックリスト、油田の湖、レンチ・マーカー・ペイントブラシ・List のツールチップ。
+- **P3（一部）**: パイプの当たり判定にプラガブルを含める（ファサードの面で松明が付く）、ファサードの厚さ 2/16 と穴あきの描画、Quarry の枠のレーザー、Wood / Iron エンジンのピストン速度、ロボットのライト、ボードの色と名前、Laser の色と先端の揺れ、Package のツールチップ、ゲートの方向・色アクションのアイコン。
+- **P4（一部）**: 読まれない設定項目を設定画面から外した（ファイルのコメントに「未使用」と記載）、レンチの `forge:tools/wrench` タグ、`BlockInteractionEvent` / `RobotEvent.Place`、List の種類（食べ物・ロボット）、エンジンの不要な同期、テンプレートのログ。
+
+### 13-2. 残り
+- **P3-1** ゲートのアイテムと設置したゲートが素材・論理・拡張の違いを表示しない（アイテムモデルの切替が必要、M）。
+- **P3-6** 未実装の描画: Flood Gate の弁、タンクの重ね表示、Filler の正面の模様、Builder の上面の点灯、Architect の子設計図のレーザー、Construction Marker のレーザーと浮かぶ設計図、エンジンのパーティクル。
+- **P3-7** 画面: 6 種のレーザーテーブルのエネルギー表示、Refinery のフィルター枠、Programming Table の選択グリッド、Zone Planner の全画面表示。
+- **P4-2** 英語の表示名（"Wooden Engine" → "Redstone Engine" など）と原作の訳文 161 件: 名前を原作に戻すかどうかは未決定。
+- **P4-5** 動いているアイテムパイプが毎 tick ブロックエンティティの NBT 全体を送る（L）。
+- 8 章（ROADMAP の訂正）のうち、Stripes パイプのアイテム一覧（7-1）と、ロボットの探索の 1 歩あたりの上限（10）はまだ原作と違う。
+- 13-1 の描画・画面の変更は実機で未確認（`docs/client-verification.md` の 5 章）。
