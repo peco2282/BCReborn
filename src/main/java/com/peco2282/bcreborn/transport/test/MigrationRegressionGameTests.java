@@ -118,18 +118,19 @@ public class MigrationRegressionGameTests {
     var south = southCap.orElseThrow(IllegalStateException::new);
     var unsided = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER).orElseThrow(IllegalStateException::new);
     var module = pipe.getFluidTransportModule();
-    north.fill(new FluidStack(Fluids.WATER, 100), FluidAction.SIMULATE);
+    // 10 mB each: a side takes at most the flow rate per tick (original PipeTransportFluids.fill).
+    north.fill(new FluidStack(Fluids.WATER, 10), FluidAction.SIMULATE);
     check(helper, TestBlocks.req(module).getTransferState(Direction.NORTH) == FluidTransportModule.TransferState.None, "Simulation must not change direction state");
-    north.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
+    north.fill(new FluidStack(Fluids.WATER, 10), FluidAction.EXECUTE);
     check(helper, module.getTransferState(Direction.NORTH) == FluidTransportModule.TransferState.Input
       && module.getTransferState(Direction.SOUTH) == FluidTransportModule.TransferState.None,
       "Querying SOUTH later must not redirect the cached NORTH handler");
-    unsided.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
+    unsided.fill(new FluidStack(Fluids.WATER, 10), FluidAction.EXECUTE);
     check(helper, module.getTransferState(Direction.SOUTH) == FluidTransportModule.TransferState.None,
       "Unsided fill must not reuse the last queried direction");
-    south.fill(new FluidStack(Fluids.WATER, 100), FluidAction.EXECUTE);
+    south.fill(new FluidStack(Fluids.WATER, 10), FluidAction.EXECUTE);
     check(helper, module.getTransferState(Direction.SOUTH) == FluidTransportModule.TransferState.Input
-      && TestBlocks.req(pipe.getFluidTank()).getFluidAmount() == 300, "Sided handlers must share one tank");
+      && TestBlocks.req(pipe.getFluidTank()).getFluidAmount() == 30, "Sided handlers must share one tank");
     pipe.invalidateCaps();
     check(helper, !northCap.isPresent() && !southCap.isPresent(), "All sided capabilities must be invalidated");
     helper.succeed();

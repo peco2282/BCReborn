@@ -99,37 +99,47 @@ public class FluidTransportModule {
 
     PipeBehaviour behaviour = pipe.getBehaviour();
 
-    // 出力方向へ均等分配
-    Direction[] directions = Direction.values();
-    int amountPerOutput = Math.max(1, Math.min(pipe.getPipeMaterial().getFluidTransferRate(), stored.getAmount()) / outputCount);
-    int[] moved = {0};
-
-    for (int i = 0; i < directions.length; i++) {
-      if (transferState[i] != TransferState.Output) continue;
-
-      Direction dir = directions[i];
-
-      // FluidPipeBehaviour による出力方向フィルタリング
-      if (behaviour instanceof FluidPipeBehaviour fb) {
-        if (!fb.canOutputFluid(pipe, dir)) continue;
-      }
-
+    // Candidate outputs: Output state, allowed by the behaviour (Iron), connected and not closed by a valve.
+    java.util.List<Direction> candidates = new java.util.ArrayList<>();
+    for (Direction dir : Direction.values()) {
+      if (transferState[dir.ordinal()] != TransferState.Output) continue;
+      if (behaviour instanceof FluidPipeBehaviour fb && !fb.canOutputFluid(pipe, dir)) continue;
       if (!isConnected(pos, dir)) continue;
       if (!pipe.isOutputOpen(dir)) continue; // original valve
+      if (level.getBlockEntity(pos.relative(dir)) == null) continue;
+      candidates.add(dir);
+    }
+    if (candidates.isEmpty()) return 0;
+    // Original PipeEventFluid.FindDest: Diamond filters and Clay machine priority pick the sides and their shares.
+    java.util.Map<Direction, Integer> destinations;
+    if (behaviour instanceof FluidPipeBehaviour fb) {
+      destinations = fb.findDestinations(pipe, stored, candidates);
+    } else {
+      destinations = new java.util.EnumMap<>(Direction.class);
+      for (Direction dir : candidates) destinations.put(dir, 1);
+    }
+    int totalWeight = destinations.values().stream().mapToInt(Integer::intValue).sum();
+    if (totalWeight <= 0) return 0;
 
+    int available = Math.min(pipe.getPipeMaterial().getFluidTransferRate(), stored.getAmount());
+    int[] moved = {0};
+
+    for (var entry : destinations.entrySet()) {
+      Direction dir = entry.getKey();
+      final int idx = dir.ordinal();
+      final int amount = Math.max(1, available * entry.getValue() / totalWeight);
       BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
       if (neighbor == null) continue;
-
-      final int idx = i;
-      final int amount = amountPerOutput;
+      FluidStack current = tank.getFluid();
+      if (current.isEmpty()) break;
       neighbor.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).ifPresent(handler -> {
-        FluidStack toSend = new FluidStack(stored, amount);
+        FluidStack toSend = new FluidStack(current, Math.min(amount, current.getAmount()));
         int canFill = handler.fill(toSend, IFluidHandler.FluidAction.SIMULATE);
         if (canFill <= 0) {
           // 受け入れ不可 → outputTTL を減らす
           outputTTL[idx]--;
         } else {
-          int filled = handler.fill(new FluidStack(stored, canFill), IFluidHandler.FluidAction.EXECUTE);
+          int filled = handler.fill(new FluidStack(current, canFill), IFluidHandler.FluidAction.EXECUTE);
           if (filled > 0) {
             tank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
             moved[0] += filled;
@@ -138,8 +148,6 @@ public class FluidTransportModule {
           }
         }
       });
-
-      if (tank.getFluid().isEmpty()) break;
     }
     return moved[0];
   }
@@ -243,6 +251,25 @@ public class FluidTransportModule {
    * 外部から流体が流入した際に呼び出す（fill() 時）。
    * 入力方向を Input 状態にして逆流を防ぐ。
    */
+  /** Fluid that came in through each side this tick (original section {@code incoming}, limited to the flow rate). */
+  private final int[] incoming = new int[6];
+  private long incomingTick = Long.MIN_VALUE;
+
+  /** Original {@code PipeTransportFluids.fill}: a side takes at most the flow rate per tick. */
+  public int incomingSpace(Direction from) {
+    Level level = pipe.getLevel();
+    if (level != null && level.getGameTime() != incomingTick) {
+      incomingTick = level.getGameTime();
+      java.util.Arrays.fill(incoming, 0);
+    }
+    return Math.max(0, pipe.getPipeMaterial().getFluidTransferRate() - incoming[from.ordinal()]);
+  }
+
+  public void addIncoming(Direction from, int amount) {
+    incomingSpace(from);
+    incoming[from.ordinal()] += amount;
+  }
+
   public void onFluidFilled(Direction from) {
     int i = from.ordinal();
     transferState[i] = TransferState.Input;

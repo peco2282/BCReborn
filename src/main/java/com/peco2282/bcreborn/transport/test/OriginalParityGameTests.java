@@ -382,4 +382,59 @@ public class OriginalParityGameTests {
       helper.succeed();
     });
   }
+
+  /** Original PipeFluidsDiamond: filtered sides first, weighted by matching slots; unfiltered sides otherwise. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void diamondFluidPipeFollowsItsFilters(GameTestHelper helper) {
+    helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.TANK.get().defaultBlockState());
+    helper.setBlock(new BlockPos(0, 1, 1), FactoryBlocks.TANK.get().defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.DIAMOND);
+    pipe.getFilter(Direction.WEST).setItem(0, new ItemStack(Items.WATER_BUCKET));
+    var east = TestBlocks.req(helper.getBlockEntity(new BlockPos(2, 1, 1)))
+      .getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().orElseThrow();
+    var west = TestBlocks.req(helper.getBlockEntity(new BlockPos(0, 1, 1)))
+      .getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST).resolve().orElseThrow();
+    helper.runAfterDelay(3, () -> {
+      var tank = TestBlocks.req(pipe.getFluidTank());
+      tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 500),
+        net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+      helper.succeedWhen(() -> {
+        helper.assertTrue(west.getFluidInTank(0).getAmount() == 500, "All the water goes to the filtered west side, west has "
+          + west.getFluidInTank(0).getAmount());
+        helper.assertTrue(east.getFluidInTank(0).isEmpty(), "Nothing goes to the unfiltered east side");
+      });
+    });
+  }
+
+  /** Original PipeTransportFluids: fluid cannot be pulled out of a pipe, and a side takes at most the flow rate. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void fluidPipesCannotBeDrainedOrFlooded(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.COBBLESTONE);
+    var handler = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().orElseThrow();
+    var water = new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000);
+    int filled = handler.fill(water, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+    check(filled == PipeMaterial.COBBLESTONE.getFluidTransferRate(), "One side takes the flow rate per tick, took " + filled);
+    check(handler.drain(100, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE).isEmpty(),
+      "Nothing can drain a pipe");
+    helper.succeed();
+  }
+
+  /** Original PipeFluidsSandstone: joins every fluid pipe, never a tank, and takes fluid only from pipes. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
+  public void sandstoneFluidPipeOnlyJoinsPipes(GameTestHelper helper) {
+    helper.setBlock(new BlockPos(0, 1, 1), FactoryBlocks.TANK.get().defaultBlockState());
+    placePipe(helper, new BlockPos(2, 1, 1), PipeType.FLUID, PipeMaterial.GOLD);
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.SANDSTONE);
+    helper.runAfterDelay(3, () -> {
+      check(!connected(helper, CENTER, Direction.WEST), "A sandstone fluid pipe does not connect to a tank");
+      check(connected(helper, CENTER, Direction.EAST), "A sandstone fluid pipe connects to a gold fluid pipe");
+      var fromTank = pipe.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).resolve().orElseThrow();
+      check(fromTank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10),
+        net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE) == 0, "It takes no fluid from a non-pipe side");
+      helper.succeed();
+    });
+  }
 }

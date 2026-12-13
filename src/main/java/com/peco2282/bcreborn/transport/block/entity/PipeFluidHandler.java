@@ -62,6 +62,21 @@ public class PipeFluidHandler implements IFluidHandler {
   @Override
   public int fill(FluidStack resource, FluidAction action) {
     if (fillDirection != null && !pipe.isInputOpen(fillDirection)) return 0; // original valve
+    if (resource.isEmpty()) return 0;
+    FluidTransportModule transport = pipe.getFluidTransportModule();
+    if (fillDirection != null) {
+      // Original PipeFluidsSandstone.fill(): only fluid that comes from another pipe.
+      if (pipe.getPipeMaterial() == com.peco2282.bcreborn.transport.pipe.PipeMaterial.SANDSTONE && pipe.getLevel() != null
+        && !(pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(fillDirection)) instanceof PipeBlockEntity)) {
+        return 0;
+      }
+      // Original PipeTransportFluids.fill(): a side takes at most the flow rate per tick.
+      if (transport != null) {
+        int space = transport.incomingSpace(fillDirection);
+        if (space <= 0) return 0;
+        if (resource.getAmount() > space) resource = new FluidStack(resource, space);
+      }
+    }
     // 異種流体混入防止: タンクに既に別の流体がある場合は拒否
     FluidStack existing = tank.getFluid();
     if (!existing.isEmpty() && !existing.isFluidEqual(resource)) {
@@ -72,9 +87,9 @@ public class PipeFluidHandler implements IFluidHandler {
 
     if (filled > 0 && action == FluidAction.EXECUTE) {
       // 流入方向を Input 状態にして逆流を防ぐ
-      FluidTransportModule module = pipe.getFluidTransportModule();
-      if (module != null && fillDirection != null) {
-        module.onFluidFilled(fillDirection);
+      if (transport != null && fillDirection != null) {
+        transport.onFluidFilled(fillDirection);
+        transport.addIncoming(fillDirection, filled);
       }
       pipe.setChanged();
       // The client draws the fluid and the direction it came from.
@@ -86,11 +101,12 @@ public class PipeFluidHandler implements IFluidHandler {
 
   @Override
   public FluidStack drain(FluidStack resource, FluidAction action) {
-    return tank.drain(resource, action);
+    // Original PipeTransportFluids: canDrain is false, nothing pulls fluid out of a pipe.
+    return FluidStack.EMPTY;
   }
 
   @Override
   public FluidStack drain(int maxDrain, FluidAction action) {
-    return tank.drain(maxDrain, action);
+    return FluidStack.EMPTY;
   }
 }

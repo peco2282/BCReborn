@@ -30,10 +30,8 @@ public class SandstoneFluidPipeBehaviour extends StandardFluidPipeBehaviour {
 
   @Override
   public boolean canConnectTo(PipeBlockEntity pipe, Direction dir, BlockState neighbor) {
-    if (neighbor.getBlock() instanceof PipeBlock otherPipe) {
-      return otherPipe.getPipeMaterial() == PipeMaterial.SANDSTONE;
-    }
-    return true;
+    // Original PipeFluidsSandstone.canPipeConnect(): pipes only, never machines or tanks.
+    return neighbor.getBlock() instanceof PipeBlock && super.canConnectTo(pipe, dir, neighbor);
   }
 
   /** Original {@code ignoreConnectionOverrides}: true on every side. */

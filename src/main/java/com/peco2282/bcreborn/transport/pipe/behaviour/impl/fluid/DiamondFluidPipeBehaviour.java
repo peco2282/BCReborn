@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.transport.pipe.behaviour.impl.fluid;
 
+import java.util.EnumMap;
+import java.util.Map;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.behaviour.FluidPipeBehaviour;
@@ -37,62 +39,29 @@ public class DiamondFluidPipeBehaviour implements FluidPipeBehaviour {
   private DiamondFluidPipeBehaviour() {
   }
 
-
+  /**
+   * Original {@code PipeFluidsDiamond.eventHandler(FindDest)}: sides whose filter holds the fluid, weighted by how
+   * many filter slots hold it; when no side matches, the sides without any filter.
+   */
   @Override
-  public void transferFluid(PipeBlockEntity pipe) {
-    var fluidTank = pipe.getFluidTank();
-    if (fluidTank == null || fluidTank.getFluidAmount() <= 0) return;
-
-    int maxTransfer = pipe.getPipeMaterial().getFluidTransferRate();
-    FluidStack current = fluidTank.getFluid();
-
-    // フィルターに一致する方向を優先
-    List<Direction> filteredTargets = new ArrayList<>();
-    List<Direction> emptyFilterTargets = new ArrayList<>();
-
-    for (Direction dir : Direction.values()) {
-      if (!pipe.getBlockState().getValue(PipeBlock.PROPERTY_MAP.get(dir))) continue;
-      BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
-      if (be == null) continue;
-      if (!be.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).isPresent()) continue;
-
+  public Map<Direction, Integer> findDestinations(PipeBlockEntity pipe, FluidStack fluid, List<Direction> candidates) {
+    Map<Direction, Integer> matching = new EnumMap<>(Direction.class);
+    Map<Direction, Integer> unfiltered = new EnumMap<>(Direction.class);
+    for (Direction dir : candidates) {
       var filter = pipe.getFilter(dir);
-      boolean hasMatch = false;
-      boolean filterEmpty = true;
+      boolean filtered = false;
+      int count = 0;
       for (int i = 0; i < filter.getContainerSize(); i++) {
         ItemStack filterStack = filter.getItem(i);
-        if (!filterStack.isEmpty()) {
-          filterEmpty = false;
-          // FluidUtilでフィルタースタックから液体を取得し、現在の液体と比較
-          var contained = FluidUtil.getFluidContained(filterStack);
-          if (contained.isPresent() && contained.get().getFluid() == current.getFluid()) {
-            hasMatch = true;
-          }
-        }
+        if (filterStack.isEmpty()) continue;
+        filtered = true;
+        var contained = FluidUtil.getFluidContained(filterStack);
+        if (contained.isPresent() && contained.get().getFluid() == fluid.getFluid()) count++;
       }
-      if (hasMatch) {
-        filteredTargets.add(dir);
-      } else if (filterEmpty) {
-        emptyFilterTargets.add(dir);
-      }
+      if (count > 0) matching.put(dir, count);
+      else if (!filtered) unfiltered.put(dir, 1);
     }
-
-    List<Direction> targets = filteredTargets.isEmpty() ? emptyFilterTargets : filteredTargets;
-    if (targets.isEmpty()) return;
-
-    int available = Math.min(fluidTank.getFluidAmount(), maxTransfer);
-    int toTransfer = available / targets.size();
-    if (toTransfer <= 0) toTransfer = 1;
-
-    for (Direction dir : targets) {
-      BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
-      if (be == null) continue;
-      final int amount = toTransfer;
-      be.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).ifPresent(handler -> {
-        FluidStack drained = fluidTank.drain(amount, IFluidHandler.FluidAction.SIMULATE);
-        int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-        fluidTank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
-      });
-    }
+    return matching.isEmpty() ? unfiltered : matching;
   }
+
 }

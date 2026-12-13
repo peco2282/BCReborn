@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.transport.pipe.behaviour.impl.fluid;
 
+import java.util.EnumMap;
+import java.util.Map;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.behaviour.FluidPipeBehaviour;
 import net.minecraft.core.Direction;
@@ -35,44 +37,19 @@ public class ClayFluidPipeBehaviour implements FluidPipeBehaviour {
   private ClayFluidPipeBehaviour() {
   }
 
+  /** Original {@code PipeFluidsClay.eventHandler(FindDest)}: machines that take the fluid first, pipes after. */
   @Override
-  public void transferFluid(PipeBlockEntity pipe) {
-    var fluidTank = pipe.getFluidTank();
-    if (fluidTank == null || fluidTank.getFluidAmount() <= 0) return;
-
-    int maxTransfer = pipe.getPipeMaterial().getFluidTransferRate();
-
-    // パイプ以外のブロックを優先ターゲットとする
-    List<Direction> priorityTargets = new ArrayList<>();
-    List<Direction> pipeTargets = new ArrayList<>();
-
-    for (Direction dir : Direction.values()) {
+  public Map<Direction, Integer> findDestinations(PipeBlockEntity pipe, FluidStack fluid, List<Direction> candidates) {
+    Map<Direction, Integer> machines = new EnumMap<>(Direction.class);
+    Map<Direction, Integer> pipes = new EnumMap<>(Direction.class);
+    for (Direction dir : candidates) {
       BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
       if (be == null) continue;
-      if (!be.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).isPresent()) continue;
-
-      if (be instanceof PipeBlockEntity) {
-        pipeTargets.add(dir);
-      } else {
-        priorityTargets.add(dir);
-      }
+      boolean takes = be.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite())
+        .map(h -> h.fill(fluid, IFluidHandler.FluidAction.SIMULATE) > 0).orElse(false);
+      if (!takes) continue;
+      (be instanceof PipeBlockEntity ? pipes : machines).put(dir, 1);
     }
-
-    List<Direction> targets = priorityTargets.isEmpty() ? pipeTargets : priorityTargets;
-    if (targets.isEmpty()) return;
-
-    // ラウンドロビン: 今回のターゲットを1つ選んで転送（カウンタはパイプ側で管理）
-    int idx = pipe.getFluidRoundRobinIndex() % targets.size();
-    Direction dir = targets.get(idx);
-    pipe.advanceFluidRoundRobin(targets.size());
-
-    BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(dir));
-    if (be == null) return;
-
-    be.getCapability(ForgeCapabilities.FLUID_HANDLER, dir.getOpposite()).ifPresent(handler -> {
-      FluidStack drained = fluidTank.drain(maxTransfer, IFluidHandler.FluidAction.SIMULATE);
-      int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-      fluidTank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
-    });
+    return machines.isEmpty() ? pipes : machines;
   }
 }

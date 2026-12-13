@@ -85,23 +85,4 @@ public class IronFluidPipeBehaviour implements FluidPipeBehaviour {
     IronPipeLogic.ensureInitialized(pipe, level);
     IronPipeLogic.syncAppearance(pipe, level);
   }
-
-  @Override
-  public void transferFluid(PipeBlockEntity pipe) {
-    var fluidTank = pipe.getFluidTank();
-    if (fluidTank == null || fluidTank.getFluidAmount() <= 0) return;
-
-    int maxTransfer = pipe.getPipeMaterial().getFluidTransferRate();
-    Direction output = pipe.getIronPipeOutput();
-
-    BlockEntity be = pipe.getLevel().getBlockEntity(pipe.getBlockPos().relative(output));
-    if (be == null) return;
-
-    be.getCapability(ForgeCapabilities.FLUID_HANDLER, output.getOpposite()).ifPresent(handler -> {
-      int amount = Math.min(fluidTank.getFluidAmount(), maxTransfer);
-      FluidStack drained = fluidTank.drain(amount, IFluidHandler.FluidAction.SIMULATE);
-      int filled = handler.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-      fluidTank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
-    });
-  }
 }

@@ -34,8 +34,12 @@ public interface FluidPipeBehaviour extends PipeBehaviour {
   }
 
   /**
-   * 流体を転送する処理
+   * Original {@code PipeEventFluid.FindDest}: the output sides for {@code fluid} out of {@code candidates}, with a
+   * weight each (a share of the flow). The default keeps every candidate with weight 1.
    */
-  default void transferFluid(PipeBlockEntity pipe) {
+  default java.util.Map<Direction, Integer> findDestinations(PipeBlockEntity pipe, FluidStack fluid, java.util.List<Direction> candidates) {
+    java.util.Map<Direction, Integer> result = new java.util.EnumMap<>(Direction.class);
+    for (Direction dir : candidates) result.put(dir, 1);
+    return result;
   }
 }
