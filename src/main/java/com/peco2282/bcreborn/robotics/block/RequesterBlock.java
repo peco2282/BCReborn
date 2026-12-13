@@ -91,4 +91,10 @@ public class RequesterBlock extends BuildCraftBlock {
     return level.getBlockEntity(pos) instanceof RequesterBlockEntity requester
       ? ComparatorHelper.fromContainer(requester, slot -> !requester.getRequestTemplate(slot).isEmpty()) : 0;
   }
+
+  /** Original {@code BlockBuildCraft.breakBlock}: the inventory drops when the block is broken. */
+  @Override
+  protected boolean dropsContainerOnRemove() {
+    return true;
+  }
 }

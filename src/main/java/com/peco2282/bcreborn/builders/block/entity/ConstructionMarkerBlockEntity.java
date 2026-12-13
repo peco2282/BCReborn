@@ -44,7 +44,6 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   public static Set<ConstructionMarkerBlockEntity> currentMarkers = new HashSet<>();
   private final ArrayList<BuildingItem> buildersInAction = new ArrayList<>();
   public LaserData laser;
-  public ItemStack blueprint = ItemStack.EMPTY;
   public Box box = new Box();
   public BptBuilderBase bluePrintBuilder;
   public BptContext bptContext;

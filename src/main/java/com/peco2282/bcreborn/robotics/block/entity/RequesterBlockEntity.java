@@ -83,6 +83,13 @@ public class RequesterBlockEntity extends BuildCraftBlockEntity implements MenuP
     setChanged();
   }
 
+  /** Original {@code TileRequester.isItemValidForSlot}: a slot only takes what its request asks for. */
+  @Override
+  public boolean canPlaceItem(int slotId, ItemStack itemStack) {
+    ItemStack request = requests.getItem(slotId);
+    return !request.isEmpty() && StackHelper.isMatchingItemOrList(request, itemStack);
+  }
+
   @Override
   public int getMaxStackSize() {
     return inv.getMaxStackSize();

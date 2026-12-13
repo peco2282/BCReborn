@@ -12,8 +12,12 @@
 package com.peco2282.bcreborn.common.block;
 
 import com.peco2282.bcreborn.api.blocks.IRotatable;
+import com.peco2282.bcreborn.common.internal.IDropControlInventory;
+import com.peco2282.bcreborn.common.utils.Utils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,6 +47,26 @@ public abstract class BuildCraftBlock extends BaseEntityBlock implements IRotata
       return state.setValue(FACING, p_49820_.getNearestLookingDirection().getOpposite());
     }
     return state;
+  }
+
+  /**
+   * Whether breaking this block drops the contents of its block entity's {@code Container}. The original
+   * {@code BlockBuildCraft.breakBlock} calls {@code Utils.preDestroyBlock} for every block; here it is opt-in,
+   * because pipes, laser tables and other blocks drop their contents themselves (and some containers hold
+   * ghost slots that must not drop).
+   */
+  protected boolean dropsContainerOnRemove() {
+    return false;
+  }
+
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    if (dropsContainerOnRemove() && !level.isClientSide && !state.is(newState.getBlock())
+      && !(level.getBlockEntity(pos) instanceof IDropControlInventory control && !control.doDrop())) {
+      Utils.preDestroyBlock(level, pos);
+    }
+    super.onRemove(state, level, pos, newState, isMoving);
   }
 
   @Override

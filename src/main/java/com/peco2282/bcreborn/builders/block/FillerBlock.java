@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import net.minecraft.world.level.material.MapColor;
 import com.peco2282.bcreborn.builders.BuildersBlockEntityTypes;
 import com.peco2282.bcreborn.builders.block.entity.FillerBlockEntity;
 import com.peco2282.bcreborn.common.block.BuildCraftBlock;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class FillerBlock extends BuildCraftBlock {
   public FillerBlock() {
-    super(Properties.of().noOcclusion().lightLevel(state -> 0));
+    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).noOcclusion().lightLevel(state -> 0));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 
@@ -75,5 +76,11 @@ public class FillerBlock extends BuildCraftBlock {
       }
     }
     return InteractionResult.sidedSuccess(level.isClientSide);
+  }
+
+  /** Original {@code BlockBuildCraft.breakBlock}: the inventory drops when the block is broken. */
+  @Override
+  protected boolean dropsContainerOnRemove() {
+    return true;
   }
 }

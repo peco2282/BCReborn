@@ -81,7 +81,8 @@ public class ResourceIdBlock extends ResourceId<ResourceIdBlock> {
     indexNBT.putInt("y", index.getY());
     indexNBT.putInt("z", index.getZ());
     nbt.put("pos", indexNBT);
-    nbt.putByte("side", (byte) (side != null ? side.ordinal() : 0));
+    // Original ForgeDirection.UNKNOWN (ordinal 6) for "no side", so a side-less reservation stays side-less.
+    nbt.putByte("side", (byte) (side != null ? side.ordinal() : 6));
   }
 
   @Override
@@ -89,6 +90,7 @@ public class ResourceIdBlock extends ResourceId<ResourceIdBlock> {
     super.readFromNBT(nbt);
     CompoundTag indexNBT = nbt.getCompound("pos");
     index = new BlockPos(indexNBT.getInt("x"), indexNBT.getInt("y"), indexNBT.getInt("z"));
-    side = Direction.values()[nbt.getByte("side")];
+    int sideIndex = nbt.getByte("side");
+    side = sideIndex >= 0 && sideIndex < 6 ? Direction.values()[sideIndex] : null;
   }
 }

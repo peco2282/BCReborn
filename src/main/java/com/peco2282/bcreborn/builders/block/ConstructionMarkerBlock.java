@@ -89,7 +89,7 @@ public class ConstructionMarkerBlock extends MarkerBlock {
     ItemStack heldItem = player.getItemInHand(hand);
 
     if (heldItem.getItem() instanceof BlueprintItem) {
-      if (marker.blueprint.isEmpty()) {
+      if (!marker.hasBlueprint()) {
         ItemStack stack = player.getItemInHand(hand).copy();
         stack.setCount(1);
         marker.setBlueprint(stack);
@@ -114,9 +114,8 @@ public class ConstructionMarkerBlock extends MarkerBlock {
 
   private InteractionResult dropMarkerIfPresent(Level level, BlockPos pos, boolean onBreak) {
     ConstructionMarkerBlockEntity marker = (ConstructionMarkerBlockEntity) level.getBlockEntity(pos);
-    if (marker != null && marker.blueprint != ItemStack.EMPTY && !level.isClientSide) {
-      BlockUtils.dropItem((ServerLevel) level, pos, 6000, marker.blueprint);
-      marker.blueprint = ItemStack.EMPTY;
+    if (marker != null && marker.hasBlueprint() && !level.isClientSide) {
+      BlockUtils.dropItem((ServerLevel) level, pos, 6000, marker.removeBlueprint());
       if (!onBreak) {
         marker.bluePrintBuilder = null;
         marker.bptContext = null;

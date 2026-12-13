@@ -23,6 +23,7 @@ import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.data.BlockTagsProvider;
 import net.minecraftforge.common.data.ExistingFileHelper;
@@ -52,6 +53,11 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
     tag(CommonBlockTags.ROBOTICS).add(RoboticsBlocks.REQUESTER.get(), RoboticsBlocks.ZONE_PLAN.get());
     tag(CommonBlockTags.SILICON).addTag(CommonBlockTags.LASER_TABLE).add(SiliconBlocks.LASER.get(), SiliconBlocks.PACKAGER.get());
     tag(CommonBlockTags.TRANSPORT).addTag(CommonBlockTags.PIPES).add(TransportBlocks.FILTERED_BUFFER.get());
+
+    // Original machines are Material.iron blocks: a pickaxe mines them at full speed.
+    tag(BlockTags.MINEABLE_WITH_PICKAXE)
+      .add(BuildersBlock.ARCHITECT.get(), BuildersBlock.BUILDER.get(), BuildersBlock.BLUEPRINT_LIBRARY.get(), BuildersBlock.QUARRY.get(), BuildersBlock.FILLER.get())
+      .add(RoboticsBlocks.REQUESTER.get(), RoboticsBlocks.ZONE_PLAN.get());
   }
 
   private void fuelTag() {
@@ -82,6 +88,7 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
       .getPipeByType(PipeType.ITEM)
       .values()
       .stream()
+      .sorted(java.util.Comparator.comparing(RegistryObject::getId)) // stable output: the map is a HashMap
       .map(RegistryObject::get)
       .toArray(Block[]::new);
 
@@ -89,6 +96,7 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
       .getPipeByType(PipeType.FLUID)
       .values()
       .stream()
+      .sorted(java.util.Comparator.comparing(RegistryObject::getId)) // stable output: the map is a HashMap
       .map(RegistryObject::get)
       .toArray(Block[]::new);
 
@@ -96,6 +104,7 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
       .getPipeByType(PipeType.ENERGY)
       .values()
       .stream()
+      .sorted(java.util.Comparator.comparing(RegistryObject::getId)) // stable output: the map is a HashMap
       .map(RegistryObject::get)
       .toArray(Block[]::new);
 

@@ -35,7 +35,9 @@ import java.util.List;
 
 public class RobotCommands {
   public static LiteralArgumentBuilder<CommandSourceStack> command() {
+    // Not in the original: game masters only, since it can create and discard any robot.
     return literal("robot")
+      .requires(source -> source.hasPermission(2))
       .then(
         literal("create")
           .then(

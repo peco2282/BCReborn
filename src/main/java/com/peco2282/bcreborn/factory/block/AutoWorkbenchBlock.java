@@ -90,4 +90,10 @@ public class AutoWorkbenchBlock extends BuildCraftBlock {
   public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> p_49915_) {
     p_49915_.add(HORIZONTAL_FACING);
   }
+
+  /** Original {@code BlockBuildCraft.breakBlock}: the inventory drops when the block is broken. */
+  @Override
+  protected boolean dropsContainerOnRemove() {
+    return true;
+  }
 }

@@ -93,6 +93,15 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     return isActive;
   }
 
+  /**
+   * Original {@code TileEngineBase.isActive()}: whether the engine may pump and send its stored power. It is true
+   * for every engine (Iron: not while cooling down after losing its signal), so an engine whose fuel ran out still
+   * empties its buffer. {@link #isActive()} is the burning flag shown on the block.
+   */
+  protected boolean canSendPower() {
+    return true;
+  }
+
   public void setActive(boolean active) {
     if (isActive == active) return;
     isActive = active;
@@ -224,7 +233,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
         progressPart = 0;
         onPistonCycled(); // サイクル完了時の処理
       }
-    } else if (isRedstonePowered && isActive()) {
+    } else if (isRedstonePowered && canSendPower()) {
       // 実際には出力先があるかどうかのチェックが必要
       if (canPushEnergy()) {
         progressPart = 1;
@@ -242,7 +251,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     // their special one-pulse-per-stroke behaviour in WoodEngineBlockEntity.
     if (!isRedstonePowered) {
       currentOutput = 0;
-    } else if (!(this instanceof IRedstoneEngine) && isActive()) {
+    } else if (!(this instanceof IRedstoneEngine) && canSendPower()) {
       pushEnergyToNeighbor();
     }
 

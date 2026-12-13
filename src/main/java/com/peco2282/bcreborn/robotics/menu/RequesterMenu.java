@@ -20,6 +20,7 @@ import com.peco2282.bcreborn.robotics.screen.RequesterScreen;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import com.peco2282.bcreborn.common.gui.slots.SlotValidated;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -37,7 +38,7 @@ public class RequesterMenu extends BuildCraftMenu<RequesterMenu> {
 
     for (int x = 0; x < 4; ++x) {
       for (int y = 0; y < 5; ++y) {
-        addSlot(new Slot(iRequester, x * 5 + y, 117 + x * 18, 7 + y * 18));
+        addSlot(new SlotValidated(iRequester, x * 5 + y, 117 + x * 18, 7 + y * 18));
       }
     }
 

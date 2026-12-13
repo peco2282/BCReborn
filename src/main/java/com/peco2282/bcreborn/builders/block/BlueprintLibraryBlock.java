@@ -72,4 +72,10 @@ public class BlueprintLibraryBlock extends BuildCraftBlock {
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
     return createTickerHelper(type, BuildersBlockEntityTypes.BLUEPRINT_LIBRARY.get(), BuildCraftBlockEntity.ticker());
   }
+
+  /** Original {@code BlockBuildCraft.breakBlock}: the inventory drops when the block is broken. */
+  @Override
+  protected boolean dropsContainerOnRemove() {
+    return true;
+  }
 }

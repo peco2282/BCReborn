@@ -1,0 +1,11 @@
+{
+  "values": [
+    "bcrebornbuilders:architect",
+    "bcrebornbuilders:builder",
+    "bcrebornbuilders:blueprint_library",
+    "bcrebornbuilders:quarry",
+    "bcrebornbuilders:filler",
+    "bcrebornrobotics:requester",
+    "bcrebornrobotics:zone_plan"
+  ]
+}

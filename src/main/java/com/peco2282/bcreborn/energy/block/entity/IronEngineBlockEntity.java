@@ -74,6 +74,12 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
     return false;
   }
 
+  /** Original {@code TileEngineIron.isActive()}: no power is sent during the cooling penalty. */
+  @Override
+  protected boolean canSendPower() {
+    return penaltyCoolingTime <= 0;
+  }
+
   @Override
   public boolean isBurning() {
     return isRedstonePowered && burnTime > 0 && currentFuel != null && penaltyCoolingTime <= 0 && !isOverheated();

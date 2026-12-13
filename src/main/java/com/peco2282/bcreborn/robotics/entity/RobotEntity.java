@@ -772,7 +772,8 @@ public class RobotEntity extends RobotEntityBase implements
     // Ignore hits from mobs or when docked.
     Entity src = source.getEntity();
     if (src != null && !(src instanceof Fallable) && !(src instanceof Mob) && currentDockingStation == null) {
-      if (ForgeHooks.onLivingAttack(this, source, f)) {
+      // The 1.7.10 hook returned true when the attack was cancelled; the 1.20.1 one returns true when it is allowed.
+      if (!ForgeHooks.onLivingAttack(this, source, f)) {
         return false;
       }
 
@@ -782,7 +783,7 @@ public class RobotEntity extends RobotEntityBase implements
         int mul = 2600;
         for (ItemStack s : wearables) {
           if (s.getItem() instanceof ArmorItem) {
-            mul = mul * 2 / (2 + ((ArmorItem) s.getItem()).getDefense()) / 2;
+            mul = mul * 2 / (2 + ((ArmorItem) s.getItem()).getDefense());
           } else {
             mul = (int) (mul * 0.7);
           }

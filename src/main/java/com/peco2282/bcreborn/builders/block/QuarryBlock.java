@@ -11,6 +11,8 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.material.MapColor;
 import com.peco2282.bcreborn.api.IToolWrench;
 import com.peco2282.bcreborn.builders.BuildersBlockEntityTypes;
 import com.peco2282.bcreborn.builders.BuildersConfig;
@@ -39,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class QuarryBlock extends BuildCraftBlock {
   public QuarryBlock() {
-    super(Properties.of().noOcclusion().lightLevel(state -> 1));
+    super(Properties.of().mapColor(MapColor.METAL).strength(10.0F, 10.0F).sound(SoundType.ANVIL).noOcclusion().lightLevel(state -> 1));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

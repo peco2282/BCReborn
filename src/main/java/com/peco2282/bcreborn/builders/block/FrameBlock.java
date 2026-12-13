@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.common.block.BuildCraftBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -65,7 +66,7 @@ public class FrameBlock extends BuildCraftBlock {
   }
 
   public FrameBlock() {
-    super(Properties.of().noOcclusion());
+    super(Properties.of().strength(0.5F).sound(SoundType.GLASS).noOcclusion());
     this.registerDefaultState(this.stateDefinition.any()
       .setValue(NORTH, false)
       .setValue(SOUTH, false)
