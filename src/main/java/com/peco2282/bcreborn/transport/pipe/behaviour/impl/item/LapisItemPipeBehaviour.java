@@ -60,9 +60,8 @@ public class LapisItemPipeBehaviour implements ItemPipeBehaviour {
   }
 
   static void adjustSpeedQuarterSlowdown(TravelingItem item) {
-    float speed = item.getSpeed();
-    float slowdown = (speed - 0.01f) * 0.01f;
-    item.setSpeed(Math.max(0.01f, speed - slowdown / 4f));
+    com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.readjustSpeed(item,
+      com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.SLOWDOWN / 4);
   }
 
   /** Original {@code PipeItemsLapis.getActions()}: one "pipe colour" action per dye colour. */

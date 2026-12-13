@@ -99,6 +99,12 @@ public class StackHelper {
     if (a.isEmpty() || b.isEmpty()) {
       return a.isEmpty() && b.isEmpty();
     }
+    // Original: a List item matches the stacks it lists.
+    if (a.getItem() instanceof com.peco2282.bcreborn.api.items.IList list) {
+      return list.matches(a, b);
+    } else if (b.getItem() instanceof com.peco2282.bcreborn.api.items.IList list) {
+      return list.matches(b, a);
+    }
 
     return isMatchingItem(a, b, true, false);
   }

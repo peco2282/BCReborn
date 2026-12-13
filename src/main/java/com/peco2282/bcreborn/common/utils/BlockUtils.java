@@ -208,8 +208,9 @@ public final class BlockUtils {
     if (fs.is(Fluids.LAVA) || fs.is(Fluids.FLOWING_LAVA)) {
       return false;
     } else if (block instanceof IFluidBlock && ((IFluidBlock) block).getFluid() != null) {
+      // Original: dense fluids (density 3000 and above) cannot be replaced.
       Fluid f = ((IFluidBlock) block).getFluid();
-      return f.getAmount(fs) < 3000;
+      return f.getFluidType().getDensity() < 3000;
     }
 
     return true;
@@ -302,7 +303,9 @@ public final class BlockUtils {
   }
 
   public static int computeBlockBreakEnergy(Level world, BlockPos pos) {
-    return (int) Math.floor(BuilderAPI.BREAK_ENERGY * world.getBlockState(pos).getDestroySpeed(world, pos) * CoreConfig.getMiningUsageMultiplier());
+    // Original: floor(BREAK_ENERGY * miningMultiplier * ((hardness + 1) * 2)), so even hardness-0 blocks cost energy.
+    float hardness = world.getBlockState(pos).getDestroySpeed(world, pos);
+    return (int) Math.floor(BuilderAPI.BREAK_ENERGY * CoreConfig.getMiningUsageMultiplier() * ((hardness + 1) * 2));
   }
 
   /**

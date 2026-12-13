@@ -57,7 +57,13 @@ import java.util.*;
  * -> IDLE ... -> DONE. Accepts the Off / On / Loop control modes from gates.
  */
 public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBoxProvider, IControllable, com.peco2282.bcreborn.common.internal.ILEDProvider,
-  com.peco2282.bcreborn.api.transport.IPipeConnection {
+  com.peco2282.bcreborn.api.transport.IPipeConnection, com.peco2282.bcreborn.api.tiles.IHasWork {
+  /** Original {@code TileQuarry.hasWork()}: until the quarry is done. */
+  @Override
+  public boolean hasWork() {
+    return stage != Stage.DONE;
+  }
+
   /** Original {@code TileQuarry.overridePipeConnection}: item pipes always connect. */
   @Override
   public ConnectOverride overridePipeConnection(com.peco2282.bcreborn.transport.pipe.PipeType type, net.minecraft.core.Direction with) {
@@ -217,6 +223,8 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
       }
       return;
     }
+    // Original TileAbstractBuilder.updateEntity(): a battery left unchanged for 100 ticks loses up to 1000 RF/t.
+    updateBuildingItems();
 
     if (stage == Stage.DONE) {
       if (getControlMode() == Mode.Loop) {
@@ -561,7 +569,8 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
           int bx = box.xMin + x + 1;
           int bz = box.zMin + z + 1;
           BlockPos pos = new BlockPos(bx, y, bz);
-          if (BlockUtils.isUnbreakableBlock(getLevel(), pos)) {
+          // Original: canChangeBlock is false for unbreakable blocks, lava and dense fluids; the column below stays.
+          if (!BlockUtils.canChangeBlock(getLevel(), pos)) {
             blockedColumns[x][z] = true;
           } else if (isQuarriableBlock(bx, y, bz)) {
             visitList.add(new int[]{bx, y, bz});
@@ -615,8 +624,8 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     // We want to skip liquids and mine blocks below them
     if (!state.getFluidState().isEmpty() && state.equals(state.getFluidState().createLegacyBlock())) return false;
     Block block = state.getBlock();
-    // Original BuildCraft logic also excludes Fluid blocks unless specifically handled
-    return !BlockUtils.isUnbreakableBlock(getLevel(), pos, block);
+    // Original isQuarriableBlock: canChangeBlock (no lava, no unbreakable block) and not a fluid block.
+    return BlockUtils.canChangeBlock(block, getLevel(), pos) && !(block instanceof net.minecraft.world.level.block.LiquidBlock);
   }
 
   @Override

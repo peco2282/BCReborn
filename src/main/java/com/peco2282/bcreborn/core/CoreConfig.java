@@ -78,7 +78,7 @@ public class CoreConfig {
 
     builder.comment("General settings").push("general");
     itemLifespan = builder.comment("How long, in seconds, should items stay on the ground? (Vanilla = 300, default = 60)")
-      .defineInRange("itemLifespan", 1200, 5, Integer.MAX_VALUE);
+      .defineInRange("itemLifespan", 60, 5, Integer.MAX_VALUE);
     markerRange = builder.comment("Set the maximum marker range.")
       .defineInRange("markerRange", 64, 8, 64);
     builderMaxIterationsPerItemFactor = builder.comment("Lower this number if BuildCraft builders/fillers are causing TPS lag. Raise it if you think they are being too slow.")

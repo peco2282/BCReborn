@@ -77,7 +77,8 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
 
   public FillerBlockEntity(BlockPos pos, BlockState state) {
     super(BuildersBlockEntityTypes.FILLER.get(), pos, state);
-    setBattery(new EnergyStorage(10000, 1000, 1000));
+    // Original TileAbstractBuilder: RFBattery(2 * 64 * BUILD_ENERGY, 1000, 0), nothing can be pulled out.
+    setBattery(new EnergyStorage(2 * 64 * com.peco2282.bcreborn.api.blueprints.BuilderAPI.BUILD_ENERGY, 1000, 0));
     // Original default pattern: PatternFill
     currentPattern = indexOf(BCFillerPatterns.FILL.getId());
     initPatternParameters();

@@ -51,29 +51,28 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
   @org.jetbrains.annotations.Nullable
   @Override
   public Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
-    ItemStack stack = item.getStack();
-
-    // Pass 1: usedFiltersを考慮してフィルター一致方向を探す（originalのfindDest相当）
-    Direction found = findMatchingDirection(pipe, item, stack);
-    if (found != null) return found;
-
-    // Pass 2: originalのclearDest→findDestと同様に、一致スロットのみusedFiltersをクリアして再探索
-    if (pipe.getUsedFilters() != 0) {
-      clearUsedFilters(pipe, item, stack);
-      found = findMatchingDirection(pipe, item, stack);
-      if (found != null) return found;
-    }
-
-    // フィルターに一致しない場合、フィルターが設定されていない接続方向（catch-all）を除いて
-    // フィルター設定済み方向を除外する（originalのIterator<Direction> i.remove()相当）
-    for (Direction dir : Direction.values()) {
-      if (dir == item.getEntryDirection()) continue;
-      if (!pipe.getBlockState().getValue(PipeBlock.PROPERTY_MAP.get(dir))) continue;
-      if (!hasFilter(pipe, dir)) return dir;
-    }
-
-    // フィルター未設定方向もない場合はデフォルトルーティングに委ねる
+    // The default routing picks among the sides that can take the item, after filterDestinations below.
     return null;
+  }
+
+  /**
+   * Original {@code PipeItemsDiamond.eventHandler(FindDest)}, on the sides that can take the item: the first
+   * filtered side with a free matching slot (round robin over the slots), else the unfiltered sides at random.
+   */
+  @Override
+  public void filterDestinations(PipeBlockEntity pipe, TravelingItem item, java.util.List<Direction> destinations) {
+    ItemStack stack = item.getStack();
+    Direction found = findMatchingDirection(pipe, destinations, stack);
+    if (found == null && pipe.getUsedFilters() != 0) {
+      clearUsedFilters(pipe, destinations, stack);
+      found = findMatchingDirection(pipe, destinations, stack);
+    }
+    if (found != null) {
+      destinations.clear();
+      destinations.add(found);
+      return;
+    }
+    destinations.removeIf(dir -> hasFilter(pipe, dir));
   }
 
   /**
@@ -81,11 +80,9 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
    * usedFiltersを考慮してフィルター一致方向を探す。
    */
   @org.jetbrains.annotations.Nullable
-  private Direction findMatchingDirection(PipeBlockEntity pipe, TravelingItem item, ItemStack stack) {
+  private Direction findMatchingDirection(PipeBlockEntity pipe, java.util.List<Direction> destinations, ItemStack stack) {
     long usedFilters = pipe.getUsedFilters();
-    for (Direction dir : Direction.values()) {
-      if (dir == item.getEntryDirection()) continue;
-      if (!pipe.getBlockState().getValue(PipeBlock.PROPERTY_MAP.get(dir))) continue;
+    for (Direction dir : destinations) {
       if (!hasFilter(pipe, dir)) continue;
 
       var filter = pipe.getFilter(dir);
@@ -94,7 +91,7 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
         int bitIndex = dirOrdinal * 9 + slot;
         if ((usedFilters & (1L << bitIndex)) != 0) continue;
         ItemStack filterStack = filter.getItem(slot);
-        if (!filterStack.isEmpty() && ItemStack.isSameItemSameTags(stack, filterStack)) {
+        if (!filterStack.isEmpty() && com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(filterStack, stack)) {
           pipe.setUsedFilters(usedFilters | (1L << bitIndex));
           return dir;
         }
@@ -107,11 +104,9 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
    * originalのclearDest()に相当。
    * 一致するスロットのみusedFiltersをXORでクリアする（全リセットではない）。
    */
-  private void clearUsedFilters(PipeBlockEntity pipe, TravelingItem item, ItemStack stack) {
+  private void clearUsedFilters(PipeBlockEntity pipe, java.util.List<Direction> destinations, ItemStack stack) {
     long usedFilters = pipe.getUsedFilters();
-    for (Direction dir : Direction.values()) {
-      if (dir == item.getEntryDirection()) continue;
-      if (!pipe.getBlockState().getValue(PipeBlock.PROPERTY_MAP.get(dir))) continue;
+    for (Direction dir : destinations) {
       if (!hasFilter(pipe, dir)) continue;
 
       var filter = pipe.getFilter(dir);
@@ -120,7 +115,7 @@ public class DiamondItemPipeBehaviour implements ItemPipeBehaviour {
         int bitIndex = dirOrdinal * 9 + slot;
         if ((usedFilters & (1L << bitIndex)) == 0) continue;
         ItemStack filterStack = filter.getItem(slot);
-        if (!filterStack.isEmpty() && ItemStack.isSameItemSameTags(stack, filterStack)) {
+        if (!filterStack.isEmpty() && com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(filterStack, stack)) {
           usedFilters ^= (1L << bitIndex);
         }
       }

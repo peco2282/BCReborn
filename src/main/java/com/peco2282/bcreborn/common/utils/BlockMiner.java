@@ -70,7 +70,7 @@ public class BlockMiner {
 
       ItemEntity entityitem = new ItemEntity(world, owner.getBlockPos().getX() + f, owner.getBlockPos().getY() + f1 + 0.5F, owner.getBlockPos().getZ() + f2, stack);
 
-      entityitem.lifespan = 6000;
+      entityitem.lifespan = com.peco2282.bcreborn.core.CoreConfig.getItemLifespan() * 20; // original BuildCraftCore.itemLifespan
       entityitem.setPickUpDelay(10);
 
       float f3 = 0.05F;

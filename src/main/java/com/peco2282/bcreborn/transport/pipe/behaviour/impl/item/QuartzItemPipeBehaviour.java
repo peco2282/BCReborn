@@ -29,10 +29,8 @@ public class QuartzItemPipeBehaviour implements ItemPipeBehaviour {
 
   @Override
   public void adjustSpeed(PipeBlockEntity pipe, TravelingItem item) {
-    // originalのAdjustSpeed eventHandler: slowdownAmount /= 2 に相当
-    float speed = item.getSpeed();
-    float slowdown = (speed - 0.01f) * 0.01f; // 通常の速度低下量
-    float adjustedSlowdown = slowdown / 2f;    // 1/2に抑制
-    item.setSpeed(Math.max(0.01f, speed - adjustedSlowdown));
+    // Original PipeItemsQuartz.eventHandler(AdjustSpeed): slowdownAmount /= 4.
+    com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.readjustSpeed(item,
+      com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.SLOWDOWN / 4);
   }
 }

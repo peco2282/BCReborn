@@ -38,10 +38,9 @@ public class SandstoneItemPipeBehaviour implements ItemPipeBehaviour {
 
   @Override
   public void adjustSpeed(PipeBlockEntity pipe, TravelingItem item) {
-    float speed = item.getSpeed();
-    float minSpeed = 0.01f;
-    float maxSpeed = 0.15f;
-    item.setSpeed(Math.max(minSpeed, Math.min(maxSpeed, speed - 0.001f)));
+    // Original PipeItemsSandstone has no AdjustSpeed handler: the default slowdown of 0.01.
+    com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.readjustSpeed(item,
+      com.peco2282.bcreborn.transport.pipe.transport.SpeedHelper.SLOWDOWN);
   }
 
   /** Original {@code ignoreConnectionOverrides}: true on every side. */

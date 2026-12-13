@@ -196,7 +196,9 @@ public final class IronPipeLogic {
     }
     PipeType type = pipe.getPipeType();
     if (tile instanceof PipeBlockEntity other) {
-      return other.getPipeType() == type && other.getPipeMaterial() != PipeMaterial.WOOD;
+      // Original: no Wood pipe, and PipeItemsEmerald / Emzuli and PipeFluidsEmerald extend the Wood pipes.
+      PipeMaterial m = other.getPipeMaterial();
+      return other.getPipeType() == type && m != PipeMaterial.WOOD && m != PipeMaterial.EMERALD && m != PipeMaterial.EMZULI;
     }
     Direction opposite = side.getOpposite();
     return switch (type) {

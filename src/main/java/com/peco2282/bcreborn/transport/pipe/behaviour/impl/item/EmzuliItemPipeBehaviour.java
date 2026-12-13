@@ -107,7 +107,7 @@ public class EmzuliItemPipeBehaviour implements ItemPipeBehaviour {
     // slot after every pull (onPostTick), whether or not an item came out.
     ItemStack filter = emzuli.getCurrentFilter();
     boolean pulled = StandardItemExtractionModule.INSTANCE.pull(pipe, inventory -> emzuli.canExtractCurrent()
-      ? StandardItemExtractionModule.firstMatching(inventory, stack -> ItemStack.isSameItem(stack, filter)) : null, emzuli.currentPaint());
+      ? StandardItemExtractionModule.firstMatching(inventory, stack -> com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(filter, stack)) : null, emzuli.currentPaint());
     if (pulled) emzuli.incrementFilter();
   }
 

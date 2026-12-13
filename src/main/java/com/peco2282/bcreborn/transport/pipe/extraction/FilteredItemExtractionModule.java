@@ -50,7 +50,7 @@ public class FilteredItemExtractionModule implements ExtractionModule {
   private static boolean isFiltered(SimpleInventory filters, ItemStack stack) {
     for (int i = 0; i < filters.getContainerSize(); i++) {
       ItemStack filter = filters.getItem(i);
-      if (!filter.isEmpty() && ItemStack.isSameItemSameTags(stack, filter)) return true;
+      if (!filter.isEmpty() && com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(filter, stack)) return true;
     }
     return false;
   }
@@ -61,7 +61,7 @@ public class FilteredItemExtractionModule implements ExtractionModule {
     ItemStack filter = currentFilter(pipe, filters);
     if (filter.isEmpty()) return null;
     StandardItemExtractionModule.Pick pick = StandardItemExtractionModule.firstMatching(inventory,
-      stack -> ItemStack.isSameItemSameTags(stack, filter));
+      stack -> com.peco2282.bcreborn.api.StackHelper.isMatchingItemOrList(filter, stack));
     return pick == null ? null : new StandardItemExtractionModule.Pick(pick.slot(), 1);
   }
 

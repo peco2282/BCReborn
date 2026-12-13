@@ -82,7 +82,7 @@ import java.util.List;
 public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements MenuProvider, ILEDProvider, IBoxProvider,
   IControllable, IHasWork {
   /** Original {@code POWER_ACTIVATION}: the builder only works with more energy than this (or in creative). */
-  private static final int POWER_ACTIVATION = 25;
+  private static final int POWER_ACTIVATION = 500;
 
   private final SimpleInventory inv = new SimpleInventory(28, "Builder", 64);
   private final Box box = new Box();
@@ -108,7 +108,8 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   public BuilderBlockEntity(BlockPos p_155229_, BlockState p_155230_) {
     super(BuildersBlockEntityTypes.BUILDER.get(), p_155229_, p_155230_);
     box.kind = Box.Kind.STRIPES;
-    setBattery(new EnergyStorage(10000, 1000, 1000));
+    // Original TileAbstractBuilder: RFBattery(2 * 64 * BUILD_ENERGY, 1000, 0), nothing can be pulled out.
+    setBattery(new EnergyStorage(2 * 64 * com.peco2282.bcreborn.api.blueprints.BuilderAPI.BUILD_ENERGY, 1000, 0));
   }
 
   /** The battery is set in the constructor and never removed, so it is never null here. */

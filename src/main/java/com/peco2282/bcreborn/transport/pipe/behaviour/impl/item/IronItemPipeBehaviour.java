@@ -89,10 +89,17 @@ public class IronItemPipeBehaviour implements ItemPipeBehaviour {
    */
   @Override
   public Direction chooseNextDirection(PipeBlockEntity pipe, TravelingItem item) {
+    // The default routing picks among the sides that can take the item; filterDestinations keeps the output.
+    return null;
+  }
+
+  /**
+   * Original {@code PipeItemsIron.outputOpen}: only the output side is open. If it cannot take the item, the item
+   * bounces back (allowsBouncing) when the entry side takes it, and is dropped otherwise.
+   */
+  @Override
+  public void filterDestinations(PipeBlockEntity pipe, TravelingItem item, java.util.List<Direction> destinations) {
     Direction output = pipe.getIronPipeOutput();
-    if (item.getEntryDirection() != output && PipeBlock.isConnected(pipe.getBlockState(), output)) {
-      return output;
-    }
-    return item.getEntryDirection();
+    destinations.removeIf(dir -> dir != output);
   }
 }
