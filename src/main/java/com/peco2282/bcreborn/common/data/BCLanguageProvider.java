@@ -71,6 +71,13 @@ public class BCLanguageProvider extends LanguageProvider {
   @Override
   protected void addTranslations() {
     add("itemGroup.bcreborn", "BCReborn");
+    add("itemGroup.bcreborn.core", "BCReborn Core");
+    add("itemGroup.bcreborn.builders", "BCReborn Builders");
+    add("itemGroup.bcreborn.energy", "BCReborn Energy");
+    add("itemGroup.bcreborn.factory", "BCReborn Factory");
+    add("itemGroup.bcreborn.robotics", "BCReborn Robotics");
+    add("itemGroup.bcreborn.silicon", "BCReborn Silicon");
+    add("itemGroup.bcreborn.transport", "BCReborn Transport");
     // Original BuildCraft 7.1 achievements (assets/bcreborn/lang/en_US.lang), as advancements.
     add("advancement.bcreborn.woodenGear", "A bit rough around the edges");
     add("advancement.bcreborn.woodenGear.desc", "Craft a wooden gear");
@@ -356,79 +363,80 @@ public class BCLanguageProvider extends LanguageProvider {
   }
 
   private void addBuilders() {
-    addBlock(BuildersBlock.ARCHITECT, "Architect");
+    addBlock(BuildersBlock.ARCHITECT, "Architect Table");
     addBlock(BuildersBlock.BUILDER, "Builder");
     addBlock(BuildersBlock.FRAME, "Frame");
-    addBlock(BuildersBlock.CONSTRUCTION_MARKER, "Construction Marker");
-    addBlock(BuildersBlock.BLUEPRINT_LIBRARY, "Blueprint Library");
+    addBlock(BuildersBlock.CONSTRUCTION_MARKER, "Construction Mark");
+    addBlock(BuildersBlock.BLUEPRINT_LIBRARY, "Electronic Library");
     addBlock(BuildersBlock.QUARRY, "Quarry");
     addBlock(BuildersBlock.FILLER, "Filler");
 
-    addItem(BuildersItems.BLUEPRINT_STANDARD, "Blueprint Standard");
-    addItem(BuildersItems.BLUEPRINT_TEMPLATE, "Blueprint Template");
+    addItem(BuildersItems.BLUEPRINT_STANDARD, "Blueprint");
+    addItem(BuildersItems.BLUEPRINT_TEMPLATE, "Template");
 
-    addMenu(BuildersMenuTypes.ARCHITECT, "Architect");
+    addMenu(BuildersMenuTypes.ARCHITECT, "Architect Table");
     addMenu(BuildersMenuTypes.BUILDER, "Builder");
     addMenu(BuildersMenuTypes.BLUEPRINT_LIBRARY, "Electronic Library");
     addMenu(BuildersMenuTypes.FILLER, "Filler");
   }
 
   private void addCore() {
-    addBlock(CoreBlocks.WOODEN_ENGINE, "Wooden Engine");
-    addBlock(CoreBlocks.PATH_MARKER, "Path Marker");
-    addBlock(CoreBlocks.SPRING, "Spring");
-    addBlock(CoreBlocks.BLUE_MARKER, "Blue Marker");
+    addBlock(CoreBlocks.WOODEN_ENGINE, "Redstone Engine");
+    addBlock(CoreBlocks.PATH_MARKER, "Path Mark");
+    addBlock(CoreBlocks.SPRING, "Water Spring");
+    addBlock(CoreBlocks.BLUE_MARKER, "Land Mark");
     addBlock(CoreBlocks.BUILD_TOOL, "Build Tool");
 
     addItem(CoreItems.WRENCH, "Wrench");
-    addItem(CoreItems.WOODEN_GEAR, "Wooden Gear");
+    addItem(CoreItems.WOODEN_GEAR, "Wood Gear");
     addItem(CoreItems.STONE_GEAR, "Stone Gear");
     addItem(CoreItems.IRON_GEAR, "Iron Gear");
-    addItem(CoreItems.GOLD_GEAR, "Golden Gear");
+    addItem(CoreItems.GOLD_GEAR, "Gold Gear");
     addItem(CoreItems.DIAMOND_GEAR, "Diamond Gear");
     addItem(CoreItems.BUILD_TOOL_BOX, "Build Tool Box");
     addItem(CoreItems.DEBUGGER, "Debugger");
   }
 
   private void addEnergy() {
-    addBlock(EnergyBlocks.STONE_ENGINE, "Stone Engine");
-    addBlock(EnergyBlocks.IRON_ENGINE, "Iron Engine");
+    addBlock(EnergyBlocks.STONE_ENGINE, "Stirling Engine");
+    addBlock(EnergyBlocks.IRON_ENGINE, "Combustion Engine");
     addBlock(EnergyBlocks.CREATIVE_ENGINE, "Creative Engine");
-    addBlock(EnergyFluids.FUEL_BLOCK, "Fuel Block");
-    addBlock(EnergyFluids.OIL_BLOCK, "Oil Block");
+    addBlock(EnergyFluids.FUEL_BLOCK, "Fuel");
+    addBlock(EnergyFluids.OIL_BLOCK, "Oil");
 
     addItem(EnergyFluids.FUEL_BUCKET, "Fuel Bucket");
     addItem(EnergyFluids.OIL_BUCKET, "Oil Bucket");
 
-    addMenu(EnergyMenuTypes.STONE_ENGINE, "Stone Engine");
-    addMenu(EnergyMenuTypes.IRON_ENGINE, "Iron Engine");
+    addMenu(EnergyMenuTypes.STONE_ENGINE, "Stirling Engine");
+    addMenu(EnergyMenuTypes.IRON_ENGINE, "Combustion Engine");
   }
 
   private void addFactory() {
     addBlock(FactoryBlocks.AUTO_WORKBENCH, "Auto Workbench");
-    addBlock(FactoryBlocks.HOPPER, "Hopper");
+    addBlock(FactoryBlocks.HOPPER, "Chute");
     addBlock(FactoryBlocks.FLOOD_GATE, "Flood Gate");
     addBlock(FactoryBlocks.MINING_WELL, "Mining Well");
-    addBlock(FactoryBlocks.PLAIN_PIPE, "Plain Pipe");
+    addBlock(FactoryBlocks.PLAIN_PIPE, "Mining Pipe");
     addBlock(FactoryBlocks.PUMP, "Pump");
     addBlock(FactoryBlocks.REFINERY, "Refinery");
     addBlock(FactoryBlocks.TANK, "Tank");
 
     addMenu(FactoryMenuTypes.AUTO_WORKBENCH, "Auto Workbench");
-    addMenu(FactoryMenuTypes.HOPPER, "Hopper");
+    addMenu(FactoryMenuTypes.HOPPER, "Chute");
     addMenu(FactoryMenuTypes.REFINERY, "Refinery");
   }
 
   private void addRobotics() {
     addBlock(RoboticsBlocks.REQUESTER, "Requester");
-    addBlock(RoboticsBlocks.ZONE_PLAN, "Zone Plan");
+    addBlock(RoboticsBlocks.ZONE_PLAN, "Zone Planner");
 
     addItem(RoboticsItems.ROBOT, "Robot");
-    addItem(RoboticsItems.ROBOT_STATION, "Robot Station");
-    RoboticsItems.REDSTONE_BOARDS.getMap().forEach((name, item) -> addItem(item, snake2Title(name)));
+    addItem(RoboticsItems.ROBOT_STATION, "Docking Station");
+    // Original: one "Redstone Board" item; the board type is shown in the tooltip.
+    RoboticsItems.REDSTONE_BOARDS.getMap().forEach((name, item) -> addItem(item, "Redstone Board"));
 
     addMenu(RoboticsMenuTypes.REQUESTER, "Requester");
-    addMenu(RoboticsMenuTypes.ZONE_PLAN, "Zone Plan");
+    addMenu(RoboticsMenuTypes.ZONE_PLAN, "Zone Planner");
   }
 
   private void addSilicon() {
@@ -439,15 +447,15 @@ public class BCLanguageProvider extends LanguageProvider {
     addBlock(SiliconBlocks.CHARGING_TABLE, "Charging Table");
     addBlock(SiliconBlocks.PROGRAMMING_TABLE, "Programming Table");
     addBlock(SiliconBlocks.STAMPING_TABLE, "Stamping Table");
-    addBlock(SiliconBlocks.PACKAGER, "Packager");
+    addBlock(SiliconBlocks.PACKAGER, "Recipe Packager");
 
     addItem(SiliconItems.REDSTONE_CHIPSET, "Redstone Chipset");
     addItem(SiliconItems.IRON_CHIPSET, "Iron Chipset");
-    addItem(SiliconItems.GOLD_CHIPSET, "Gold Chipset");
+    addItem(SiliconItems.GOLD_CHIPSET, "Golden Chipset");
     addItem(SiliconItems.DIAMOND_CHIPSET, "Diamond Chipset");
     addItem(SiliconItems.PULSATING_CHIPSET, "Pulsating Chipset");
     addItem(SiliconItems.QUARTZ_CHIPSET, "Quartz Chipset");
-    addItem(SiliconItems.COMP_CHIPSET, "Comp Chipset");
+    addItem(SiliconItems.COMP_CHIPSET, "Redstone Comp Chipset");
     addItem(SiliconItems.EMERALD_CHIPSET, "Emerald Chipset");
     addItem(SiliconItems.PACKAGE_ITEM, "Package");
 
@@ -455,16 +463,14 @@ public class BCLanguageProvider extends LanguageProvider {
     addMenu(SiliconMenuTypes.ASSEMBLY_TABLE, "Assembly Table");
     addMenu(SiliconMenuTypes.CHARGING_TABLE, "Charging Table");
     addMenu(SiliconMenuTypes.INTEGRATION_TABLE, "Integration Table");
-    addMenu(SiliconMenuTypes.PACKAGER, "Packager");
+    addMenu(SiliconMenuTypes.PACKAGER, "Recipe Packager");
     addMenu(SiliconMenuTypes.PROGRAMMING_TABLE, "Programming Table");
     addMenu(SiliconMenuTypes.STAMPING_TABLE, "Stamping Table");
   }
 
   private void addTransport() {
     TransportBlocks.getPipeList().forEach(block -> {
-      var key = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath().replace("pipe_", "");
-
-      addBlock(block, snake2Title(key) + " Pipe");
+      addBlock(block, pipeName(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath()));
     });
 
     var res = com.peco2282.bcreborn.common.utils.RegistryKeys.of(TransportItems.FACADE);
@@ -484,6 +490,26 @@ public class BCLanguageProvider extends LanguageProvider {
     addMenu(TransportMenuTypes.FILTERED_BUFFER_MENU, "Filtered Buffer");
     addBlock(TransportBlocks.FILTERED_BUFFER, "Filtered Buffer");
     addMenu(TransportMenuTypes.GATE_INTERFACE_MENU, "Gate Interface");
+  }
+
+  /**
+   * Original en_US.lang pipe names: "Wooden Transport Pipe", "Golden Kinesis Pipe", "Lazuli Transport Pipe", ...
+   * ({@code pipe_<material>_<type>}).
+   */
+  static String pipeName(String path) {
+    String[] parts = path.replace("pipe_", "").split("_");
+    String material = switch (parts[0]) {
+      case "wood" -> "Wooden";
+      case "gold" -> "Golden";
+      case "lapis" -> "Lazuli";
+      default -> snake2Title(parts[0]);
+    };
+    String type = switch (parts[1]) {
+      case "item" -> "Transport";
+      case "energy" -> "Kinesis";
+      default -> snake2Title(parts[1]);
+    };
+    return material + " " + type + " Pipe";
   }
 
   private void addGates() {

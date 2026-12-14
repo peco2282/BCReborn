@@ -46,7 +46,7 @@ public class BCRebornCreativeTabs {
   public static final ResourceKey<CreativeModeTab> SILICON_ID = create(BCRebornCore.location("silicon"));
 
   public static final RegistryObject<CreativeModeTab> CORE = register("core", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Core"))
+    .title(Component.translatable("itemGroup.bcreborn.core"))
     .icon(() -> new ItemStack(CoreBlocks.WOODEN_ENGINE.get()))
     .displayItems((param, output) -> {
       CoreBlocks.registerCreativeTab(param, output);
@@ -56,7 +56,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> BUILDERS = register("builders", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Builders"))
+    .title(Component.translatable("itemGroup.bcreborn.builders"))
     .icon(() -> new ItemStack(BuildersBlock.QUARRY.get()))
     .displayItems(BuildersBlock::registerCreativeTab)
     .withTabsAfter(CORE_ID)
@@ -64,7 +64,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> ENERGY = register("energy", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Energy"))
+    .title(Component.translatable("itemGroup.bcreborn.energy"))
     .icon(() -> new ItemStack(EnergyBlocks.CREATIVE_ENGINE.get()))
     .displayItems(EnergyBlocks::registerCreativeTab)
     .withTabsAfter(BUILDERS_ID)
@@ -72,7 +72,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> FACTORY = register("factory", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Factory"))
+    .title(Component.translatable("itemGroup.bcreborn.factory"))
     .icon(() -> new ItemStack(FactoryBlocks.AUTO_WORKBENCH.get()))
     .displayItems(FactoryBlocks::registerCreativeTab)
     .withTabsAfter(ENERGY_ID)
@@ -80,7 +80,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> ROBOTICS = register("robotics", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Robotics"))
+    .title(Component.translatable("itemGroup.bcreborn.robotics"))
     .icon(() -> new ItemStack(RoboticsBlocks.REQUESTER.get()))
     .displayItems((parameters, output) -> {
       RoboticsBlocks.registerCreativeTab(parameters, output);
@@ -91,7 +91,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> SILICON = register("silicon", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Silicon"))
+    .title(Component.translatable("itemGroup.bcreborn.silicon"))
     .icon(() -> new ItemStack(SiliconBlocks.LASER.get()))
     .displayItems((parameters, output) -> {
       SiliconBlocks.registerCreativeTab(parameters, output);
@@ -102,7 +102,7 @@ public class BCRebornCreativeTabs {
   );
 
   public static final RegistryObject<CreativeModeTab> TRANSPORT = register("transport", () -> CreativeModeTab.builder()
-    .title(Component.literal("BCReborn Transport"))
+    .title(Component.translatable("itemGroup.bcreborn.transport"))
     .icon(() -> new ItemStack(TransportBlocks.get(PipeType.ITEM, PipeMaterial.WOOD).get()))
     .displayItems((param, output) -> {
       TransportBlocks.registerCreativeTab(param, output);

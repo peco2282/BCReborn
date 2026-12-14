@@ -453,12 +453,13 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 - **P2（全 16 件）**: ブロック破壊のエネルギー式、Builder / Filler の電池、Pump の速度、アイテムパイプの減速、Iron / Diamond の経路と List 対応のフィルター、`itemLifespan`、Hopper の電力、Laser の探索と向き、Packager の面、テーブルの余剰エネルギーと周期、Light Sensor、Filler のパターンアクション、Quarry の `IHasWork` と溶岩、ゲートのレッドストーン、ロボットの消費電力・攻撃者・保護ブロック、エンジンの出力面・連結・向き・爆発、ファサードのブラックリスト、油田の湖、レンチ・マーカー・ペイントブラシ・List のツールチップ。
 - **P3（一部）**: パイプの当たり判定にプラガブルを含める（ファサードの面で松明が付く）、ファサードの厚さ 2/16 と穴あきの描画、Quarry の枠のレーザー、Wood / Iron エンジンのピストン速度、ロボットのライト、ボードの色と名前、Laser の色と先端の揺れ、Package のツールチップ、ゲートの方向・色アクションのアイコン。
 - **P4（一部）**: 読まれない設定項目を設定画面から外した（ファイルのコメントに「未使用」と記載）、レンチの `forge:tools/wrench` タグ、`BlockInteractionEvent` / `RobotEvent.Place`、List の種類（食べ物・ロボット）、エンジンの不要な同期、テンプレートのログ。
+- **P4-2（表示名）**: 英語の表示名を原作 `en_US.lang` に戻した（Redstone / Stirling / Combustion Engine、Land Mark、Path Mark、Construction Mark、Chute、Mining Pipe、Recipe Packager、Zone Planner、Architect Table、Electronic Library、Blueprint / Template、Docking Station、Redstone Board、"Wooden Transport Pipe" などのパイプ名、Wood Gear など）。日本語も原作の名前に合わせ（レッドストーン / スターリング / 燃焼エンジン、シュートなど）、実績の文と一致させた。クリエイティブタブの題名を翻訳キーにした。
 
 ### 13-2. 残り
 - **P3-1** ゲートのアイテムと設置したゲートが素材・論理・拡張の違いを表示しない（アイテムモデルの切替が必要、M）。
 - **P3-6** 未実装の描画: Flood Gate の弁、タンクの重ね表示、Filler の正面の模様、Builder の上面の点灯、Architect の子設計図のレーザー、Construction Marker のレーザーと浮かぶ設計図、エンジンのパーティクル。
 - **P3-7** 画面: 6 種のレーザーテーブルのエネルギー表示、Refinery のフィルター枠、Programming Table の選択グリッド、Zone Planner の全画面表示。
-- **P4-2** 英語の表示名（"Wooden Engine" → "Redstone Engine" など）と原作の訳文 161 件: 名前を原作に戻すかどうかは未決定。
+- **P4-2 の残り**: 原作 lang にあってまだ無い訳文（Architect のクリエイティブ用ツールチップ、Zone Planner の道具、Iron 動力パイプの段階名、`/buildcraft` のヘルプ、更新確認）。
 - **P4-5** 動いているアイテムパイプが毎 tick ブロックエンティティの NBT 全体を送る（L）。
 - 8 章（ROADMAP の訂正）のうち、Stripes パイプのアイテム一覧（7-1）と、ロボットの探索の 1 歩あたりの上限（10）はまだ原作と違う。
 - 13-1 の描画・画面の変更は実機で未確認（`docs/client-verification.md` の 5 章）。
