@@ -107,20 +107,21 @@ public class PowerPipeGameTests {
     var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
     BlockPos at = helper.absolutePos(pos);
     var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false);
-    var behaviour = com.peco2282.bcreborn.transport.pipe.behaviour.impl.energy.IronEnergyPipeBehaviour.INSTANCE;
+    // Through the block, as a right click does: the block picks which behaviour method gets the click.
+    Runnable click = () -> iron.getBlockState().use(helper.getLevel(), player, hand, hit);
     check(helper, iron.getIronPipeEnergyLimit() == 1280, "A new pipe carries 1280 RF/t");
-    check(helper, behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit) == net.minecraft.world.InteractionResult.PASS
-      && iron.getIronPipeEnergyLimit() == 1280, "An empty hand must not change the limit");
+    click.run();
+    check(helper, iron.getIronPipeEnergyLimit() == 1280, "An empty hand must not change the limit");
     player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()));
-    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    click.run();
     check(helper, iron.getIronPipeEnergyLimit() == 20, "After the highest limit comes the lowest, got " + iron.getIronPipeEnergyLimit());
-    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    click.run();
     check(helper, iron.getIronPipeEnergyLimit() == 40, "A wrench must select the next limit, got " + iron.getIronPipeEnergyLimit());
     check(helper, iron.getModelData().get(PipeBlockEntity.POWER_MODE) == com.peco2282.bcreborn.api.transport.PowerMode.M4,
       "The model must get the limit");
     player.setShiftKeyDown(true);
-    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
-    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    click.run();
+    click.run();
     check(helper, iron.getIronPipeEnergyLimit() == 1280, "Sneak + wrench must step back, got " + iron.getIronPipeEnergyLimit());
     for (var mode : com.peco2282.bcreborn.api.transport.PowerMode.VALUES) {
       check(helper, BCRebornTransport.class.getResource("/assets/" + BCRebornTransport.MODID + "/textures/block/pipes/pipe_power_iron_"

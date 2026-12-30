@@ -87,9 +87,10 @@ public class IronEnergyPipeBehaviour extends StandardEnergyPipeBehaviour {
   /**
    * Original {@code PipePowerIron.blockActivated()}: a wrench selects the next limit, sneak + wrench the previous one.
    * As in the original the message is made on the client, whose config decides whether it shows numbers.
+   * {@code PipeBlock} sends a wrench to {@code onWrenchUse}, never to {@code onUse}.
    */
   @Override
-  public InteractionResult onUse(PipeBlockEntity pipe, Level level, BlockPos pos,
+  public InteractionResult onWrenchUse(PipeBlockEntity pipe, Level level, BlockPos pos,
                                  Player player, InteractionHand hand, BlockHitResult hit) {
     if (!(Wrenches.asWrench(player.getItemInHand(hand)) instanceof IToolWrench wrench) || !wrench.canWrench(player, pos)) {
       return InteractionResult.PASS;
