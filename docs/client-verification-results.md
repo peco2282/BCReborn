@@ -172,3 +172,24 @@ Rules: the computer-use instructions pasted by the user (not committed), with th
 | D-4 (oil fluid name) | REPRODUCED | The block overlay on a pipe holding oil shows the raw key `fluid.bcrebornenergy.oil`. Steps: fill a fluid pipe with oil and look at it. `EnergyFluids.java:47` (and `:78` for fuel) sets `descriptionId("fluid.bcrebornenergy.…")`, but the lang files only have `block.bcrebornenergy.…` keys. Fuel was not tried. | |
 
 **Paused on 2026-12-13.** Still to do: A-10, A-20, the rest of D-1, D-4, and `### Errors from the logs`.
+
+## Third pass (2026-12-30)
+
+Commit under test: `fc4221d6` (branch `client-fixes`). Computer use on Windows 11, `gradlew.bat runClient`, world `BCR verification`. The section dated 2026-12-13 above is the earlier pass; its open findings are re-checked here.
+
+| Item | Result | What was seen | Evidence |
+|---|---|---|---|
+| 5-4 gate items | PASS | Items differ by material (corner dots: none/grey/yellow/cyan/green/white), AND/OR and expansions, in the inventory and in the hand; no overlap flicker seen. | screenshots in chat |
+| 5-4 placed gates | PASS | Placed gates show material, logic and expansions; an active gate (inventory contains items -> energy pulse) is drawn lit and the pulsar part moves between frames. | screenshots in chat |
+| 5-4 item pipe sync | PASS | Wood -> stone -> gold -> lapis -> sandstone run with a branch and an iron turn: items move forward frame by frame, arrive in the chest, and none stays behind (`/data get ... TravelingItems` is empty and nothing is drawn). Iron turn-back and dye boxes are covered separately. | screenshots in chat |
+| 5-4 fluid pipe sync | PASS | Water fills the run while the engine pumps, stays steady without flicker, and disappears after the engine stops. | screenshots in chat |
+| 5-4 power pipe glow | PASS | The powered gold run draws the yellow power core; after the engine stops it looks the same as a freshly placed, never powered control run (the red centre line is part of the texture). | screenshots in chat |
+| 5-4 laser table energy tab | PASS | All 6 tables (assembly, advanced crafting, integration, charging, programming, stamping) show the tab with required / stored / RF per tick. With a laser and the redstone chipset recipe the assembly table showed 100000 RF required, a growing stored value and 40.0 RF/t. | screenshots in chat |
+| 5-4 Refinery filters | PASS | Left click with a filled bucket locks the left (oil) and right (water) filters, Shift+left clears, right click locks to the tank's fluid, the centre shows the output (fuel). | screenshots in chat |
+| D-4 fluid names (re-check) | FAIL -> fixed and re-checked (`d860d4e2`) | Tooltips and Jade showed `fluid.bcrebornenergy.oil` / `.fuel` as raw keys. Now the Refinery tanks read 原油 and 燃料. | screenshots in chat |
+| Advanced Crafting Table label | FAIL -> fixed and re-checked (`2708a920`) | The inventory label was drawn over the first row of player slots; it now sits between the grid and the inventory. | screenshots in chat |
+| 5-4 machine screens | PASS | Background darkened once and slot tooltips shown: stone and iron engine, hopper, filler, architect, builder, blueprint library, filtered buffer, zone planner, requester, packager, diamond / emzuli / emerald / emerald fluid pipe, refinery, laser tables, gate. The Programming Table draws its < > buttons over the 6x4 grid (the selection grid is a known feature gap, not changed here). | screenshots in chat |
+| 5-4 Architect | PASS | The mode button shows its explanation tooltip. | screenshot in chat |
+| Auto Workbench screen | FAIL -> fixed and re-checked (`21e8a42c`) | Right click opened nothing and the inventory went out of sync: `openScreen` did not send the block position the client menu reads. It opens now. No GameTest (opening a screen needs a real client connection). | screenshot in chat |
+| 5-4 Iron kinesis pipe | FAIL -> fixed and re-checked (`b8df1651`, `9d492890`) | A wrench did nothing (the override was `onUse`, the block calls `onWrenchUse`). After that fix the pattern still did not change in a reloaded world (next row). Now the wrench shows 20 RF/t and the marks change. | screenshots in chat |
+| Reloaded fluid / power / structure pipes | FAIL -> fixed and re-checked (`9d492890`) | Found through the Iron pipe: all pipe block entity types built an item pipe on load, so reloaded non-item pipes had the `item_pipe` type and the client dropped their synced data (by the code the server also gave them no ticker; not observed directly). Repro: place a fluid or power pipe, leave and rejoin the world, change its state. The client check after the fix covered the Iron kinesis pipe only; all pipe kinds are covered by the GameTest `reloadedPipesKeepTheirKind`. | debug log, screenshots in chat |
