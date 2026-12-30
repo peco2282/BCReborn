@@ -110,10 +110,12 @@ public class ItemPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
     if (color != null) {
       float[] rgb = color.getTextureDiffuseColors();
       TextureAtlasSprite box = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ITEM_BOX);
-      // BoxQuads lays the texture out by position inside 0..1, so the box is drawn around the block centre.
-      poseStack.translate(-0.5f, -0.5f, -0.5f);
+      // BoxQuads lays the texture out by position inside 0..1, so a whole unit box is drawn and scaled down; a smaller
+      // box would only show the transparent middle of the texture.
+      poseStack.translate(-0.25f, -0.25f, -0.25f);
+      poseStack.scale(0.5f, 0.5f, 0.5f);
       BoxQuads.box(poseStack.last(), bufferSource.getBuffer(RenderType.cutout()), box,
-        0.25f, 0.25f, 0.25f, 0.75f, 0.75f, 0.75f, rgb[0], rgb[1], rgb[2], 1.0f, packedLight, BoxQuads.ALL_FACES);
+        0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, rgb[0], rgb[1], rgb[2], 1.0f, packedLight, BoxQuads.ALL_FACES);
     }
 
     poseStack.popPose();
