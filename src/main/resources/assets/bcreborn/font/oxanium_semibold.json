@@ -6,6 +6,10 @@
       "shift": [0, 1],
       "size": 14,
       "oversample": 2.0
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
     }
   ]
 }
