@@ -257,7 +257,7 @@ public class BuilderGameTests {
         block + " must be buildable in survival");
       schematic.state = block.defaultBlockState().setValue(facing, Direction.EAST);
       schematic.rotateLeft(context(helper));
-      check(helper, schematic.state.getValue(facing) == Direction.NORTH, block + ": east turned left must face north, got " + schematic.state);
+      check(helper, schematic.state.getValue(facing) == Direction.SOUTH, block + ": east turned like the positions must face south, got " + schematic.state);
       schematic.state = block.defaultBlockState().setValue(facing, Direction.UP);
       schematic.rotateLeft(context(helper));
       check(helper, schematic.state.getValue(facing) == Direction.UP, block + ": an upright engine must stay upright");
@@ -265,6 +265,37 @@ public class BuilderGameTests {
     var creative = registry.createSchematicBlock(com.peco2282.bcreborn.energy.EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState());
     check(helper, creative.getBuildingPermission() == com.peco2282.bcreborn.api.blueprints.BuildingPermission.CREATIVE_ONLY,
       "The creative engine must stay creative only");
+    helper.succeed();
+  }
+
+  /** Facings, gate and filler directions must turn the same way as the positions of a turned blueprint. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void blueprintTurnMovesAndFacesTheSameWay(GameTestHelper helper) {
+    var context = context(helper);
+    var origin = context.rotatePositionLeft(new com.peco2282.bcreborn.api.core.Position(0, 0, 0));
+    for (Direction dir : Direction.Plane.HORIZONTAL) {
+      var moved = context.rotatePositionLeft(new com.peco2282.bcreborn.api.core.Position(dir.getStepX(), 0, dir.getStepZ()));
+      Direction expected = Direction.fromDelta((int) (moved.x - origin.x), 0, (int) (moved.z - origin.z));
+      var state = Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.FurnaceBlock.FACING, dir);
+      var turned = com.peco2282.bcreborn.api.blueprints.SchematicBlock.turnLeft(state)
+        .getValue(net.minecraft.world.level.block.FurnaceBlock.FACING);
+      check(helper, turned == expected, "A block facing " + dir + " must turn to " + expected + ", got " + turned);
+      var rotatable = new com.peco2282.bcreborn.api.blueprints.SchematicRotatableBlock(state);
+      rotatable.rotateLeft(context);
+      check(helper, rotatable.state.getValue(net.minecraft.world.level.block.FurnaceBlock.FACING) == expected,
+        "The rotatable schematic must turn " + dir + " to " + expected);
+      var action = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(dir).get();
+      check(helper, action.rotateLeft() == com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION
+        .get(expected).get(), "The pipe direction action must turn " + dir + " to " + expected);
+    }
+    // The centre parameter is a 3x3 grid (north-west first, row by row); the XZ one is west, east, north, south.
+    var northWest = (com.peco2282.bcreborn.common.builder.patterns.PatternParameterCenter)
+      new com.peco2282.bcreborn.common.builder.patterns.PatternParameterCenter(0).rotateLeft();
+    check(helper, northWest.getDirection() == 2, "North-west must turn to north-east, got " + northWest.getDirection());
+    var west = (com.peco2282.bcreborn.common.builder.patterns.PatternParameterXZDir)
+      new com.peco2282.bcreborn.common.builder.patterns.PatternParameterXZDir(0).rotateLeft();
+    check(helper, west.getDirection() == 2, "West must turn to north, got " + west.getDirection());
     helper.succeed();
   }
 

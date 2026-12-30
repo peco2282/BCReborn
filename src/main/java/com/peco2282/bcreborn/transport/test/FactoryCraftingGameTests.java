@@ -150,9 +150,9 @@ public class FactoryCraftingGameTests {
     var pump = TestBlocks.be(helper, POS.east(), com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
     check(helper, !pump.hasWork(), "A pump over no fluid has no work");
     var north = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.NORTH).get();
-    var west = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.WEST).get();
+    var east = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.EAST).get();
     var up = com.peco2282.bcreborn.transport.TransportStatements.ACTION_PIPE_DIRECTION.get(net.minecraft.core.Direction.UP).get();
-    check(helper, north.rotateLeft() == west && up.rotateLeft() == up, "North turned left is west; up stays");
+    check(helper, north.rotateLeft() == east && up.rotateLeft() == up, "North turned with the blueprint is east; up stays");
     helper.succeed();
   }
 

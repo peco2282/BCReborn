@@ -34,7 +34,7 @@ public class PatternParameterXZDir implements IStatementParameter {
   ).apply(instance, PatternParameterXZDir::new));
 
   private static final String[] names = {"west", "east", "north", "south"};
-  private static final int[] shiftLeft = {3, 2, 0, 1};
+  private static final int[] shiftLeft = {2, 3, 1, 0};
   private static final int[] shiftRight = {2, 3, 1, 0};
   private int direction;
 

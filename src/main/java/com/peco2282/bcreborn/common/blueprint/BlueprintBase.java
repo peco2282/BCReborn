@@ -61,10 +61,11 @@ public abstract class BlueprintBase {
 
   private static Direction rotateDirectionLeft(Direction dir) {
     return switch (dir) {
-      case NORTH -> Direction.WEST;
-      case WEST -> Direction.SOUTH;
-      case SOUTH -> Direction.EAST;
-      case EAST -> Direction.NORTH;
+      // Clockwise seen from above, the way BptContext.rotatePositionLeft moves the positions.
+      case NORTH -> Direction.EAST;
+      case EAST -> Direction.SOUTH;
+      case SOUTH -> Direction.WEST;
+      case WEST -> Direction.NORTH;
       default -> dir;
     };
   }

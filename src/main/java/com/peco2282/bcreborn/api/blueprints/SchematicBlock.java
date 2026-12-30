@@ -285,6 +285,6 @@ public class SchematicBlock extends SchematicBlockBase {
    */
   @SuppressWarnings("deprecation")
   public static BlockState turnLeft(BlockState state) {
-    return state.rotate(Rotation.COUNTERCLOCKWISE_90);
+    return state.rotate(Rotation.CLOCKWISE_90);
   }
 }

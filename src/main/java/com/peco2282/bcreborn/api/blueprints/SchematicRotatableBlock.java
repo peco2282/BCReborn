@@ -21,6 +21,6 @@ public class SchematicRotatableBlock extends SchematicBlock {
 
   @Override
   public void rotateLeft(IBuilderContext context) {
-    this.state = this.state.rotate(context.world(), null, Rotation.COUNTERCLOCKWISE_90);
+    this.state = this.state.rotate(context.world(), null, Rotation.CLOCKWISE_90);
   }
 }

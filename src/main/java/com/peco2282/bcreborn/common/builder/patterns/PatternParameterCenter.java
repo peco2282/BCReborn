@@ -36,7 +36,7 @@ public class PatternParameterCenter implements IStatementParameter {
   // Object[] instead of TextureAtlasSprite[]: creating a TextureAtlasSprite array in the static initializer loads
   // the client-only class and crashed dedicated servers as soon as a Pyramid pattern was selected.
   private static final Object[] ICONS = new Object[9];
-  private static final int[] shiftLeft = {6, 3, 0, 7, 4, 1, 8, 5, 2};
+  private static final int[] shiftLeft = {2, 5, 8, 1, 4, 7, 0, 3, 6};
   private int direction;
 
   public PatternParameterCenter() {

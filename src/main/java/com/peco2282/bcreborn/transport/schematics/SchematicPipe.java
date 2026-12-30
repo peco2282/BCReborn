@@ -59,10 +59,10 @@ public class SchematicPipe extends SchematicBlockEntity {
 
   /**
    * The blueprint's left turn (original ForgeDirection.getRotation(UP), the same as SchematicBlock.turnLeft): east
-   * becomes north; up and down stay (Direction.getCounterClockWise throws for them).
+   * becomes south; up and down stay (Direction.getClockWise throws for them).
    */
   static Direction turn(Direction dir) {
-    return dir.getAxis() == Direction.Axis.Y ? dir : dir.getCounterClockWise();
+    return dir.getAxis() == Direction.Axis.Y ? dir : dir.getClockWise();
   }
 
   private static void turnDirectionKey(CompoundTag tag, String key) {

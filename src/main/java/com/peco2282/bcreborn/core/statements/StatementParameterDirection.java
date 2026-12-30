@@ -123,7 +123,7 @@ public class StatementParameterDirection implements IStatementParameter {
   public IStatementParameter rotateLeft() {
     StatementParameterDirection d = new StatementParameterDirection();
     if (direction != null) {
-      d.direction = direction.getCounterClockWise(Direction.Axis.Y);
+      d.direction = direction.getClockWise(Direction.Axis.Y);
     }
     return d;
   }

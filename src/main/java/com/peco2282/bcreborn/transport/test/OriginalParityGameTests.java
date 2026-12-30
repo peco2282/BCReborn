@@ -554,8 +554,8 @@ public class OriginalParityGameTests {
     check(!schematic.tileNBT.contains("TravelingItems"), "The items in flight are not copied into the blueprint");
     check(schematic.isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "The same pipe counts as built");
     schematic.rotateLeft(context);
-    check(Direction.from3DDataValue(schematic.tileNBT.getInt("IronPipeOutput")) == Direction.NORTH,
-      "Turning left takes the Iron output from east to north");
+    check(Direction.from3DDataValue(schematic.tileNBT.getInt("IronPipeOutput")) == Direction.SOUTH,
+      "Turning with the blueprint takes the Iron output from east to south");
     helper.succeed();
   }
 
