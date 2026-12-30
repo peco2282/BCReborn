@@ -23,6 +23,7 @@ import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.common.SimpleInventory;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
+import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import com.peco2282.bcreborn.transport.pipe.extraction.FluidExtractionBattery;
 import com.peco2282.bcreborn.transport.TransportBlockEntityTypes;
 import com.peco2282.bcreborn.transport.TransportBlocks;
@@ -40,6 +41,7 @@ import com.peco2282.bcreborn.transport.gates.GatePluggable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -749,6 +751,20 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   }
 
   // ---- Network ----
+
+  /**
+   * Sends only what moves through the pipe (original {@code PacketPipeTransportTraveler}, {@code PacketFluidUpdate}
+   * and {@code PacketPowerUpdate}); everything else is synced with the whole tag by {@link #setChanged()}.
+   */
+  public void syncTransport() {
+    if (level == null || level.isClientSide) return;
+    BCNetworkManager.sendBlockEntityUpdate(this, worldPosition, runtime::writeTransport);
+  }
+
+  @Override
+  public void readData(FriendlyByteBuf data) {
+    runtime.readTransport(data);
+  }
 
   @Override
   public void invalidateCaps() {

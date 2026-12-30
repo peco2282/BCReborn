@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -213,6 +214,26 @@ public class TravelingItem {
 
   public boolean isReached() {
     return progress >= 1.0f;
+  }
+
+  /** Only what the client draws and moves on by itself; the save data goes through {@link #CODEC}. */
+  public void writeSync(FriendlyByteBuf buffer) {
+    buffer.writeItem(stack);
+    buffer.writeByte(entryDirection.get3DDataValue());
+    buffer.writeByte(nextDirection == null ? -1 : nextDirection.get3DDataValue());
+    buffer.writeByte(color == null ? -1 : color.getId());
+    buffer.writeFloat(progress);
+    buffer.writeFloat(speed);
+  }
+
+  public static TravelingItem readSync(FriendlyByteBuf buffer) {
+    ItemStack stack = buffer.readItem();
+    Direction entry = Direction.from3DDataValue(buffer.readByte());
+    int next = buffer.readByte();
+    int color = buffer.readByte();
+    return new TravelingItem(stack, entry, buffer.readFloat(),
+      Optional.ofNullable(next < 0 ? null : Direction.from3DDataValue(next)), buffer.readFloat(), 0, 0,
+      Optional.ofNullable(color < 0 ? null : DyeColor.byId(color)));
   }
 
   public CompoundTag save() {

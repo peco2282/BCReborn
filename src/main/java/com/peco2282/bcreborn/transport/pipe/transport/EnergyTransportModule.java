@@ -12,12 +12,14 @@
 package com.peco2282.bcreborn.transport.pipe.transport;
 
 import org.jetbrains.annotations.Nullable;
+import com.peco2282.bcreborn.core.CoreConfig;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -301,7 +303,35 @@ public class EnergyTransportModule {
       }
     }
     if (sourceBattery != null) tickSource(level, pos);
-    pipe.setChanged();
+    pipe.setChangedWithoutSync();
+    syncDisplay(level);
+  }
+
+  // ---- Sync ----
+
+  private short[] sentPower;
+  private int sentOverload;
+  private long lastSync = Long.MIN_VALUE;
+
+  /** Original {@code PacketPowerUpdate}: the clients are told at most every {@code 2 * updateFactor} ticks. */
+  private void syncDisplay(Level level) {
+    long now = level.getGameTime();
+    if (lastSync != Long.MIN_VALUE && now - lastSync < 2L * CoreConfig.getUpdateFactor()) return;
+    lastSync = now;
+    if (overload == sentOverload && Arrays.equals(displayPower, sentPower)) return;
+    sentOverload = overload;
+    sentPower = displayPower.clone();
+    pipe.syncTransport();
+  }
+
+  public void writeSync(FriendlyByteBuf buffer) {
+    for (short power : displayPower) buffer.writeShort(power);
+    buffer.writeVarInt(overload);
+  }
+
+  public void readSync(FriendlyByteBuf buffer) {
+    for (int i = 0; i < displayPower.length; i++) displayPower[i] = buffer.readShort();
+    overload = buffer.readVarInt();
   }
 
   /**
@@ -393,7 +423,7 @@ public class EnergyTransportModule {
     double actualInput = receivableEnergy(from, amount);
     internalNextPower[side] = Math.min(maxPower, internalNextPower[side] + actualInput * efficiency());
     currentTickReceived += actualInput;
-    if (actualInput > 0) pipe.setChanged();
+    if (actualInput > 0) pipe.setChangedWithoutSync();
     return actualInput;
   }
 

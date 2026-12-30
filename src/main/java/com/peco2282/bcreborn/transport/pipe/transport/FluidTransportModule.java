@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.transport.pipe.transport;
 
+import com.peco2282.bcreborn.core.CoreConfig;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.behaviour.FluidPipeBehaviour;
@@ -18,6 +19,7 @@ import com.peco2282.bcreborn.transport.pipe.behaviour.PipeBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -78,9 +80,49 @@ public class FluidTransportModule {
     // tick), so what passed through is synced as well and the renderer shows the larger of the two.
     if (moved != flowFluid.getAmount()) {
       flowFluid = moved > 0 ? new FluidStack(before, moved) : FluidStack.EMPTY;
-      pipe.setChanged();
-      level.sendBlockUpdated(pos, pipe.getBlockState(), pipe.getBlockState(), 3);
+      pipe.setChangedWithoutSync();
     }
+    syncDisplay(level);
+  }
+
+  // ---- Sync ----
+
+  /** The largest flow since the last check: a flow that comes and goes between two checks must not flicker. */
+  private FluidStack recentFlow = FluidStack.EMPTY;
+  private FluidStack sentFluid = FluidStack.EMPTY;
+  private FluidStack sentFlow = FluidStack.EMPTY;
+  private TransferState[] sentStates;
+  private long lastSync = Long.MIN_VALUE;
+
+  /** Original {@code networkSyncTracker}: the clients are told at most every {@code updateFactor / 2} ticks. */
+  private void syncDisplay(Level level) {
+    if (flowFluid.getAmount() > recentFlow.getAmount()) recentFlow = flowFluid.copy();
+    long now = level.getGameTime();
+    if (lastSync != Long.MIN_VALUE && now - lastSync < Math.max(1, CoreConfig.getUpdateFactor() / 2)) return;
+    lastSync = now;
+    FluidStack flow = recentFlow;
+    recentFlow = FluidStack.EMPTY;
+    FluidStack stored = pipe.getFluidTank().getFluid();
+    if (stored.isFluidStackIdentical(sentFluid) && flow.isFluidStackIdentical(sentFlow)
+      && java.util.Arrays.equals(transferState, sentStates)) {
+      return;
+    }
+    sentFluid = stored.copy();
+    sentFlow = flow;
+    sentStates = transferState.clone();
+    pipe.syncTransport();
+  }
+
+  public void writeSync(FriendlyByteBuf buffer) {
+    buffer.writeFluidStack(pipe.getFluidTank().getFluid());
+    buffer.writeFluidStack(sentFlow);
+    for (TransferState state : transferState) buffer.writeEnum(state);
+  }
+
+  public void readSync(FriendlyByteBuf buffer) {
+    pipe.getFluidTank().setFluid(buffer.readFluidStack());
+    flowFluid = buffer.readFluidStack();
+    for (int i = 0; i < transferState.length; i++) transferState[i] = buffer.readEnum(TransferState.class);
   }
 
   /** @return the amount that left the pipe this tick (mB) */
@@ -143,8 +185,7 @@ public class FluidTransportModule {
           if (filled > 0) {
             tank.drain(filled, IFluidHandler.FluidAction.EXECUTE);
             moved[0] += filled;
-            pipe.setChanged();
-            level.sendBlockUpdated(pos, pipe.getBlockState(), pipe.getBlockState(), 3);
+            pipe.setChangedWithoutSync();
           }
         }
       });

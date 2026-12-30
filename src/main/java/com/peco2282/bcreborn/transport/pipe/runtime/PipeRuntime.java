@@ -26,6 +26,7 @@ import com.peco2282.bcreborn.transport.pipe.transport.ItemTransportModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.DyeColor;
@@ -255,6 +256,31 @@ public final class PipeRuntime {
       CompoundTag energy = new CompoundTag();
       energyStorage.write(energy);
       tag.put("Energy", energy);
+    }
+  }
+
+  /** The contents of the pipe for {@link PipeBlockEntity#syncTransport()}. */
+  public void writeTransport(FriendlyByteBuf buffer) {
+    buffer.writeEnum(type);
+    switch (type) {
+      case ITEM -> itemTransport.writeSync(buffer);
+      case FLUID -> fluidTransport.writeSync(buffer);
+      case ENERGY -> energyTransport.writeSync(buffer);
+      case STRUCTURE -> {
+      }
+    }
+  }
+
+  /** Client side of {@link #writeTransport}. */
+  public void readTransport(FriendlyByteBuf buffer) {
+    // The type comes with the full tag; a packet for another type is older than that and is ignored.
+    if (buffer.readEnum(PipeType.class) != type) return;
+    switch (type) {
+      case ITEM -> itemTransport.readSync(buffer);
+      case FLUID -> fluidTransport.readSync(buffer);
+      case ENERGY -> energyTransport.readSync(buffer);
+      case STRUCTURE -> {
+      }
     }
   }
 

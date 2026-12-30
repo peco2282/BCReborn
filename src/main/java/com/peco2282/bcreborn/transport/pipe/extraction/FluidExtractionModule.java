@@ -74,7 +74,7 @@ public class FluidExtractionModule implements ExtractionModule {
       }
     }
     battery.spend(flowRate);
-    pipe.setChanged();
+    pipe.setChangedWithoutSync();
   }
 
   /** Original PipeFluidsEmerald: the fluid in the filter item (a bucket, a tank item...), if any. */

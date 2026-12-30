@@ -91,9 +91,8 @@ public class PipeFluidHandler implements IFluidHandler {
         transport.onFluidFilled(fillDirection);
         transport.addIncoming(fillDirection, filled);
       }
-      pipe.setChanged();
-      // The client draws the fluid and the direction it came from.
-      pipe.getLevel().sendBlockUpdated(pipe.getBlockPos(), pipe.getBlockState(), pipe.getBlockState(), 3);
+      // The transport module tells the clients about the fluid and the side it came from.
+      pipe.setChangedWithoutSync();
     }
 
     return filled;

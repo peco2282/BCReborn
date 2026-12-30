@@ -217,6 +217,14 @@ public abstract class BuildCraftBlockEntity extends BlockEntity implements IEner
     }
   }
 
+  /**
+   * Marks the block entity for saving without sending it to the clients, for state that changes all the time and is
+   * synced with its own small packet ({@link #setChanged()} sends the whole tag).
+   */
+  public void setChangedWithoutSync() {
+    super.setChanged();
+  }
+
   @Override
   public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
     if (cap == ForgeCapabilities.ENERGY && this.getBattery() != null) {

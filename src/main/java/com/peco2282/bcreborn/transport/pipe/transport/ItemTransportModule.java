@@ -25,6 +25,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -100,7 +101,7 @@ public class ItemTransportModule {
           ib.onReachedCenter(pipe, item);
           if (item.getStack().isEmpty()) {
             travelingItems.remove(item);
-            pipe.setChanged();
+            pipe.setChangedWithoutSync();
             continue;
           }
         }
@@ -109,7 +110,7 @@ public class ItemTransportModule {
       if (item.isCenterReached() && item.getNextDirection() == null && pipe.getPipeMaterial() != PipeMaterial.VOID) {
         dropItem(level, item);
         travelingItems.remove(item);
-        pipe.setChanged();
+        pipe.setChangedWithoutSync();
         continue;
       }
 
@@ -121,7 +122,7 @@ public class ItemTransportModule {
           case SUCCESS -> {
             item.resetBounceCount();
             travelingItems.remove(item);
-            pipe.setChanged();
+            pipe.setChangedWithoutSync();
           }
           case BLOCKED -> {
             // Original reverseItem(): the item re-enters this pipe from the side that refused it and picks a new
@@ -130,21 +131,52 @@ public class ItemTransportModule {
             item.setNextDirection(null);
             adjustSpeed(item, behaviour);
             chooseDestination(item, behaviour);
-            pipe.setChanged();
+            pipe.setChangedWithoutSync();
           }
           case NO_TARGET -> {
             // Original handleTileReached(): neither a pipe nor an inventory at the end, so the item is dropped.
             dropItem(level, item);
             travelingItems.remove(item);
-            pipe.setChanged();
+            pipe.setChangedWithoutSync();
           }
         }
       }
     }
-    // 最後のアイテムが出たときも、空になった状態を描画側へ送る。
-    if (!snapshot.isEmpty()) {
-      level.sendBlockUpdated(pos, pipe.getBlockState(), pipe.getBlockState(), 3);
+    syncIfChanged();
+  }
+
+  /** What a client cannot work out by moving the items on: which items there are, and their paths and speeds. */
+  private record SentItem(TravelingItem item, int count, Direction entry, @Nullable Direction next, float speed,
+                          @Nullable DyeColor color, int bounces) {
+  }
+
+  /** The items as the clients know them. */
+  private List<SentItem> sent = List.of();
+
+  /**
+   * Original {@code sendTravelerPacket}: the clients move the items themselves, so they are only told when an item
+   * enters, leaves, turns round or changes its path, speed or paint.
+   */
+  private void syncIfChanged() {
+    if (travelingItems.isEmpty() && sent.isEmpty()) return;
+    List<SentItem> now = new ArrayList<>(travelingItems.size());
+    for (TravelingItem item : travelingItems) {
+      now.add(new SentItem(item, item.getStack().getCount(), item.getEntryDirection(), item.getNextDirection(),
+        item.getSpeed(), item.getColor(), item.getBounceCount()));
     }
+    if (now.equals(sent)) return;
+    sent = now;
+    pipe.syncTransport();
+  }
+
+  public void writeSync(FriendlyByteBuf buffer) {
+    buffer.writeCollection(travelingItems, (buf, item) -> item.writeSync(buf));
+  }
+
+  public void readSync(FriendlyByteBuf buffer) {
+    List<TravelingItem> items = buffer.readList(TravelingItem::readSync);
+    travelingItems.clear();
+    travelingItems.addAll(items);
   }
 
   private void chooseDestination(TravelingItem item, PipeBehaviour behaviour) {
@@ -214,13 +246,13 @@ public class ItemTransportModule {
       chooseDestination(travelingItem, behaviour);
     }
     travelingItems.add(travelingItem);
-    pipe.setChanged();
+    pipe.setChangedWithoutSync();
 
     Level level = pipe.getLevel();
     BlockPos pos = pipe.getBlockPos();
     if (!level.isClientSide) {
-      level.sendBlockUpdated(pos, pipe.getBlockState(), pipe.getBlockState(), 3);
       checkOverflow(level, pos);
+      if (!pipe.isRemoved()) syncIfChanged();
     }
   }
 
@@ -277,7 +309,7 @@ public class ItemTransportModule {
     }
     if (!merged.isEmpty()) {
       travelingItems.removeAll(merged);
-      pipe.setChanged();
+      pipe.setChangedWithoutSync();
     }
   }
 
