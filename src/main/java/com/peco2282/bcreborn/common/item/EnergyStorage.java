@@ -37,6 +37,14 @@ public class EnergyStorage implements IEnergyStorage {
     this.energy = energy;
   }
 
+  private Runnable receiveListener = () -> {
+  };
+
+  /** Runs whenever energy is put in (original {@code TileBuildCraft.receiveEnergy} noted the time). */
+  public void setReceiveListener(Runnable listener) {
+    this.receiveListener = listener;
+  }
+
   private void updateTick(long currentTick) {
     if (lastUpdateTick != currentTick) {
       lastTickReceived = currentTickReceived;
@@ -84,6 +92,7 @@ public class EnergyStorage implements IEnergyStorage {
     if (!simulate) {
       energy += amountReceived;
       currentTickReceived += amountReceived;
+      if (amountReceived > 0) receiveListener.run();
     }
 
     return amountReceived;

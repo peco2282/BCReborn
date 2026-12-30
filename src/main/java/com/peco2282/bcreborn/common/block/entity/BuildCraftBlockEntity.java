@@ -92,6 +92,11 @@ public abstract class BuildCraftBlockEntity extends BlockEntity implements IEner
 
   public void setBattery(@Nullable EnergyStorage battery) {
     this.battery = battery;
+    if (battery != null) {
+      battery.setReceiveListener(() -> {
+        if (level != null) worldTimeEnergyReceive = level.getGameTime();
+      });
+    }
   }
 
   public Level getLevel() {

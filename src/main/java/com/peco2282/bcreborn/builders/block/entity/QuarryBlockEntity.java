@@ -223,6 +223,11 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
       }
       return;
     }
+    // Original: the client hears of every change of the LEDs.
+    if (ledState != computeLedState()) {
+      ledState = computeLedState();
+      setChanged();
+    }
     // Original TileAbstractBuilder.updateEntity(): a battery left unchanged for 100 ticks loses up to 1000 RF/t.
     updateBuildingItems();
 
@@ -639,6 +644,7 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     targetY = nbt.getInt("targetY");
     targetZ = nbt.getInt("targetZ");
     restoredHead = nbt.contains("headPosX");
+    if (nbt.contains("ledState")) ledState = nbt.getByte("ledState");
     headSpeed = nbt.getDouble("headSpeed");
     headPosX = nbt.getDouble("headPosX");
     headPosY = nbt.getDouble("headPosY");
@@ -706,10 +712,22 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     data.writeInt(targetX);
     data.writeInt(targetY);
     data.writeInt(targetZ);
-    // Original: green while it works and receives energy, red by the stored energy.
-    ledState = (stage != Stage.DONE && getControlMode() != Mode.Off && getTicksSinceEnergyReceived() < 12 ? 16 : 0)
-      | (getBattery().getMaxEnergyStored() == 0 ? 0 : getBattery().getEnergyStored() * 15 / getBattery().getMaxEnergyStored());
+    ledState = computeLedState();
     data.writeByte(ledState);
+  }
+
+  /** Original: green while it works and receives energy, red by the stored energy. */
+  private int computeLedState() {
+    return (stage != Stage.DONE && getControlMode() != Mode.Off && getTicksSinceEnergyReceived() < 12 ? 16 : 0)
+      | (getBattery().getMaxEnergyStored() == 0 ? 0 : getBattery().getEnergyStored() * 15 / getBattery().getMaxEnergyStored());
+  }
+
+  @Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag tag = super.getUpdateTag();
+    // Not saved; a client that starts to watch the chunk needs it too.
+    tag.putByte("ledState", (byte) ledState);
+    return tag;
   }
 
   private int ledState;

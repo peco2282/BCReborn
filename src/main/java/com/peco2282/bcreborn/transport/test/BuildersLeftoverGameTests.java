@@ -89,6 +89,27 @@ public class BuildersLeftoverGameTests {
   }
 
   @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
+  public void quarryGreenLedFollowsTheEnergyItReceives(GameTestHelper helper) {
+    helper.setBlock(QUARRY, BuildersBlock.QUARRY.get().defaultBlockState()
+      .setValue(BuildCraftBlock.HORIZONTAL_FACING, Direction.NORTH));
+    QuarryBlockEntity quarry = TestBlocks.be(helper, QUARRY, QuarryBlockEntity.class);
+    boolean[] powered = {true};
+    helper.onEachTick(() -> {
+      if (powered[0]) TestBlocks.req(quarry.getBattery()).receiveEnergy(20, false);
+    });
+    helper.runAfterDelay(5, () -> {
+      check(helper, quarry.getLEDLevel(1) == 15, "A quarry that receives energy must show its green LED");
+      powered[0] = false;
+    });
+    helper.runAfterDelay(30, () -> {
+      check(helper, quarry.getLEDLevel(1) == 0, "The green LED must go out without energy");
+      helper.setBlock(QUARRY, Blocks.AIR.defaultBlockState());
+      helper.succeed();
+    });
+  }
+
+  @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void quarryAreaLimitMatchesOriginalTicketDepth(GameTestHelper helper) {
     // Original: (xSize * zSize) >> 8 >= maxChunkListDepth (25) falls back to the default area.
