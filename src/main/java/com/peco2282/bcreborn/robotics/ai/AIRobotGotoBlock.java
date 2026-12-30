@@ -81,6 +81,11 @@ public class AIRobotGotoBlock extends AIRobotGoto<AIRobotGotoBlock> {
     }
 
     if (path == null && pathSearch == null) {
+      if (isDestinationBlocked()) {
+        setSuccess(false);
+        terminate();
+        return;
+      }
       pathSearch = new PathFinding(robot.level(), new BlockPos((int) Math.floor(robot.getX()),
         (int) Math.floor(robot.getY()), (int) Math.floor(robot.getZ())), new BlockPos(
         (int) Math.floor(finalX), (int) Math.floor(finalY), (int) Math.floor(finalZ)), maxDistance, 96);
@@ -127,6 +132,16 @@ public class AIRobotGotoBlock extends AIRobotGoto<AIRobotGotoBlock> {
       }
       terminate();
     }
+  }
+
+  /**
+   * Whether the exact block to reach cannot be entered (something was placed or fell there on the way). The path
+   * finder does not look at the last block of a path, so without this check the robot would go next to it, drop the
+   * path and search the same one again until its battery is empty.
+   */
+  private boolean isDestinationBlocked() {
+    return maxDistance == 0 && !BuildCraftAPI.isSoftBlock(robot.level(),
+      (int) Math.floor(finalX), (int) Math.floor(finalY), (int) Math.floor(finalZ));
   }
 
   private void setNextInPath() {

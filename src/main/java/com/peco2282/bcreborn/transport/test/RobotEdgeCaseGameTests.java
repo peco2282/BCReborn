@@ -32,6 +32,7 @@ import com.peco2282.bcreborn.factory.block.entity.TankBlockEntity;
 import com.peco2282.bcreborn.robotics.RoboticsBlocks;
 import com.peco2282.bcreborn.robotics.RoboticsEntityTypes;
 import com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots;
+import com.peco2282.bcreborn.robotics.ai.AIRobotGotoBlock;
 import com.peco2282.bcreborn.robotics.ai.AIRobotLoad;
 import com.peco2282.bcreborn.robotics.ai.AIRobotLoadFluids;
 import com.peco2282.bcreborn.robotics.ai.AIRobotShutdown;
@@ -663,6 +664,65 @@ public class RobotEdgeCaseGameTests {
         helper.setBlock(new BlockPos(x, 7, z), Blocks.STONE.defaultBlockState());
       }
     }
+  }
+
+  /**
+   * A block that lands on the destination while the robot is on its way ends the move as a failure. The robot used
+   * to stop next to it and search the same path again until its battery was empty.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
+  public void robotGivesUpABlockedDestination(GameTestHelper helper) {
+    checkBlockedOnTheWay(helper, JOB, false);
+  }
+
+  /** A block on the way, but not on the destination, only makes the robot take another path. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = BIG, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 400)
+  public void robotGoesAroundABlockedPath(GameTestHelper helper) {
+    checkBlockedOnTheWay(helper, JOB.west(2), true);
+  }
+
+  /** Sends a robot from above HOME to JOB, blocks {@code blocked} after it left, and checks how the move ends. */
+  private static void checkBlockedOnTheWay(GameTestHelper helper, BlockPos blocked, boolean arrives) {
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE, Direction.UP, Direction.NORTH);
+    RobotEntity[] holder = new RobotEntity[1];
+    BlockPos target = helper.absolutePos(JOB);
+    AIRobotGotoBlock[] move = new AIRobotGotoBlock[1];
+    boolean[] ended = new boolean[1];
+    helper.runAfterDelay(20, () -> {
+      // The robot is not in the world, so that only this move runs.
+      RobotEntity robot = looseRobot(helper);
+      robot.setPos(home.x() + 0.5, home.y() + 1.5, home.z() + 0.5);
+      robot.getBattery().receiveEnergy(RobotEntityBase.MAX_ENERGY, false);
+      move[0] = new AIRobotGotoBlock(robot, target.getX(), target.getY(), target.getZ()) {
+        @Override
+        public void end() {
+          super.end();
+          ended[0] = true;
+        }
+      };
+      move[0].start();
+      holder[0] = robot;
+    });
+    helper.onEachTick(() -> {
+      RobotEntity robot = holder[0];
+      if (robot == null) return;
+      if (helper.getTick() == 35) {
+        check(helper, !ended[0] && robot.isMoving(), "The robot must be on its way when the block is placed");
+        helper.setBlock(blocked, Blocks.STONE.defaultBlockState());
+      }
+      if (!ended[0]) {
+        move[0].cycle();
+        robot.setPos(robot.position().add(robot.getDeltaMovement()));
+        return;
+      }
+      boolean there = robot.blockPosition().equals(target);
+      check(helper, move[0].success() == arrives && there == arrives, "The move must " + (arrives ? "reach the block" : "fail")
+        + ", success " + move[0].success() + ", robot at " + robot.blockPosition() + ", destination " + target);
+      check(helper, !robot.isMoving(), "The robot must stop when the move ends");
+      helper.succeed();
+    });
   }
 
   /** Original AIRobotPlant: seeds are only planted on a block that sustains them, and are kept otherwise. */
