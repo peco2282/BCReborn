@@ -207,6 +207,8 @@
   "fillerpattern.parameter.hollow": "Hollow",
   "fillerpattern.pyramid": "Pyramid",
   "fillerpattern.stairs": "Stairs",
+  "fluid.bcrebornenergy.fuel": "Fuel",
+  "fluid.bcrebornenergy.oil": "Oil",
   "gate.action.extraction": "%s Extraction Preset",
   "gate.action.machine.loop": "Loop",
   "gate.action.machine.off": "Off",

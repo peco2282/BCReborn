@@ -403,6 +403,9 @@ public class BCLanguageProvider extends LanguageProvider {
     addBlock(EnergyBlocks.CREATIVE_ENGINE, "Creative Engine");
     addBlock(EnergyFluids.FUEL_BLOCK, "Fuel");
     addBlock(EnergyFluids.OIL_BLOCK, "Oil");
+    // The names of the FluidTypes, which tanks, the Refinery and other mods show.
+    add("fluid.bcrebornenergy.fuel", "Fuel");
+    add("fluid.bcrebornenergy.oil", "Oil");
 
     addItem(EnergyFluids.FUEL_BUCKET, "Fuel Bucket");
     addItem(EnergyFluids.OIL_BUCKET, "Oil Bucket");

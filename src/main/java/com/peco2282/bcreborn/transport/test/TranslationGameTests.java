@@ -69,7 +69,8 @@ public class TranslationGameTests {
       helper.assertTrue(english.contains("tip.gate.wires." + material.getTag()), "No wire list for gate " + material.getTag());
     }
     for (String key : new String[]{"tip.gate.wires", "tip.gate.expansions", "gate.action.power.limiter",
-      "entity.bcrebornrobotics.robot", "item.blueprint.author"}) {
+      "entity.bcrebornrobotics.robot", "item.blueprint.author",
+      "fluid.bcrebornenergy.oil", "fluid.bcrebornenergy.fuel"}) {
       helper.assertTrue(english.contains(key), "Missing key " + key);
     }
     helper.succeed();

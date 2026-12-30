@@ -166,6 +166,8 @@
   "fillerpattern.parameter.hollow": "空洞",
   "fillerpattern.pyramid": "ピラミッド",
   "fillerpattern.stairs": "階段",
+  "fluid.bcrebornenergy.fuel": "燃料",
+  "fluid.bcrebornenergy.oil": "原油",
   "gate.action.extraction": "%s の抽出プリセット",
   "gate.action.machine.loop": "繰り返し",
   "gate.action.machine.off": "停止",
