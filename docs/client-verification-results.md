@@ -209,3 +209,9 @@ Commit under test: `fc4221d6` (branch `client-fixes`). Computer use on Windows 1
 | 5-3 Package tooltip | PASS | Items in slots 0, 4 and 8 are drawn on the diagonal of a 3x3 grid | screenshot in chat |
 | 5-3 Config screen tabs | PASS | No Factory or Robotics tab; Transport has no pipe enable / disable entries | screenshots in chat |
 | B-1 Config screen text | FAIL → fixed and re-checked | All Japanese text was drawn as boxes: the custom fonts had no fallback. Fixed in af5453de by referencing `minecraft:default` after each TTF | before / after screenshots |
+| B-5 Turned blueprint | FAIL → fixed, not re-checked in the client | Positions turned clockwise but facings, the pipe outputs, gate directions and filler parameters turned counter-clockwise. All are clockwise now (1b2fbbf3). Three older GameTest expectations that asserted the counter-clockwise result were corrected. Blueprints recorded before the fix by an Architect facing north or south have to be recorded again | GameTest `blueprintTurnMovesAndFacesTheSameWay` |
+| A-3 Painted item box | FAIL → fixed and re-checked | The box only showed the transparent middle of its texture. Fixed in 5fee731a | Red corner marks around a painted gold block in the pipe at 106 -60 114 |
+| D-4 List screen tooltips | PASS | An inventory item shows its tooltip on the List screen (already fixed by the common screen class) | screenshot in chat |
+| Startup log | PASS | No BCReborn exception, missing model or texture; only the mixin refmap warning of a development run | runClient logs |
+
+Still open: B-4 (closed Flood Gate sides look open), D-3 (red "?" on the Build Tool and Build Tool Box), the English pipe direction action names. Not checked: laser beam red / green, engine speed comparison, lit and sleeping robots, Programming Table options, the earlier PARTIAL items (A-1, A-10, A-14, A-15, A-17, A-18, A-20, C-2 shift drag, D-1).
