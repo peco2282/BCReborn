@@ -27,7 +27,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -182,14 +185,21 @@ public class WorldgenGameTests {
   public void overworldRepaintsDesertAndOceanAsOilFields(GameTestHelper helper) {
     var field = com.peco2282.bcreborn.energy.worldgen.OilBiomes.field();
     check(helper, field != null, "The oil field noise must be set up when the server starts");
-    var level = helper.getLevel();
-    var source = level.getChunkSource().getGenerator().getBiomeSource();
+    // The GameTest world is flat, so this looks at the overworld that the default world type creates.
+    var registries = helper.getLevel().registryAccess();
+    var generator = registries.registryOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)
+      .createWorldDimensions().overworld();
+    var source = generator.getBiomeSource();
     if (!(source instanceof net.minecraft.world.level.biome.MultiNoiseBiomeSource multiNoise)) {
       throw new net.minecraft.gametest.framework.GameTestAssertException("The overworld uses the multi noise biome source");
     }
+    if (!(generator instanceof NoiseBasedChunkGenerator noiseGenerator)) {
+      throw new net.minecraft.gametest.framework.GameTestAssertException("The overworld uses the noise chunk generator");
+    }
     check(helper, source.possibleBiomes().contains(field.oilDesert()) && source.possibleBiomes().contains(field.oilOcean()),
       "The oil fields must be possible biomes of the overworld");
-    var sampler = level.getChunkSource().randomState().sampler();
+    var sampler = RandomState.create(noiseGenerator.generatorSettings().value(), registries.lookupOrThrow(Registries.NOISE),
+      helper.getLevel().getSeed()).sampler();
     int swapped = 0;
     for (int x = -300000; x < 300000; x += 1500) {
       for (int z = -300000; z < 300000; z += 30000) {

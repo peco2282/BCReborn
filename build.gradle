@@ -122,6 +122,8 @@ minecraft {
         // By default, the server will crash when no gametests are provided.
         // The gametest system is also enabled by default for other run configs under the /test command.
         gameTestServer {
+            // A folder of its own, so the world can be deleted before every run (see prepareGameTestWorld).
+            workingDirectory file('run/gametest')
             property 'forge.enabledGameTestNamespaces', "bcreborntransport"
             property 'forge.logging.markers', 'REGISTRIES,GAMETEST'
             property 'forge.logging.console.level', 'debug'
@@ -285,9 +287,25 @@ TaskProvider<Copy> stageGameTestStructures = tasks.register('stageGameTestStruct
     into layout.projectDirectory.dir('run/gameteststructures')
 }
 
+// The GameTests start in a new, flat world every time: natural terrain drops gravel and water into the open test
+// structures, and blocks or items left by an earlier run change results.
+TaskProvider<Copy> prepareGameTestWorld = tasks.register('prepareGameTestWorld', Copy.class) {
+    from layout.projectDirectory.dir('src/main/resources/data/bcreborntransport/gameteststructures')
+    into layout.projectDirectory.dir('run/gametest/gameteststructures')
+    outputs.upToDateWhen { false }
+    def gameTestDir = file('run/gametest')
+    doLast {
+        def world = new File(gameTestDir, 'world')
+        if (world.exists() && !world.deleteDir()) {
+            throw new GradleException("Cannot delete the old GameTest world ${world} (is another run still using it?)")
+        }
+        new File(gameTestDir, 'server.properties').text = 'level-name=world\nlevel-type=minecraft\\:flat\n'
+    }
+}
+
 tasks.configureEach {
     if (name == 'prepareRunGameTestServer') {
-        dependsOn(stageGameTestStructures)
+        dependsOn(stageGameTestStructures, prepareGameTestWorld)
     }
 }
 

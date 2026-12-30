@@ -440,7 +440,7 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 - コンピューター操作ではできないもの: Shift や右ボタンを押し続ける操作（2-9 の Shift ドラッグ・右ドラッグ、4-2 の Shift 行）、途中参加のプレイヤー（3-8、3-11）。
 
 ### 12-3. メモ
-- GameTest のワールド `run/world` は 2026-12-09 に削除して作り直した。テストを足すと、他のテストが拾う落下物（鉄インゴットなど）の位置が変わる。足したテストは最後に `helper.killAllEntities()` で片付ける。
+- GameTest は 2026-12-30 から `run/gametest` の平坦なワールドを毎回新しく作って動かす（`build.gradle` の `prepareGameTestWorld`）。以前の `run/world` では、自然の地形から落ちる砂利や水と前回の残りで、毎回違うテストが失敗していた。テストを足すと、他のテストが拾う落下物（鉄インゴットなど）の位置が変わる。足したテストは最後に `helper.killAllEntities()` で片付ける。
 - 原作との接続禁止は `PipeConnectionBans` に一本化済み（`PipeBlock.canConnectTo` と `PipeBlockEntity.canTransferEnergy` から使う）。ここと原作の `PipeConnectionBans` は一致。
 - Quarry・Architect・Filler の LED は待機中は点かないのが仕様（`getLEDLevel`）。作業中の見た目は未確認。
 
