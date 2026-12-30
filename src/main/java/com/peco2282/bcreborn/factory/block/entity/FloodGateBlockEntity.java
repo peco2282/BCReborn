@@ -16,6 +16,7 @@ import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import com.peco2282.bcreborn.common.utils.BlockUtils;
 import com.peco2282.bcreborn.common.utils.Utils;
 import com.peco2282.bcreborn.factory.FactoryBlockEntityTypes;
+import com.peco2282.bcreborn.factory.block.FloodGateBlock;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -26,6 +27,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -73,7 +75,10 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
 
   @Override
   public void tick(Level level, BlockPos pos, BlockState state) {
-    if (level.isClientSide || powered) return;
+    if (level.isClientSide) return;
+    // Also covers gates saved with closed sides before the model showed them.
+    updateAppearance();
+    if (powered) return;
     tick++;
     if (tick % 16 != 0) return;
     FluidStack toFill = tank.drain(FluidType.BUCKET_VOLUME, FluidAction.SIMULATE);
@@ -188,7 +193,20 @@ public class FloodGateBlockEntity extends BuildCraftBlockEntity implements IFlui
     rebuildQueue();
     setChanged();
     if (level != null && !level.isClientSide) {
+      updateAppearance();
       level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+    }
+  }
+
+  /** Puts the closed sides into the block state, which is what the model is chosen by. */
+  private void updateAppearance() {
+    BlockState state = getBlockState();
+    BlockState shown = state;
+    for (var closed : FloodGateBlock.CLOSED.entrySet()) {
+      shown = shown.setValue(closed.getValue(), blockedSides[closed.getKey().ordinal()]);
+    }
+    if (shown != state) {
+      level.setBlock(getBlockPos(), shown, Block.UPDATE_CLIENTS);
     }
   }
 

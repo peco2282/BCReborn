@@ -1,8 +1,12 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "bottom": "bcrebornfactory:block/flood_gate_block/bottom",
-    "side": "bcrebornfactory:block/flood_gate_block/side",
-    "top": "bcrebornfactory:block/flood_gate_block/top"
+    "down": "bcrebornfactory:block/flood_gate_block/valve",
+    "east": "bcrebornfactory:block/flood_gate_block/valve",
+    "north": "bcrebornfactory:block/flood_gate_block/valve",
+    "particle": "bcrebornfactory:block/flood_gate_block/side",
+    "south": "bcrebornfactory:block/flood_gate_block/valve",
+    "up": "bcrebornfactory:block/flood_gate_block/top",
+    "west": "bcrebornfactory:block/flood_gate_block/valve"
   }
 }

@@ -1,7 +1,95 @@
 {
-  "variants": {
-    "": {
-      "model": "bcrebornfactory:block/flood_gate_block"
+  "multipart": [
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_top"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_down_open"
+      },
+      "when": {
+        "closed_down": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_down_closed"
+      },
+      "when": {
+        "closed_down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_open"
+      },
+      "when": {
+        "closed_north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_closed"
+      },
+      "when": {
+        "closed_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_open",
+        "y": 180
+      },
+      "when": {
+        "closed_south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_closed",
+        "y": 180
+      },
+      "when": {
+        "closed_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_open",
+        "y": 270
+      },
+      "when": {
+        "closed_west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_closed",
+        "y": 270
+      },
+      "when": {
+        "closed_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_open",
+        "y": 90
+      },
+      "when": {
+        "closed_east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "bcrebornfactory:block/flood_gate_north_closed",
+        "y": 90
+      },
+      "when": {
+        "closed_east": "true"
+      }
     }
-  }
+  ]
 }

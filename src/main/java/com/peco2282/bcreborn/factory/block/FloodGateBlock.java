@@ -31,17 +31,36 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 public class FloodGateBlock extends BuildCraftBlock {
+  /**
+   * Which sides the wrench closed, for the model only: the entity holds the state. The top cannot be closed.
+   */
+  public static final Map<Direction, BooleanProperty> CLOSED = new EnumMap<>(Direction.class);
+
+  static {
+    for (Direction side : Direction.values()) {
+      if (side != Direction.UP) CLOSED.put(side, BooleanProperty.create("closed_" + side.getSerializedName()));
+    }
+  }
+
   public FloodGateBlock() {
     super(Properties.of()
       .mapColor(MapColor.METAL)
       .sound(SoundType.METAL)
       .strength(3.0F));
-    this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
+    BlockState state = this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH);
+    for (BooleanProperty closed : CLOSED.values()) {
+      state = state.setValue(closed, false);
+    }
+    this.registerDefaultState(state);
   }
 
   @Override
@@ -97,6 +116,7 @@ public class FloodGateBlock extends BuildCraftBlock {
   @Override
   public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(HORIZONTAL_FACING);
+    CLOSED.values().forEach(builder::add);
   }
 
   @Override

@@ -14,9 +14,11 @@ package com.peco2282.bcreborn.factory.data;
 import com.peco2282.bcreborn.BCRebornFactory;
 import com.peco2282.bcreborn.common.data.BCBlockStateHelper;
 import com.peco2282.bcreborn.factory.FactoryBlocks;
+import com.peco2282.bcreborn.factory.block.FloodGateBlock;
 import com.peco2282.bcreborn.factory.block.TankBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
 import net.minecraftforge.client.model.generators.ModelBuilder.FaceRotation;
@@ -26,6 +28,44 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 public class FactoryBlockStateProvider extends BCBlockStateHelper {
   public FactoryBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
     super(output, BCRebornFactory.MODID, exFileHelper);
+  }
+
+  /** Original: an open side shows the valve, a side the wrench closed the plain texture; the top never changes. */
+  private void floodGate() {
+    ResourceLocation side = modLoc("block/flood_gate_block/side");
+    ResourceLocation valve = modLoc("block/flood_gate_block/valve");
+    ResourceLocation bottom = modLoc("block/flood_gate_block/bottom");
+    ResourceLocation top = modLoc("block/flood_gate_block/top");
+
+    var builder = getMultipartBuilder(FactoryBlocks.FLOOD_GATE.get());
+    builder.part().modelFile(floodGateFace("flood_gate_top", Direction.UP, top)).addModel().end();
+    FloodGateBlock.CLOSED.forEach((direction, closed) -> {
+      for (boolean isClosed : new boolean[]{false, true}) {
+        ResourceLocation texture = !isClosed ? valve : direction == Direction.DOWN ? bottom : side;
+        Direction face = direction == Direction.DOWN ? Direction.DOWN : Direction.NORTH;
+        String name = "flood_gate_" + face.getSerializedName() + "_" + (isClosed ? "closed" : "open");
+        builder.part()
+          .modelFile(floodGateFace(name, face, texture))
+          .rotationY(direction == Direction.DOWN ? 0 : ((int) direction.toYRot() + 180) % 360)
+          .addModel()
+          .condition(closed, isClosed)
+          .end();
+      }
+    });
+
+    simpleBlockItem(FactoryBlocks.FLOOD_GATE.get(),
+      models().cube("flood_gate_block", valve, top, valve, valve, valve, valve).texture("particle", side));
+  }
+
+  private ModelFile floodGateFace(String name, Direction face, ResourceLocation texture) {
+    return models().getBuilder(name)
+      .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
+      .texture("face", texture)
+      .texture("particle", texture)
+      .element()
+      .from(0, 0, 0).to(16, 16, 16)
+      .face(face).texture("#face").cullface(face).end()
+      .end();
   }
 
   @Override
@@ -40,15 +80,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       )
     );
 
-    simpleBlockWithItem(
-      FactoryBlocks.FLOOD_GATE.get(),
-      models().cubeBottomTop(
-        "flood_gate_block",
-        modLoc("block/flood_gate_block/side"),
-        modLoc("block/flood_gate_block/bottom"),
-        modLoc("block/flood_gate_block/top")
-      )
-    );
+    floodGate();
 
     simpleBlockWithItem(FactoryBlocks.MINING_WELL.get(), models().getBuilder("mining_well")
       .texture("back", modLoc("block/mining_well_block/back"))

@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.transport.test;
 
 import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.factory.FactoryBlocks;
+import com.peco2282.bcreborn.factory.block.FloodGateBlock;
 import com.peco2282.bcreborn.factory.block.entity.FloodGateBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -133,5 +134,24 @@ public class FloodGateGameTests {
       "Pipes can fill the 2-bucket tank");
     check(helper, handler.drain(1000, FluidAction.EXECUTE).isEmpty(), "Nothing can be drained from a flood gate");
     helper.succeed();
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID)
+  public void floodGateShowsItsClosedSides(GameTestHelper helper) {
+    FloodGateBlockEntity gate = basin(helper);
+    var north = FloodGateBlock.CLOSED.get(Direction.NORTH);
+    var east = FloodGateBlock.CLOSED.get(Direction.EAST);
+    check(helper, !helper.getBlockState(GATE).getValue(north), "A new gate has every side open");
+    gate.switchSide(Direction.NORTH);
+    check(helper, helper.getBlockState(GATE).getValue(north), "Closing a side changes the model");
+    check(helper, !helper.getBlockState(GATE).getValue(east), "Only that side changes");
+    gate.switchSide(Direction.NORTH);
+    check(helper, !helper.getBlockState(GATE).getValue(north), "Opening it again changes the model back");
+    gate.switchSide(Direction.EAST);
+    // A world saved before the model showed the sides: the entity has a closed side, the block state does not.
+    helper.setBlock(GATE, helper.getBlockState(GATE).setValue(east, false));
+    helper.succeedWhen(() -> helper.assertTrue(helper.getBlockState(GATE).getValue(east),
+      "The gate must show the side its entity has closed"));
   }
 }
