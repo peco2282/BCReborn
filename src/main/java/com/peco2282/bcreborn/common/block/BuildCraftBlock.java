@@ -15,6 +15,7 @@ import com.peco2282.bcreborn.api.blocks.IRotatable;
 import com.peco2282.bcreborn.common.internal.IDropControlInventory;
 import com.peco2282.bcreborn.common.utils.Utils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.Level;
@@ -67,6 +68,17 @@ public abstract class BuildCraftBlock extends BaseEntityBlock implements IRotata
       Utils.preDestroyBlock(level, pos);
     }
     super.onRemove(state, level, pos, newState, isMoving);
+  }
+
+  /**
+   * Vanilla opens this menu when a spectator uses the block, without the position the client menus read
+   * ({@code BuildCraftMenu.getBlockEntity}), which crashed them. The blocks open their screens in {@code use} instead,
+   * so spectators get none.
+   */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public @Nullable MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+    return null;
   }
 
   @Override
