@@ -11,18 +11,15 @@
  */
 package com.peco2282.bcreborn.transport.gates;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.api.gates.GateExpansions;
 import com.peco2282.bcreborn.api.gates.IGateExpansion;
-import com.peco2282.bcreborn.api.transport.IPipe;
 import com.peco2282.bcreborn.api.transport.IPipeBlockEntity;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableDynamicRenderer;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableRenderer;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.api.serialization.NbtReader;
 import com.peco2282.bcreborn.api.serialization.NbtWriter;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
@@ -34,11 +31,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.util.List;
 import java.util.Set;
-import com.mojang.math.Axis;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.world.item.ItemDisplayContext;
 
 public class GatePluggable extends PipePluggable<GatePluggable> {
 
@@ -231,13 +224,13 @@ public class GatePluggable extends PipePluggable<GatePluggable> {
   @Override
   @OnlyIn(Dist.CLIENT)
   public IPipePluggableRenderer getRenderer() {
-    return GatePluggableRenderer.INSTANCE;
+    return com.peco2282.bcreborn.transport.block.render.GateRenderer.INSTANCE;
   }
 
   @Override
   @OnlyIn(Dist.CLIENT)
   public IPipePluggableDynamicRenderer getDynamicRenderer() {
-    return GatePluggableRenderer.INSTANCE;
+    return com.peco2282.bcreborn.transport.block.render.GateRenderer.INSTANCE;
   }
 
   public float getPulseStage() {
@@ -254,41 +247,5 @@ public class GatePluggable extends PipePluggable<GatePluggable> {
 
   public IGateExpansion[] getExpansions() {
     return expansions;
-  }
-
-  @OnlyIn(Dist.CLIENT)
-  private static final class GatePluggableRenderer implements IPipePluggableRenderer, IPipePluggableDynamicRenderer {
-    public static final GatePluggableRenderer INSTANCE = new GatePluggableRenderer();
-
-    private GatePluggableRenderer() {
-
-    }
-
-    @Override
-    public void renderPluggable(IPipe pipe, Direction side, PipePluggable<?> pipePluggable, int renderPass, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-      renderPluggable(pipe, side, pipePluggable, poseStack, buffer, packedLight, packedOverlay);
-    }
-
-    @Override
-    public void renderPluggable(IPipe pipe, Direction side, PipePluggable<?> pipePluggable, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-      GatePluggable gate = (GatePluggable) pipePluggable;
-      poseStack.pushPose();
-      double offset = 0.27 + (gate.isPulsing ? Math.sin(gate.pulseStage * Math.PI * 2) * 0.02 : 0);
-      poseStack.translate(0.5 + side.getStepX() * offset, 0.5 + side.getStepY() * offset, 0.5 + side.getStepZ() * offset);
-      switch (side) {
-        case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
-        case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
-        case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(-90));
-        case UP -> poseStack.mulPose(Axis.XP.rotationDegrees(-90));
-        case DOWN -> poseStack.mulPose(Axis.XP.rotationDegrees(90));
-        default -> { }
-      }
-      poseStack.scale(0.4f, 0.4f, 0.4f);
-      Minecraft.getInstance().getItemRenderer().renderStatic(
-        ItemGate.makeGateItem(gate.material, gate.logic), ItemDisplayContext.FIXED,
-        gate.isLit ? LightTexture.FULL_BRIGHT : packedLight,
-        packedOverlay, poseStack, buffer, pipe.getBlockEntity().getWorld(), 0);
-      poseStack.popPose();
-    }
   }
 }

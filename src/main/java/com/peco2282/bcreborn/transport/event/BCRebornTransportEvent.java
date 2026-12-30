@@ -32,11 +32,15 @@ import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import com.peco2282.bcreborn.transport.block.render.ColoredPipeModel;
+import com.peco2282.bcreborn.transport.block.render.GateItemModel;
 import com.peco2282.bcreborn.transport.block.render.StainedPipeModel;
+import com.peco2282.bcreborn.transport.gates.GateLayers;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraft.world.item.DyeColor;
 import com.peco2282.bcreborn.transport.TransportItems;
@@ -96,8 +100,9 @@ public class BCRebornTransportEvent {
    */
   @SubscribeEvent
   public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
-    wrapColoredPipe(event, PipeMaterial.LAPIS, "block/pipes/pipe_items_lapis_", DyeColor.BLUE);
-    wrapColoredPipe(event, PipeMaterial.DAIZULI, "block/pipes/pipe_items_daizuli_", DyeColor.BLACK);
+    wrapGateItem(event);
+    wrapPipe(event, PipeType.ITEM, PipeMaterial.LAPIS, model -> new ColoredPipeModel(model, "block/pipes/pipe_items_lapis_", DyeColor.BLUE));
+    wrapPipe(event, PipeType.ITEM, PipeMaterial.DAIZULI, model -> new ColoredPipeModel(model, "block/pipes/pipe_items_daizuli_", DyeColor.BLACK));
     // Every pipe can be stained (original glassColor); this wraps the Lapis / Daizuli wrappers too.
     TransportBlocks.pipesForEach((type, material, block) -> {
       if (block == null) return;
@@ -109,14 +114,25 @@ public class BCRebornTransportEvent {
     });
   }
 
-  private static void wrapColoredPipe(ModelEvent.ModifyBakingResult event, PipeMaterial material, String texturePrefix, DyeColor builtIn) {
-    var block = TransportBlocks.find(PipeType.ITEM, material);
+  /** The logic, material and expansion layers of the gate item; no item uses these models by itself. */
+  @SubscribeEvent
+  public static void onRegisterAdditionalModels(ModelEvent.RegisterAdditional event) {
+    GateLayers.allItemModels().forEach(event::register);
+  }
+
+  private static void wrapGateItem(ModelEvent.ModifyBakingResult event) {
+    event.getModels().computeIfPresent(new ModelResourceLocation(BCRebornTransport.location("gate"), "inventory"),
+      (location, model) -> new GateItemModel(model));
+  }
+
+  private static void wrapPipe(ModelEvent.ModifyBakingResult event, PipeType type, PipeMaterial material, UnaryOperator<BakedModel> wrapper) {
+    var block = TransportBlocks.find(type, material);
     if (block == null) return;
     // Every state of a multipart block shares one baked model; keep sharing one wrapper.
     Map<BakedModel, BakedModel> wrapped = new IdentityHashMap<>();
     for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
       event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
-        (location, model) -> wrapped.computeIfAbsent(model, original -> new ColoredPipeModel(original, texturePrefix, builtIn)));
+        (location, model) -> wrapped.computeIfAbsent(model, wrapper));
     }
   }
 

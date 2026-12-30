@@ -16,6 +16,10 @@ import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.api.transport.PipeManager;
 import com.peco2282.bcreborn.api.transport.PipeWire;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
+import com.peco2282.bcreborn.transport.gates.ItemGate;
+import com.peco2282.bcreborn.transport.gates.GateLayers;
+import com.peco2282.bcreborn.transport.gates.GateExpansionTimer;
+import com.peco2282.bcreborn.transport.gates.GateExpansionPulsar;
 import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.TransportItems;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
@@ -444,6 +448,39 @@ public class PlugLensGameTests {
     check(helper, daizuli.getModelData().get(PipeBlockEntity.PIPE_COLOR) == PipeColorLogic.colorOf(daizuli), "A Daizuli pipe must expose its default colour");
     PipeBlockEntity plain = placePipe(helper, WEST, PipeMaterial.COBBLESTONE);
     check(helper, !plain.getModelData().has(PipeBlockEntity.PIPE_COLOR), "Other pipes have no colour model data");
+    helper.succeed();
+  }
+
+  /** Every gate has its own picture, and every picture it names is in the jar. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void gateLayersFollowMaterialLogicAndExpansions(GameTestHelper helper) {
+    ItemStack plain = ItemGate.makeGateItem(GateDefinition.GateMaterial.REDSTONE, GateDefinition.GateLogic.AND);
+    check(helper, GateLayers.itemModels(plain).size() == 1, "A redstone gate shows its logic only");
+    ItemStack full = ItemGate.makeGateItem(GateDefinition.GateMaterial.DIAMOND, GateDefinition.GateLogic.OR);
+    ItemGate.addGateExpansion(full, GateExpansionPulsar.INSTANCE);
+    ItemGate.addGateExpansion(full, GateExpansionTimer.INSTANCE);
+    var names = GateLayers.itemModels(full).stream().map(model -> model.getPath().substring(GateLayers.MODEL_FOLDER.length())).toList();
+    check(helper, names.equals(java.util.List.of("logic_or", "material_diamond", "expansion_pulsar", "expansion_timer")),
+      "Wrong layers: " + names);
+
+    java.util.List<String> files = new java.util.ArrayList<>();
+    GateLayers.allItemModels().forEach(model -> files.add("models/" + model.getPath() + ".json"));
+    for (var logic : GateDefinition.GateLogic.VALUES) {
+      files.add("textures/" + GateLayers.bodyTexture(logic).getPath() + ".png");
+      files.add("textures/" + GateLayers.frontTexture(logic, true).getPath() + ".png");
+      files.add("textures/" + GateLayers.frontTexture(logic, false).getPath() + ".png");
+    }
+    for (var material : GateDefinition.GateMaterial.VALUES) {
+      if (material != GateDefinition.GateMaterial.REDSTONE) files.add("textures/" + GateLayers.materialTexture(material).getPath() + ".png");
+    }
+    for (var expansion : com.peco2282.bcreborn.api.gates.GateExpansions.getExpansions()) {
+      files.add("textures/" + GateLayers.expansionTexture(expansion).getPath() + ".png");
+      check(helper, GateLayers.allItemModels().contains(GateLayers.expansionModel(expansion)), "No model for " + expansion.getUniqueIdentifier());
+    }
+    for (String file : files) {
+      check(helper, BCRebornTransport.class.getResource("/assets/" + BCRebornTransport.MODID + "/" + file) != null, "Missing " + file);
+    }
     helper.succeed();
   }
 }
