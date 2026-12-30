@@ -138,8 +138,14 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   private final Map<Direction, LazyOptional<IFluidHandler>> fluidSideCaps = new EnumMap<>(Direction.class);
   private LazyOptional<IEnergyStorage> energyCap = LazyOptional.empty();
 
+  /**
+   * The factory of every pipe block entity type, used when a pipe is loaded from a save. The kind of pipe comes from
+   * the block: with a wrong type the client drops the synced data and the server gives the pipe no ticker.
+   */
   public PipeBlockEntity(BlockPos pos, BlockState state) {
-    this(pos, state, PipeType.ITEM, PipeMaterial.IRON);
+    this(pos, state,
+      state.getBlock() instanceof PipeBlock pipe ? pipe.getTransportType() : PipeType.ITEM,
+      state.getBlock() instanceof PipeBlock pipe ? pipe.getPipeMaterial() : PipeMaterial.IRON);
   }
 
   public PipeBlockEntity(BlockPos pos, BlockState state, PipeType type, PipeMaterial material) {
@@ -707,11 +713,12 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
       configureExtractionBattery();
       if (getBattery() != null && tag.contains("battery")) {
         getBattery().read(tag.getCompound("battery"));
-        // Pipes saved with the older 1024 RF battery keep their energy but take the original limits.
-        if (runtime.type() == PipeType.ITEM && getBattery().getMaxEnergyStored() != newExtractionBattery(0).getMaxEnergyStored()) {
-          setBattery(newExtractionBattery(getBattery().getEnergyStored()));
-        }
       }
+    }
+    // Pipes saved with the older 1024 RF battery keep their energy but take the original limits.
+    if (runtime.type() == PipeType.ITEM && getBattery() != null
+      && getBattery().getMaxEnergyStored() != newExtractionBattery(0).getMaxEnergyStored()) {
+      setBattery(newExtractionBattery(getBattery().getEnergyStored()));
     }
     if (tag.contains("SideProperties")) {
       sideProperties.readFromNBT(tag.getCompound("SideProperties"));

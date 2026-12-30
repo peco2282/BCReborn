@@ -130,6 +130,33 @@ public class PowerPipeGameTests {
     helper.succeed();
   }
 
+  /**
+   * A world reload builds a pipe through its block entity type: it must come back with the type the block uses,
+   * or the client drops the synced data and the server gives it no ticker. Saves written before this was fixed
+   * hold {@code item_pipe} for every reloaded pipe.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void reloadedPipesKeepTheirKind(GameTestHelper helper) {
+    BlockPos at = helper.absolutePos(new BlockPos(1, 1, 1));
+    TransportBlocks.pipesForEach((type, material, block) -> {
+      if (block == null) return;
+      var state = block.get().defaultBlockState();
+      var placed = ((PipeBlock) block.get()).newBlockEntity(at, state);
+      var saved = TestBlocks.req(placed).saveWithFullMetadata();
+      for (String id : new String[]{saved.getString("id"), BCRebornTransport.MODID + ":item_pipe"}) {
+        var tag = saved.copy();
+        tag.putString("id", id);
+        var loaded = (PipeBlockEntity) net.minecraft.world.level.block.entity.BlockEntity.loadStatic(at, state, tag);
+        check(helper, loaded != null && loaded.getType() == PipeBlockEntity.getBlockEntityType(type),
+          type + " " + material + " saved as " + id + " must load with the " + type + " block entity type");
+        check(helper, TestBlocks.req(loaded).getRuntime().type() == type && loaded.getRuntime().material() == material,
+          type + " " + material + " saved as " + id + " must keep its type and material");
+      }
+    });
+    helper.succeed();
+  }
+
   /** {@code /buildcraft}, {@code /bc} and {@code /buildcraft help <command>} print the help. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
