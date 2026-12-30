@@ -20,6 +20,7 @@ import com.peco2282.bcreborn.common.screen.BuildCraftScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -56,7 +57,10 @@ public class ArchitectScreen extends BuildCraftScreen<ArchitectMenu> {
     optionAllowCreative = addRenderableWidget(Button.builder(Component.empty(), b -> {
       architect.readConfiguration.allowCreative = !architect.readConfiguration.allowCreative;
       updateConfiguration();
-    }).bounds(leftPos + 5, topPos + 80, 79, 20).build());
+    }).bounds(leftPos + 5, topPos + 80, 79, 20)
+      .tooltip(Tooltip.create(Component.translatable("tile.architect.tooltip.allowCreative.1").append("\n")
+        .append(Component.translatable("tile.architect.tooltip.allowCreative.2")))).build());
+    optionAllowCreative.setTooltipDelay(500);
 
     EditBox nameField = addRenderableWidget(new EditBox(this.font, leftPos + 90, topPos + 62, 156, 12, Component.empty()));
     nameField.setMaxLength(32);

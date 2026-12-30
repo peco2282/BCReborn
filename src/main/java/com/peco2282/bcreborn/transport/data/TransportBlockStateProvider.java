@@ -157,7 +157,7 @@ public class TransportBlockStateProvider extends BlockStateProvider {
   private String resolveEnergyTexture(PipeMaterial material, String materialName) {
     return switch (material) {
       case WOOD -> "block/pipes/pipe_power_wood_standard";
-      case IRON -> "block/pipes/pipe_power_iron_m2";
+      case IRON -> "block/pipes/pipe_power_iron_m128"; // original item icon; placed pipes follow their limit
       case EMERALD -> "block/pipes/pipe_power_emerald_standard";
       case QUARTZ -> "block/pipes/pipe_power_quartz";
       case SANDSTONE -> "block/pipes/pipe_power_sandstone";

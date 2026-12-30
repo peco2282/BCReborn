@@ -60,7 +60,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "bcreborntransport:block/pipes/pipe_power_iron_m2",
-    "texture": "bcreborntransport:block/pipes/pipe_power_iron_m2"
+    "particle": "bcreborntransport:block/pipes/pipe_power_iron_m128",
+    "texture": "bcreborntransport:block/pipes/pipe_power_iron_m128"
   }
 }

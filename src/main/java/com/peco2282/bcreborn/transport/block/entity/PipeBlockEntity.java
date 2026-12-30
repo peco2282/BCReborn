@@ -22,6 +22,7 @@ import com.peco2282.bcreborn.api.transport.PipeWire;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.common.SimpleInventory;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
+import com.peco2282.bcreborn.api.transport.PowerMode;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import com.peco2282.bcreborn.transport.pipe.extraction.FluidExtractionBattery;
@@ -552,6 +553,13 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   /** The colour a Lapis / Daizuli pipe is drawn in; read by the client's pipe model. */
   public static final ModelProperty<DyeColor> PIPE_COLOR = new ModelProperty<>();
 
+  /** The limit an Iron kinesis pipe is drawn with; read by the client's pipe model. */
+  public static final ModelProperty<PowerMode> POWER_MODE = new ModelProperty<>();
+
+  private boolean hasPowerModeTexture() {
+    return runtime.type() == PipeType.ENERGY && runtime.material() == PipeMaterial.IRON;
+  }
+
   private boolean hasColorTexture() {
     return runtime.type() == PipeType.ITEM && (runtime.material() == PipeMaterial.LAPIS || runtime.material() == PipeMaterial.DAIZULI);
   }
@@ -562,9 +570,10 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   @Override
   public ModelData getModelData() {
     DyeColor glass = runtime.glassColor();
-    if (!hasColorTexture() && glass == null) return ModelData.EMPTY;
+    if (!hasColorTexture() && !hasPowerModeTexture() && glass == null) return ModelData.EMPTY;
     ModelData.Builder builder = ModelData.builder();
     if (hasColorTexture()) builder.with(PIPE_COLOR, PipeColorLogic.colorOf(this));
+    if (hasPowerModeTexture()) builder.with(POWER_MODE, PowerMode.fromMaxPower(getIronPipeEnergyLimit()));
     if (glass != null) builder.with(GLASS_COLOR, glass);
     return builder.build();
   }
@@ -684,10 +693,12 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     PipeMaterial oldMaterial = runtime.material();
     DyeColor colorBefore = runtime.pipeColor();
     DyeColor glassBefore = runtime.glassColor();
+    int limitBefore = runtime.ironPipeEnergyLimit();
     runtime.load(tag);
-    // Client: the colours are part of the block's model, so a synced change redraws the block.
+    // Client: the colours and the power limit are part of the block's model, so a synced change redraws the block.
     if (level != null && level.isClientSide
-      && ((colorBefore != runtime.pipeColor() && hasColorTexture()) || glassBefore != runtime.glassColor())) {
+      && ((colorBefore != runtime.pipeColor() && hasColorTexture()) || glassBefore != runtime.glassColor()
+      || (limitBefore != runtime.ironPipeEnergyLimit() && hasPowerModeTexture()))) {
       requestModelDataUpdate();
       level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
     }

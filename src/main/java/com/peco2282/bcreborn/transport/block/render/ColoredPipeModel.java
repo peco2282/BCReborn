@@ -12,6 +12,7 @@
 package com.peco2282.bcreborn.transport.block.render;
 
 import com.peco2282.bcreborn.BCRebornTransport;
+import com.peco2282.bcreborn.api.transport.PowerMode;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
@@ -32,12 +33,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * Shows a Lapis / Daizuli pipe in its colour (original {@code PipeItemsLapis.getIconIndex()}: one texture per
  * colour). The colour is runtime state of the block entity, so it is not in the block state; it reaches the model
  * as {@link PipeBlockEntity#PIPE_COLOR} model data, and the quads that use the model's built-in colour texture are
- * moved onto the texture of that colour.
+ * moved onto the texture of that colour. The Iron kinesis pipe shows its power limit the same way.
  */
 @OnlyIn(Dist.CLIENT)
 public class ColoredPipeModel extends BakedModelWrapper<BakedModel> {
@@ -46,15 +48,35 @@ public class ColoredPipeModel extends BakedModelWrapper<BakedModel> {
   private static final int U_OFFSET = 4;
   private static final int V_OFFSET = 5;
 
-  /** Texture path without the colour, e.g. {@code block/pipes/pipe_items_lapis_}. */
-  private final String texturePrefix;
-  /** The colour texture the model files were generated with. */
+  /** The texture for the pipe's model data, or null to keep the built-in one. */
+  private final Function<ModelData, @Nullable ResourceLocation> wantedTexture;
+  /** The texture the model files were generated with. */
   private final ResourceLocation builtIn;
 
-  public ColoredPipeModel(BakedModel original, String texturePrefix, DyeColor builtInColor) {
+  public ColoredPipeModel(BakedModel original, ResourceLocation builtIn, Function<ModelData, @Nullable ResourceLocation> wantedTexture) {
     super(original);
-    this.texturePrefix = texturePrefix;
-    this.builtIn = texture(texturePrefix, builtInColor);
+    this.builtIn = builtIn;
+    this.wantedTexture = wantedTexture;
+  }
+
+  /** @param texturePrefix texture path without the colour, e.g. {@code block/pipes/pipe_items_lapis_} */
+  public static ColoredPipeModel byColor(BakedModel original, String texturePrefix, DyeColor builtInColor) {
+    return new ColoredPipeModel(original, texture(texturePrefix, builtInColor), data -> {
+      DyeColor color = data.get(PipeBlockEntity.PIPE_COLOR);
+      return color == null ? null : texture(texturePrefix, color);
+    });
+  }
+
+  /** Original {@code PipePowerIron.getIconIndex()}: one texture per power limit. */
+  public static ColoredPipeModel byPowerMode(BakedModel original) {
+    return new ColoredPipeModel(original, powerTexture(PowerMode.M128), data -> {
+      PowerMode mode = data.get(PipeBlockEntity.POWER_MODE);
+      return mode == null ? null : powerTexture(mode);
+    });
+  }
+
+  public static ResourceLocation powerTexture(PowerMode mode) {
+    return BCRebornTransport.location("block/pipes/pipe_power_iron_" + mode.getSerializedName());
   }
 
   /** The texture files use the original colour names, without underscores ({@code lightblue}). */
@@ -66,10 +88,9 @@ public class ColoredPipeModel extends BakedModelWrapper<BakedModel> {
   public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand,
                                            ModelData data, @Nullable RenderType renderType) {
     List<BakedQuad> quads = originalModel.getQuads(state, side, rand, data, renderType);
-    DyeColor color = data.get(PipeBlockEntity.PIPE_COLOR);
-    if (color == null || quads.isEmpty()) return quads;
-    ResourceLocation wanted = texture(texturePrefix, color);
-    if (wanted.equals(builtIn)) return quads;
+    if (quads.isEmpty()) return quads;
+    ResourceLocation wanted = wantedTexture.apply(data);
+    if (wanted == null || wanted.equals(builtIn)) return quads;
     TextureAtlasSprite target = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(wanted);
 
     List<BakedQuad> result = new ArrayList<>(quads.size());

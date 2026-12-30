@@ -95,14 +95,15 @@ public class BCRebornTransportEvent {
   }
 
   /**
-   * Lapis and Daizuli pipes take their texture from the pipe's colour: their block models are wrapped so the
-   * colour (model data) picks the texture.
+   * Lapis and Daizuli pipes take their texture from the pipe's colour, the Iron kinesis pipe from its limit: their
+   * block models are wrapped so the model data picks the texture.
    */
   @SubscribeEvent
   public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
     wrapGateItem(event);
-    wrapPipe(event, PipeType.ITEM, PipeMaterial.LAPIS, model -> new ColoredPipeModel(model, "block/pipes/pipe_items_lapis_", DyeColor.BLUE));
-    wrapPipe(event, PipeType.ITEM, PipeMaterial.DAIZULI, model -> new ColoredPipeModel(model, "block/pipes/pipe_items_daizuli_", DyeColor.BLACK));
+    wrapPipe(event, PipeType.ITEM, PipeMaterial.LAPIS, model -> ColoredPipeModel.byColor(model, "block/pipes/pipe_items_lapis_", DyeColor.BLUE));
+    wrapPipe(event, PipeType.ITEM, PipeMaterial.DAIZULI, model -> ColoredPipeModel.byColor(model, "block/pipes/pipe_items_daizuli_", DyeColor.BLACK));
+    wrapPipe(event, PipeType.ENERGY, PipeMaterial.IRON, ColoredPipeModel::byPowerMode);
     // Every pipe can be stained (original glassColor); this wraps the Lapis / Daizuli wrappers too.
     TransportBlocks.pipesForEach((type, material, block) -> {
       if (block == null) return;

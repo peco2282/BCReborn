@@ -95,4 +95,50 @@ public class PowerPipeGameTests {
     helper.succeedWhen(() -> helper.assertTrue(far.getEnergyStored() > 0,
       "Power must cross the sandstone pipe to the gold pipe's machine, has " + far.getEnergyStored()));
   }
+
+  /** Original PipePowerIron: only a wrench changes the limit, sneaking steps back, and the model follows it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void ironPowerPipeLimitIsSetWithAWrench(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    pipe(helper, pos, PipeMaterial.IRON);
+    PipeBlockEntity iron = TestBlocks.be(helper, pos, PipeBlockEntity.class);
+    var player = helper.makeMockPlayer();
+    var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+    BlockPos at = helper.absolutePos(pos);
+    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false);
+    var behaviour = com.peco2282.bcreborn.transport.pipe.behaviour.impl.energy.IronEnergyPipeBehaviour.INSTANCE;
+    check(helper, iron.getIronPipeEnergyLimit() == 1280, "A new pipe carries 1280 RF/t");
+    check(helper, behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit) == net.minecraft.world.InteractionResult.PASS
+      && iron.getIronPipeEnergyLimit() == 1280, "An empty hand must not change the limit");
+    player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()));
+    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    check(helper, iron.getIronPipeEnergyLimit() == 20, "After the highest limit comes the lowest, got " + iron.getIronPipeEnergyLimit());
+    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    check(helper, iron.getIronPipeEnergyLimit() == 40, "A wrench must select the next limit, got " + iron.getIronPipeEnergyLimit());
+    check(helper, iron.getModelData().get(PipeBlockEntity.POWER_MODE) == com.peco2282.bcreborn.api.transport.PowerMode.M4,
+      "The model must get the limit");
+    player.setShiftKeyDown(true);
+    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    behaviour.onUse(iron, helper.getLevel(), at, player, hand, hit);
+    check(helper, iron.getIronPipeEnergyLimit() == 1280, "Sneak + wrench must step back, got " + iron.getIronPipeEnergyLimit());
+    for (var mode : com.peco2282.bcreborn.api.transport.PowerMode.VALUES) {
+      check(helper, BCRebornTransport.class.getResource("/assets/" + BCRebornTransport.MODID + "/textures/block/pipes/pipe_power_iron_"
+        + mode.getSerializedName() + ".png") != null, "No texture for " + mode);
+    }
+    helper.succeed();
+  }
+
+  /** {@code /buildcraft}, {@code /bc} and {@code /buildcraft help <command>} print the help. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void buildcraftCommandHasHelp(GameTestHelper helper) {
+    var server = helper.getLevel().getServer();
+    var source = server.createCommandSourceStack().withSuppressedOutput();
+    check(helper, server.getCommands().performPrefixedCommand(source, "buildcraft") == 3, "The bare command lists three sub-commands");
+    check(helper, server.getCommands().performPrefixedCommand(source, "bc") == 3, "So does the alias");
+    check(helper, server.getCommands().performPrefixedCommand(source, "bc help op") == 1, "A sub-command has its own help");
+    check(helper, server.getCommands().performPrefixedCommand(source, "buildcraft help nothing") == 0, "An unknown one has none");
+    helper.succeed();
+  }
 }
