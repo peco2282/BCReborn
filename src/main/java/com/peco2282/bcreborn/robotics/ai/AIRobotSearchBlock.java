@@ -39,8 +39,13 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
   private static final int SEARCH_BUDGET = 2000;
   /** Path finding steps per tick, shared between the candidates. */
   private static final int PATH_BUDGET = 400;
-  /** Original {@code IterableAlgorithmRunner}: give up after this many steps. */
-  private static final int MAX_STEPS = 1000;
+  /** Give up after this many ticks: as many candidates as the original's 1000 steps of 10000. */
+  private static final int MAX_STEPS = 1000 * 10000 / SEARCH_BUDGET;
+  /**
+   * A random search never runs out of candidates, so a robot with nothing to do always waits for this limit: the
+   * original's 1000 steps, which draw two million blocks here.
+   */
+  private static final int MAX_RANDOM_STEPS = 1000;
 
   public BlockPos blockFound;
   public LinkedList<BlockPos> path;
@@ -51,6 +56,7 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
   @org.jetbrains.annotations.Nullable
   private IZone zone;
   private int steps;
+  private int maxSteps = MAX_STEPS;
 
   public AIRobotSearchBlock(RobotEntityBase iRobot) {
     super(RoboticsAIType.SEARCH_BLOCK, iRobot);
@@ -62,6 +68,7 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
 
     pathFound = iFilter;
     zone = iRobot.getZoneToWork();
+    if (random) maxSteps = MAX_RANDOM_STEPS;
     if (!random) {
       blockIter = new BlockScannerExpanding().iterator();
     } else if (zone != null) {
@@ -89,11 +96,11 @@ public class AIRobotSearchBlock extends AIRobot<AIRobotSearchBlock> {
       return;
     }
 
-    if (!blockScanner.isDone() && steps++ < MAX_STEPS) {
+    if (!blockScanner.isDone() && steps++ < maxSteps) {
       blockScanner.iterate(SEARCH_BUDGET, PATH_BUDGET);
     }
 
-    if (blockScanner.isDone() || steps >= MAX_STEPS) {
+    if (blockScanner.isDone() || steps >= maxSteps) {
       path = blockScanner.getResult();
       if (!path.isEmpty()) {
         // The path may end next to the target (maxDistanceToEnd), so the target is asked for, not taken from

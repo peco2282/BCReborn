@@ -58,7 +58,8 @@ public class PathFindingSearch implements IIterableAlgorithm {
   /**
    * One step with explicit budgets, for callers that run the search on the server thread.
    *
-   * @param searchBudget how many candidate blocks to look at
+   * @param searchBudget how many candidate blocks to look at; blocks outside the work area need no look at the world,
+   *                     so {@link #OUTSIDE_PER_BLOCK} of them count as one
    * @param pathBudget   how many path finding steps to share between the candidates found so far
    */
   public void iterate(int searchBudget, int pathBudget) {
@@ -70,8 +71,12 @@ public class PathFindingSearch implements IIterableAlgorithm {
     }
   }
 
-  private void iterateSearch(int itNumber) {
-    for (int i = 0; i < itNumber; ++i) {
+  /** How many candidates outside the work area cost as much as one inside it. */
+  private static final int OUTSIDE_PER_BLOCK = 5;
+
+  private void iterateSearch(int searchBudget) {
+    int budget = searchBudget * OUTSIDE_PER_BLOCK;
+    while (budget > 0) {
       if (!blockIter.hasNext()) {
         return;
       }
@@ -80,6 +85,12 @@ public class PathFindingSearch implements IIterableAlgorithm {
       BlockPos block = new BlockPos(start.getX() + delta.getX(),
         Math.max((start.getY() + delta.getY()), world.getMinBuildHeight()),
         start.getZ() + delta.getZ());
+      // Original: a robot without a work area searches everywhere.
+      if (zone != null && !zone.contains(block.getX(), block.getY(), block.getZ())) {
+        budget--;
+        continue;
+      }
+      budget -= OUTSIDE_PER_BLOCK;
       if (isLoadedChunk(block.getX(), block.getZ())) {
         if (isTarget(block)) {
           pathFinders.add(new PathFinding(world, start, block, maxDistanceToEnd, maxDistance));
@@ -93,10 +104,6 @@ public class PathFindingSearch implements IIterableAlgorithm {
   }
 
   private boolean isTarget(BlockPos block) {
-    // Original: a robot without a work area searches everywhere.
-    if (zone != null && !zone.contains(block.getX(), block.getY(), block.getZ())) {
-      return false;
-    }
     if (!pathFound.matches(world, block)) {
       return false;
     }

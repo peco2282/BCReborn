@@ -23,10 +23,13 @@ import java.util.LinkedList;
 public class AIRobotGotoBlock extends AIRobotGoto<AIRobotGotoBlock> {
 
   private PathFinding pathSearch;
-  /** Original {@code IterableAlgorithmRunner(pathSearch, 50)}: give up after this many steps. */
-  private static final int MAX_SEARCH_STEPS = 50;
   /** Path finding steps per tick; the original ran 1000 per step in a thread of its own. */
   private static final int SEARCH_BUDGET = 400;
+  /**
+   * Give up after this many ticks: the original's 50 steps of 1000 nodes ({@code IterableAlgorithmRunner(pathSearch,
+   * 50)}), spread over more ticks because they run on the server thread here.
+   */
+  private static final int MAX_SEARCH_STEPS = 50 * 1000 / SEARCH_BUDGET;
   private int searchSteps;
   /** Whether this AI looked for a path itself (original: {@code pathSearchJob != null}). */
   private boolean searched;
