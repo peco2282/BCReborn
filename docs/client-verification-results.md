@@ -216,3 +216,18 @@ Commit under test: `fc4221d6` (branch `client-fixes`). Computer use on Windows 1
 | Startup log | PASS | No BCReborn exception, missing model or texture; only the mixin refmap warning of a development run | runClient logs |
 
 Still open: B-4 (closed Flood Gate sides look open), D-3 (red "?" on the Build Tool and Build Tool Box), the English pipe direction action names. Not checked: laser beam red / green, engine speed comparison, lit and sleeping robots, Programming Table options, the earlier PARTIAL items (A-1, A-10, A-14, A-15, A-17, A-18, A-20, C-2 shift drag, D-1).
+
+## Fourth pass (2026-12-30)
+
+Commit under test: `0296e570` (branch `client-fixes`). Computer use on Windows 11, Japanese client, "Use Item" bound to G for the run. New superflat creative world "BCR verification 3".
+
+| Item | Result | Notes | Screenshot |
+|---|---|---|---|
+| 5-5 / A-1 Programming Table | PASS | Empty grid and no frame without a board; 17 boards in the 6 x 4 grid, aligned, no empty board, no `<` `>`; the frame follows the clicked board and goes away on a second click, with a tooltip; Shift + click, double click, number key and Q take nothing out; dragging a stack across the grid places nothing; Shift + click moves the boards into the input; the selection survives reopening and rejoining the world; a laser fed by a creative engine fills the bar and puts the selected board in the output | screenshots in chat |
+| 5-6 / A-2 1-3 Zone Planner buttons and fullscreen | PASS | `+` and `FS` overlap nothing; tooltips 追加 / 削除 / 全画面; `+` / `-` paints and erases; FS, M and Esc switch, with no slots, inventory or JEI on the fullscreen map | screenshots in chat |
+| 5-6 / A-2 4-5 map tools and alignment | PASS | Wheel and `+` `-` zoom, right click centres, F5 reloads; the tooltip over the redstone block reads 1, 6 (its real position); a corner of the painted area reads -68, -31 both windowed and fullscreen | screenshots in chat |
+| 5-6 / A-2 6-8 resize, name field, carried item | PASS | A smaller window and GUI scale 1 keep the map fitted, the name and the zone; M, `+` and E go into the name field, Enter / Esc / a map click end the input; no fullscreen while a stack is on the cursor | screenshots in chat |
+| 5-6 / A-2 9 map writing | PARTIAL | Shift + click puts maps in the top right slot, the arrow fills and a map comes out. Its name and the import into a selected colour are not checked yet | screenshots in chat |
+| C-1 Flood Gate closed sides | FAIL → fixed, not checked in the client yet | A closed side looked like an open one. The block state now carries the closed sides: open sides draw the valve, closed ones the plain texture (67452dec) | GameTest `floodGateShowsItsClosedSides` |
+| C-2 Build Tool / Build Tool Box "?" | Cause found, not changed | Data generation gives both the placeholder `item/unknown`. Neither has a recipe; both are in the creative tab, and the box is also what flies to a block the builder or quarry removes, so it is seen in normal play. Needs a texture | read from the code |
+| C-3 Pipe direction action names | FAIL → fixed, not checked in the client yet | The names were fixed English strings; they use translation keys now (90fd871b) | - |
