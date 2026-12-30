@@ -94,11 +94,4 @@ public abstract class EngineScreen<M extends BuildCraftMenu<M> & EngineMenuInfo>
     graphics.drawString(font, title, (imageWidth - font.width(title)) / 2, 6, 0x404040, false);
     graphics.drawString(font, playerInventoryTitle, 8, imageHeight - 96 + 2, 0x404040, false);
   }
-
-  @Override
-  public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    renderBackground(graphics);
-    super.render(graphics, mouseX, mouseY, partialTicks);
-    renderTooltip(graphics, mouseX, mouseY);
-  }
 }

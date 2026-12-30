@@ -94,9 +94,7 @@ public class RequesterScreen extends BuildCraftScreen<RequesterMenu> {
 
   @Override
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    this.renderBackground(graphics);
     super.render(graphics, mouseX, mouseY, partialTicks);
-    this.renderTooltip(graphics, mouseX, mouseY);
     int index = requestAt(mouseX, mouseY);
     if (index >= 0 && menu.requests[index] != null && !menu.requests[index].isEmpty() && menu.getCarried().isEmpty()) {
       graphics.renderTooltip(font, menu.requests[index], mouseX, mouseY);

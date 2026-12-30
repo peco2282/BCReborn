@@ -156,9 +156,7 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
 
   @Override
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    renderBackground(graphics);
     super.render(graphics, mouseX, mouseY, partialTicks);
-    renderTooltip(graphics, mouseX, mouseY);
     if (overExcavate(mouseX, mouseY)) {
       graphics.renderTooltip(font, Component.translatable("tip.filler.excavate." + (filler.isExcavate() ? "on" : "off")), mouseX, mouseY);
     }

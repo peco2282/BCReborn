@@ -210,9 +210,7 @@ public class ZonePlanScreen extends AdvancedInterfaceScreen<ZonePlanMenu> {
 
   @Override
   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-    this.renderBackground(graphics);
     super.render(graphics, mouseX, mouseY, partialTicks);
-    this.renderTooltip(graphics, mouseX, mouseY);
     if (menu.getCarried().isEmpty()) {
       if (getSlotAtLocation(mouseX, mouseY) != null) {
         drawTooltipForSlotAt(graphics, mouseX, mouseY);

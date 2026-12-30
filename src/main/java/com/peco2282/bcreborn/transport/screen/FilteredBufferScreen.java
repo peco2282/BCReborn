@@ -46,11 +46,4 @@ public class FilteredBufferScreen extends BuildCraftScreen<FilteredBufferMenu> {
     // No inventory label: the background has only 6 px between the storage row and the player inventory, so the
     // label overlapped the storage slots.
   }
-
-  @Override
-  public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
-    this.renderBackground(guiGraphics);
-    super.render(guiGraphics, mouseX, mouseY, partialTicks);
-    this.renderTooltip(guiGraphics, mouseX, mouseY);
-  }
 }

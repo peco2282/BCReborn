@@ -179,14 +179,11 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
         layout();
       }
     }
-    renderBackground(graphics);
     super.render(graphics, mouseX, mouseY, partialTicks);
     if (menu.getCarried().isEmpty()) {
       AdvancedSlot slot = getSlotAtLocation(mouseX, mouseY);
       if (slot != null && slot.isDefined()) {
         drawTooltipForSlotAt(graphics, mouseX, mouseY);
-      } else {
-        renderTooltip(graphics, mouseX, mouseY);
       }
     }
   }

@@ -54,9 +54,13 @@ public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends Abst
     return null;
   }
 
-  /** Draws the ledgers on top of the GUI (original {@code drawLedgers()} in the foreground layer). */
+  /**
+   * The dark background, the GUI, the ledgers on top of it (original {@code drawLedgers()} in the foreground layer)
+   * and the tooltip of the hovered slot. Vanilla draws neither the background nor the tooltip by itself.
+   */
   @Override
   public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    renderBackground(guiGraphics);
     super.render(guiGraphics, mouseX, mouseY, partialTicks);
     if (!ledgerManager.isEmpty()) {
       guiGraphics.pose().pushPose();
@@ -64,6 +68,7 @@ public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends Abst
       ledgerManager.drawLedgers(guiGraphics, font, mouseX, mouseY);
       guiGraphics.pose().popPose();
     }
+    renderTooltip(guiGraphics, mouseX, mouseY);
   }
 
   @Override
