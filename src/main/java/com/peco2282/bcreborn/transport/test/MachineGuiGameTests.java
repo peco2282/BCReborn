@@ -14,6 +14,7 @@ package com.peco2282.bcreborn.transport.test;
 import com.mojang.authlib.GameProfile;
 import com.peco2282.bcreborn.BCRebornBuilders;
 import com.peco2282.bcreborn.BCRebornTransport;
+import com.peco2282.bcreborn.api.RegistryUtil;
 import com.peco2282.bcreborn.api.core.IZone;
 import com.peco2282.bcreborn.api.library.LibraryAPI;
 import com.peco2282.bcreborn.api.library.LibraryTypeHandler;
@@ -32,6 +33,7 @@ import com.peco2282.bcreborn.core.CoreItems;
 import com.peco2282.bcreborn.core.item.ListItem;
 import com.peco2282.bcreborn.core.item.MapLocationItem;
 import com.peco2282.bcreborn.robotics.RoboticsBlocks;
+import com.peco2282.bcreborn.robotics.RoboticsItems;
 import com.peco2282.bcreborn.robotics.block.entity.RequesterBlockEntity;
 import com.peco2282.bcreborn.robotics.block.entity.ZonePlanBlockEntity;
 import com.peco2282.bcreborn.robotics.map.MapManager;
@@ -45,6 +47,8 @@ import com.peco2282.bcreborn.common.packet.ServerPacketAccess;
 import com.peco2282.bcreborn.silicon.SiliconBlockEntityTypes;
 import com.peco2282.bcreborn.silicon.SiliconBlocks;
 import com.peco2282.bcreborn.silicon.block.entity.AssemblyTableBlockEntity;
+import com.peco2282.bcreborn.silicon.block.entity.ProgrammingTableBlockEntity;
+import com.peco2282.bcreborn.silicon.menu.ProgrammingTableMenu;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -53,6 +57,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.MapColor;
@@ -97,6 +102,55 @@ public class MachineGuiGameTests {
     check(helper, ServerPacketAccess.getMenuBlockEntity(player, abs, SiliconBlockEntityTypes.ASSEMBLY_TABLE.get()).orElse(null) == table,
       "The player with the table's menu open must reach the table");
     player.containerMenu = player.inventoryMenu;
+    helper.succeed();
+  }
+
+  /** Original GuiProgrammingTable: every option is in the 6 x 4 grid; a click selects it, a second one deselects it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void programmingTableOptionIsPickedInTheGrid(GameTestHelper helper) {
+    helper.setBlock(POS, SiliconBlocks.PROGRAMMING_TABLE.get().defaultBlockState());
+    ProgrammingTableBlockEntity table = TestBlocks.be(helper, POS, ProgrammingTableBlockEntity.class);
+    FakePlayer player = player(helper, "programming");
+    ProgrammingTableMenu menu = (ProgrammingTableMenu) TestBlocks.req(table.createMenu(1, player.getInventory(), player));
+    int first = ProgrammingTableMenu.FIRST_OPTION;
+    check(helper, menu.getSlot(first).getItem().isEmpty() && menu.getSelectedOption() == -1, "Without a board there are no options");
+
+    ItemStack board = new ItemStack(RoboticsItems.REDSTONE_BOARDS.get("clean").get());
+    table.setItem(0, board.copy());
+    menu.broadcastChanges();
+    int boards = RegistryUtil.getRedstoneBoardsList().size() - 1;
+    for (int i = 0; i < 24; i++) {
+      check(helper, menu.getSlot(first + i).hasItem() == (i < boards), "Every board but the empty one must be in the grid, wrong at " + i);
+    }
+    check(helper, menu.getSelectedOption() == -1 && !table.canCraft(), "Nothing is selected before a click");
+
+    ItemStack option = menu.getSlot(first + 3).getItem().copy();
+    menu.clicked(first + 3, 0, ClickType.PICKUP, player);
+    menu.broadcastChanges();
+    check(helper, menu.getSelectedOption() == 3 && table.canCraft() && table.getRequiredEnergy() > 0, "A click must select the option");
+    check(helper, menu.getCarried().isEmpty() && ItemStack.matches(option, menu.getSlot(first + 3).getItem()), "The option must stay in the grid");
+    menu.clicked(first + 5, 0, ClickType.PICKUP, player);
+    menu.broadcastChanges();
+    check(helper, menu.getSelectedOption() == 5, "A click on another option must select that one");
+    menu.clicked(first + 23, 0, ClickType.PICKUP, player);
+    menu.clicked(first + 5, 0, ClickType.THROW, player);
+    menu.clicked(first + 5, 0, ClickType.SWAP, player);
+    menu.broadcastChanges();
+    check(helper, menu.getSelectedOption() == 5 && player.getInventory().isEmpty(), "Only a click on an option may change the selection");
+
+    table.load(table.saveWithFullMetadata());
+    menu.broadcastChanges();
+    check(helper, menu.getSelectedOption() == 5, "The selection must survive a reload");
+    menu.clicked(first + 5, 0, ClickType.PICKUP, player);
+    menu.broadcastChanges();
+    check(helper, menu.getSelectedOption() == -1 && !table.canCraft(), "A second click must deselect the option");
+
+    table.setItem(0, ItemStack.EMPTY);
+    player.getInventory().setItem(9, board.copy());
+    menu.quickMoveStack(player, first + 24);
+    // Not compared by tag: a clean board writes the empty board's id into itself when its stack size is asked for.
+    check(helper, table.getItem(0).is(board.getItem()) && table.getItem(0).getCount() == 1 && player.getInventory().isEmpty(), "Shift-click must put the board into the input slot");
     helper.succeed();
   }
 

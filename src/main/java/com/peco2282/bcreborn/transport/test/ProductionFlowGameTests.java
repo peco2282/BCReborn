@@ -202,11 +202,9 @@ public class ProductionFlowGameTests {
     var programmer = TestBlocks.be(helper, new BlockPos(0, 1, 1), ProgrammingTableBlockEntity.class);
     programmer.setItem(0, new ItemStack(RoboticsItems.REDSTONE_BOARDS.get("clean").get()));
     check(helper, !programmer.canCraft(), "Programming must wait for an explicit selection");
-    programmer.cycleOption(1);
-    // The empty/reset program is intentionally free; select an actual robot role.
-    for (int i = 0; i < 40 && programmer.getRequiredEnergy() == 0; i++) programmer.cycleOption(1);
-    var selected = programmer.getItem(2).copy();
-    check(helper, !selected.isEmpty(), "Registered board programs must be selectable");
+    check(helper, !programmer.getOptions().isEmpty(), "Registered board programs must be selectable");
+    var selected = programmer.getOptions().get(0).copy();
+    programmer.toggleOption(0);
     int cost = programmer.getRequiredEnergy();
     check(helper, cost > 0, "Programming must have a laser cost");
     programmer.receiveLaserEnergy(cost);

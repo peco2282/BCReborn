@@ -15,7 +15,7 @@ import com.peco2282.bcreborn.BCReborn;
 import com.peco2282.bcreborn.api.RegistryUtil;
 import com.peco2282.bcreborn.api.boards.RedstoneBoardNBT;
 import com.peco2282.bcreborn.api.recipes.IProgrammingRecipe;
-import com.peco2282.bcreborn.robotics.RoboticsItems;
+import com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots;
 import com.peco2282.bcreborn.robotics.item.RedstoneBoardItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +35,8 @@ public class BoardProgrammingRecipe implements IProgrammingRecipe {
   public List<ItemStack> getOptions(int width, int height) {
     List<ItemStack> options = new ArrayList<>(width * height);
     for (RedstoneBoardNBT<?> nbt : RegistryUtil.getRedstoneBoardsList()) {
+      // Original getAllBoardNBTs(): the empty board is not one of the programs.
+      if (nbt == RoboticsRedstoneRobots.EMPTY.get()) continue;
       // Original boards.blacklist: a blacklisted board was never registered, so it cannot be programmed.
       if (com.peco2282.bcreborn.common.config.ConfigValues.orDefault(com.peco2282.bcreborn.robotics.RoboticsConfig::getBoardsBlacklist, java.util.List.<String>of()).contains(nbt.getID().toString())) continue;
       options.add(com.peco2282.bcreborn.robotics.item.RedstoneBoardItem.createStack(nbt));

@@ -458,7 +458,7 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 
 ### 13-2. 残り
 - **P3-6** 未実装の描画: Flood Gate の弁、タンクの重ね表示、Filler の正面の模様、Builder の上面の点灯、Architect の子設計図のレーザー、Construction Marker のレーザーと浮かぶ設計図、エンジンのパーティクル。
-- **P3-7** 画面: Programming Table の選択グリッド、Zone Planner の全画面表示。
+- **P3-7** 画面: Zone Planner の全画面表示。
 - **P4-2 の残り**: Zone Planner の道具（`tip.tool.*`、道具そのものが P3-7 で未実装）、更新確認（`bc_update.*`、対象外）。
 - 13-1 の描画・画面の変更は実機で未確認（`docs/client-verification.md` の 5 章）。
 
@@ -472,3 +472,6 @@ Tablet と red plasma（原作でも開発者モード用）、更新確認と `
 - **Iron 動力パイプ**: レンチでだけ段階が変わり、スニーク + レンチで戻る。テクスチャが段階に従う。電力の数値を隠す設定では段階名を表示する。
 - **P4-2 の一部**: Architect のモードのツールチップ、`/buildcraft` のヘルプ。
 - 描画と画面は実機で未確認（`docs/client-verification.md` の 5-4）。
+
+### 13-4. 追加の対応 (2026-12-30)
+- **P3-7 の一部**: Programming Table の選択肢を原作の 6 × 4 のグリッドで選ぶ。クリックで選択、選択中のものをもう一度クリックで解除。原作の候補にない空のボードは外した。原作と違い、入力が空になっても選択は残る（続けて入れたボードも同じ内容になる）。画面は実機で未確認（`docs/client-verification.md` の 5-5）。

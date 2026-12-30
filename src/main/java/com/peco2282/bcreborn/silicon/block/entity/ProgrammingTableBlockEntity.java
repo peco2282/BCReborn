@@ -30,6 +30,10 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
+  /** Size of the option grid (original {@code WIDTH} and {@code HEIGHT}). */
+  public static final int OPTION_COLUMNS = 6;
+  public static final int OPTION_ROWS = 4;
+
   private String selectedRecipe = "";
   private ItemStack selectedOption = ItemStack.EMPTY;
   private record Choice(IProgrammingRecipe recipe, ItemStack option) {}
@@ -44,33 +48,48 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
     if (getItem(0).isEmpty()) return choices;
     for (var recipe : manager.getRecipes().stream().sorted(Comparator.comparing(r -> r.getId().toString())).toList()) {
       if (!recipe.canCraft(getItem(0).copy())) continue;
-      for (var option : recipe.getOptions(8, 4)) {
+      for (var option : recipe.getOptions(OPTION_COLUMNS, OPTION_ROWS)) {
+        if (choices.size() >= OPTION_COLUMNS * OPTION_ROWS) return choices;
         if (!option.isEmpty()) choices.add(new Choice(recipe, option.copy()));
       }
     }
     return choices;
   }
 
-  public void cycleOption(int direction) {
+  /** The options for the item in the input slot, in the order of the screen's grid. */
+  public List<ItemStack> getOptions() {
+    return choices().stream().map(Choice::option).toList();
+  }
+
+  /** Place of the selected option in {@link #getOptions()}, or -1 when none of them is selected. */
+  public int getSelectedOption() {
     var choices = choices();
-    if (choices.isEmpty()) return;
-    int index = -1;
     for (int i = 0; i < choices.size(); i++) {
-      if (selectedRecipe.equals(choices.get(i).recipe().getId().toString())
-        && ItemStack.isSameItemSameTags(selectedOption, choices.get(i).option())) { index = i; break; }
+      if (isSelected(choices.get(i))) return i;
     }
-    Choice choice = choices.get(index < 0 ? 0 : Math.floorMod(index + direction, choices.size()));
-    selectedRecipe = choice.recipe().getId().toString();
-    selectedOption = choice.option().copy();
-    setItem(2, selectedOption.copy());
+    return -1;
+  }
+
+  /** Original {@code GuiProgrammingTable.slotClicked()}: selects an option, or deselects the selected one. */
+  public void toggleOption(int index) {
+    var choices = choices();
+    if (index < 0 || index >= choices.size()) return;
+    Choice choice = choices.get(index);
+    boolean deselect = isSelected(choice);
+    selectedRecipe = deselect ? "" : choice.recipe().getId().toString();
+    selectedOption = deselect ? ItemStack.EMPTY : choice.option().copy();
     setChanged();
+  }
+
+  private boolean isSelected(Choice choice) {
+    return selectedRecipe.equals(choice.recipe().getId().toString())
+      && ItemStack.isSameItemSameTags(selectedOption, choice.option());
   }
 
   @org.jetbrains.annotations.Nullable
   private Plan plan() {
     for (Choice choice : choices()) {
-      if (!selectedRecipe.equals(choice.recipe().getId().toString())
-        || !ItemStack.isSameItemSameTags(selectedOption, choice.option())) continue;
+      if (!isSelected(choice)) continue;
       int cost = choice.recipe().getEnergyCost(choice.option().copy());
       var result = choice.recipe().craft(getItem(0).copyWithCount(1), choice.option().copy());
       if (cost < 0 || result.isEmpty()) return null;
@@ -105,7 +124,6 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
     super.load(tag);
     selectedRecipe = tag.getString("selectedRecipe");
     selectedOption = ItemStack.of(tag.getCompound("selectedOption"));
-    inv.setItem(2, selectedOption.copy());
   }
   public ProgrammingTableBlockEntity(BlockPos pos, BlockState state) {
     super(SiliconBlockEntityTypes.PROGRAMMING_TABLE.get(), pos, state);
@@ -124,7 +142,7 @@ public class ProgrammingTableBlockEntity extends LaserTableBaseBlockEntity {
 
   @Override
   public int getContainerSize() {
-    return 3; // Input, output, and a non-consumable programming preview.
+    return 2; // Input and output.
   }
 
   @Override
