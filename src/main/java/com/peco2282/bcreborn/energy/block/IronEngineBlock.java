@@ -44,6 +44,9 @@ public class IronEngineBlock extends EngineBlock {
 
   @Override
   public InteractionResult use(BlockState p_60503_, Level p_60504_, BlockPos p_60505_, Player p_60506_, InteractionHand p_60507_, BlockHitResult p_60508_) {
+    // The wrench action of EngineBlock comes before the GUI.
+    InteractionResult handled = super.use(p_60503_, p_60504_, p_60505_, p_60506_, p_60507_, p_60508_);
+    if (handled != InteractionResult.PASS) return handled;
     if (!p_60504_.isClientSide) {
       BlockEntity entity = p_60504_.getBlockEntity(p_60505_);
       if (entity instanceof IronEngineBlockEntity engine) {
@@ -56,6 +59,6 @@ public class IronEngineBlock extends EngineBlock {
         return InteractionResult.SUCCESS;
       }
     }
-    return super.use(p_60503_, p_60504_, p_60505_, p_60506_, p_60507_, p_60508_);
+    return InteractionResult.PASS;
   }
 }

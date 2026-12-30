@@ -13,6 +13,9 @@ package com.peco2282.bcreborn.transport.test;
 
 import com.mojang.authlib.GameProfile;
 import com.peco2282.bcreborn.BCRebornTransport;
+import com.peco2282.bcreborn.builders.BuildersBlock;
+import com.peco2282.bcreborn.common.block.EngineBlock;
+import com.peco2282.bcreborn.core.CoreItems;
 import com.peco2282.bcreborn.energy.EnergyBlocks;
 import com.peco2282.bcreborn.energy.EnergyFluids;
 import com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity;
@@ -22,16 +25,21 @@ import com.peco2282.bcreborn.energy.menu.StoneEngineMenu;
 import io.netty.buffer.Unpooled;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
@@ -110,6 +118,40 @@ public class EngineGuiGameTests {
     check(helper, engine.getItem(0).is(Items.COAL) && engine.getItem(0).getCount() == 8,
       "Shift-click must move fuel into the engine (it used to return an acacia door)");
     helper.succeed();
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void wrenchTurnsStoneEngine(GameTestHelper helper) {
+    checkWrenchTurns(helper, EnergyBlocks.STONE_ENGINE.get());
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void wrenchTurnsIronEngine(GameTestHelper helper) {
+    checkWrenchTurns(helper, EnergyBlocks.IRON_ENGINE.get());
+  }
+
+  /** Using the block with a wrench must turn the engine to its other receiver instead of opening the GUI. */
+  private static void checkWrenchTurns(GameTestHelper helper, Block block) {
+    // Fillers on two sides take power and do not turn themselves.
+    for (Direction side : new Direction[]{Direction.EAST, Direction.WEST}) {
+      helper.setBlock(ENGINE.relative(side), BuildersBlock.FILLER.get().defaultBlockState());
+    }
+    helper.setBlock(ENGINE, block.defaultBlockState());
+    helper.runAfterDelay(5, () -> {
+      var player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "EngineWrenchTest"));
+      BlockPos abs = helper.absolutePos(ENGINE);
+      player.setPos(abs.getX() + 0.5, abs.getY() + 0.5, abs.getZ() + 0.5);
+      player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(CoreItems.WRENCH.get()));
+      Direction before = helper.getBlockState(ENGINE).getValue(EngineBlock.FACING);
+      helper.getBlockState(ENGINE).use(helper.getLevel(), player, InteractionHand.MAIN_HAND,
+        new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false));
+      Direction after = helper.getBlockState(ENGINE).getValue(EngineBlock.FACING);
+      check(helper, after != before && after.getAxis() == Direction.Axis.X,
+        "The wrench must turn the engine to a receiver, " + before + " -> " + after);
+      helper.succeed();
+    });
   }
 
   @PrefixGameTestTemplate(false)
