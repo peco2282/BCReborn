@@ -31,6 +31,13 @@ public class ZoneChunk implements IBufferSerializable, INBTSerializable {
   public ZoneChunk() {
   }
 
+  /** A chunk that is in the zone as a whole. */
+  static ZoneChunk full() {
+    ZoneChunk chunk = new ZoneChunk();
+    chunk.fullSet = true;
+    return chunk;
+  }
+
   public boolean get(int xChunk, int zChunk) {
     if (fullSet) {
       return true;

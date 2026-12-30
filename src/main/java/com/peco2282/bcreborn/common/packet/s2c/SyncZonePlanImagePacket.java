@@ -48,7 +48,7 @@ public record SyncZonePlanImagePacket(BlockPos pos, int totalSize, int offset, b
     ctx.enqueueWork(() -> {
       AbstractContainerMenu menu = ClientPacketAccess.menu();
       if (menu instanceof ZonePlanMenu zonePlanMenu && zonePlanMenu.gui != null) {
-        zonePlanMenu.gui.applyMapImageBytes(offset, data);
+        zonePlanMenu.gui.applyMapImageBytes(totalSize, offset, data);
       }
     });
     ctx.setPacketHandled(true);

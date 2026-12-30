@@ -233,6 +233,44 @@ public class ZonePlanBlockEntity extends BuildCraftBlockEntity implements MenuPr
     selectedAreas[index] = area;
   }
 
+  /** Paints a rectangle in the zone of colour {@code index}, or erases it. */
+  public void paintArea(int index, int x1, int z1, int x2, int z2, boolean add) {
+    if (!isValidAreaIndex(index)) return;
+    if (selectedAreas[index] == null) {
+      selectedAreas[index] = new ZonePlan();
+    }
+    paint(selectedAreas[index], x1, z1, x2, z2, add);
+    setChanged();
+  }
+
+  /**
+   * The change {@link #paintArea} makes, for the server's zone and the client's copy alike. Only the area this
+   * planner maps can be painted; an imported zone can also be erased outside it.
+   */
+  public void paint(ZonePlan zone, int x1, int z1, int x2, int z2, boolean add) {
+    if (add) {
+      int minX = ((getBlockPos().getX() >> 4) - RESOLUTION_CHUNKS / 2) << 4;
+      int minZ = ((getBlockPos().getZ() >> 4) - RESOLUTION_CHUNKS / 2) << 4;
+      x1 = Math.max(x1, minX);
+      z1 = Math.max(z1, minZ);
+      x2 = Math.min(x2, minX + RESOLUTION - 1);
+      z2 = Math.min(z2, minZ + RESOLUTION - 1);
+    }
+    if (x1 <= x2 && z1 <= z2) {
+      zone.fill(x1, z1, x2, z2, add);
+    }
+  }
+
+  /** The sixteen zones stay on the server (the screen asks for the one it shows); large ones do not fit in a packet. */
+  @Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag tag = super.getUpdateTag();
+    for (int i = 0; i < selectedAreas.length; ++i) {
+      tag.remove("selectedArea[" + i + "]");
+    }
+    return tag;
+  }
+
   @Override
   public int getContainerSize() {
     return inv.getContainerSize();

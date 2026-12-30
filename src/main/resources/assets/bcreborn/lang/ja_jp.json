@@ -671,5 +671,8 @@
   "tip.gate.wires.iron": "赤、青",
   "tip.gate.wires.quartz": "赤、青、緑",
   "tip.gate.wires.redstone": "赤",
-  "tip.list.matches": "一致"
+  "tip.list.matches": "一致",
+  "tip.tool.add": "追加",
+  "tip.tool.fullscreen": "全画面",
+  "tip.tool.remove": "削除"
 }

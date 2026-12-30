@@ -112,8 +112,10 @@ public class ZonePlanMenu extends BuildCraftMenu<ZonePlanMenu> {
     BCNetworkManager.sendRequestZonePlanLoadArea(map.getBlockPos(), index);
   }
 
-  public void saveArea(final int index) {
-    BCNetworkManager.sendRequestZonePlanSaveArea(map.getBlockPos(), index, currentAreaSelection);
+  /** Adds a rectangle to the zone being edited, or removes it, here and on the server. */
+  public void paintArea(int index, int x1, int z1, int x2, int z2, boolean add) {
+    map.paint(currentAreaSelection, x1, z1, x2, z2, add);
+    BCNetworkManager.sendRequestZonePlanPaintArea(map.getBlockPos(), index, x1, z1, x2, z2, add);
   }
 
   public void setName(String name) {

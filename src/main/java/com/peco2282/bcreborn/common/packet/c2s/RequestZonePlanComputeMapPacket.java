@@ -41,9 +41,9 @@ public record RequestZonePlanComputeMapPacket(BlockPos pos, int cx, int cz, int 
   }
 
   /** Largest map a client may ask for, and the zoom range of the Zone Planner GUI. */
-  public static final int MAX_SIZE = 512;
+  public static final int MAX_SIZE = 1024;
   public static final float MIN_BLOCKS_PER_PIXEL = 0.125f;
-  public static final float MAX_BLOCKS_PER_PIXEL = 16.0f;
+  public static final float MAX_BLOCKS_PER_PIXEL = 8.0f;
 
   /**
    * Original {@code ContainerZonePlan.computeMap()}: the map colour of every pixel's block column, inside the area

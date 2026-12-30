@@ -119,8 +119,8 @@ public class BCNetworkManager {
     sendToServer(new RequestZonePlanLoadAreaPacket(pos, index));
   }
 
-  public static void sendRequestZonePlanSaveArea(BlockPos pos, int index, ZonePlan plan) {
-    sendToServer(new RequestZonePlanSaveAreaPacket(pos, index, plan));
+  public static void sendRequestZonePlanPaintArea(BlockPos pos, int index, int x1, int z1, int x2, int z2, boolean add) {
+    sendToServer(new RequestZonePlanPaintAreaPacket(pos, index, x1, z1, x2, z2, add));
   }
 
   public static void sendSyncZonePlanAreaLoaded(ServerPlayer player, BlockPos pos, ZonePlan plan) {

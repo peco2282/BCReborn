@@ -655,6 +655,9 @@ public class BCLanguageProvider extends LanguageProvider {
     add("item.FacadePhased.state_default", "Default: %s");
     add("tip.deprecated", "Deprecated");
     add("tip.list.matches", "Matches");
+    add("tip.tool.add", "Add");
+    add("tip.tool.fullscreen", "Fullscreen");
+    add("tip.tool.remove", "Remove");
     add("buildcraft.boardRobotPicker", "Picker");
     add("buildcraft.boardRobotLumberjack", "Lumberjack");
     add("buildcraft.boardRobotPlanter", "Planter");

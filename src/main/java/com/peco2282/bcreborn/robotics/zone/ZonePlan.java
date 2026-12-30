@@ -16,9 +16,11 @@ import com.peco2282.bcreborn.api.core.INBTSerializable;
 import com.peco2282.bcreborn.api.core.IZone;
 import com.peco2282.bcreborn.common.ChunkIndex;
 import com.peco2282.bcreborn.api.serialization.NbtReader;
-import com.peco2282.bcreborn.api.serialization.NbtWriter;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.RandomSource;
 
@@ -67,15 +69,67 @@ public class ZonePlan implements IZone, IBufferSerializable, INBTSerializable {
     }
   }
 
+  /** Adds the block columns of a rectangle (both corners included) to the zone, or removes them. */
+  public void fill(int x1, int z1, int x2, int z2, boolean val) {
+    if (!val) {
+      // Only chunks that hold something can lose something, however large the rectangle is.
+      chunkMapping.entrySet().removeIf(e -> {
+        int left = e.getKey().x << 4;
+        int top = e.getKey().z << 4;
+        if (left > x2 || left + 15 < x1 || top > z2 || top + 15 < z1) return false;
+        if (left >= x1 && left + 15 <= x2 && top >= z1 && top + 15 <= z2) return true;
+        fillChunk(e.getValue(), left, top, x1, z1, x2, z2, false);
+        return e.getValue().isEmpty();
+      });
+      return;
+    }
+    for (int cx = x1 >> 4; cx <= x2 >> 4; cx++) {
+      for (int cz = z1 >> 4; cz <= z2 >> 4; cz++) {
+        int left = cx << 4;
+        int top = cz << 4;
+        ChunkIndex id = new ChunkIndex(cx, cz);
+        if (left >= x1 && left + 15 <= x2 && top >= z1 && top + 15 <= z2) {
+          chunkMapping.put(id, ZoneChunk.full());
+        } else {
+          fillChunk(chunkMapping.computeIfAbsent(id, k -> new ZoneChunk()), left, top, x1, z1, x2, z2, true);
+        }
+      }
+    }
+  }
+
+  private static void fillChunk(ZoneChunk chunk, int left, int top, int x1, int z1, int x2, int z2, boolean val) {
+    for (int x = Math.max(left, x1); x <= Math.min(left + 15, x2); x++) {
+      for (int z = Math.max(top, z1); z <= Math.min(top + 15, z2); z++) {
+        chunk.set(x & 0xF, z & 0xF, val);
+      }
+    }
+  }
+
+  /**
+   * One byte array in the packet format. A compound for every chunk, as in the original, makes a map item of a large
+   * zone exceed the 2 MB the game accepts for NBT in a packet.
+   */
   @Override
   public void writeTag(CompoundTag nbt) {
-    NbtWriter.of(nbt)
-      .putMap("chunkMapping", chunkMapping, (w, k) -> k.writeTag(w.getTag()), (w, v) -> v.writeTag(w.getTag()))
-      .done();
+    FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+    writeData(buffer);
+    byte[] data = new byte[buffer.readableBytes()];
+    buffer.readBytes(data);
+    nbt.putByteArray("chunks", data);
   }
 
   @Override
   public void readTag(CompoundTag nbt) {
+    if (nbt.contains("chunks", Tag.TAG_BYTE_ARRAY)) {
+      try {
+        readData(new FriendlyByteBuf(Unpooled.wrappedBuffer(nbt.getByteArray("chunks"))));
+      } catch (IndexOutOfBoundsException | DecoderException e) {
+        // Damaged data, e.g. of an item made with a command: no zone.
+        chunkMapping.clear();
+      }
+      return;
+    }
+    // Zones saved before 2026-12-30.
     NbtReader.of(nbt)
       .readMap("chunkMapping", chunkMapping, r -> {
         ChunkIndex id = new ChunkIndex();

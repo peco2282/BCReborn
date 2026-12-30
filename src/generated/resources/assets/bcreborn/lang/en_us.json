@@ -718,5 +718,8 @@
   "tip.gate.wires.iron": "Red, Blue",
   "tip.gate.wires.quartz": "Red, Blue, Green",
   "tip.gate.wires.redstone": "Red",
-  "tip.list.matches": "Matches"
+  "tip.list.matches": "Matches",
+  "tip.tool.add": "Add",
+  "tip.tool.fullscreen": "Fullscreen",
+  "tip.tool.remove": "Remove"
 }
