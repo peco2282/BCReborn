@@ -61,7 +61,8 @@ public class AutoWorkbenchBlock extends BuildCraftBlock {
     if (!p_60504_.isClientSide) {
       BlockEntity entity = p_60504_.getBlockEntity(p_60505_);
       if (entity instanceof AutoWorkbenchBlockEntity provider)
-        NetworkHooks.openScreen((ServerPlayer) p_60506_, provider);
+        // The client menu reads the position to find the block entity.
+        NetworkHooks.openScreen((ServerPlayer) p_60506_, provider, p_60505_);
     }
 
     return InteractionResult.sidedSuccess(p_60504_.isClientSide);
