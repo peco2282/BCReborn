@@ -53,6 +53,7 @@ public class StoneEngineBlock extends EngineBlock {
         return InteractionResult.SUCCESS;
       }
     }
-    return InteractionResult.PASS;
+    // SUCCESS on the client, as in the original: otherwise a held bucket also places its fluid in the world.
+    return InteractionResult.sidedSuccess(p_60504_.isClientSide);
   }
 }
