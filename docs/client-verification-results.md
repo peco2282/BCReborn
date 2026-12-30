@@ -204,3 +204,8 @@ Commit under test: `fc4221d6` (branch `client-fixes`). Computer use on Windows 1
 | 5-2 Engine animation | PARTIAL | A fuelled iron engine moves its piston. Screenshots cannot compare speeds or rule out an ACTIVE blink | Iron engine at 240 -60 420 |
 | Wrench on stone / iron engine | FAIL → fixed and re-checked | The wrench opened the GUI instead of turning the engine. Fixed in a1bde32d | GameTests `wrenchTurnsStoneEngine`, `wrenchTurnsIronEngine` |
 | Fuel bucket on iron engine | FAIL → fixed and re-checked | One use filled the tank and also placed fuel around the engine (the client passed the click on to the bucket). Stone engines had the same code. Fixed in 7866af65; now exactly 1000 mB and nothing placed | Before / after screenshots. Client-side result, so no GameTest |
+| 5-3 Creative tabs | PASS | All seven BCReborn tabs looked at (first screen of each): no purple / black textures, blank icons or raw keys. Build Tool and Build Tool Box still show a red "?" (D-3, unchanged) | screenshots in chat |
+| 5-3 Robot boards | PARTIAL | The tab has the empty board and programmed boards; the two tooltips hovered are translated. Fluid Carrier / Leaf Cutter names exist in both language files, not hovered | screenshots in chat |
+| 5-3 Package tooltip | PASS | Items in slots 0, 4 and 8 are drawn on the diagonal of a 3x3 grid | screenshot in chat |
+| 5-3 Config screen tabs | PASS | No Factory or Robotics tab; Transport has no pipe enable / disable entries | screenshots in chat |
+| B-1 Config screen text | FAIL → fixed and re-checked | All Japanese text was drawn as boxes: the custom fonts had no fallback. Fixed in af5453de by referencing `minecraft:default` after each TTF | before / after screenshots |
