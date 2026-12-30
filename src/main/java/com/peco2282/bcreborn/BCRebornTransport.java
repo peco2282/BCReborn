@@ -27,7 +27,6 @@ import com.peco2282.bcreborn.transport.gates.GateExpansionTimer;
 import com.peco2282.bcreborn.transport.recipes.AdvancedFacadeRecipe;
 import com.peco2282.bcreborn.transport.recipes.GateExpansionRecipe;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import com.peco2282.bcreborn.transport.statements.PipeTriggerProvider;
 import com.peco2282.bcreborn.transport.statements.PipeActionProvider;
 import com.peco2282.bcreborn.core.statements.DefaultActionProvider;
@@ -53,6 +52,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MinecartItem;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.slf4j.Logger;
@@ -134,20 +135,28 @@ public class BCRebornTransport implements BCReborn {
     FacadeAPI.facadeItem(TransportItems.FACADE.get());
     TransportItems.bindPipeWires();
 
-    // Original BuildCraftTransport priorities: higher first, 0 is normal; placing blocks and the generic use come last.
-    PipeManager.registerStripesHandler(StripesHandlerArrow.INSTANCE);
-    PipeManager.registerStripesHandler(StripesHandlerBucket.INSTANCE);
+    // Original BuildCraftTransport order and priorities: higher first, 0 is normal; the sort is stable, so among equals
+    // the order here counts (seeds are planted before they are fed to an animal).
+    PipeManager.registerStripesHandler(StripesHandlerRightClick.INSTANCE, -32768);
     PipeManager.registerStripesHandler(StripesHandlerDispenser.INSTANCE, -49152);
-    PipeManager.registerStripesHandler(StripesHandlerEntityInteract.INSTANCE);
-    PipeManager.registerStripesHandler(StripesHandlerHoe.INSTANCE);
-    PipeManager.registerStripesHandler(StripesHandlerMinecartDestroy.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerPlant.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerBucket.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerArrow.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerShears.INSTANCE);
     PipeManager.registerStripesHandler(StripesHandlerPipes.INSTANCE);
     PipeManager.registerStripesHandler(StripesHandlerPipeWires.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerEntityInteract.INSTANCE);
     PipeManager.registerStripesHandler(StripesHandlerPlaceBlock.INSTANCE, -65536);
-    PipeManager.registerStripesHandler(StripesHandlerPlant.INSTANCE);
-    PipeManager.registerStripesHandler(StripesHandlerRightClick.INSTANCE, -32768);
-    PipeManager.registerStripesHandler(StripesHandlerShears.INSTANCE);
     PipeManager.registerStripesHandler(StripesHandlerUse.INSTANCE, -131072);
+    PipeManager.registerStripesHandler(StripesHandlerHoe.INSTANCE);
+    PipeManager.registerStripesHandler(StripesHandlerMinecartDestroy.INSTANCE);
+    event.enqueueWork(() -> {
+      StripesHandlerDispenser.items.add(MinecartItem.class);
+      StripesHandlerRightClick.items.add(Items.EGG);
+      StripesHandlerRightClick.items.add(Items.SNOWBALL);
+      StripesHandlerRightClick.items.add(Items.EXPERIENCE_BOTTLE);
+      StripesHandlerUse.items.add(Items.FIREWORK_ROCKET);
+    });
   }
 
   // You can use SubscribeEvent apply let the Event Bus discover methods to call

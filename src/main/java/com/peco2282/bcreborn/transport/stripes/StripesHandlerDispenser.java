@@ -23,7 +23,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +64,13 @@ public class StripesHandlerDispenser implements IStripesHandler {
     origin.moveBackwards(1.0D);
 
     BlockPos sourcePos = origin.toBlockPos();
-    BlockSourceImpl source = new BlockSourceImpl(serverLevel, sourcePos);
+    BlockSourceImpl source = new BlockSourceImpl(serverLevel, sourcePos) {
+      // Original Source: the behaviour asks which way the dispenser faces, and a pipe has no facing.
+      @Override
+      public BlockState getBlockState() {
+        return Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, direction);
+      }
+    };
     DispenseItemBehavior behaviour = DispenserBlock.DISPENSER_REGISTRY.get(stack.getItem());
     if (behaviour != null && behaviour != DispenseItemBehavior.NOOP) {
       ItemStack output = behaviour.dispense(source, stack.copy());

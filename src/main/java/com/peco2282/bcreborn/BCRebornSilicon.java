@@ -21,6 +21,10 @@ import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import com.peco2282.bcreborn.silicon.SiliconItems;
+import com.peco2282.bcreborn.silicon.item.PackageItem;
+import com.peco2282.bcreborn.transport.stripes.StripesHandlerDispenser;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -59,6 +63,11 @@ public class BCRebornSilicon implements BCReborn {
   }
 
   private void commonSetup(final FMLCommonSetupEvent event) {
+    // Original BuildCraftSilicon: dispensers and stripes pipes throw packages.
+    event.enqueueWork(() -> {
+      DispenserBlock.registerBehavior(SiliconItems.PACKAGE_ITEM.get(), new PackageItem.DispenseBehaviour());
+      StripesHandlerDispenser.items.add(SiliconItems.PACKAGE_ITEM.get());
+    });
   }
 
   // You can use SubscribeEvent apply let the Event Bus discover methods to call

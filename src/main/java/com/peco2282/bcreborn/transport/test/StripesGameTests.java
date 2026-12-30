@@ -188,4 +188,53 @@ public class StripesGameTests {
       helper.succeed();
     });
   }
+
+  /** Original item lists: minecarts go through the dispenser behaviour, which needs to know the direction. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void stripesPutsAMinecartOnRails(GameTestHelper helper) {
+    clearOldDrops(helper);
+    PipeBlockEntity stripes = line(helper);
+    helper.setBlock(FRONT.below(), Blocks.STONE);
+    helper.setBlock(FRONT, Blocks.RAIL);
+    stripes.injectItem(new ItemStack(Items.MINECART), Direction.WEST);
+    helper.succeedWhen(() -> {
+      var carts = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.vehicle.AbstractMinecart.class,
+        new AABB(helper.absolutePos(FRONT)));
+      helper.assertTrue(carts.size() == 1, "The minecart must stand on the rail, found " + carts.size());
+      helper.assertTrue(found(helper, Items.MINECART) == 0, "The minecart item must be used");
+      carts.forEach(net.minecraft.world.entity.Entity::discard);
+    });
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void stripesThrowsPackagesAndSnowballs(GameTestHelper helper) {
+    clearOldDrops(helper);
+    PipeBlockEntity stripes = line(helper);
+    boolean[] seen = new boolean[2];
+    Item pack = com.peco2282.bcreborn.silicon.SiliconItems.PACKAGE_ITEM.get();
+    stripes.injectItem(new ItemStack(pack), Direction.WEST);
+    stripes.injectItem(new ItemStack(Items.SNOWBALL), Direction.WEST);
+    helper.onEachTick(() -> {
+      AABB area = new AABB(helper.absolutePos(FRONT)).inflate(2);
+      seen[0] |= !helper.getLevel().getEntitiesOfClass(com.peco2282.bcreborn.silicon.entity.PackageEntity.class, area).isEmpty();
+      seen[1] |= !helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.Snowball.class, area).isEmpty();
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(seen[0], "The package must be thrown");
+      helper.assertTrue(seen[1], "The snowball must be thrown");
+      helper.assertTrue(found(helper, Items.SNOWBALL) == 0, "The snowball must be used up");
+    });
+  }
+
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void stripesHandlersKeepTheOriginalOrder(GameTestHelper helper) {
+    var names = com.peco2282.bcreborn.api.transport.PipeManager.getStripesHandlers().stream()
+      .map(handler -> handler.getClass().getSimpleName().replace("StripesHandler", "")).toList();
+    check(helper, names.equals(java.util.List.of("Plant", "Bucket", "Arrow", "Shears", "Pipes", "PipeWires", "EntityInteract", "Hoe",
+      "MinecartDestroy", "RightClick", "Dispenser", "PlaceBlock", "Use")), "Wrong handler order: " + names);
+    helper.succeed();
+  }
 }
