@@ -517,6 +517,7 @@ public class BCLanguageProvider extends LanguageProvider {
 
   private void addGates() {
     add("gate.action.extraction", "%s Extraction Preset");
+    add("gate.action.pipe.direction", "%s Pipe Direction");
     add("gate.action.pipe.item.color", "Paint Items %s");
     add("gate.action.machine.on", "On");
     add("gate.action.machine.off", "Off");

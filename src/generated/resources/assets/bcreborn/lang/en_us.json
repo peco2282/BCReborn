@@ -213,6 +213,7 @@
   "gate.action.machine.loop": "Loop",
   "gate.action.machine.off": "Off",
   "gate.action.machine.on": "On",
+  "gate.action.pipe.direction": "%s Pipe Direction",
   "gate.action.pipe.item.color": "Paint Items %s",
   "gate.action.pipe.valve.closed": "Closed",
   "gate.action.pipe.valve.input_only": "Input Only",

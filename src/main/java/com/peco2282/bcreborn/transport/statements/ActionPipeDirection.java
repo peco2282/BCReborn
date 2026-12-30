@@ -16,6 +16,7 @@ import com.peco2282.bcreborn.api.statements.IActionInternal;
 import com.peco2282.bcreborn.api.statements.IStatement;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
+import com.peco2282.bcreborn.common.utils.StringUtils;
 import com.peco2282.bcreborn.core.statements.BCStatement;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -36,7 +37,8 @@ public class ActionPipeDirection extends BCStatement implements IActionInternal 
 
   @Override
   public String getDescription() {
-    return direction.name().charAt(0) + direction.name().substring(1).toLowerCase(Locale.ENGLISH) + " Pipe Direction";
+    return String.format(StringUtils.localize("gate.action.pipe.direction"),
+      StringUtils.localize("direction." + direction.name().toLowerCase(Locale.ENGLISH)));
   }
 
   @Override

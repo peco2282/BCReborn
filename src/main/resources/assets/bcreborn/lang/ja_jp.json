@@ -172,6 +172,7 @@
   "gate.action.machine.loop": "繰り返し",
   "gate.action.machine.off": "停止",
   "gate.action.machine.on": "稼働",
+  "gate.action.pipe.direction": "パイプの向き: %s",
   "gate.action.pipe.item.color": "アイテムを%sに塗る",
   "gate.action.pipe.valve.closed": "閉じる",
   "gate.action.pipe.valve.input_only": "入力のみ",
