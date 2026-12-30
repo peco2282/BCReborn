@@ -30,6 +30,7 @@ public class ChargingTableMenu extends BuildCraftMenu<ChargingTableMenu> {
   public ChargingTableMenu(int windowId, Inventory playerInventory, ChargingTableBlockEntity table) {
     super(SiliconMenuTypes.CHARGING_TABLE.get(), windowId, playerInventory);
     this.table = table;
+    addDataSlots(new LaserTableData(table));
 
     addSlot(new Slot(table, 0, 80, 18));
 

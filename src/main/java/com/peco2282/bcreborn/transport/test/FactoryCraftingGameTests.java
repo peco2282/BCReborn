@@ -155,4 +155,73 @@ public class FactoryCraftingGameTests {
     check(helper, north.rotateLeft() == west && up.rotateLeft() == up, "North turned left is west; up stays");
     helper.succeed();
   }
+
+  /** Original refinery filters: the first fluid binds a tank, the screen sets and clears the filter, and it is saved. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void refineryFiltersBindTheTanks(GameTestHelper helper) {
+    helper.setBlock(POS, FactoryBlocks.REFINERY.get());
+    var refinery = TestBlocks.be(helper, POS, com.peco2282.bcreborn.factory.block.entity.RefineryBlockEntity.class);
+    var oil = com.peco2282.bcreborn.energy.EnergyFluids.OIL_SOURCE.get();
+    var none = net.minecraft.world.level.material.Fluids.EMPTY;
+    var execute = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+    var stack = new net.minecraftforge.fluids.FluidStack(oil, 1000);
+    check(helper, refinery.getFilter(0) == none, "A new refinery has no filter");
+    refinery.fill(stack, net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.SIMULATE);
+    check(helper, refinery.getFilter(0) == none, "A simulated fill must not bind the tank");
+    check(helper, refinery.fill(stack, execute) == 1000 && refinery.getFilter(0) == oil, "The first fluid must bind the tank");
+    refinery.tanks[0].drain(1000, execute);
+    check(helper, refinery.getFilter(0) == oil, "An empty tank must stay bound");
+
+    var player = helper.makeMockPlayer();
+    var menu = new com.peco2282.bcreborn.factory.menu.RefineryMenu(1, player.getInventory(), refinery);
+    menu.setCarried(new ItemStack(Items.WATER_BUCKET));
+    check(helper, menu.clickMenuButton(player, com.peco2282.bcreborn.factory.menu.RefineryMenu.buttonId(
+      com.peco2282.bcreborn.factory.menu.RefineryMenu.FILTER_FROM_CARRIED, 0)), "A filled container must set the filter");
+    check(helper, refinery.getFilter(0) == net.minecraft.world.level.material.Fluids.WATER && menu.getCarried().is(Items.WATER_BUCKET),
+      "The filter must be water and the bucket must stay full");
+    check(helper, refinery.fill(stack, execute) == 0, "A tank bound to water must refuse oil");
+
+    var saved = refinery.saveWithoutMetadata();
+    refinery.resetFilters();
+    check(helper, refinery.getFilter(0) == none && refinery.fill(stack, execute) == 1000, "Without filter the tank takes oil again");
+    refinery.load(saved);
+    check(helper, refinery.getFilter(0) == net.minecraft.world.level.material.Fluids.WATER, "The filter must be saved");
+    menu.clickMenuButton(player, com.peco2282.bcreborn.factory.menu.RefineryMenu.buttonId(
+      com.peco2282.bcreborn.factory.menu.RefineryMenu.FILTER_CLEAR, 0));
+    check(helper, refinery.getFilter(0) == none, "Shift-click must clear the filter");
+    check(helper, !menu.clickMenuButton(player, 6) && !menu.clickMenuButton(player, -1), "Unknown buttons must be refused");
+    helper.succeed();
+  }
+
+  /** The energy ledger of the laser tables: energy, required energy and the rate reach the client's menu unchanged. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void laserTableMenuSyncsTheLedgerValues(GameTestHelper helper) {
+    BlockPos other = POS.above();
+    helper.setBlock(POS, com.peco2282.bcreborn.silicon.SiliconBlocks.CHARGING_TABLE.get());
+    helper.setBlock(other, com.peco2282.bcreborn.silicon.SiliconBlocks.CHARGING_TABLE.get());
+    var server = TestBlocks.be(helper, POS, com.peco2282.bcreborn.silicon.block.entity.ChargingTableBlockEntity.class);
+    var client = TestBlocks.be(helper, other, com.peco2282.bcreborn.silicon.block.entity.ChargingTableBlockEntity.class);
+    var inventory = helper.makeMockPlayer().getInventory();
+    var from = new com.peco2282.bcreborn.silicon.menu.ChargingTableMenu(1, inventory, server);
+    var to = new com.peco2282.bcreborn.silicon.menu.ChargingTableMenu(1, inventory, client);
+    server.setEnergy(123456);
+    server.clientRequiredEnergy = 700001;
+    server.setRecentEnergyAverage(98765);
+    from.addSlotListener(new net.minecraft.world.inventory.ContainerListener() {
+      @Override
+      public void slotChanged(net.minecraft.world.inventory.AbstractContainerMenu menu, int slot, ItemStack stack) {
+      }
+
+      @Override
+      public void dataChanged(net.minecraft.world.inventory.AbstractContainerMenu menu, int index, int value) {
+        to.setData(index, (short) value); // the vanilla packet carries a short
+      }
+    });
+    from.broadcastChanges();
+    check(helper, client.getEnergy() == 123456 && client.clientRequiredEnergy == 700001 && client.getRecentEnergyAverage() == 98765,
+      "Got " + client.getEnergy() + " / " + client.clientRequiredEnergy + " / " + client.getRecentEnergyAverage());
+    helper.succeed();
+  }
 }

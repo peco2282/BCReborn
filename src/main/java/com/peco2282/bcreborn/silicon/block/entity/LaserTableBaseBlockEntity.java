@@ -39,6 +39,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
   public int clientRequiredEnergy = 0;
   protected SimpleInventory inv = new SimpleInventory(getContainerSize(), "inv", 64);
   private int energy = 0;
+  /** Hundredths of RF/t, as in the original. */
   private int recentEnergyAverage;
   private LazyOptional<IItemHandler> itemCapability =
     LazyOptional.of(() -> new MachineItemHandler(
@@ -89,7 +90,7 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
   @Override
   protected void tick(Level level, BlockPos pos, BlockState state) {
     recentEnergyAverageUtil.tick();
-    recentEnergyAverage = (int) Math.round(recentEnergyAverageUtil.getAverage());
+    recentEnergyAverage = (int) Math.round(recentEnergyAverageUtil.getAverage() * 100);
   }
 
   public int getEnergy() {
@@ -122,6 +123,11 @@ public abstract class LaserTableBaseBlockEntity extends BuildCraftBlockEntity im
 
   public int getRecentEnergyAverage() {
     return recentEnergyAverage;
+  }
+
+  /** Client side of the menu sync. */
+  public void setRecentEnergyAverage(int recentEnergyAverage) {
+    this.recentEnergyAverage = recentEnergyAverage;
   }
 
   public abstract boolean canCraft();

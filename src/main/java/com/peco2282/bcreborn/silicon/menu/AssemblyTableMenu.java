@@ -29,6 +29,7 @@ public class AssemblyTableMenu extends BuildCraftMenu<AssemblyTableMenu> {
   public AssemblyTableMenu(int windowId, Inventory playerInventory, AssemblyTableBlockEntity table) {
     super(SiliconMenuTypes.ASSEMBLY_TABLE.get(), windowId, playerInventory);
     this.table = table;
+    addDataSlots(new LaserTableData(table));
 
     for (int l = 0; l < 4; l++) {
       for (int k1 = 0; k1 < 3; k1++) {

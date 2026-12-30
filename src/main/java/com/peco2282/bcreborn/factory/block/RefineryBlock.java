@@ -75,6 +75,8 @@ public class RefineryBlock extends BuildCraftBlock {
     if (!held.isEmpty()) {
       Item equipped = held.getItem();
       if (player.isShiftKeyDown() && com.peco2282.bcreborn.common.utils.Wrenches.asWrench(held) instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+        // Original BlockRefinery.onBlockActivated(): sneak + wrench forgets the filters.
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof RefineryBlockEntity refinery) refinery.resetFilters();
         wrench.wrenchUsed(player, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
       }

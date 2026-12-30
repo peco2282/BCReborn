@@ -19,8 +19,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidUtil;
 
 public class RefineryMenu extends BuildCraftMenu<RefineryMenu> {
+  /** Button ids are {@code action * 2 + tank}, for the two input tanks. */
+  public static final int FILTER_FROM_CARRIED = 0, FILTER_CLEAR = 1, FILTER_FROM_TANK = 2;
   private final RefineryBlockEntity tile;
 
   public RefineryMenu(int id, Inventory playerInv, FriendlyByteBuf buf) {
@@ -42,6 +47,31 @@ public class RefineryMenu extends BuildCraftMenu<RefineryMenu> {
     for (int i = 0; i < 9; i++) {
       this.addSlot(new Slot(playerInv, i, 8 + i * 18, 181));
     }
+  }
+
+  public RefineryBlockEntity getRefinery() {
+    return tile;
+  }
+
+  public static int buttonId(int action, int tank) {
+    return action * 2 + tank;
+  }
+
+  /** Original {@code ContainerRefinery.setFilter()}; the server reads the held container itself. */
+  @Override
+  public boolean clickMenuButton(Player player, int id) {
+    if (id < 0 || id >= 6) return false;
+    int tank = id % 2;
+    switch (id / 2) {
+      case FILTER_FROM_CARRIED -> {
+        FluidStack fluid = FluidUtil.getFluidContained(getCarried()).orElse(FluidStack.EMPTY);
+        if (fluid.isEmpty()) return false;
+        tile.setFilter(tank, fluid.getFluid());
+      }
+      case FILTER_CLEAR -> tile.setFilter(tank, Fluids.EMPTY);
+      default -> tile.setFilter(tank, tile.tanks[tank].getFluid().getFluid());
+    }
+    return true;
   }
 
   @Override

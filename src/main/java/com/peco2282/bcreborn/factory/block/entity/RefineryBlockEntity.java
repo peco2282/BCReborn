@@ -14,6 +14,7 @@ package com.peco2282.bcreborn.factory.block.entity;
 import com.peco2282.bcreborn.api.core.SafeTimeTracker;
 import com.peco2282.bcreborn.api.tiles.IHasWork;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
+import com.peco2282.bcreborn.common.fluids.SingleUseTank;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import com.peco2282.bcreborn.factory.FactoryBlockEntityTypes;
 import com.peco2282.bcreborn.factory.menu.RefineryMenu;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.energy.IEnergyStorage;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
@@ -49,8 +52,10 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
 
   public static int LIQUID_PER_SLOT = 4000;
   private final SafeTimeTracker updateNetworkTime = new SafeTimeTracker(20);
-  public FluidTank[] tanks = {new FluidTank(LIQUID_PER_SLOT), new FluidTank(LIQUID_PER_SLOT)};
+  public SingleUseTank[] tanks = {new SingleUseTank(LIQUID_PER_SLOT), new SingleUseTank(LIQUID_PER_SLOT)};
   public FluidTank result = new FluidTank(LIQUID_PER_SLOT);
+  /** What the current recipe makes, for the screen (original {@code craftingResult}). */
+  private FluidStack craftingResult = FluidStack.EMPTY;
   public float animationSpeed = 1;
   public short animationStage = 0;
   public boolean isActive;
@@ -90,6 +95,9 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     var recipe = manager.getRecipes().stream()
       .filter(r -> inputOrder(r) >= 0 && r.energy() >= 0 && !r.result().isEmpty())
       .min(Comparator.comparing(r -> r.id().toString())).orElse(null);
+    FluidStack crafting = recipe == null ? FluidStack.EMPTY : recipe.result();
+    boolean resultChanged = !crafting.isFluidStackIdentical(craftingResult);
+    craftingResult = crafting.copy();
     boolean wasActive = isActive;
     isActive = false;
     if (recipe == null) {
@@ -113,7 +121,28 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
         }
       }
     }
-    if (wasActive != isActive || isActive || previousProgress != progress || !previousRecipe.equals(recipeId)) setChanged();
+    if (resultChanged || wasActive != isActive || isActive || previousProgress != progress || !previousRecipe.equals(recipeId)) setChanged();
+  }
+
+  // ---- Filters (original setFilter / getFilter / resetFilters) ----
+
+  public Fluid getFilter(int tank) {
+    return tanks[tank].getAcceptedFluid();
+  }
+
+  /** @param fluid the only fluid the tank takes from now on, {@code Fluids.EMPTY} for the next one that comes */
+  public void setFilter(int tank, Fluid fluid) {
+    tanks[tank].setAcceptedFluid(fluid);
+    setChanged();
+  }
+
+  public void resetFilters() {
+    for (SingleUseTank tank : tanks) tank.setAcceptedFluid(Fluids.EMPTY);
+    setChanged();
+  }
+
+  public FluidStack getCraftingResult() {
+    return craftingResult;
   }
 
   private int inputOrder(RefineryRecipe recipe) {
@@ -160,6 +189,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     isActive = data.getBoolean("isActive");
     progress = data.getInt("progress");
     recipeId = data.getString("recipeId");
+    craftingResult = FluidStack.loadFluidStackFromNBT(data.getCompound("craftingResult"));
   }
 
   @Override
@@ -179,6 +209,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     data.putBoolean("isActive", isActive);
     data.putInt("progress", progress);
     data.putString("recipeId", recipeId);
+    data.put("craftingResult", craftingResult.writeToNBT(new CompoundTag()));
   }
 
   @Override

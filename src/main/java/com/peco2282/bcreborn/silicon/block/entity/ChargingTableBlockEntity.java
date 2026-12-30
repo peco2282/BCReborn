@@ -44,6 +44,7 @@ public class ChargingTableBlockEntity extends LaserTableBaseBlockEntity {
       return;
     }
 
+    clientRequiredEnergy = getRequiredEnergy();
     if (getEnergy() > 0) {
       IEnergyStorage storage = itemEnergy();
       if (storage != null && getRequiredEnergy() > 0) {

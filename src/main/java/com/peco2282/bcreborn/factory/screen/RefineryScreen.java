@@ -12,21 +12,28 @@
 package com.peco2282.bcreborn.factory.screen;
 
 import com.peco2282.bcreborn.BCRebornFactory;
-import com.peco2282.bcreborn.common.screen.BuildCraftScreen;
+import com.peco2282.bcreborn.common.gui.AdvancedSlot;
+import com.peco2282.bcreborn.common.gui.ClientAccess;
+import com.peco2282.bcreborn.common.gui.FluidSlot;
+import com.peco2282.bcreborn.common.screen.AdvancedInterfaceScreen;
 import com.peco2282.bcreborn.factory.menu.RefineryMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-public class RefineryScreen extends BuildCraftScreen<RefineryMenu> {
+public class RefineryScreen extends AdvancedInterfaceScreen<RefineryMenu> {
   private static final ResourceLocation TEXTURE = BCRebornFactory.location("textures/gui/refinery_filter.png");
+
+  /** The filters of the two input tanks and what the current recipe makes. */
+  private final FluidSlot[] fluidSlots = {new FluidSlot(this, 38, 54), new FluidSlot(this, 126, 54), new FluidSlot(this, 82, 54)};
 
   public RefineryScreen(RefineryMenu menu, Inventory playerInv, Component title) {
     super(menu, playerInv, title);
     this.imageWidth = 175;
     this.imageHeight = 207;
     this.inventoryLabelY = this.imageHeight - 94;
+    slots.addAll(java.util.List.of(fluidSlots));
   }
 
   @Override
@@ -50,5 +57,26 @@ public class RefineryScreen extends BuildCraftScreen<RefineryMenu> {
     int x = (width - imageWidth) / 2;
     int y = (height - imageHeight) / 2;
     p_283065_.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
+    for (int tank = 0; tank < 2; tank++) fluidSlots[tank].fluid = menu.getRefinery().getFilter(tank);
+    fluidSlots[2].fluid = menu.getRefinery().getCraftingResult().getFluid();
+    drawBackgroundSlots(p_283065_, p_97789_, p_97790_);
+  }
+
+  @Override
+  public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    if (menu.getCarried().isEmpty()) drawTooltipForSlotAt(graphics, mouseX, mouseY);
+  }
+
+  /**
+   * Original {@code GuiRefinery.mouseClicked()}: a left click with a filled container sets the filter, shift + left
+   * click clears it, any other button takes the fluid that is in the tank.
+   */
+  @Override
+  protected void slotClicked(AdvancedSlot slot, int mouseButton) {
+    int tank = slots.indexOf(slot);
+    if (tank < 0 || tank >= 2) return;
+    int action = mouseButton != 0 ? RefineryMenu.FILTER_FROM_TANK : hasShiftDown() ? RefineryMenu.FILTER_CLEAR : RefineryMenu.FILTER_FROM_CARRIED;
+    ClientAccess.gameMode().handleInventoryButtonClick(menu.containerId, RefineryMenu.buttonId(action, tank));
   }
 }

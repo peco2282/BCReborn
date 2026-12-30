@@ -17,23 +17,32 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.fluids.FluidStack;
 
 /**
  * For the refinery, a kind of phantom slot for fluid.
  */
 public class FluidSlot extends AdvancedSlot {
+  @org.jetbrains.annotations.Nullable
   public Fluid fluid;
-  public int colorRenderCache;
 
   public FluidSlot(AdvancedInterfaceScreen<?> gui, int x, int y) {
     super(gui, x, y);
   }
 
+  /** The fluid's texture in its own colour. */
   @Override
   public void drawSprite(GuiGraphics guiGraphics, int cornerX, int cornerY) {
-    // colorRenderCache is applied by subclasses / the renderer.
-    super.drawSprite(guiGraphics, cornerX, cornerY);
+    if (fluid == null || fluid == Fluids.EMPTY) return;
+    FluidGuiRenderer.drawFluid(guiGraphics, new FluidStack(fluid, 1), cornerX + x, cornerY + y, 16, 16, 1);
+  }
+
+  @org.jetbrains.annotations.Nullable
+  @Override
+  public String getDescription() {
+    return fluid == null || fluid == Fluids.EMPTY ? null : new FluidStack(fluid, 1).getDisplayName().getString();
   }
 
   @org.jetbrains.annotations.Nullable
