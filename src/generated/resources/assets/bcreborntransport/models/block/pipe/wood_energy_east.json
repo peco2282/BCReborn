@@ -6,25 +6,13 @@
         "down": {
           "texture": "#texture"
         },
-        "east": {
-          "texture": "#texture"
-        },
         "north": {
-          "texture": "#texture",
-          "uv": [
-            12.0,
-            4.0,
-            16.0,
-            12.0
-          ]
+          "texture": "#texture"
         },
         "south": {
           "texture": "#texture"
         },
         "up": {
-          "texture": "#texture"
-        },
-        "west": {
           "texture": "#texture"
         }
       },

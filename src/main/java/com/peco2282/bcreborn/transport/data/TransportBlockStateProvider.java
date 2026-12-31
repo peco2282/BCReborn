@@ -257,9 +257,9 @@ public class TransportBlockStateProvider extends BlockStateProvider {
     var element = model.element()
       .from(from[0], from[1], from[2])
       .to(to[0], to[1], to[2]);
+    // Original: only the faces along the arm, with the texture laid out by position.
     for (Direction dir : Direction.values()) {
-      float[] uv = getSideUV(side, dir);
-      element.face(dir).texture("#texture").uvs(uv[0], uv[1], uv[2], uv[3]).end();
+      if (dir.getAxis() != side.getAxis()) element.face(dir).texture("#texture").end();
     }
     element.end();
     return model;
@@ -294,44 +294,6 @@ public class TransportBlockStateProvider extends BlockStateProvider {
       case EAST -> new float[]{16, 12, 12};
       case DOWN -> new float[]{12, 4, 12};
       case UP -> new float[]{12, 16, 12};
-    };
-  }
-
-  /**
-   * サイドモデルの各面のUV座標を返す。
-   * パイプの断面は常に4〜12px、長さ方向は0〜4px（near側）または12〜16px（far側）。
-   */
-  private float[] getSideUV(Direction pipeDir, Direction face) {
-    // 断面の範囲（常に4〜12）
-    // 長さ方向の範囲（near=0〜4, far=12〜16）
-    return switch (pipeDir) {
-      case NORTH -> switch (face) {
-        case NORTH -> new float[]{4, 4, 12, 12}; // 先端面
-        case SOUTH -> new float[]{4, 4, 12, 12}; // 根元面（センターと接する）
-        case WEST, EAST -> new float[]{0, 4, 4, 12};
-        case UP, DOWN -> new float[]{4, 0, 12, 4};
-      };
-      case SOUTH -> switch (face) {
-        case SOUTH, NORTH -> new float[]{4, 4, 12, 12};
-        case WEST, EAST -> new float[]{12, 4, 16, 12};
-        case UP, DOWN -> new float[]{4, 12, 12, 16};
-      };
-      case WEST -> switch (face) {
-        case WEST, EAST -> new float[]{4, 4, 12, 12};
-        case NORTH, DOWN, UP, SOUTH -> new float[]{0, 4, 4, 12};
-      };
-      case EAST -> switch (face) {
-        case EAST, WEST -> new float[]{4, 4, 12, 12};
-        case NORTH, DOWN, UP, SOUTH -> new float[]{12, 4, 16, 12};
-      };
-      case DOWN -> switch (face) {
-        case DOWN, UP -> new float[]{4, 4, 12, 12};
-        case NORTH, EAST, WEST, SOUTH -> new float[]{4, 0, 12, 4};
-      };
-      case UP -> switch (face) {
-        case UP, DOWN -> new float[]{4, 4, 12, 12};
-        case NORTH, EAST, WEST, SOUTH -> new float[]{4, 12, 12, 16};
-      };
     };
   }
 

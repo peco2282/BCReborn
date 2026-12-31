@@ -180,9 +180,9 @@ public class BuildersBlockStateProvider extends com.peco2282.bcreborn.common.dat
         .from(from[0], from[1], from[2])
         .to(to[0], to[1], to[2]);
 
+      // Original: only the faces along the arm, with the texture laid out by position.
       for (Direction dir : Direction.values()) {
-        float[] uv = getSideUV(side, dir);
-        element.face(dir).texture("#texture").uvs(uv[0], uv[1], uv[2], uv[3]).end();
+        if (dir.getAxis() != side.getAxis()) element.face(dir).texture("#texture").end();
       }
       element.end();
 
@@ -192,7 +192,11 @@ public class BuildersBlockStateProvider extends com.peco2282.bcreborn.common.dat
         .condition(FrameBlock.PROPERTY_MAP.get(side), true);
     }
 
-    simpleBlockItem(BuildersBlock.FRAME.get(), frameCenterModel);
+    // Original renderInventoryBlock(): a whole length of frame.
+    itemModels().withExistingParent("frame", mcLoc("block/block"))
+      .renderType(mcLoc("cutout"))
+      .texture("texture", frameTex)
+      .element().from(4, 0, 4).to(12, 16, 12).allFaces((direction, face) -> face.texture("#texture")).end();
 
     blueprintItem("blueprint_standard", "blueprint");
     blueprintItem("blueprint_template", "template");
@@ -226,16 +230,6 @@ public class BuildersBlockStateProvider extends com.peco2282.bcreborn.common.dat
       case EAST -> new float[]{16, 12, 12};
       case DOWN -> new float[]{12, 4, 12};
       case UP -> new float[]{12, 16, 12};
-    };
-  }
-
-  private float[] getSideUV(Direction pipeDir, Direction face) {
-    if (pipeDir == face || pipeDir == face.getOpposite()) {
-      return new float[]{4, 4, 12, 12};
-    }
-    return switch (pipeDir) {
-      case NORTH, SOUTH, DOWN, UP -> new float[]{4, 0, 12, 4};
-      case WEST, EAST -> new float[]{0, 4, 4, 12};
     };
   }
 

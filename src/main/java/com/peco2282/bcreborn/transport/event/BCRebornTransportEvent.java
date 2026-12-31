@@ -33,6 +33,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.world.level.block.state.BlockState;
 import com.peco2282.bcreborn.transport.block.render.ColoredPipeModel;
 import com.peco2282.bcreborn.transport.block.render.GateItemModel;
+import com.peco2282.bcreborn.transport.block.render.PipeModel;
 import com.peco2282.bcreborn.transport.block.render.StainedPipeModel;
 import com.peco2282.bcreborn.transport.gates.GateLayers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -122,7 +123,7 @@ public class BCRebornTransportEvent {
       Map<BakedModel, BakedModel> wrapped = new IdentityHashMap<>();
       for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
         event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
-          (location, model) -> wrapped.computeIfAbsent(model, m -> new StainedPipeModel(m, type == PipeType.STRUCTURE)));
+          (location, model) -> wrapped.computeIfAbsent(model, m -> new PipeModel(new StainedPipeModel(m, type == PipeType.STRUCTURE))));
       }
     });
   }

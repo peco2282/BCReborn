@@ -3,47 +3,17 @@
   "elements": [
     {
       "faces": {
-        "down": {
+        "east": {
           "texture": "#texture"
         },
-        "east": {
-          "texture": "#texture",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
-        },
         "north": {
-          "texture": "#texture",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
+          "texture": "#texture"
         },
         "south": {
-          "texture": "#texture",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
-        },
-        "up": {
           "texture": "#texture"
         },
         "west": {
-          "texture": "#texture",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
+          "texture": "#texture"
         }
       },
       "from": [

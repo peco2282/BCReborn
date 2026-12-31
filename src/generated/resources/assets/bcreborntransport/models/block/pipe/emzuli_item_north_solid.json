@@ -4,27 +4,9 @@
     {
       "faces": {
         "down": {
-          "texture": "#texture",
-          "uv": [
-            4.0,
-            0.0,
-            12.0,
-            4.0
-          ]
-        },
-        "east": {
-          "texture": "#texture",
-          "uv": [
-            0.0,
-            4.0,
-            4.0,
-            12.0
-          ]
-        },
-        "north": {
           "texture": "#texture"
         },
-        "south": {
+        "east": {
           "texture": "#texture"
         },
         "up": {
