@@ -398,4 +398,58 @@ public class MachineGuiGameTests {
     check(helper, list.getHoverName().getString().equals("Ores"), "A labelled list shows its label");
     helper.succeed();
   }
+
+  /** Original {@code ContainerBC.slotClickPhantom()}: Shift halves or doubles the amount, a left drag sets one item. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void phantomSlotsFollowShiftAndDrag(GameTestHelper helper) {
+    FakePlayer player = player(helper, "PhantomTest");
+    var filters = new net.minecraft.world.SimpleContainer(2);
+    class PhantomMenu extends com.peco2282.bcreborn.common.menu.BuildCraftMenu<PhantomMenu> {
+      PhantomMenu() {
+        super(null, 1, player.getInventory());
+        addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotPhantom(filters, 0, 0, 0));
+        addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotPhantom(filters, 1, 18, 0));
+      }
+
+      @Override
+      public boolean stillValid(net.minecraft.world.entity.player.Player anyone) {
+        return true;
+      }
+    }
+    var menu = new PhantomMenu();
+    menu.setCarried(new ItemStack(Items.DIRT, 9));
+    menu.clicked(0, 0, ClickType.PICKUP, player);
+    check(helper, filters.getItem(0).getCount() == 9 && menu.getCarried().getCount() == 9, "A click copies the held stack");
+    menu.setCarried(ItemStack.EMPTY);
+    menu.clicked(0, 0, ClickType.QUICK_MOVE, player);
+    check(helper, filters.getItem(0).getCount() == 5, "Shift + left click halves 9 to 5, got " + filters.getItem(0));
+    menu.clicked(0, 1, ClickType.QUICK_MOVE, player);
+    check(helper, filters.getItem(0).getCount() == 10, "Shift + right click doubles 5 to 10, got " + filters.getItem(0));
+
+    menu.setCarried(new ItemStack(Items.STONE, 9));
+    menu.clicked(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(0, 0), ClickType.QUICK_CRAFT, player);
+    menu.clicked(1, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+    menu.clicked(-999, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(2, 0), ClickType.QUICK_CRAFT, player);
+    check(helper, filters.getItem(1).is(Items.STONE) && filters.getItem(1).getCount() == 1 && menu.getCarried().getCount() == 9,
+      "A left drag puts one item in the slot and keeps the held stack, got " + filters.getItem(1) + " and " + menu.getCarried());
+    helper.succeed();
+  }
+
+  /** Original {@code ContainerPackager.slotClick()}: every way to click a pattern slot uses it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void packagerPatternTakesShiftClicks(GameTestHelper helper) {
+    helper.setBlock(POS, SiliconBlocks.PACKAGER.get());
+    var packager = TestBlocks.be(helper, POS, com.peco2282.bcreborn.silicon.block.entity.PackagerBlockEntity.class);
+    FakePlayer player = player(helper, "PackagerShiftTest");
+    var menu = new com.peco2282.bcreborn.silicon.menu.PackagerMenu(1, player.getInventory(), packager);
+    menu.setCarried(new ItemStack(Items.DIRT, 3));
+    menu.clicked(10, 0, ClickType.QUICK_MOVE, player);
+    check(helper, packager.isPatternSlotSet(0) && menu.getSlot(10).getItem().is(Items.DIRT), "Shift-clicking an item in sets the pattern");
+    menu.clicked(11, net.minecraft.world.inventory.AbstractContainerMenu.getQuickcraftMask(1, 0), ClickType.QUICK_CRAFT, player);
+    check(helper, packager.isPatternSlotSet(1) && menu.getSlot(11).getItem().is(Items.DIRT), "Dragging an item over a slot sets the pattern");
+    helper.succeed();
+  }
+
 }

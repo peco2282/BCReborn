@@ -81,7 +81,8 @@ public class PackagerMenu extends BuildCraftMenu<PackagerMenu> {
       // item), an item sets the slot's pattern and uses it.
       boolean emptyHand = getCarried().isEmpty();
       slotClickPhantom(slot, slotNum, mouseButton, clickType, player);
-      if (clickType == ClickType.PICKUP) {
+      if (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE
+        || clickType == ClickType.QUICK_CRAFT && getQuickcraftHeader(mouseButton) == 1) {
         int index = slot.getSlotIndex();
         tile.setPatternSlot(index, !emptyHand || !tile.isPatternSlotSet(index));
       }

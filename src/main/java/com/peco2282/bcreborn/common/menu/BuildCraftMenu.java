@@ -121,24 +121,30 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
       if (((IPhantomSlot) slot).canAdjust()) {
         slot.set(ItemStack.EMPTY);
       }
-    } else if (clickType == ClickType.PICKUP) {
-      Inventory playerInv = player.getInventory();
+    } else if (clickType == ClickType.QUICK_CRAFT) {
+      // Original: a left drag puts one item in every phantom slot it crosses (the screen keeps right drags away).
+      if (getQuickcraftHeader(mouseButton) == 1 && getQuickcraftType(mouseButton) == 0) {
+        slotClickPhantom(slot, index, 1, ClickType.PICKUP, player);
+      }
+    } else if (clickType == ClickType.PICKUP || clickType == ClickType.QUICK_MOVE) {
+      // Original: a Shift-click halves (left) or doubles (right) the amount.
+      int modifier = clickType == ClickType.QUICK_MOVE ? 1 : 0;
       slot.setChanged();
       ItemStack stackSlot = slot.getItem();
       ItemStack stackHeld = getCarried();
 
       if (stackSlot.isEmpty()) {
         if (!stackHeld.isEmpty() && slot.mayPlace(stackHeld)) {
-          fillPhantomSlot(slot, stackHeld, mouseButton, 0);
+          fillPhantomSlot(slot, stackHeld, mouseButton, modifier);
         }
       } else if (stackHeld.isEmpty()) {
-        adjustPhantomSlot(slot, mouseButton, 0);
+        adjustPhantomSlot(slot, mouseButton, modifier);
         slot.onTake(player, getCarried());
       } else if (slot.mayPlace(stackHeld)) {
         if (ItemStack.isSameItemSameTags(stackSlot, stackHeld)) {
-          adjustPhantomSlot(slot, mouseButton, 0);
+          adjustPhantomSlot(slot, mouseButton, modifier);
         } else {
-          fillPhantomSlot(slot, stackHeld, mouseButton, 0);
+          fillPhantomSlot(slot, stackHeld, mouseButton, modifier);
         }
       }
     }
@@ -208,7 +214,7 @@ public abstract class BuildCraftMenu<M extends BuildCraftMenu<M>> extends Abstra
       for (int slotIndex = start; stackToShift.getCount() > 0 && slotIndex < end; slotIndex++) {
         Slot slot = slots.get(slotIndex);
         ItemStack stackInSlot = slot.getItem();
-        if (stackInSlot == ItemStack.EMPTY) {
+        if (stackInSlot.isEmpty()) {
           int max = Math.min(stackToShift.getMaxStackSize(), slot.getMaxStackSize());
           stackInSlot = stackToShift.copy();
           stackInSlot.setCount(Math.min(stackToShift.getCount(), max));
