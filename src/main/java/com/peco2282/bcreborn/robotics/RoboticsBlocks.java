@@ -28,10 +28,10 @@ import java.util.function.Supplier;
 public class RoboticsBlocks {
   private static final BCRegistry REGISTRY = BCRebornRobotics.getRegistry();
   public static final RegistryObject<RequesterBlock> REQUESTER = register("requester", () ->
-    new RequesterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F))
+    new RequesterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops())
   );
   public static final RegistryObject<ZonePlanBlock> ZONE_PLAN = register("zone_plan", () ->
-    new ZonePlanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 6.0F))
+    new ZonePlanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops())
   );
 
   private static <B extends Block> RegistryObject<B> register(String name, Supplier<B> supplier) {

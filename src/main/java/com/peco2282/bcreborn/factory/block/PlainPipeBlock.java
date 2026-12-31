@@ -35,7 +35,7 @@ public class PlainPipeBlock extends Block implements SimpleWaterloggedBlock {
   public PlainPipeBlock() {
     super(Properties.of()
       .sound(SoundType.GLASS)
-      .strength(0.3F)
+      .instabreak()
       .noOcclusion()
       .noCollission()
       // Original getItemDropped() / getDrops(): a plain pipe never drops anything.

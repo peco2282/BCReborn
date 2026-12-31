@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlueprintLibraryBlock extends BuildCraftBlock {
   public BlueprintLibraryBlock() {
-    super(Properties.of().noOcclusion().lightLevel(state -> 0).strength(5.0F));
+    super(Properties.of().noOcclusion().lightLevel(state -> 0).strength(5.0F).requiresCorrectToolForDrops());
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

@@ -64,7 +64,7 @@ public abstract class EngineBlock extends BuildCraftBlock {
   }
 
   public EngineBlock() {
-    this(Properties.of().noOcclusion());
+    this(Properties.of().strength(5.0F).requiresCorrectToolForDrops().noOcclusion());
   }
 
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers

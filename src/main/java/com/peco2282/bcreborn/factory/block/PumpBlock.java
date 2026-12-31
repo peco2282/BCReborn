@@ -40,7 +40,8 @@ public class PumpBlock extends BuildCraftBlock {
     super(Properties.of()
       .mapColor(MapColor.METAL)
       .sound(SoundType.METAL)
-      .strength(5.0F, 10.0F)
+      .strength(5.0F)
+      .requiresCorrectToolForDrops()
       .lightLevel(state -> 1));
     this.registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }

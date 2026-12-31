@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class PackagerBlock extends BuildCraftBlock {
   public PackagerBlock() {
-    super(Properties.of().strength(10F));
+    super(Properties.of().strength(10F).requiresCorrectToolForDrops());
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class FillerBlock extends BuildCraftBlock {
   public FillerBlock() {
-    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).noOcclusion().lightLevel(state -> 0));
+    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 0));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

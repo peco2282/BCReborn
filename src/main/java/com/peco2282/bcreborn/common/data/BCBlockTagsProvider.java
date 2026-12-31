@@ -54,10 +54,15 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
     tag(CommonBlockTags.SILICON).addTag(CommonBlockTags.LASER_TABLE).add(SiliconBlocks.LASER.get(), SiliconBlocks.PACKAGER.get());
     tag(CommonBlockTags.TRANSPORT).addTag(CommonBlockTags.PIPES).add(TransportBlocks.FILTERED_BUFFER.get());
 
-    // Original machines are Material.iron blocks: a pickaxe mines them at full speed.
+    // Original machines are Material.iron blocks: they need a pickaxe to drop, and it mines them at full speed.
     tag(BlockTags.MINEABLE_WITH_PICKAXE)
       .add(BuildersBlock.ARCHITECT.get(), BuildersBlock.BUILDER.get(), BuildersBlock.BLUEPRINT_LIBRARY.get(), BuildersBlock.QUARRY.get(), BuildersBlock.FILLER.get())
-      .add(RoboticsBlocks.REQUESTER.get(), RoboticsBlocks.ZONE_PLAN.get());
+      .add(RoboticsBlocks.REQUESTER.get(), RoboticsBlocks.ZONE_PLAN.get())
+      .add(FactoryBlocks.HOPPER.get(), FactoryBlocks.FLOOD_GATE.get(), FactoryBlocks.PUMP.get(), FactoryBlocks.REFINERY.get())
+      .add(SiliconBlocks.LASER.get(), SiliconBlocks.PACKAGER.get(), TransportBlocks.FILTERED_BUFFER.get())
+      .addTag(CommonBlockTags.ENGINES).addTag(CommonBlockTags.LASER_TABLE);
+    // Original Material.wood.
+    tag(BlockTags.MINEABLE_WITH_AXE).add(FactoryBlocks.AUTO_WORKBENCH.get());
   }
 
   private void fuelTag() {

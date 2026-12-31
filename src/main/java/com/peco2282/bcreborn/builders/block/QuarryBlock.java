@@ -41,7 +41,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class QuarryBlock extends BuildCraftBlock {
   public QuarryBlock() {
-    super(Properties.of().mapColor(MapColor.METAL).strength(10.0F, 10.0F).sound(SoundType.ANVIL).noOcclusion().lightLevel(state -> 1));
+    super(Properties.of().mapColor(MapColor.METAL).strength(10.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.ANVIL).noOcclusion().lightLevel(state -> 1));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

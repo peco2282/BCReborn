@@ -55,7 +55,8 @@ public class FloodGateBlock extends BuildCraftBlock {
     super(Properties.of()
       .mapColor(MapColor.METAL)
       .sound(SoundType.METAL)
-      .strength(3.0F));
+      .strength(5.0F)
+      .requiresCorrectToolForDrops());
     BlockState state = this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH);
     for (BooleanProperty closed : CLOSED.values()) {
       state = state.setValue(closed, false);

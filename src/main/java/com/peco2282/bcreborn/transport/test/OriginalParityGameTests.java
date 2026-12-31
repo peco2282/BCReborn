@@ -572,4 +572,48 @@ public class OriginalParityGameTests {
       "The end portal frame does not become a nether portal");
     helper.succeed();
   }
+
+  /**
+   * Hardness, explosion resistance and tool of the original blocks. The old {@code setResistance(10)} is 6 in the
+   * units of today; a block without it resists as much as it is hard. Material.iron needs a pickaxe to drop.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void blocksAreAsHardAsTheOriginals(GameTestHelper helper) {
+    record Strength(Block block, float hardness, float resistance, boolean iron) {
+    }
+    var energy = List.of(com.peco2282.bcreborn.core.CoreBlocks.WOODEN_ENGINE, EnergyBlocks.STONE_ENGINE, EnergyBlocks.IRON_ENGINE,
+      EnergyBlocks.CREATIVE_ENGINE);
+    List<Strength> all = new java.util.ArrayList<>();
+    for (var engine : energy) all.add(new Strength(engine.get(), 5F, 5F, true));
+    for (var block : List.of(BuildersBlock.ARCHITECT, BuildersBlock.BUILDER, BuildersBlock.FILLER, BuildersBlock.BLUEPRINT_LIBRARY,
+      com.peco2282.bcreborn.factory.FactoryBlocks.HOPPER, com.peco2282.bcreborn.factory.FactoryBlocks.FLOOD_GATE,
+      com.peco2282.bcreborn.factory.FactoryBlocks.PUMP, com.peco2282.bcreborn.factory.FactoryBlocks.REFINERY,
+      com.peco2282.bcreborn.robotics.RoboticsBlocks.REQUESTER, com.peco2282.bcreborn.robotics.RoboticsBlocks.ZONE_PLAN,
+      com.peco2282.bcreborn.transport.TransportBlocks.FILTERED_BUFFER)) {
+      all.add(new Strength(block.get(), 5F, 5F, true));
+    }
+    for (var block : List.of(com.peco2282.bcreborn.silicon.SiliconBlocks.LASER, com.peco2282.bcreborn.silicon.SiliconBlocks.PACKAGER,
+      com.peco2282.bcreborn.silicon.SiliconBlocks.ASSEMBLY_TABLE, com.peco2282.bcreborn.silicon.SiliconBlocks.STAMPING_TABLE)) {
+      all.add(new Strength(block.get(), 10F, 10F, true));
+    }
+    all.add(new Strength(BuildersBlock.QUARRY.get(), 10F, 6F, true));
+    all.add(new Strength(com.peco2282.bcreborn.factory.FactoryBlocks.MINING_WELL.get(), 5F, 6F, false));
+    all.add(new Strength(com.peco2282.bcreborn.factory.FactoryBlocks.AUTO_WORKBENCH.get(), 3F, 3F, false));
+    all.add(new Strength(com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get(), 0.5F, 0.5F, false));
+    all.add(new Strength(com.peco2282.bcreborn.factory.FactoryBlocks.PLAIN_PIPE.get(), 0F, 0F, false));
+    all.add(new Strength(BuildersBlock.FRAME.get(), 0.5F, 0.5F, false));
+
+    for (Strength s : all) {
+      Block block = s.block();
+      BlockState state = block.defaultBlockState();
+      float hardness = state.getDestroySpeed(helper.getLevel(), helper.absolutePos(CENTER));
+      check(hardness == s.hardness(), block + " must have hardness " + s.hardness() + ", has " + hardness);
+      check(block.getExplosionResistance() == s.resistance(), block + " must resist explosions with " + s.resistance() + ", has "
+        + block.getExplosionResistance());
+      check(state.requiresCorrectToolForDrops() == s.iron(), block + (s.iron() ? " must need" : " must not need") + " a tool to drop");
+      check(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(state) || !s.iron(), "A pickaxe must harvest " + block);
+    }
+    helper.succeed();
+  }
 }

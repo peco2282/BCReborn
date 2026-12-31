@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class ArchitectBlock extends BuildCraftBlock {
   public ArchitectBlock() {
-    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).noOcclusion().lightLevel(state -> 1));
+    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 1));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

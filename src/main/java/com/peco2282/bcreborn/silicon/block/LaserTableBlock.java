@@ -40,7 +40,7 @@ public class LaserTableBlock extends BuildCraftBlock implements ILaserTargetBloc
   protected static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
 
   public LaserTableBlock() {
-    super(Properties.of().strength(10F).noOcclusion());
+    super(Properties.of().strength(10F).requiresCorrectToolForDrops().noOcclusion());
   }
 
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers

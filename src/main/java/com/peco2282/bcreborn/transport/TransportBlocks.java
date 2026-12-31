@@ -49,7 +49,7 @@ public class TransportBlocks {
 
   /** Original {@code BlockFilteredBuffer}: iron, hardness 5. */
   public static final RegistryObject<FilteredBufferBlock> FILTERED_BUFFER = REGISTRY.registerBlockItem("filtered_buffer",
-    () -> new FilteredBufferBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F, 10.0F)));
+    () -> new FilteredBufferBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops()));
 
   public static List<RegistryObject<PipeBlock>> getPipeList() {
     return PIPES.getAll();

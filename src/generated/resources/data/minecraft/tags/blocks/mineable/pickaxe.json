@@ -6,6 +6,15 @@
     "bcrebornbuilders:quarry",
     "bcrebornbuilders:filler",
     "bcrebornrobotics:requester",
-    "bcrebornrobotics:zone_plan"
+    "bcrebornrobotics:zone_plan",
+    "bcrebornfactory:hopper",
+    "bcrebornfactory:flood_gate",
+    "bcrebornfactory:pump",
+    "bcrebornfactory:refinery",
+    "bcrebornsilicon:laser",
+    "bcrebornsilicon:packager",
+    "bcreborntransport:filtered_buffer",
+    "#bcreborn:engines",
+    "#bcreborn:laser_table"
   ]
 }

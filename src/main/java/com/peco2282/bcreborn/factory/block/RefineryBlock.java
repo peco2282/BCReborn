@@ -43,7 +43,8 @@ public class RefineryBlock extends BuildCraftBlock {
     super(Properties.of()
       .mapColor(MapColor.METAL)
       .sound(SoundType.METAL)
-      .strength(5.0F, 10.0F)
+      .strength(5.0F)
+      .requiresCorrectToolForDrops()
       .noOcclusion());
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
