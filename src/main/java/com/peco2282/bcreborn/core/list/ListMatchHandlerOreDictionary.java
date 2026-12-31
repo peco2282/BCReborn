@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.core.list;
 
 import com.peco2282.bcreborn.api.StackHelper;
 import com.peco2282.bcreborn.api.lists.ListMatchHandler;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Original {@code ListMatchHandlerOreDictionary}, with item tags for the ore dictionary. A tag such as
@@ -29,11 +31,21 @@ import java.util.List;
  */
 public class ListMatchHandlerOreDictionary extends ListMatchHandler {
 
+  /** The wooden ore names of the original ("logWood", "treeSapling"...) are tags without a material in 1.20. */
+  private static final Map<TagKey<Item>, Parts> VANILLA = Map.of(
+    ItemTags.LOGS, new Parts("log", "wooden"), ItemTags.PLANKS, new Parts("plank", "wooden"),
+    ItemTags.WOODEN_SLABS, new Parts("slab", "wooden"), ItemTags.WOODEN_STAIRS, new Parts("stair", "wooden"),
+    ItemTags.SAPLINGS, new Parts("tree", "sapling"), ItemTags.LEAVES, new Parts("tree", "leaves"));
+
   /** A tag split as {@code type/material}, or null if it has no material part. */
   private record Parts(String type, String material) {
     @Nullable
     static Parts of(TagKey<Item> tag) {
+      Parts vanilla = VANILLA.get(tag);
+      if (vanilla != null) return vanilla;
       String path = tag.location().getPath();
+      // Tools and armour had no ore names: ListMatchHandlerTools and ListMatchHandlerArmor know their types.
+      if (path.startsWith("tools/") || path.startsWith("armors/")) return null;
       int slash = path.indexOf('/');
       if (slash <= 0 || slash == path.length() - 1) return null;
       return new Parts(path.substring(0, slash), path.substring(slash + 1));
@@ -66,7 +78,7 @@ public class ListMatchHandlerOreDictionary extends ListMatchHandler {
       return false;
     }
     Parts parts = best(stack);
-    if (parts == null) return false;
+    if (parts == null) return type == Type.TYPE && StackHelper.isMatchingItem(stack, target, false, false);
     String key = parts.key(type);
     return target.getTags().map(Parts::of).anyMatch(other -> other != null && other.key(type).equals(key));
   }

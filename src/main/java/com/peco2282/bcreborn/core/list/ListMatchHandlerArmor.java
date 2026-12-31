@@ -13,16 +13,15 @@ package com.peco2282.bcreborn.core.list;
 
 
 import com.peco2282.bcreborn.api.lists.ListMatchHandler;
-import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class ListMatchHandlerArmor extends ListMatchHandler {
   private int getArmorTypeID(ItemStack stack) {
-    if (!(stack.getItem() instanceof ArmorItem armor)) {
-      return 0;
-    }
-    // In 1.20.1, we can just use the EquipmentSlot
-    return 1 << armor.getEquipmentSlot().getIndex();
+    // Original isValidArmor(): whatever can be worn there, so also a pumpkin or a head.
+    EquipmentSlot slot = LivingEntity.getEquipmentSlotForItem(stack);
+    return slot.isArmor() ? 1 << slot.getIndex() : 0;
   }
 
   @Override

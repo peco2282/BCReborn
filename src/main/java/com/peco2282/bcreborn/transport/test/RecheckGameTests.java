@@ -18,6 +18,7 @@ import com.peco2282.bcreborn.common.blueprint.BptContext;
 import com.peco2282.bcreborn.common.blueprint.SchematicRegistry;
 import com.peco2282.bcreborn.common.builder.BuildingSlotBlock;
 import com.peco2282.bcreborn.common.builder.BuildingSlotEntity;
+import com.peco2282.bcreborn.core.list.ListHandlerNew;
 import com.peco2282.bcreborn.core.list.ListMatchHandlerOreDictionary;
 import com.peco2282.bcreborn.common.Box;
 import net.minecraft.core.BlockPos;
@@ -65,6 +66,28 @@ public class RecheckGameTests {
     check(helper, !handler.matches(ListMatchHandler.Type.TYPE, iron, new ItemStack(Items.IRON_NUGGET), false), "A nugget is not an ingot");
     check(helper, handler.matches(ListMatchHandler.Type.MATERIAL, iron, new ItemStack(Items.IRON_NUGGET), false), "Iron nuggets are iron");
     check(helper, !handler.matches(ListMatchHandler.Type.MATERIAL, iron, new ItemStack(Items.GOLD_INGOT), false), "Gold is not iron");
+    ItemStack log = new ItemStack(Items.OAK_LOG);
+    check(helper, handler.matches(ListMatchHandler.Type.TYPE, log, new ItemStack(Items.BIRCH_LOG), false), "Logs are one type (original logWood)");
+    check(helper, !handler.matches(ListMatchHandler.Type.TYPE, log, new ItemStack(Items.OAK_PLANKS), false), "Planks are not logs");
+    check(helper, handler.matches(ListMatchHandler.Type.MATERIAL, log, new ItemStack(Items.BIRCH_PLANKS), false), "Planks and logs are wood");
+    helper.succeed();
+  }
+
+  /** Original ListMatchHandlerTools / Armor: a list by type knows pickaxes and helmets, not all tools or all armour. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void listKnowsToolAndArmourTypes(GameTestHelper helper) {
+    ListHandlerNew.Line line = new ListHandlerNew.Line();
+    line.toggleOption(1);
+    line.setStack(0, new ItemStack(Items.IRON_PICKAXE));
+    for (boolean precise : new boolean[]{false, true}) {
+      line.precise = precise;
+      check(helper, line.matches(new ItemStack(Items.DIAMOND_PICKAXE)), "A diamond pickaxe is a pickaxe, precise " + precise);
+      check(helper, !line.matches(new ItemStack(Items.IRON_SHOVEL)), "A shovel is no pickaxe, precise " + precise);
+    }
+    line.setStack(0, new ItemStack(Items.IRON_HELMET));
+    check(helper, line.matches(new ItemStack(Items.LEATHER_HELMET)) && line.matches(new ItemStack(Items.CARVED_PUMPKIN)), "Everything worn on the head is one type");
+    check(helper, !line.matches(new ItemStack(Items.IRON_BOOTS)), "Boots are no helmet");
     helper.succeed();
   }
 
