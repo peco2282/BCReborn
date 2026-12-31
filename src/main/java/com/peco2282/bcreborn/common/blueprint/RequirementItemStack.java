@@ -20,7 +20,7 @@ public class RequirementItemStack implements IBufferSerializable {
   public int size;
 
   public RequirementItemStack(ItemStack stack, int size) {
-    this.stack = new ItemStack(stack.getItem(), 1);
+    this.stack = stack.copyWithCount(1);
     this.size = size;
   }
 

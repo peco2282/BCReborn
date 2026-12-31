@@ -168,6 +168,45 @@ public class BuilderGameTests {
     });
   }
 
+  /** Original TileBuilder is an IRequestProvider: a delivery robot brings what the blueprint still needs. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 600)
+  public void builderRequestsTheItemsItStillNeeds(GameTestHelper helper) {
+    clearTarget(helper);
+    helper.setBlock(SOURCE, Blocks.STONE_BRICKS.defaultBlockState());
+    helper.setBlock(SOURCE.offset(1, 0, 0), Blocks.OAK_PLANKS.defaultBlockState());
+    helper.setBlock(SOURCE.offset(0, 0, 1), Blocks.OAK_PLANKS.defaultBlockState());
+    helper.setBlock(SOURCE.offset(1, 0, 1), Blocks.AIR.defaultBlockState());
+    BuilderBlockEntity builder = placeBuilder(helper);
+    check(helper, builder.getRequestsCount() == 0, "A builder without a blueprint asks for nothing");
+    builder.setItem(1, new ItemStack(Items.OAK_PLANKS, 1));
+    builder.setItem(0, record(helper, new Blueprint(2, 1, 2), "gametest_requests", builder));
+    // Without energy nothing is built, so the requirements stay as they are.
+    builder.getBattery().setEnergy(0);
+
+    helper.runAfterDelay(20, () -> {
+      int bricks = -1;
+      int planks = -1;
+      for (int i = 0; i < builder.getRequestsCount(); i++) {
+        ItemStack request = builder.getRequest(i);
+        if (request.is(Items.STONE_BRICKS)) bricks = i;
+        if (request.is(Items.OAK_PLANKS)) planks = i;
+      }
+      check(helper, bricks >= 0 && planks >= 0, "The builder must ask for the bricks and the planks");
+      check(helper, builder.getRequest(planks).getCount() == 1, "One of the two planks is already there");
+      ItemStack rest = builder.offerItem(planks, new ItemStack(Items.OAK_PLANKS, 5));
+      check(helper, rest.getCount() == 4, "Only the missing plank is taken, left " + rest);
+      check(helper, builder.getRequest(planks).isEmpty(), "Nothing more is asked for once it is there");
+      check(helper, builder.offerItem(bricks, new ItemStack(Items.STONE_BRICKS, 1)).isEmpty(), "The brick is taken whole");
+      builder.getBattery().setEnergy(builder.getBattery().getMaxEnergyStored());
+      helper.succeedWhen(() -> {
+        helper.assertBlockPresent(Blocks.STONE_BRICKS, TARGET);
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, TARGET.offset(1, 0, 0));
+        helper.assertBlockPresent(Blocks.OAK_PLANKS, TARGET.offset(0, 0, 1));
+      });
+    });
+  }
+
   /**
    * Original BptBuilderBlueprint: a fluid source block costs a bucket's worth from the builder's tanks (filled by
    * pipes) or a full bucket. Before, a fluid block had no item and was built for free.

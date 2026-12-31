@@ -80,7 +80,7 @@ import java.util.List;
  * built again and again along their path, each copy right behind the previous one (original {@code PathIterator}).
  */
 public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements MenuProvider, ILEDProvider, IBoxProvider,
-  IControllable, IHasWork {
+  IControllable, IHasWork, com.peco2282.bcreborn.api.robots.IRequestProvider {
   /** Original {@code POWER_ACTIVATION}: the builder only works with more energy than this (or in creative). */
   private static final int POWER_ACTIVATION = 500;
 
@@ -434,6 +434,52 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
     if (currentBuilder != null && currentBuilder.buildNextSlot(getLevel(), this, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ())) {
       scheduleRequirementUpdate();
     }
+  }
+
+  /** Original {@code getRequestsCount()}: a delivery robot can bring what the blueprint still needs. */
+  @Override
+  public int getRequestsCount() {
+    return currentBuilder instanceof BptBuilderBlueprint blueprint ? blueprint.getNeededItems().size() : 0;
+  }
+
+  /** Original {@code getRequest()}: the part of a needed item that is not in the inventory yet. */
+  @Override
+  public ItemStack getRequest(int slot) {
+    RequirementItemStack requirement = requirement(slot);
+    if (requirement == null) return ItemStack.EMPTY;
+    int missing = quantityMissing(requirement);
+    return missing <= 0 ? ItemStack.EMPTY : requirement.stack.copyWithCount(missing);
+  }
+
+  /** Original {@code offerItem()}: takes no more than is missing and returns the rest. */
+  @Override
+  public ItemStack offerItem(int slot, ItemStack stack) {
+    RequirementItemStack requirement = requirement(slot);
+    int missing = requirement == null ? 0 : quantityMissing(requirement);
+    if (missing <= 0) return stack;
+    ItemStack toAdd = stack.copyWithCount(Math.min(missing, stack.getCount()));
+    ItemStack added = com.peco2282.bcreborn.common.inventory.Transactor.getTransactorFor((Container) this).add(toAdd, Direction.UP, true);
+    setChanged();
+    stack.shrink(added.getCount());
+    return stack.isEmpty() ? ItemStack.EMPTY : stack;
+  }
+
+  @Nullable
+  private RequirementItemStack requirement(int slot) {
+    if (!(currentBuilder instanceof BptBuilderBlueprint blueprint)) return null;
+    List<RequirementItemStack> needed = blueprint.getNeededItems();
+    return slot < 0 || slot >= needed.size() ? null : needed.get(slot);
+  }
+
+  private int quantityMissing(RequirementItemStack requirement) {
+    int left = requirement.size <= 0 ? requirement.stack.getCount() : requirement.size;
+    for (int i = 0; i < inv.getContainerSize(); i++) {
+      ItemStack stack = inv.getItem(i);
+      if (!stack.isEmpty() && com.peco2282.bcreborn.api.StackHelper.isEqualItem(requirement.stack, stack)) {
+        left -= stack.getCount();
+      }
+    }
+    return Math.max(0, left);
   }
 
   public void scheduleRequirementUpdate() {
