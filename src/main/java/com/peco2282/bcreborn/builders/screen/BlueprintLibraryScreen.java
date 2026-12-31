@@ -46,7 +46,7 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
     // Original: deleting removes the entry from the player's own library; the server is not involved.
     deleteButton = addRenderableWidget(Button.builder(Component.translatable("screen.del"), b -> {
       library.deleteSelectedBpt();
-      BlueprintLibraryClient.select(library, -1);
+      BlueprintLibraryClient.select(library, library.getSelectedBlueprint());
       updateDeleteButton();
     }).bounds(leftPos + 174, topPos + 109, 25, 20).build());
 

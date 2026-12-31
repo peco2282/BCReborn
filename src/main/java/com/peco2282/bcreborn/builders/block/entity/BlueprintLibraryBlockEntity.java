@@ -85,8 +85,10 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   public void deleteSelectedBpt() {
     if (selected >= 0 && selected < entries.size()) {
       BCRebornBuilders.getClientDB().deleteBlueprint(entries.get(selected));
-      selected = -1;
+      int next = selected;
       refresh();
+      // Original: the entry that moves up is selected, or the new last one.
+      selected = Math.min(next, entries.size() - 1);
     }
   }
 
@@ -186,7 +188,8 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
     if (handler instanceof LibraryTypeHandlerNBT nbtHandler) {
       CompoundTag nbt = decompress(data);
       if (nbt != null) {
-        if (!nbt.contains("__filename")) nbt.putString("__filename", id.name);
+        // Original: the name of the player's file, also when the data still holds an older one.
+        nbt.putString("__filename", id.name);
         result = nbtHandler.load(getItem(2).copy(), nbt);
       }
     } else if (handler instanceof LibraryTypeHandlerByteArray byteHandler) {
