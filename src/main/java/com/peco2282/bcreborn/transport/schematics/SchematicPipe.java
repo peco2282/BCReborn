@@ -79,7 +79,8 @@ public class SchematicPipe extends SchematicBlockEntity {
         String key = "pluggable[" + dir.ordinal() + "]";
         if (sides.contains(key)) {
           CompoundTag pluggable = sides.getCompound(key);
-          rotateGateLeft(pluggable);
+          // The statements of a gate are in its own tag (GatePluggable.writeTag).
+          if (pluggable.contains("gate")) rotateGateLeft(pluggable.getCompound("gate"));
           rotated.put("pluggable[" + turn(dir).ordinal() + "]", pluggable);
         }
       }
