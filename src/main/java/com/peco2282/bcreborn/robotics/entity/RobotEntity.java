@@ -143,7 +143,6 @@ public class RobotEntity extends RobotEntityBase implements
   public float itemAngle1 = 0;
   public float itemAngle2 = 0;
   public boolean itemActive = false;
-  public float itemActiveStage = 0;
   public long lastUpdateTime = 0;
   private DockingStation<?> currentDockingStation;
   private boolean needsUpdate = false;
@@ -187,10 +186,43 @@ public class RobotEntity extends RobotEntityBase implements
 
     noPhysics = true;
     this.setPersistenceRequired(); // persistenceRequired = true
-    this.setBoundingBox(
-      new AABB(getX() - 0.25F, getY() - 0.25F, getZ() - 0.25F, getX() + 0.25F, getY() + 0.25F, getZ() + 0.25F)
-    );
+    this.setBoundingBox(makeBoundingBox());
     itemInUse = ItemStack.EMPTY;
+  }
+
+  /** Original {@code getBoundingBox()}: half a block around the position, not above it. */
+  @Override
+  protected AABB makeBoundingBox() {
+    return new AABB(getX() - 0.25, getY() - 0.25, getZ() - 0.25, getX() + 0.25, getY() + 0.25, getZ() + 0.25);
+  }
+
+  /** Original: the bounding box makes the robot solid, like a boat. */
+  @Override
+  public boolean canBeCollidedWith() {
+    return isAlive();
+  }
+
+  /** Original {@code canBePushed()}: nothing pushes a robot, and boats and minecarts do not pick it up. */
+  @Override
+  public boolean isPushable() {
+    return false;
+  }
+
+  @Override
+  public boolean startRiding(Entity vehicle, boolean force) {
+    return false;
+  }
+
+  /** Original {@code handleWaterMovement()} is false. */
+  @Override
+  public boolean isPushedByFluid() {
+    return false;
+  }
+
+  /** A lead never moved a robot in the original; the 1.20 one would drag it, so it cannot be tied at all. */
+  @Override
+  public boolean canBeLeashed(Player player) {
+    return false;
   }
 
   static boolean nextTo(BlockPos a, BlockPos b) {
@@ -782,7 +814,8 @@ public class RobotEntity extends RobotEntityBase implements
     // Ignore hits from mobs or when docked.
     // Original: the direct entity (getSourceOfDamage) is checked, and only falling blocks and hostile mobs (IMob) are
     // ignored; wolves, golems and arrows shot by skeletons hurt robots.
-    Entity src = source.getDirectEntity();
+    // An explosion counts for who set it off (1.7.10 had no other source): TNT lit by redstone does no harm.
+    Entity src = source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) ? source.getEntity() : source.getDirectEntity();
     if (src != null && !(src instanceof net.minecraft.world.entity.item.FallingBlockEntity)
       && !(src instanceof net.minecraft.world.entity.monster.Enemy) && currentDockingStation == null) {
       // The 1.7.10 hook returned true when the attack was cancelled; the 1.20.1 one returns true when it is allowed.
@@ -1492,7 +1525,6 @@ public class RobotEntity extends RobotEntityBase implements
 
   public void doItemActivate(boolean activate) {
     itemActive = activate;
-    itemActiveStage = 0;
     lastUpdateTime = new Date().getTime();
 
     if (!itemActive) {

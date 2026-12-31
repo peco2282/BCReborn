@@ -109,7 +109,8 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
       poseStack.pushPose();
       poseStack.mulPose(Axis.ZP.rotationDegrees(robot.itemAngle2));
       if (robot.itemActive) {
-        float stage = robot.itemActiveStage; // Updated in RobotEntity.tick
+        // Original: one degree every 10 ms, from 0 to 45.
+        float stage = (robot.tickCount + partialTicks) * 5F % 45F;
         poseStack.mulPose(Axis.ZP.rotationDegrees(stage));
       }
       poseStack.translate(-0.4F, 0, 0);
