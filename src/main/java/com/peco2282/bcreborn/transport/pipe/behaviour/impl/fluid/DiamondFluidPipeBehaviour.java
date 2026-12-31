@@ -54,8 +54,9 @@ public class DiamondFluidPipeBehaviour implements FluidPipeBehaviour {
       for (int i = 0; i < filter.getContainerSize(); i++) {
         ItemStack filterStack = filter.getItem(i);
         if (filterStack.isEmpty()) continue;
-        filtered = true;
         var contained = FluidUtil.getFluidContained(filterStack);
+        // Original: an item without a fluid does not make this side a filtered one.
+        filtered |= contained.isPresent();
         if (contained.isPresent() && contained.get().getFluid() == fluid.getFluid()) count++;
       }
       if (count > 0) matching.put(dir, count);

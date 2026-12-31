@@ -710,4 +710,18 @@ public class OriginalParityGameTests {
       });
     });
   }
+
+  /** Original {@code PipeFluidsDiamond.FilterInventory}: an item without a fluid does not make its side a filtered one. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void diamondFluidPipeIgnoresFiltersWithoutFluid(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.DIAMOND);
+    pipe.getFilter(Direction.EAST).setItem(0, new ItemStack(Items.STONE));
+    pipe.getFilter(Direction.WEST).setItem(0, new ItemStack(Items.LAVA_BUCKET));
+    var water = new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 10);
+    var destinations = com.peco2282.bcreborn.transport.pipe.behaviour.impl.fluid.DiamondFluidPipeBehaviour.INSTANCE
+      .findDestinations(pipe, water, List.of(Direction.EAST, Direction.WEST));
+    check(destinations.keySet().equals(java.util.Set.of(Direction.EAST)), "Water may only go east, got " + destinations.keySet());
+    helper.succeed();
+  }
 }
