@@ -82,5 +82,8 @@
         16
       ]
     }
-  ]
+  ],
+  "textures": {
+    "particle": "#left"
+  }
 }

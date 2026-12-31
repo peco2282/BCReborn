@@ -52,5 +52,8 @@
         -2
       ]
     }
+  },
+  "textures": {
+    "particle": "bcrebornfactory:block/hopper_block/bottom"
   }
 }

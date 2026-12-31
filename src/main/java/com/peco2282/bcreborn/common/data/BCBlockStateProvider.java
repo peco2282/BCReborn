@@ -26,6 +26,7 @@ public class BCBlockStateProvider extends BlockStateProvider {
   protected void registerStatesAndModels() {
     models()
       .getBuilder("template_machine")
+      .texture("particle", "#left")
       .element()
       .from(0, 0, 0)
       .to(16, 16, 16)

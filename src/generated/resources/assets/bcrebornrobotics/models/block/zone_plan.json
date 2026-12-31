@@ -67,6 +67,7 @@
     "default": "bcrebornrobotics:block/zone_plan/default",
     "front": "bcrebornrobotics:block/zone_plan/front",
     "left": "bcrebornrobotics:block/zone_plan/left",
+    "particle": "bcrebornrobotics:block/zone_plan/default",
     "right": "bcrebornrobotics:block/zone_plan/right",
     "top": "bcrebornrobotics:block/zone_plan/top"
   }

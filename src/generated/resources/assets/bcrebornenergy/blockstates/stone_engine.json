@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "minecraft:builtin/entity"
+      "model": "bcrebornenergy:block/stone_engine"
     }
   }
 }

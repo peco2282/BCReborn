@@ -83,6 +83,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     floodGate();
 
     ModelFile miningWell = models().getBuilder("mining_well")
+      .texture("particle", modLoc("block/mining_well_block/side"))
       .texture("back", modLoc("block/mining_well_block/back"))
       .texture("front", modLoc("block/mining_well_block/front"))
       .texture("side", modLoc("block/mining_well_block/side"))
@@ -132,6 +133,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     );
 
     var tank = models().getBuilder("tank")
+      .texture("particle", modLoc("block/tank_block/side"))
       .texture("side", modLoc("block/tank_block/side"))
       .texture("topbottom", modLoc("block/tank_block/topbottom"))
       .renderType("cutout")
@@ -151,6 +153,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       .end();
 
     var tankStacked = models().getBuilder("tank_stacked")
+      .texture("particle", modLoc("block/tank_block/side_stacked"))
       .texture("side", modLoc("block/tank_block/side_stacked"))
       .texture("topbottom", modLoc("block/tank_block/topbottom"))
       .renderType("cutout")
@@ -185,6 +188,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     simpleBlockItem(FactoryBlocks.TANK.get(), tank);
 
     var hopperModel = models().getBuilder("hopper")
+      .texture("particle", modLoc("block/hopper_block/bottom"))
       .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
       .transforms()
       .transform(ItemDisplayContext.GUI)

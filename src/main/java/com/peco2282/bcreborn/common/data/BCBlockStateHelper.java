@@ -56,6 +56,7 @@ public abstract class BCBlockStateHelper extends BlockStateProvider {
     ModelFile model = models()
       .getBuilder(modelName)
       .texture("torch", texture)
+      .texture("particle", texture)
       .renderType("cutout")
       .ao(false)
 

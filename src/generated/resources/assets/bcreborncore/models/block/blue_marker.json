@@ -79,6 +79,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
+    "particle": "bcreborncore:block/marker_block/default",
     "torch": "bcreborncore:block/marker_block/default"
   }
 }

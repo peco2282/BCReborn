@@ -65,6 +65,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
+    "particle": "bcrebornfactory:block/tank_block/side",
     "side": "bcrebornfactory:block/tank_block/side",
     "topbottom": "bcrebornfactory:block/tank_block/topbottom"
   }

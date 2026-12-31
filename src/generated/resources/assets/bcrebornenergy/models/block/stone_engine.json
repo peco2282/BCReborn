@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:builtin/entity",
+  "textures": {
+    "particle": "bcrebornenergy:block/stone_engine/icon"
+  }
+}

@@ -32,6 +32,7 @@ public class RoboticsBlockStateProvider extends BCBlockStateHelper {
   protected void registerStatesAndModels() {
     simpleBlockWithItem(RoboticsBlocks.REQUESTER.get(), models()
       .getBuilder("requester")
+      .texture("particle", modLoc("block/requester/side"))
       .texture("back", modLoc("block/requester/back"))
       .texture("bottom", modLoc("block/requester/bottom"))
       .texture("front", modLoc("block/requester/front"))
@@ -57,6 +58,7 @@ public class RoboticsBlockStateProvider extends BCBlockStateHelper {
     // The planner has a facing (its front shows the map preview), so the model turns with it.
     zonePlanModel(models()
       .getBuilder("zone_plan")
+      .texture("particle", modLoc("block/zone_plan/default"))
       .texture("back", modLoc("block/zone_plan/back"))
       .texture("default", modLoc("block/zone_plan/default"))
       .texture("front", modLoc("block/zone_plan/front"))

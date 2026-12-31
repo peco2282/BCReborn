@@ -65,6 +65,7 @@
     "back": "bcrebornfactory:block/mining_well_block/back",
     "bottom": "bcrebornfactory:block/mining_well_block/bottom",
     "front": "bcrebornfactory:block/mining_well_block/front",
+    "particle": "bcrebornfactory:block/mining_well_block/side",
     "side": "bcrebornfactory:block/mining_well_block/side",
     "top": "bcrebornfactory:block/mining_well_block/top"
   }

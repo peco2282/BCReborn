@@ -79,6 +79,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
+    "particle": "bcrebornbuilders:block/construction_marker_block/default",
     "torch": "bcrebornbuilders:block/construction_marker_block/default"
   }
 }

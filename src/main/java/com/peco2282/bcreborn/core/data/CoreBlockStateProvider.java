@@ -102,7 +102,9 @@ public class CoreBlockStateProvider extends BCBlockStateHelper {
   private void simpleEngine(Block block) {
     // BERで描画するため builtin/entity モデルを使用
     ModelFile model = new ModelFile.UncheckedModelFile(mcLoc("builtin/entity"));
-    simpleBlock(block, model);
+    // The original breaks into pieces of the engine's icon.
+    simpleBlock(block, models().getBuilder(getName(block)).parent(model)
+      .texture("particle", modLoc("block/" + getName(block) + "/icon")));
     itemModels()
       .getBuilder(getName(block))
       .parent(model)
