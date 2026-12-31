@@ -125,4 +125,27 @@ public class AppearanceGameTests {
         "The client gets the laser towards the south");
     });
   }
+
+  /** Original {@code TilePump.updateEntity()}: the LEDs follow the energy without anything being pumped. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void pumpLedFollowsItsEnergy(GameTestHelper helper) {
+    helper.setBlock(CENTER.above(), FactoryBlocks.PUMP.get());
+    var pump = TestBlocks.be(helper, CENTER.above(), com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
+    helper.runAfterDelay(5, () -> pump.getBattery().setEnergy(pump.getBattery().getMaxEnergyStored()));
+    helper.runAfterDelay(6, () -> helper.succeedWhen(() -> check(pump.getLEDLevel(0) == 15, "A full pump shows its red LED fully lit")));
+  }
+
+  /** Original {@code TileFiller.getLEDLevel()}: green while building items are in flight, whatever the battery holds. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void fillerLedFollowsItsBuildingItems(GameTestHelper helper) {
+    helper.setBlock(CENTER, com.peco2282.bcreborn.builders.BuildersBlock.FILLER.get());
+    var filler = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.builders.block.entity.FillerBlockEntity.class);
+    check(filler.getLEDLevel(1) == 0, "An idle filler shows no green LED");
+    filler.getBuilders().add(new com.peco2282.bcreborn.common.builder.BuildingItem());
+    check(filler.getLEDLevel(1) == 15, "A building item in flight lights the green LED");
+    filler.getBuilders().clear();
+    helper.succeed();
+  }
 }

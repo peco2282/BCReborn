@@ -72,13 +72,15 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
       return;
     }
 
+    // Original: a regular update, or the LEDs keep the state of the last pumped block.
+    if (updateTracker.markTimeIfDelay(level)) {
+      setChanged();
+    }
+
     if (powered) {
       pumpLayerQueues.clear();
       tubeY = Double.NaN;
       aimY = -1;
-      if (updateTracker.markTimeIfDelay(level)) {
-        setChanged();
-      }
       return;
     }
 

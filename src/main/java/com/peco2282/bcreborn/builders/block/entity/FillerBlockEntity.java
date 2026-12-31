@@ -68,7 +68,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   public int currentPattern;
   public Box box = new Box();
   public boolean excavate = true;
-  private boolean isWorking = false;
   private boolean done = false;
   @Nullable
   private BptBuilderTemplate currentTemplate;
@@ -124,7 +123,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
 
     if (getControlMode() == IControllable.Mode.Off || !box.isInitialized()
       || getBattery().getEnergyStored() < POWER_ACTIVATION) {
-      setWorking(false);
       return;
     }
 
@@ -132,7 +130,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
       if (getControlMode() == IControllable.Mode.Loop) {
         done = false;
       } else {
-        setWorking(false);
         return;
       }
     }
@@ -143,22 +140,11 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
 
     if (currentTemplate != null) {
       currentTemplate.buildNextSlot(level, this, pos.getX(), pos.getY(), pos.getZ());
-      setWorking(hasBuildingItemsInFlight());
       if (currentTemplate.isDone(this)) {
         done = true;
         currentTemplate = null;
-        setWorking(false);
         setChanged();
       }
-    } else {
-      setWorking(false);
-    }
-  }
-
-  private void setWorking(boolean working) {
-    if (isWorking != working) {
-      isWorking = working;
-      setChanged();
     }
   }
 
@@ -435,7 +421,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   public void writeData(FriendlyByteBuf data) {
     super.writeData(data);
     data.writeInt(currentPattern);
-    data.writeBoolean(isWorking);
     data.writeBoolean(done);
     data.writeBoolean(excavate);
     data.writeNbt(wrapParameters());
@@ -450,7 +435,6 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
       currentPattern = pattern;
       initPatternParameters();
     }
-    isWorking = data.readBoolean();
     done = data.readBoolean();
     excavate = data.readBoolean();
     CompoundTag parameters = data.readNbt();
@@ -528,8 +512,8 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
 
   @Override
   public int getLEDLevel(int led) {
-    // Original: LED 0 = done, LED 1 = building
-    return (led == 0 ? done : isWorking) ? 15 : 0;
+    // Original: LED 0 = done, LED 1 = building items in flight (the client has its own copies of them)
+    return (led == 0 ? done : hasBuildingItemsInFlight()) ? 15 : 0;
   }
 
   @Override
