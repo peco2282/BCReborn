@@ -121,7 +121,8 @@ public class ObsidianItemPipeBehaviour implements ItemPipeBehaviour {
       if (item.getPersistentData().getLong(DROP_TIME) >= level.getGameTime()) return false;
       return energy >= distance * 10;
     }
-    if (entity instanceof AbstractArrow arrow) {
+    // Original EntityArrow is only the plain arrow: a trident, spectral or tipped arrow would come out as one.
+    if (entity instanceof net.minecraft.world.entity.projectile.Arrow arrow && arrow.getColor() == -1) {
       return arrow.pickup == AbstractArrow.Pickup.ALLOWED && energy >= distance * 10;
     }
     return false;
