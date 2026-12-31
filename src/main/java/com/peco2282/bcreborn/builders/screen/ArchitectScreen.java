@@ -66,6 +66,7 @@ public class ArchitectScreen extends BuildCraftScreen<ArchitectMenu> {
     nameField.setMaxLength(32);
     nameField.setValue(architect.getName().getString());
     nameField.setResponder(this::onNameChanged);
+    setInitialFocus(nameField);
 
     updateButtonLabels();
   }

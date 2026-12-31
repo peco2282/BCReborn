@@ -38,7 +38,6 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
   private static final int BUTTON_COUNT = 3;
 
   private final Map<Integer, Map<ListMatchHandler.Type, List<ItemStack>>> exampleCache = new HashMap<>();
-  private EditBox textField;
 
   public ListNewScreen(ListNewMenu menu, Inventory inventory, Component title) {
     super(menu, inventory, title);
@@ -120,10 +119,10 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
       }
     }
 
-    textField = new EditBox(this.font, leftPos + 10, topPos + 10, 156, 12, Component.empty());
+    EditBox textField = new EditBox(this.font, leftPos + 10, topPos + 10, 156, 12, Component.empty());
     textField.setMaxLength(32);
     textField.setValue(CoreItems.LIST.get().getLabel(com.peco2282.bcreborn.common.gui.ClientAccess.player().getMainHandItem()));
-    textField.setFocused(false);
+    textField.setResponder(getMenu()::setLabel);
     addRenderableWidget(textField);
   }
 
@@ -150,8 +149,13 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
   @Override
   protected void renderLabels(GuiGraphics graphics, int par1, int par2) {
     graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+  }
 
-    drawTooltipForSlotAt(graphics, par1, par2);
+  /** The labels are drawn relative to the GUI corner, so the tooltip of a list slot is drawn here, at the mouse. */
+  @Override
+  public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    drawTooltipForSlotAt(graphics, mouseX, mouseY);
   }
 
   private boolean isCarryingNonEmptyList() {
@@ -165,9 +169,7 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
 
   @Override
   public boolean mouseClicked(double x, double y, int b) {
-    if (textField.mouseClicked(x, y, b)) {
-      return true;
-    }
+    releaseTextFocus(x, y);
 
     if (isCarryingNonEmptyList() || !hasListEquipped()) {
       return super.mouseClicked(x, y, b);
@@ -191,24 +193,6 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
 
     getMenu().switchButton(lineId, buttonId);
     clearExamplesCache(lineId);
-  }
-
-  @Override
-  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-    if (textField.keyPressed(keyCode, scanCode, modifiers)) {
-      getMenu().setLabel(textField.getValue());
-      return true;
-    }
-    return super.keyPressed(keyCode, scanCode, modifiers);
-  }
-
-  @Override
-  public boolean charTyped(char p_94683_, int p_94684_) {
-    if (textField.charTyped(p_94683_, p_94684_)) {
-      getMenu().setLabel(textField.getValue());
-      return true;
-    }
-    return super.charTyped(p_94683_, p_94684_);
   }
 
   private static class ListSlot extends AdvancedSlot {

@@ -12,13 +12,16 @@
 package com.peco2282.bcreborn.common.screen;
 
 import com.peco2282.bcreborn.BCRebornCore;
+import com.peco2282.bcreborn.common.gui.slots.IPhantomSlot;
 import com.peco2282.bcreborn.common.gui.widgets.Widget;
 import com.peco2282.bcreborn.common.menu.BuildCraftMenu;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import org.lwjgl.glfw.GLFW;
 
 public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends AbstractContainerScreen<M> {
   public static final ResourceLocation LEDGER_TEXTURE = ResourceLocation.fromNamespaceAndPath(BCRebornCore.MODID, "textures/gui/ledger.png");
@@ -78,12 +81,69 @@ public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends Abst
     renderTooltip(guiGraphics, mouseX, mouseY);
   }
 
+  /** The widget that took the last click: it follows the mouse until the button is released. */
+  @org.jetbrains.annotations.Nullable
+  private Widget pressedWidget;
+
   @Override
   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    releaseTextFocus(mouseX, mouseY);
+    int x = (int) mouseX - leftPos;
+    int y = (int) mouseY - topPos;
+    for (Widget widget : menu.getWidgets()) {
+      if (!widget.hidden && widget.isMouseOver(x, y) && widget.handleMouseClick(x, y, button)) {
+        pressedWidget = widget;
+        return true;
+      }
+    }
     if (ledgerManager.handleMouseClicked(mouseX, mouseY, button)) {
       return true;
     }
     return super.mouseClicked(mouseX, mouseY, button);
+  }
+
+  @Override
+  public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    if (pressedWidget != null) {
+      pressedWidget.handleMouseMove((int) mouseX - leftPos, (int) mouseY - topPos, button, 0);
+      return true;
+    }
+    // Original mouseClickMove(): a right click that moves a little on a phantom slot stays a click.
+    if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT && getSlotUnderMouse() instanceof IPhantomSlot) {
+      return true;
+    }
+    return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+  }
+
+  @Override
+  public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    if (pressedWidget != null) {
+      pressedWidget.handleMouseRelease((int) mouseX - leftPos, (int) mouseY - topPos, button);
+      pressedWidget = null;
+      return true;
+    }
+    return super.mouseReleased(mouseX, mouseY, button);
+  }
+
+  /** A click outside the text field that is being edited ends the editing. */
+  protected void releaseTextFocus(double mouseX, double mouseY) {
+    if (getFocused() instanceof EditBox box && !box.isMouseOver(mouseX, mouseY)) {
+      setFocused(null);
+    }
+  }
+
+  /** Original: a focused text field takes every key (the inventory key would close the screen); Enter and Esc end it. */
+  @Override
+  public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    if (getFocused() instanceof EditBox box && box.canConsumeInput()) {
+      if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+        setFocused(null);
+      } else {
+        box.keyPressed(keyCode, scanCode, modifiers);
+      }
+      return true;
+    }
+    return super.keyPressed(keyCode, scanCode, modifiers);
   }
 
   public int getXSize() {
