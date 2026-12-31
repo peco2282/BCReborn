@@ -12,6 +12,7 @@
 package com.peco2282.bcreborn.api.blueprints;
 
 import com.peco2282.bcreborn.api.core.Position;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.*;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -59,7 +60,10 @@ public class SchematicEntity extends Schematic {
    * @param context The builder context.
    */
   public void writeToWorld(IBuilderContext context) {
-    Optional<Entity> e = EntityType.create(entityNBT, context.world());
+    // The entity that was recorded may still exist: with its UUID the copy would be refused.
+    CompoundTag copy = entityNBT.copy();
+    copy.remove("UUID");
+    Optional<Entity> e = EntityType.create(copy, context.world());
     e.ifPresent(context.world()::addFreshEntity);
   }
 
@@ -155,7 +159,12 @@ public class SchematicEntity extends Schematic {
         CompoundTag sub = rq.getCompound(i);
 
         if (sub.getInt("id") >= 0) {
-          ItemStack stack = ItemStack.of(sub);
+          // writeSchematicToNBT() replaces the item name with the number of the item in the mapping.
+          CompoundTag named = sub.copy();
+          if (!sub.contains("id", Tag.TAG_STRING)) {
+            named.putString("id", String.valueOf(BuiltInRegistries.ITEM.getKey(registry.getItemForId(sub.getInt("id")))));
+          }
+          ItemStack stack = ItemStack.of(named);
           if (!stack.isEmpty()) {
             rqs.add(stack);
           }

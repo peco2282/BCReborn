@@ -126,13 +126,15 @@ public class Blueprint extends BlueprintBase {
         context.surroundingBox().pMin().x,
         context.surroundingBox().pMin().y,
         context.surroundingBox().pMin().z,
-        context.surroundingBox().pMax().x,
-        context.surroundingBox().pMax().y,
-        context.surroundingBox().pMax().z
+        context.surroundingBox().pMax().x + 1,
+        context.surroundingBox().pMax().y + 1,
+        context.surroundingBox().pMax().z + 1
       )
     );
 
     for (Entity e : entitiesInBox) {
+      // Original: the position counts, not the bounding box that only reaches into the area.
+      if (!bptContext.box.contains(e.position().x, e.position().y, e.position().z)) continue;
       SchematicEntity s = SchematicRegistry.INSTANCE.createSchematicEntity(e.getType());
       if (s != null) {
         s.readFromWorld(context, e);

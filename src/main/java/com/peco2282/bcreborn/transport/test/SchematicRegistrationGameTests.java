@@ -192,4 +192,46 @@ public class SchematicRegistrationGameTests {
     check(helper, records == 1, "One record is needed, got " + requirements);
     helper.succeed();
   }
+
+  /** An item frame: its cost survives the file, a copy is built next to the original, and it is not built twice. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void itemFrameSchematicIsBuiltOnce(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    BlockPos abs = helper.absolutePos(pos);
+    helper.setBlock(pos.north(), Blocks.STONE);
+    var level = helper.getLevel();
+    var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, abs, Direction.SOUTH);
+    frame.setItem(new ItemStack(Items.CLOCK));
+    level.addFreshEntity(frame);
+    MappingRegistry writer = new MappingRegistry();
+    BptContext context = new BptContext(level, new Box(abs, abs), writer);
+    var recorded = SchematicRegistry.INSTANCE.createSchematicEntity(net.minecraft.world.entity.EntityType.ITEM_FRAME);
+    check(helper, recorded != null, "Item frames have a schematic");
+    recorded.readFromWorld(context, frame);
+    check(helper, recorded.isAlreadyBuilt(context), "The recorded frame is there");
+    net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+    recorded.writeSchematicToNBT(data, writer);
+    var restored = SchematicRegistry.INSTANCE.createSchematicEntity(net.minecraft.world.entity.EntityType.ITEM_FRAME);
+    restored.readSchematicFromNBT(data, writer);
+    LinkedList<ItemStack> requirements = new LinkedList<>();
+    restored.getRequirementsForPlacement(context, requirements);
+    check(helper, requirements.size() == 2 && requirements.get(0).is(Items.ITEM_FRAME) && requirements.get(1).is(Items.CLOCK),
+      "The frame and its clock must be asked for after loading, got " + requirements);
+    // The next place to the south, on its own stone, while the original frame still hangs.
+    helper.setBlock(pos.above().north(), Blocks.STONE);
+    restored.entityNBT.putInt("TileY", abs.getY() + 1);
+    check(helper, !restored.isAlreadyBuilt(context), "Nothing hangs one block higher yet");
+    restored.writeToWorld(context);
+    helper.runAfterDelay(2, () -> {
+      check(helper, restored.isAlreadyBuilt(context), "The copy must appear although the original frame exists");
+      int before = restored.entityNBT.getByte("Facing");
+      restored.rotateLeft(context);
+      check(helper, before == Direction.SOUTH.get3DDataValue() && restored.entityNBT.getByte("Facing") == Direction.WEST.get3DDataValue(),
+        "Turning the blueprint turns the frame from south to west, got " + restored.entityNBT.getByte("Facing"));
+      level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class, new net.minecraft.world.phys.AABB(abs).inflate(1.5))
+        .forEach(net.minecraft.world.entity.Entity::discard);
+      helper.succeed();
+    });
+  }
 }

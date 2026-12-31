@@ -18,7 +18,7 @@ import com.peco2282.bcreborn.api.blueprints.Translation;
 import com.peco2282.bcreborn.api.core.Position;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Minecart;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -73,9 +73,9 @@ public class SchematicMinecart extends SchematicEntity {
       nbttaglist.getDouble(1), nbttaglist.getDouble(2));
 
     AABB searchBox = new AABB(newPosition.x - 0.1, newPosition.y - 0.1, newPosition.z - 0.1, newPosition.x + 0.1, newPosition.y + 0.1, newPosition.z + 0.1);
-    List<Minecart> entities = context.world().getEntitiesOfClass(Minecart.class, searchBox);
+    List<AbstractMinecart> entities = context.world().getEntitiesOfClass(AbstractMinecart.class, searchBox);
 
-    for (Minecart e : entities) {
+    for (AbstractMinecart e : entities) {
       Position existingPositon = new Position(e.getX(), e.getY(), e.getZ());
       if (existingPositon.isClose(newPosition, 0.1F)) {
         return true;

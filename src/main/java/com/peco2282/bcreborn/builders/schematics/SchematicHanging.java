@@ -16,6 +16,8 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicEntity;
 import com.peco2282.bcreborn.api.blueprints.Translation;
 import com.peco2282.bcreborn.api.core.Position;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.HangingEntity;
@@ -24,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 
-import java.util.List;
 
 public class SchematicHanging extends SchematicEntity {
 
@@ -66,9 +67,14 @@ public class SchematicHanging extends SchematicEntity {
     entityNBT.putInt("TileY", (int) pos.y);
     entityNBT.putInt("TileZ", (int) pos.z);
 
-    int direction = entityNBT.getByte("Direction");
-    direction = direction < 3 ? direction + 1 : 0;
-    entityNBT.putByte("Direction", (byte) direction);
+    // 1.20: a painting saves "facing" (horizontal index), an item frame "Facing" (index of all six sides).
+    if (entityNBT.contains("facing")) {
+      entityNBT.putByte("facing", (byte) Direction.from2DDataValue(entityNBT.getByte("facing")).getClockWise().get2DDataValue());
+    }
+    if (entityNBT.contains("Facing")) {
+      Direction facing = Direction.from3DDataValue(entityNBT.getByte("Facing"));
+      if (facing.getAxis().isHorizontal()) entityNBT.putByte("Facing", (byte) facing.getClockWise().get3DDataValue());
+    }
   }
 
   @Override
@@ -95,21 +101,14 @@ public class SchematicHanging extends SchematicEntity {
 
   @Override
   public boolean isAlreadyBuilt(IBuilderContext context) {
-    Position newPosition = new Position(entityNBT.getInt("TileX"), entityNBT.getInt("TileY"), entityNBT.getInt("TileZ"));
-
-    int dir = entityNBT.getInt("Direction");
-
-    AABB searchBox = new AABB(newPosition.x - 1, newPosition.y - 1, newPosition.z - 1, newPosition.x + 1, newPosition.y + 1, newPosition.z + 1);
-    List<HangingEntity> entities = context.world().getEntitiesOfClass(HangingEntity.class, searchBox);
-
-    for (HangingEntity h : entities) {
-      Position existingPositon = new Position(h.getX(), h.getY(), h.getZ());
-
-      if (existingPositon.isClose(newPosition, 0.1F) && dir == h.getDirection().get2DDataValue()) {
+    BlockPos position = new BlockPos(entityNBT.getInt("TileX"), entityNBT.getInt("TileY"), entityNBT.getInt("TileZ"));
+    Direction facing = entityNBT.contains("facing") ? Direction.from2DDataValue(entityNBT.getByte("facing"))
+      : Direction.from3DDataValue(entityNBT.getByte("Facing"));
+    for (HangingEntity hanging : context.world().getEntitiesOfClass(HangingEntity.class, new AABB(position).inflate(1))) {
+      if (hanging.getPos().equals(position) && hanging.getDirection() == facing) {
         return true;
       }
     }
-
     return false;
   }
 }
