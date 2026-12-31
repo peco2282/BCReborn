@@ -179,6 +179,15 @@ public class BCRebornCore implements BCReborn {
   public void onServerStarting(ServerStartingEvent event) {
   }
 
+  /** Original {@code BuildCraftCore.cleanRegistries()}: nothing of a closed world may be left for the next one. */
+  @SubscribeEvent
+  public void onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload event) {
+    if (event.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+      com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.clearAvailableMarkers(level);
+      com.peco2282.bcreborn.common.utils.PathFindingSearch.clearReservations(level);
+    }
+  }
+
   public enum RenderMode {
     Full, NoDynamic
   }

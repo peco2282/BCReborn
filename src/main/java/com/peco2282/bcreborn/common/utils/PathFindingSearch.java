@@ -194,4 +194,11 @@ public class PathFindingSearch implements IIterableAlgorithm {
       }
     }
   }
+
+  /** Forgets the blocks reserved in a world that is closed. */
+  public static void clearReservations(Level world) {
+    synchronized (reservations) {
+      reservations.remove(world.dimension());
+    }
+  }
 }

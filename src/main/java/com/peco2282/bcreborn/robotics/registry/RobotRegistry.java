@@ -81,7 +81,8 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   }
 
   private void removeRobotLoaded(RobotEntity robot) {
-    robotsLoaded.remove(robot.getRobotId());
+    // Only this instance: the same robot may already be back as another entity.
+    robotsLoaded.remove(robot.getRobotId(), robot);
   }
 
   @Override
@@ -345,6 +346,14 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   @Override
   public void registryMarkDirty() {
     setDirty();
+  }
+
+  /** The provider makes a new registry for the next world: the event bus must not keep this one and its world. */
+  @SubscribeEvent
+  public void onLevelUnload(net.minecraftforge.event.level.LevelEvent.Unload e) {
+    if (e.getLevel() == this.level) {
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(this);
+    }
   }
 
   @SubscribeEvent

@@ -127,7 +127,7 @@ public class PathMarkerBlockEntity extends MarkerBlockEntity implements IPathPro
         continue;
       }
       // 異なるディメンションは除外
-      if (!t.level.dimension().equals(level.dimension())) {
+      if (t.level != level) {
         continue;
       }
 
