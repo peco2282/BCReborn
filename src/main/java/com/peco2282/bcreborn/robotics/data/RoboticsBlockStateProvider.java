@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.data;
 
+import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.BCRebornRobotics;
 import com.peco2282.bcreborn.common.data.BCBlockStateHelper;
 import com.peco2282.bcreborn.robotics.RoboticsBlocks;
@@ -88,8 +89,14 @@ public class RoboticsBlockStateProvider extends BCBlockStateHelper {
     itemModels().getBuilder("robot")
       .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")));
 
-    itemModels().getBuilder("robot_station")
-      .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")));
+    // Original RobotStationItemRenderer: the plate with the stem on top, a little right of and below the middle.
+    itemModels().withExistingParent("robot_station", mcLoc("block/block"))
+      .texture("texture", BCRebornTransport.location("block/pipes/pipe_robot_station"))
+      .element().from(4, 3, 4).to(12, 4, 12).allFaces((side, face) -> face.texture("#texture")).end()
+      .element().from(6.92F, 4, 6.92F).to(9.08F, 7, 9.08F).allFaces((side, face) -> face.texture("#texture")).end()
+      .transforms()
+      .transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(1.2F, 0.4F, 0).scale(0.6875F).end()
+      .end();
   }
 
   /** Original: the planner turns to face the player who placed it; the model's north face is its front. */

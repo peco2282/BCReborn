@@ -42,8 +42,8 @@ public class PlugPluggableRenderer implements IPipePluggableRenderer {
   private PlugPluggableRenderer() {
   }
 
-  static void draw(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, AABB box,
-                   float r, float g, float b, float a, int light, int faces) {
+  public static void draw(PoseStack.Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, AABB box,
+                          float r, float g, float b, float a, int light, int faces) {
     BoxQuads.box(pose, consumer, sprite,
       (float) box.minX, (float) box.minY, (float) box.minZ, (float) box.maxX, (float) box.maxY, (float) box.maxZ,
       r, g, b, a, light, faces);
