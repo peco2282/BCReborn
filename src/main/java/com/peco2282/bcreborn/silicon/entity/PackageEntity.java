@@ -22,8 +22,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class PackageEntity extends ThrowableItemProjectile {
   private ItemStack pkg;
@@ -36,6 +38,9 @@ public class PackageEntity extends ThrowableItemProjectile {
   public PackageEntity(Level world, LivingEntity player, ItemStack stack) {
     super(SiliconEntityTypes.PACKAGE.get(), player, world);
     this.pkg = stack;
+    // The 1.7.10 constructor threw it by itself: speed 1.5, spread 1, without the motion of the player.
+    Vec3 look = player.getLookAngle();
+    shoot(look.x, look.y, look.z, 1.5F, 1.0F);
   }
 
   public PackageEntity(Level world, double x, double y, double z, ItemStack stack) {
@@ -66,9 +71,12 @@ public class PackageEntity extends ThrowableItemProjectile {
 
   @Override
   protected void onHit(HitResult target) {
-    double x = target.getLocation().x;
-    double y = target.getLocation().y;
-    double z = target.getLocation().z;
+    // Original: the position of the entity, or the corner of the block that was hit.
+    Vec3 origin = target instanceof EntityHitResult hit ? hit.getEntity().position()
+      : target instanceof BlockHitResult hit ? Vec3.atLowerCornerOf(hit.getBlockPos()) : target.getLocation();
+    double x = origin.x;
+    double y = origin.y;
+    double z = origin.z;
 
     float hitPoints = 0.0F;
     // PackageItem.getStack needs to be accessible

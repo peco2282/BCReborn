@@ -33,6 +33,8 @@ public class SiliconEntityTypes {
   }
 
   private static <E extends Entity> Supplier<EntityType<E>> of(EntityType.EntityFactory<E> factory, MobCategory category, String name) {
-    return () -> EntityType.Builder.of(factory, category).build(name);
+    return () -> EntityType.Builder.of(factory, category)
+      // Original EntityThrowable size, and registerModEntity(..., 48, 10, true).
+      .sized(0.25F, 0.25F).clientTrackingRange(3).updateInterval(10).build(name);
   }
 }

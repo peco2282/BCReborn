@@ -740,6 +740,27 @@ public class OriginalParityGameTests {
     helper.succeed();
   }
 
+  /** Original {@code EntityThrowable(World, EntityLivingBase)}: a thrown Package flies where the player looks. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void thrownPackagesFlyAndBurst(GameTestHelper helper) {
+    BlockPos wall = CENTER.south();
+    helper.setBlock(wall, Blocks.STONE);
+    ItemStack pack = new ItemStack(com.peco2282.bcreborn.silicon.SiliconItems.PACKAGE_ITEM.get());
+    pack.getOrCreateTag().put("item4", new ItemStack(Items.COBBLESTONE).save(new CompoundTag()));
+    Player player = helper.makeMockPlayer();
+    BlockPos pos = helper.absolutePos(CENTER);
+    player.moveTo(pos.getX() + 0.5, pos.getY() - 1.12, pos.getZ() + 0.1, 0, 0);
+    var thrown = new com.peco2282.bcreborn.silicon.entity.PackageEntity(helper.getLevel(), player, pack);
+    check(Math.abs(thrown.getDeltaMovement().length() - 1.5) < 0.1 && thrown.getDeltaMovement().z > 1.4,
+      "It must fly at speed 1.5 along the look, got " + thrown.getDeltaMovement());
+    helper.getLevel().addFreshEntity(thrown);
+    helper.succeedWhen(() -> {
+      check(thrown.isRemoved(), "It must burst at the wall");
+      helper.assertItemEntityPresent(Items.COBBLESTONE, wall, 1.5);
+    });
+  }
+
   /** Original {@code BlockMarker.onBlockAdded()}: a marker without support (put by a command) drops at once. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)

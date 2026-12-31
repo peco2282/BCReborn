@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.silicon.event;
 
 import com.peco2282.bcreborn.BCRebornSilicon;
 import com.peco2282.bcreborn.silicon.SiliconBlockEntityTypes;
+import com.peco2282.bcreborn.silicon.SiliconEntityTypes;
 import com.peco2282.bcreborn.silicon.SiliconMenuTypes;
 import com.peco2282.bcreborn.silicon.block.render.LaserBlockEntityRenderer;
 import com.peco2282.bcreborn.silicon.screen.*;
@@ -40,5 +41,7 @@ public class BCRebornSiliconEvent {
   @SubscribeEvent
   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
     event.registerBlockEntityRenderer(SiliconBlockEntityTypes.LASER.get(), LaserBlockEntityRenderer::new);
+    // Original RenderSnowball: without a renderer the client crashes as soon as a package is thrown.
+    event.registerEntityRenderer(SiliconEntityTypes.PACKAGE.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
   }
 }
