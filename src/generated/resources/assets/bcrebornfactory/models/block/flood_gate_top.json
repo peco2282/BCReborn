@@ -5,7 +5,7 @@
       "faces": {
         "up": {
           "cullface": "up",
-          "texture": "#face"
+          "texture": "#face0"
         }
       },
       "from": [
@@ -20,8 +20,9 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "face": "bcrebornfactory:block/flood_gate_block/top",
+    "face0": "bcrebornfactory:block/flood_gate_block/top",
     "particle": "bcrebornfactory:block/flood_gate_block/top"
   }
 }

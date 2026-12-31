@@ -5,61 +5,7 @@
       "faces": {
         "north": {
           "cullface": "north",
-          "texture": "#face"
-        }
-      },
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "north": {
-          "cullface": "north",
-          "texture": "#face"
-        }
-      },
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "north": {
-          "cullface": "north",
-          "texture": "#face"
-        }
-      },
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        16,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "north": {
-          "cullface": "north",
-          "texture": "#face"
+          "texture": "#face0"
         }
       },
       "from": [
@@ -74,8 +20,9 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "face": "bcrebornfactory:block/flood_gate_block/side",
+    "face0": "bcrebornfactory:block/flood_gate_block/side",
     "particle": "bcrebornfactory:block/flood_gate_block/side"
   }
 }

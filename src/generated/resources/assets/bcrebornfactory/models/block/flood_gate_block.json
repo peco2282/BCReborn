@@ -1,12 +1,74 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#bottom"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#valve"
+        },
+        "east": {
+          "texture": "#valve"
+        },
+        "north": {
+          "texture": "#valve"
+        },
+        "south": {
+          "texture": "#valve"
+        },
+        "west": {
+          "texture": "#valve"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "down": "bcrebornfactory:block/flood_gate_block/valve",
-    "east": "bcrebornfactory:block/flood_gate_block/valve",
-    "north": "bcrebornfactory:block/flood_gate_block/valve",
+    "bottom": "bcrebornfactory:block/flood_gate_block/bottom",
     "particle": "bcrebornfactory:block/flood_gate_block/side",
-    "south": "bcrebornfactory:block/flood_gate_block/valve",
-    "up": "bcrebornfactory:block/flood_gate_block/top",
-    "west": "bcrebornfactory:block/flood_gate_block/valve"
+    "side": "bcrebornfactory:block/flood_gate_block/side",
+    "top": "bcrebornfactory:block/flood_gate_block/top",
+    "valve": "bcrebornfactory:block/flood_gate_block/valve"
   }
 }

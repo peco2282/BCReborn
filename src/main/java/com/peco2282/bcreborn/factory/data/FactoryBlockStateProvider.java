@@ -30,7 +30,10 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     super(output, BCRebornFactory.MODID, exFileHelper);
   }
 
-  /** Original: an open side shows the valve, a side the wrench closed the plain texture; the top never changes. */
+  /**
+   * Original (two render passes): every side shows its plain texture and an open one the valve on top of it, a side
+   * the wrench closed only the plain texture; the top never changes.
+   */
   private void floodGate() {
     ResourceLocation side = modLoc("block/flood_gate_block/side");
     ResourceLocation valve = modLoc("block/flood_gate_block/valve");
@@ -39,13 +42,15 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
 
     var builder = getMultipartBuilder(FactoryBlocks.FLOOD_GATE.get());
     builder.part().modelFile(floodGateFace("flood_gate_top", Direction.UP, top)).addModel().end();
+    ModelFile sideClosed = floodGateFace("flood_gate_north_closed", Direction.NORTH, side);
+    ModelFile sideOpen = floodGateFace("flood_gate_north_open", Direction.NORTH, side, valve);
+    ModelFile bottomClosed = floodGateFace("flood_gate_down_closed", Direction.DOWN, bottom);
+    ModelFile bottomOpen = floodGateFace("flood_gate_down_open", Direction.DOWN, bottom, valve);
     FloodGateBlock.CLOSED.forEach((direction, closed) -> {
       for (boolean isClosed : new boolean[]{false, true}) {
-        ResourceLocation texture = !isClosed ? valve : direction == Direction.DOWN ? bottom : side;
-        Direction face = direction == Direction.DOWN ? Direction.DOWN : Direction.NORTH;
-        String name = "flood_gate_" + face.getSerializedName() + "_" + (isClosed ? "closed" : "open");
+        ModelFile model = direction == Direction.DOWN ? (isClosed ? bottomClosed : bottomOpen) : isClosed ? sideClosed : sideOpen;
         builder.part()
-          .modelFile(floodGateFace(name, face, texture))
+          .modelFile(model)
           .rotationY(direction == Direction.DOWN ? 0 : ((int) direction.toYRot() + 180) % 360)
           .addModel()
           .condition(closed, isClosed)
@@ -53,19 +58,35 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       }
     });
 
-    simpleBlockItem(FactoryBlocks.FLOOD_GATE.get(),
-      models().cube("flood_gate_block", valve, top, valve, valve, valve, valve).texture("particle", side));
+    var item = models().getBuilder("flood_gate_block")
+      .parent(models().getExistingFile(mcLoc("block/block")))
+      .texture("side", side).texture("bottom", bottom).texture("top", top).texture("valve", valve).texture("particle", side)
+      .renderType("cutout")
+      .element().from(0, 0, 0).to(16, 16, 16)
+      .allFaces((face, faceBuilder) -> faceBuilder.texture(face == Direction.UP ? "#top" : face == Direction.DOWN ? "#bottom" : "#side"))
+      .end();
+    var valves = item.element().from(0, 0, 0).to(16, 16, 16);
+    for (Direction face : Direction.values()) {
+      if (face != Direction.UP) valves.face(face).texture("#valve").end();
+    }
+    valves.end();
+    simpleBlockItem(FactoryBlocks.FLOOD_GATE.get(), item);
   }
 
-  private ModelFile floodGateFace(String name, Direction face, ResourceLocation texture) {
-    return models().getBuilder(name)
+  /** One face of the block, with its textures drawn over each other in this order. */
+  private ModelFile floodGateFace(String name, Direction face, ResourceLocation... textures) {
+    var model = models().getBuilder(name)
       .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
-      .texture("face", texture)
-      .texture("particle", texture)
-      .element()
-      .from(0, 0, 0).to(16, 16, 16)
-      .face(face).texture("#face").cullface(face).end()
-      .end();
+      .texture("particle", textures[0])
+      .renderType("cutout");
+    for (int i = 0; i < textures.length; i++) {
+      model.texture("face" + i, textures[i])
+        .element()
+        .from(0, 0, 0).to(16, 16, 16)
+        .face(face).texture("#face" + i).cullface(face).end()
+        .end();
+    }
+    return model;
   }
 
   @Override
