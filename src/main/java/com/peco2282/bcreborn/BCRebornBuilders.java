@@ -87,6 +87,8 @@ public class BCRebornBuilders implements BCReborn {
     LibraryAPI.registerHandler(new LibraryBlueprintTypeHandler(false));
     LibraryAPI.registerHandler(new LibraryBlueprintTypeHandler(true));
     LibraryAPI.registerHandler(new LibraryBookTypeHandler());
+    // Original BuildCraftBuilders.preInit(): the API through which other mods place blueprints.
+    com.peco2282.bcreborn.api.blueprints.BlueprintDeployer.instance = new com.peco2282.bcreborn.builders.blueprints.RealBlueprintDeployer();
     // Original: the standard schematics (preInit) and HeuristicBlockDetection.start() (postInit).
     // Original BuildCraftBuilders.preInit(): the factories that save schematics in the world (flying building items).
     com.peco2282.bcreborn.api.blueprints.SchematicFactory.registerSchematicFactory(

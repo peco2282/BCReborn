@@ -29,13 +29,10 @@ public class RealBlueprintDeployer extends BlueprintDeployer {
   public void deployBlueprint(Level world, int x, int y, int z,
                               Direction dir, File file) {
 
-    try {
-      var nbt = NbtIo.read(file);
-      if (nbt == null) return;
-      deployBlueprint(world, x, y, z, dir, (Blueprint) BlueprintBase.loadBluePrint(nbt));
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    }
+    // Blueprint files are compressed; LibraryDatabase logs a file it cannot read and gives an empty tag.
+    var nbt = LibraryDatabase.load(file);
+    if (nbt.isEmpty()) return;
+    deployBlueprint(world, x, y, z, dir, (Blueprint) BlueprintBase.loadBluePrint(nbt));
   }
 
   @Override
