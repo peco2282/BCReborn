@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.transport;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.transport.block.FilteredBufferBlock;
 import net.minecraft.world.level.material.MapColor;
 import com.google.common.collect.ImmutableList;
@@ -42,14 +43,14 @@ public class TransportBlocks {
     Arrays.stream(PipeMaterial.values()).toList(),
     (type, material) -> "pipe_" + material.getSerializedName() + "_" + type.getSerializedName(),
     (name, block) -> REGISTRY.registerBlockItem(name, com.peco2282.bcreborn.transport.item.PipeBlockItem::new, block),
-    (type, material) -> new PipeBlock(type, material, BlockBehaviour.Properties.of().noOcclusion()),
+    (type, material) -> new PipeBlock(type, material, BlockBehaviour.Properties.of().sound(material.getSound()).noOcclusion()),
     PipeType::supports
   );
 
 
   /** Original {@code BlockFilteredBuffer}: iron, hardness 5. */
   public static final RegistryObject<FilteredBufferBlock> FILTERED_BUFFER = REGISTRY.registerBlockItem("filtered_buffer",
-    () -> new FilteredBufferBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops()));
+    () -> new FilteredBufferBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops()));
 
   public static List<RegistryObject<PipeBlock>> getPipeList() {
     return PIPES.getAll();

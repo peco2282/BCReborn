@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.transport.pipe;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.util.StringRepresentable;
 
 public enum PipeMaterial implements StringRepresentable {
@@ -53,6 +54,16 @@ public enum PipeMaterial implements StringRepresentable {
     this.fluidTransferRate = fluidTransferRate;
     this.energyTransferRate = energyTransferRate;
     this.powerResistance = powerResistance;
+  }
+
+  /** The sound of the material, as the vanilla block of it sounds. The original uses stone for every pipe. */
+  public SoundType getSound() {
+    return switch (this) {
+      case WOOD -> SoundType.WOOD;
+      case GOLD, IRON, DIAMOND, EMERALD, DAIZULI, EMZULI, STRIPES -> SoundType.METAL;
+      case CLAY -> SoundType.GRAVEL;
+      case COBBLESTONE, STONE, OBSIDIAN, QUARTZ, VOID, SANDSTONE, LAPIS -> SoundType.STONE;
+    };
   }
 
   public float getItemSpeed() {

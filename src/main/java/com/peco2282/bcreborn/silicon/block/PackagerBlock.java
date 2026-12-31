@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.silicon.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.common.block.BuildCraftBlock;
 import com.peco2282.bcreborn.silicon.block.entity.PackagerBlockEntity;
 import com.peco2282.bcreborn.silicon.SiliconBlockEntityTypes;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class PackagerBlock extends BuildCraftBlock {
   public PackagerBlock() {
-    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(10F).requiresCorrectToolForDrops());
+    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).sound(SoundType.METAL).strength(10F).requiresCorrectToolForDrops());
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

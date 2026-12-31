@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.common.block;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -39,7 +40,7 @@ public abstract class MarkerBlock extends BuildCraftBlock {
   private static final VoxelShape SHAPE_WEST = Shapes.create(new AABB(1.0 - H, 0.5 - W, 0.5 - W, 1.0, 0.5 + W, 0.5 + W));
 
   public MarkerBlock(Properties properties) {
-    super(properties.lightLevel(state -> 7).noCollission().instabreak());
+    super(properties.lightLevel(state -> 7).sound(SoundType.WOOD).noCollission().instabreak());
   }
 
   private static VoxelShape getShapeForDirection(Direction dir) {

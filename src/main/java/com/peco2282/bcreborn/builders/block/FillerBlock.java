@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
 import com.peco2282.bcreborn.builders.BuildersBlockEntityTypes;
 import com.peco2282.bcreborn.builders.block.entity.FillerBlockEntity;
@@ -35,7 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class FillerBlock extends BuildCraftBlock {
   public FillerBlock() {
-    super(Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 0));
+    super(Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 0));
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

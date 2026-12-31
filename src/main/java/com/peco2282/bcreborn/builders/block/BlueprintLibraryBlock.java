@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.builders.BuildersBlockEntityTypes;
 import com.peco2282.bcreborn.builders.block.entity.BlueprintLibraryBlockEntity;
 import com.peco2282.bcreborn.common.block.BuildCraftBlock;
@@ -34,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlueprintLibraryBlock extends BuildCraftBlock {
   public BlueprintLibraryBlock() {
-    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).noOcclusion().lightLevel(state -> 0).strength(5.0F).requiresCorrectToolForDrops());
+    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).sound(SoundType.METAL).noOcclusion().lightLevel(state -> 0).strength(5.0F).requiresCorrectToolForDrops());
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

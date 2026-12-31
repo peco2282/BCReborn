@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.core.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.common.block.EngineBlock;
 import com.peco2282.bcreborn.core.CoreBlockEntityTypes;
 import com.peco2282.bcreborn.core.block.entity.WoodEngineBlockEntity;
@@ -23,6 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class WoodEngineBlock extends EngineBlock {
+  public WoodEngineBlock() {
+    super(SoundType.WOOD);
+  }
+
   @Override
   public @Nullable BlockEntity newBlockEntity(BlockPos p_153215_, BlockState p_153216_) {
     return CoreBlockEntityTypes.WOODEN_ENGINE.get().create(p_153215_, p_153216_);

@@ -56,6 +56,29 @@ public class RecheckGameTests {
       "A lava tank must light its block, light " + helper.getLevel().getBrightness(LightLayer.BLOCK, helper.absolutePos(POS))));
   }
 
+  /** Blocks sound like the material they are made of (the original uses stone for nearly all). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void blocksSoundLikeTheirMaterial(GameTestHelper helper) {
+    var sounds = new java.util.LinkedHashMap<String, net.minecraft.world.level.block.SoundType>();
+    sounds.put("bcreborntransport:pipe_wood_item", net.minecraft.world.level.block.SoundType.WOOD);
+    sounds.put("bcreborntransport:pipe_clay_fluid", net.minecraft.world.level.block.SoundType.GRAVEL);
+    sounds.put("bcreborntransport:pipe_stone_energy", net.minecraft.world.level.block.SoundType.STONE);
+    sounds.put("bcreborntransport:pipe_gold_item", net.minecraft.world.level.block.SoundType.METAL);
+    sounds.put("bcrebornbuilders:builder", net.minecraft.world.level.block.SoundType.METAL);
+    sounds.put("bcrebornbuilders:quarry", net.minecraft.world.level.block.SoundType.ANVIL);
+    sounds.put("bcrebornfactory:tank", net.minecraft.world.level.block.SoundType.GLASS);
+    sounds.put("bcreborncore:wood_engine", net.minecraft.world.level.block.SoundType.WOOD);
+    sounds.put("bcrebornenergy:stone_engine", net.minecraft.world.level.block.SoundType.STONE);
+    sounds.put("bcrebornenergy:iron_engine", net.minecraft.world.level.block.SoundType.METAL);
+    sounds.forEach((id, sound) -> {
+      var block = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation(id));
+      check(helper, block != null && block != net.minecraft.world.level.block.Blocks.AIR, "No block " + id);
+      check(helper, block.defaultBlockState().getSoundType() == sound, "Wrong sound of " + id);
+    });
+    helper.succeed();
+  }
+
   /** Original ListMatchHandlerOreDictionary: TYPE matches the same kind of item, MATERIAL the same material. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)

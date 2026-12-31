@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.energy.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.common.block.EngineBlock;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -29,6 +30,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.network.NetworkHooks;
 
 public class StoneEngineBlock extends EngineBlock {
+  public StoneEngineBlock() {
+    super(SoundType.STONE);
+  }
+
   @org.jetbrains.annotations.Nullable
   @Override
   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {

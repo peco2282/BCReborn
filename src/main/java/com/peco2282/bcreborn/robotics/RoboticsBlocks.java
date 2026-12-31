@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.BCRebornRobotics;
 import com.peco2282.bcreborn.common.BCRegistry;
 import com.peco2282.bcreborn.common.bean.InitRegister;
@@ -28,10 +29,10 @@ import java.util.function.Supplier;
 public class RoboticsBlocks {
   private static final BCRegistry REGISTRY = BCRebornRobotics.getRegistry();
   public static final RegistryObject<RequesterBlock> REQUESTER = register("requester", () ->
-    new RequesterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops())
+    new RequesterBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops())
   );
   public static final RegistryObject<ZonePlanBlock> ZONE_PLAN = register("zone_plan", () ->
-    new ZonePlanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops())
+    new ZonePlanBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).sound(SoundType.METAL).strength(5.0F).requiresCorrectToolForDrops())
   );
 
   private static <B extends Block> RegistryObject<B> register(String name, Supplier<B> supplier) {

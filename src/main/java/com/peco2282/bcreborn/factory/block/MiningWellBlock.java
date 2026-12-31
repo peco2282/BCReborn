@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class MiningWellBlock extends BuildCraftBlock {
   public MiningWellBlock() {
-    super(Properties.of().mapColor(MapColor.DIRT).sound(SoundType.STONE).strength(5.0F, 6.0F).lightLevel(state -> 1)); // original BlockHatched.getLightValue()
+    super(Properties.of().mapColor(MapColor.DIRT).sound(SoundType.METAL).strength(5.0F, 6.0F).lightLevel(state -> 1)); // original BlockHatched.getLightValue()
     this.registerDefaultState(this.getStateDefinition().any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.common.block;
 
+import net.minecraft.world.level.block.SoundType;
 import com.peco2282.bcreborn.api.IToolWrench;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
@@ -64,7 +65,12 @@ public abstract class EngineBlock extends BuildCraftBlock {
   }
 
   public EngineBlock() {
-    this(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(5.0F).requiresCorrectToolForDrops().noOcclusion());
+    this(SoundType.METAL);
+  }
+
+  /** @param sound the sound of the material the engine is made of (the original uses stone for all) */
+  protected EngineBlock(SoundType sound) {
+    this(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).sound(sound).strength(5.0F).requiresCorrectToolForDrops().noOcclusion());
   }
 
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
