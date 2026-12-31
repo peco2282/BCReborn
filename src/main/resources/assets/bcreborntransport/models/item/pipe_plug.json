@@ -1,19 +1,19 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "plug": "bcreborntransport:block/pipes/pipe_plug",
-    "particle": "bcreborntransport:block/pipes/pipe_plug"
+    "plug": "bcreborntransport:block/pipes/pipe_structure_cobblestone",
+    "particle": "bcreborntransport:block/pipes/pipe_structure_cobblestone"
   },
   "elements": [
     {
       "from": [
         4,
-        6,
+        7,
         4
       ],
       "to": [
         12,
-        8,
+        9,
         12
       ],
       "faces": {
@@ -36,38 +36,25 @@
           "texture": "#plug"
         }
       }
-    },
-    {
-      "from": [
-        5,
-        8,
-        5
-      ],
-      "to": [
-        11,
-        10,
-        11
-      ],
-      "faces": {
-        "down": {
-          "texture": "#plug"
-        },
-        "up": {
-          "texture": "#plug"
-        },
-        "north": {
-          "texture": "#plug"
-        },
-        "south": {
-          "texture": "#plug"
-        },
-        "west": {
-          "texture": "#plug"
-        },
-        "east": {
-          "texture": "#plug"
-        }
-      }
     }
-  ]
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6875,
+        0.6875,
+        0.6875
+      ]
+    }
+  }
 }
