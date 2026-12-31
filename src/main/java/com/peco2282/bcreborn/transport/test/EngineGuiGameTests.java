@@ -252,4 +252,20 @@ public class EngineGuiGameTests {
     }
     helper.succeed();
   }
+
+  /** Original GuiEngine: the ledger shows the heat with two decimals, so the menu must not round it to degrees. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void engineMenuKeepsTheHeatDecimals(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get());
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity.class);
+    engine.heat = 123.45F;
+    var data = com.peco2282.bcreborn.energy.menu.EngineMenuData.create(engine, () -> 0);
+    int heat = data.get(com.peco2282.bcreborn.energy.menu.EngineMenuData.HEAT);
+    check(helper, heat == 12345, "The menu must carry 123.45 degrees, got " + heat);
+    check(helper, com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.MAX_HEAT * 100 <= Short.MAX_VALUE, "The value must fit the 16 bits of a data slot");
+    helper.succeed();
+  }
+
 }

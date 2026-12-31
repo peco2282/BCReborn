@@ -67,7 +67,7 @@ public abstract class EngineScreen<M extends BuildCraftMenu<M> & EngineMenuInfo>
       graphics.drawString(font, Component.translatable("gui.stored").append(":"), x + 22, y + 44, SUBHEADER, true);
       graphics.drawString(font, String.format("%d RF", info.getEnergy()), x + 22, y + 56, TEXT, false);
       graphics.drawString(font, Component.translatable("gui.heat").append(":"), x + 22, y + 68, SUBHEADER, true);
-      graphics.drawString(font, String.format("%.2f °C", (float) info.getHeat()), x + 22, y + 80, TEXT, false);
+      graphics.drawString(font, String.format("%.2f °C", info.getHeat() / 100F), x + 22, y + 80, TEXT, false);
     }
 
     @Override

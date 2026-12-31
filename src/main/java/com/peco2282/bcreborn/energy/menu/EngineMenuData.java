@@ -56,7 +56,7 @@ public final class EngineMenuData {
           case BURN -> burn.getAsInt();
           case ENERGY_LO -> engine.getEnergyStored() & 0xFFFF;
           case ENERGY_HI -> engine.getEnergyStored() >>> 16;
-          case HEAT -> Math.round(engine.heat);
+          case HEAT -> Math.round(engine.heat * 100); // two decimals; at most 25000
           case STAGE -> engine.energyStage.ordinal();
           case MAX_LO -> engine.getMaxEnergyStored() & 0xFFFF;
           case MAX_HI -> engine.getMaxEnergyStored() >>> 16;
