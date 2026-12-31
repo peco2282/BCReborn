@@ -555,4 +555,56 @@ public class RobotGameTests {
     check(helper, kept.size() == 1 && kept.getCompound(0).getLong("robotId") == 5L, "Only the readable reservation must be loaded: " + kept);
     helper.succeed();
   }
+
+  /**
+   * A docked robot and its station in a chunk of their own, far from the test: the chunk is really unloaded and
+   * loaded again, and the same robot must come back once, linked to its main station and still running.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 1200)
+  public void dockedRobotSurvivesUnloadingItsChunk(GameTestHelper helper) {
+    net.minecraft.server.level.ServerLevel level = helper.getLevel();
+    BlockPos pos = helper.absolutePos(PIPE).offset(4096, 40, 4096);
+    int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
+    IRobotRegistry registry = RobotManager.serverRegistry(level);
+    RobotEntity[] first = new RobotEntity[1];
+    int[] step = {0};
+    level.setChunkForced(cx, cz, true);
+    helper.onEachTick(() -> {
+      if (step[0] == 0 && level.isPositionEntityTicking(pos)) {
+        level.setBlockAndUpdate(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
+        PipeBlockEntity pipe = java.util.Objects.requireNonNull((PipeBlockEntity) level.getBlockEntity(pos));
+        RobotStationPluggable pluggable = new RobotStationPluggable();
+        pipe.setPipePluggable(Direction.UP, pluggable);
+        first[0] = placeRobot(helper, java.util.Objects.requireNonNull(pluggable.getStation()), RobotEntityBase.MAX_ENERGY);
+        step[0] = 1;
+      } else if (step[0] == 1 && first[0].tickCount > 40) {
+        level.setChunkForced(cx, cz, false);
+        step[0] = 2;
+      } else if (step[0] == 2 && first[0].isRemoved() && !level.hasChunk(cx, cz)) {
+        check(helper, first[0].getRemovalReason() == net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK,
+          "The robot must be unloaded with its chunk, but was removed: " + first[0].getRemovalReason());
+        check(helper, registry.getLoadedRobot(first[0].getRobotId()) == null, "An unloaded robot is not a loaded robot");
+        level.setChunkForced(cx, cz, true);
+        step[0] = 3;
+      }
+    });
+    helper.succeedWhen(() -> {
+      helper.assertTrue(step[0] == 3, "The chunk has not been unloaded yet, step " + step[0]);
+      helper.assertTrue(registry.getLoadedRobot(first[0].getRobotId()) instanceof RobotEntity, "The robot has not come back yet");
+      RobotEntity robot = (RobotEntity) java.util.Objects.requireNonNull(registry.getLoadedRobot(first[0].getRobotId()));
+      helper.assertTrue(robot != first[0] && robot.tickCount > 40, "The robot has not run yet");
+      DockingStation<?> station = registry.getStation(pos, Direction.UP);
+      helper.assertTrue(station != null && robot.getLinkedStation() == station && station.robotTaking() == robot && station.isMainStation(),
+        "The robot must be linked to its station again: linked=" + robot.getLinkedStation() + " station=" + station);
+      helper.assertTrue(robot.getDockingStation() == station, "The robot must still be docked, at " + robot.getDockingStation());
+      helper.assertTrue(robot.getBoard() instanceof BoardRobotLumberjack && !(robot.mainAI.getActiveAI() instanceof AIRobotShutdown),
+        "The robot must keep running its board, but runs " + robot.mainAI.getActiveAI());
+      int robots = level.getEntitiesOfClass(RobotEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(8)).size();
+      helper.assertTrue(robots == 1, "There must be one robot, found " + robots);
+      robot.discard();
+      level.removeBlock(pos, false);
+      level.setChunkForced(cx, cz, false);
+    });
+  }
 }

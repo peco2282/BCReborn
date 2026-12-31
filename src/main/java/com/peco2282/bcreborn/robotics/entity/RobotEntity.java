@@ -1273,6 +1273,28 @@ public class RobotEntity extends RobotEntityBase implements
     super.remove(reason);
   }
 
+  /**
+   * A chunk that unloads does not call {@link #remove}: vanilla only sets the removal reason. The robot leaves the
+   * world here in both cases, so this is where the original {@code onChunkUnload()} runs.
+   */
+  @Override
+  public void onRemovedFromWorld() {
+    super.onRemovedFromWorld();
+    RemovalReason reason = getRemovalReason();
+    if (!level().isClientSide && robotId != NULL_ROBOT_ID && (reason == null || !reason.shouldDestroy())) {
+      onChunkUnload();
+    }
+  }
+
+  /** A chunk can go to the border of the loaded area and come back without its entities being loaded again. */
+  @Override
+  public void onAddedToWorld() {
+    super.onAddedToWorld();
+    if (!level().isClientSide && firstUpdateDone) {
+      getRegistry().registerRobot(this);
+    }
+  }
+
   public void setUniqueRobotId(long iRobotId) {
     robotId = iRobotId;
   }
