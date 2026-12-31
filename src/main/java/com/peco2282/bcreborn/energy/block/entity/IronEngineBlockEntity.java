@@ -353,23 +353,29 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   @Override
   public int fill(FluidStack resource, FluidAction action) {
+    int filled = 0;
     if (isFluidValid(TANK_FUEL, resource)) {
-      return tankManager.get(TANK_FUEL).fill(resource, action);
+      filled = tankManager.get(TANK_FUEL).fill(resource, action);
     } else if (isFluidValid(TANK_COOLANT, resource)) {
-      return tankManager.get(TANK_COOLANT).fill(resource, action);
+      filled = tankManager.get(TANK_COOLANT).fill(resource, action);
     }
-    return 0;
+    if (filled > 0 && action.execute()) setChangedWithoutSync(); // an idle engine's chunk is saved only if marked
+    return filled;
   }
 
   @Override
   public FluidStack drain(FluidStack resource, FluidAction action) {
-    return tankManager.drain(resource, action);
+    FluidStack drained = tankManager.drain(resource, action);
+    if (!drained.isEmpty() && action.execute()) setChangedWithoutSync();
+    return drained;
   }
 
   @Override
   public FluidStack drain(int maxDrain, FluidAction action) {
     // Original: without a fluid named, only fuel comes out.
-    return tankManager.get(TANK_FUEL).drain(maxDrain, action);
+    FluidStack drained = tankManager.get(TANK_FUEL).drain(maxDrain, action);
+    if (!drained.isEmpty() && action.execute()) setChangedWithoutSync();
+    return drained;
   }
 
   @Override
