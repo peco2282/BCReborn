@@ -14,6 +14,7 @@ package com.peco2282.bcreborn.factory.block.entity;
 import com.peco2282.bcreborn.api.core.SafeTimeTracker;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import com.peco2282.bcreborn.factory.FactoryBlockEntityTypes;
+import com.peco2282.bcreborn.factory.block.TankBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -68,6 +69,12 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
   public void initialize() {
     super.initialize();
     updateComparators();
+    // Tanks of older worlds were saved before the block state followed the tank below.
+    BlockState state = getBlockState();
+    boolean stacked = TankBlock.isOnTank(getLevel(), worldPosition);
+    if (!getLevel().isClientSide && state.hasProperty(TankBlock.IS_STACKED) && state.getValue(TankBlock.IS_STACKED) != stacked) {
+      getLevel().setBlock(worldPosition, state.setValue(TankBlock.IS_STACKED, stacked), 2);
+    }
   }
 
   /** Original: refresh the cached value of the column when a fill or drain changed it. */
@@ -109,9 +116,10 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
 
     // Original: the tank glows with its fluid (lava).
     int light = Math.max(0, Math.min(15, getFluidLightLevel()));
-    if (state.hasProperty(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT)
-      && state.getValue(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT) != light) {
-      level.setBlock(pos, state.setValue(com.peco2282.bcreborn.factory.block.TankBlock.LIGHT, light), 3);
+    // The state given to the ticker is the one from before initialize().
+    BlockState current = getBlockState();
+    if (current.hasProperty(TankBlock.LIGHT) && current.getValue(TankBlock.LIGHT) != light) {
+      level.setBlock(pos, current.setValue(TankBlock.LIGHT, light), 3);
     }
 
     if (hasUpdate) {

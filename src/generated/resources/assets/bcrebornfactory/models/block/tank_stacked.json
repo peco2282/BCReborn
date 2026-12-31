@@ -31,6 +31,7 @@
     {
       "faces": {
         "down": {
+          "cullface": "down",
           "texture": "#topbottom"
         },
         "east": {
@@ -43,6 +44,7 @@
           "texture": "#side"
         },
         "up": {
+          "cullface": "up",
           "texture": "#topbottom"
         },
         "west": {
@@ -63,7 +65,7 @@
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "side": "bcrebornfactory:block/tank_block/side",
+    "side": "bcrebornfactory:block/tank_block/side_stacked",
     "topbottom": "bcrebornfactory:block/tank_block/topbottom"
   }
 }

@@ -17,11 +17,14 @@ import com.peco2282.bcreborn.energy.fluids.TankUtils;
 import com.peco2282.bcreborn.factory.FactoryBlockEntityTypes;
 import com.peco2282.bcreborn.factory.block.entity.TankBlockEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -75,6 +78,33 @@ public class TankBlock extends BuildCraftBlock {
   @Override
   public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
     builder.add(IS_STACKED, LIGHT);
+  }
+
+  /** Original {@code BlockTank.getIconAbsolute()}: the sides of a tank on another tank have no lower edge. */
+  public static boolean isOnTank(BlockGetter level, BlockPos pos) {
+    return level.getBlockState(pos.below()).getBlock() instanceof TankBlock;
+  }
+
+  @Override
+  public BlockState getStateForPlacement(BlockPlaceContext context) {
+    return defaultBlockState().setValue(IS_STACKED, isOnTank(context.getLevel(), context.getClickedPos()));
+  }
+
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+    BlockState updated = super.updateShape(state, side, neighbor, level, pos, neighborPos);
+    return side == Direction.DOWN && updated.is(this)
+      ? updated.setValue(IS_STACKED, neighbor.getBlock() instanceof TankBlock)
+      : updated;
+  }
+
+  /** Original {@code BlockTank.shouldSideBeRendered()}: nothing is drawn between two tanks of a column. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public boolean skipRendering(BlockState state, BlockState neighbor, Direction side) {
+    return side.getAxis() == Direction.Axis.Y && neighbor.getBlock() instanceof TankBlock
+      || super.skipRendering(state, neighbor, side);
   }
 
   @Override
