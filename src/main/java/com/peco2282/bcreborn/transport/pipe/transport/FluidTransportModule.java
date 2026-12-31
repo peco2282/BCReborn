@@ -132,8 +132,8 @@ public class FluidTransportModule {
 
     FluidStack stored = tank.getFluid();
     if (stored.isEmpty()) {
-      // タンクが空になったら全状態をリセット
-      resetAllStates();
+      // タンクが空になったら出力状態をリセット
+      resetOutputStates();
       return 0;
     }
 
@@ -163,13 +163,15 @@ public class FluidTransportModule {
     int totalWeight = destinations.values().stream().mapToInt(Integer::intValue).sum();
     if (totalWeight <= 0) return 0;
 
-    int available = Math.min(pipe.getPipeMaterial().getFluidTransferRate(), stored.getAmount());
+    // Original moveFromCenter(): each output carries up to the flow rate; with less fluid they share it by weight.
+    int flowRate = pipe.getPipeMaterial().getFluidTransferRate();
+    double full = Math.min((double) flowRate * totalWeight, stored.getAmount()) / flowRate / totalWeight;
     int[] moved = {0};
 
     for (var entry : destinations.entrySet()) {
       Direction dir = entry.getKey();
       final int idx = dir.ordinal();
-      final int amount = Math.max(1, available * entry.getValue() / totalWeight);
+      final int amount = Math.max(1, Math.min(flowRate, (int) (flowRate * full * entry.getValue() + 1.0E-6)));
       BlockEntity neighbor = level.getBlockEntity(pos.relative(dir));
       if (neighbor == null) continue;
       FluidStack current = tank.getFluid();
@@ -327,12 +329,10 @@ public class FluidTransportModule {
     return blockState.getValue(prop);
   }
 
-  /**
-   * タンクが空になった際に全状態をリセットする。
-   */
-  private void resetAllStates() {
+  /** An empty pipe has no outputs. Original: an input stays one until its time is up, so no fluid flows back into it. */
+  private void resetOutputStates() {
     for (int i = 0; i < 6; i++) {
-      transferState[i] = TransferState.None;
+      if (transferState[i] == TransferState.Output) transferState[i] = TransferState.None;
     }
   }
 
