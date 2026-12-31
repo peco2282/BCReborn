@@ -36,6 +36,7 @@ import com.peco2282.bcreborn.transport.block.render.GateItemModel;
 import com.peco2282.bcreborn.transport.block.render.StainedPipeModel;
 import com.peco2282.bcreborn.transport.gates.GateLayers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import java.util.IdentityHashMap;
@@ -59,6 +60,8 @@ public class BCRebornTransportEvent {
       TransportBlocks.pipesForEach((type, material, block) -> {
         if (block != null) {
           ItemBlockRenderTypes.setRenderLayer(block.get(), RenderType.cutout());
+          net.minecraft.client.renderer.item.ItemProperties.register(block.get().asItem(), PipeGlassColor.STAINED_PROPERTY,
+            (stack, level, entity, seed) -> PipeGlassColor.get(stack) != null ? 1.0F : 0.0F);
         }
       });
 
@@ -86,6 +89,17 @@ public class BCRebornTransportEvent {
   /** Original ItemLens.getColorFromItemStack(): layer 0 (the glass) takes the lens colour, the frame stays as is. */
   @SubscribeEvent
   public static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+    // Original PipeItemRenderer: the glass of a stained pipe.
+    TransportBlocks.pipesForEach((type, material, block) -> {
+      if (block != null) {
+        event.register((stack, tintIndex) -> {
+          DyeColor color = tintIndex == 0 ? PipeGlassColor.get(stack) : null;
+          if (color == null) return 0xFFFFFF;
+          float[] rgb = color.getTextureDiffuseColors();
+          return Math.round(rgb[0] * 255) << 16 | Math.round(rgb[1] * 255) << 8 | Math.round(rgb[2] * 255);
+        }, block.get());
+      }
+    });
     for (boolean filter : new boolean[]{false, true}) {
       for (DyeColor color : DyeColor.values()) {
         LensItem item = TransportItems.lens(color, filter);

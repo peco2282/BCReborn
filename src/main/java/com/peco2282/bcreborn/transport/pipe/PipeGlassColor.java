@@ -11,8 +11,10 @@
  */
 package com.peco2282.bcreborn.transport.pipe;
 
+import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +34,8 @@ import org.jetbrains.annotations.Nullable;
 public final class PipeGlassColor {
   /** Key in the block entity NBT and in {@code BlockEntityTag} of the item. */
   public static final String TAG = "GlassColor";
+  /** The item property that picks the model of a stained pipe item. */
+  public static final ResourceLocation STAINED_PROPERTY = BCRebornTransport.location("stained");
 
   private PipeGlassColor() {
   }

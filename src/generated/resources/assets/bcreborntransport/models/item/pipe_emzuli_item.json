@@ -1,3 +1,49 @@
 {
-  "parent": "bcreborntransport:block/pipe/emzuli_item_center"
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#texture"
+        },
+        "east": {
+          "texture": "#texture"
+        },
+        "north": {
+          "texture": "#texture"
+        },
+        "south": {
+          "texture": "#texture"
+        },
+        "up": {
+          "texture": "#texture"
+        },
+        "west": {
+          "texture": "#texture"
+        }
+      },
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        16,
+        12
+      ]
+    }
+  ],
+  "overrides": [
+    {
+      "model": "bcreborntransport:item/stained/pipe_emzuli_item",
+      "predicate": {
+        "bcreborntransport:stained": 1.0
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "bcreborntransport:block/pipes/pipe_items_emzuli_standard"
+  }
 }

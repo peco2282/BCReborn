@@ -14,6 +14,7 @@ package com.peco2282.bcreborn.transport.data;
 import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
+import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.core.Direction;
@@ -22,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.minecraftforge.common.data.ExistingFileHelper;
 import net.minecraftforge.registries.RegistryObject;
@@ -124,8 +126,32 @@ public class TransportBlockStateProvider extends BlockStateProvider {
     }
 
     // アイテムモデルの作成
-    itemModels()
-      .withExistingParent(com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath(), centerModel.getLocation());
+    // Original PipeItemRenderer: the item is a whole length of pipe; a stained one shows its glass inside.
+    String itemName = com.peco2282.bcreborn.common.utils.RegistryKeys.of(block).getPath();
+    boolean ownItemTexture = material == PipeMaterial.DIAMOND && type != PipeType.ENERGY;
+    ResourceLocation itemTex = ownItemTexture
+      ? modLoc(type == PipeType.FLUID ? "block/pipes/pipe_fluids_diamond_item" : "block/pipes/pipe_items_diamond_item") : centerTex;
+    ItemModelBuilder stained = itemModels().withExistingParent("item/stained/" + itemName, "block/block")
+      .renderType("translucent").texture("texture", itemTex).texture("glass", modLoc("block/pipes/pipe_stained_overlay"));
+    pipeLength(stained, "#glass", 1 / 256.0F, 0);
+    pipeLength(stained, "#texture", 0, -1);
+    ItemModelBuilder item = itemModels().withExistingParent(itemName, "block/block")
+      .renderType("cutout").texture("texture", itemTex);
+    pipeLength(item, "#texture", 0, -1);
+    item.override().predicate(PipeGlassColor.STAINED_PROPERTY, 1).model(stained).end();
+  }
+
+  /** A pipe from the bottom to the top of the block, {@code inset} pixels smaller on every side. */
+  private static void pipeLength(ItemModelBuilder model, String texture, float inset, int tintIndex) {
+    model.element()
+      .from(4 + inset, inset, 4 + inset)
+      .to(12 - inset, 16 - inset, 12 - inset)
+      .allFaces((face, builder) -> {
+        builder.texture(texture).tintindex(tintIndex);
+        if (face.getAxis() == Direction.Axis.Y) builder.uvs(4, 4, 12, 12);
+        else builder.uvs(4, 0, 12, 16);
+      })
+      .end();
   }
 
   /** The material's solid texture (original PipeAll*_Solid), used for the marked or unmarked arms. */
