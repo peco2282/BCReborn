@@ -73,9 +73,9 @@ public class BlueprintLibraryMenu extends BuildCraftMenu<BlueprintLibraryMenu> {
 
     // Library slots (Adjusted positions for 244x220)
     this.addSlot(new BlueprintLibrarySlot(library, 0, 219, 57, playerInventory.player));
-    this.addSlot(new SlotOutput(library.inv, 1, 175, 57));
+    this.addSlot(new SlotOutput(library, 1, 175, 57));
     this.addSlot(new BlueprintLibrarySlot(library, 2, 175, 79, playerInventory.player));
-    this.addSlot(new SlotOutput(library.inv, 3, 219, 79));
+    this.addSlot(new SlotOutput(library, 3, 219, 79));
 
     // Player inventory
     for (int l = 0; l < 3; l++) {

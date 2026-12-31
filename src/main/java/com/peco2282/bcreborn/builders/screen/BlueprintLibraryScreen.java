@@ -67,7 +67,8 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
       int off = menu.getScrollbarWidget().getPosition();
       int ySlot = (int) ((y - 22) / 9) + off;
 
-      if (y >= 22 && ySlot >= 0 && ySlot < library.entries.size()) {
+      // The rows end above the player inventory.
+      if (y >= 22 && ySlot - off < LINES && ySlot >= 0 && ySlot < library.entries.size()) {
         BlueprintLibraryClient.select(library, ySlot);
         updateDeleteButton();
         return true;

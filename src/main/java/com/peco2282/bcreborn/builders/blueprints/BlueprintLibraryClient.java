@@ -46,13 +46,11 @@ public final class BlueprintLibraryClient {
     if (library != null) library.refresh();
   }
 
-  /** Original {@code requestSelectedBlueprint()}: uploads the selected entry, or nothing if it does not fit. */
+  /** Original {@code requestSelectedBlueprint()}: uploads the selected entry if it fits the item. */
   public static void uploadSelected(BlockPos pos) {
     BlueprintLibraryBlockEntity library = library(pos);
-    if (library == null || !library.isOutputConsistent()) {
-      BCNetworkManager.sendUploadNothing(pos);
-      return;
-    }
+    // Original: an entry that does not fit the item is not sent, and the item stays where it is.
+    if (library == null || !library.isOutputConsistent()) return;
     LibraryId id = library.entries.get(library.getSelectedBlueprint());
     byte[] data = BlueprintLibraryBlockEntity.compress(BCRebornBuilders.getClientDB().load(id));
     if (data == null || data.length > BlueprintLibraryBlockEntity.MAX_UPLOAD) {

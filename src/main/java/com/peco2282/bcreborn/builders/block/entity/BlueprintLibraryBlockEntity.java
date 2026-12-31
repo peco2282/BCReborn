@@ -57,6 +57,8 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   public static final int CHUNK_SIZE = 16384;
   /** Largest upload the server accepts (the client library has no limit of its own). */
   public static final int MAX_UPLOAD = 16 * 1024 * 1024;
+  /** Largest entry that fits into one packet to the player, with some room for its name. */
+  private static final int MAX_DOWNLOAD = 1_000_000;
   private static final int PROGRESS_TIME = 100;
   public SimpleInventory inv = new SimpleInventory(4, "Electronic Library", 1);
   public int progressIn = 0;
@@ -95,17 +97,14 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
   @Override
   public void load(CompoundTag nbt) {
     super.load(nbt);
+    // Original: the selection is not saved; every player has their own, in their own library.
     inv.readTag(nbt);
-    if (nbt.contains("selected")) {
-      selected = nbt.getInt("selected");
-    }
   }
 
   @Override
   protected void saveAdditional(CompoundTag nbt) {
     super.saveAdditional(nbt);
     inv.writeTag(nbt);
-    nbt.putInt("selected", selected);
   }
 
   /** Original {@code updateEntity()}: the progress bars run on the server and are synced by the menu. */
@@ -155,6 +154,11 @@ public class BlueprintLibraryBlockEntity extends BuildCraftBlockEntity implement
       if (nbtHandler.store(stack, nbt)) data = compress(nbt);
     } else if (handler instanceof LibraryTypeHandlerByteArray byteHandler) {
       data = byteHandler.store(stack);
+    }
+    if (data != null && data.length > MAX_DOWNLOAD) {
+      // One packet to a player holds 1 MiB; a larger one would throw in the middle of the world tick.
+      BCRebornBuilders.LOGGER.warn("Library entry at {} is too large to send ({} bytes)", getBlockPos(), data.length);
+      data = null;
     }
     if (data == null) {
       uploadingPlayer = null;
