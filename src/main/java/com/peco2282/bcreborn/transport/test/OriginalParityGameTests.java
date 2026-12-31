@@ -642,6 +642,43 @@ public class OriginalParityGameTests {
     helper.succeed();
   }
 
+  private static com.peco2282.bcreborn.api.statements.IStatementParameter[] searching(ItemStack stack) {
+    return new com.peco2282.bcreborn.api.statements.IStatementParameter[]{
+      new com.peco2282.bcreborn.api.statements.StatementParameterItemStack(stack)};
+  }
+
+  /** Original {@code TriggerInventory} and {@code TriggerInventoryLevel}: only the slots that take the item count. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void inventoryTriggersOnlyCountSlotsThatTakeTheItem(GameTestHelper helper) {
+    helper.setBlock(CENTER, TransportBlocks.FILTERED_BUFFER.get());
+    var buffer = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.transport.block.entity.FilteredBufferBlockEntity.class);
+    buffer.getFilters().setItem(0, new ItemStack(Items.COBBLESTONE));
+    buffer.setItem(0, new ItemStack(Items.COBBLESTONE, 48));
+    var cobble = searching(new ItemStack(Items.COBBLESTONE));
+    check(DefaultTriggerProvider.triggerSpaceInventory.isTriggerActive(buffer, Direction.UP, null, cobble), "16 more cobblestone fit");
+    check(!DefaultTriggerProvider.triggerSpaceInventory.isTriggerActive(buffer, Direction.UP, null, searching(new ItemStack(Items.DIRT))),
+      "An empty slot whose filter refuses dirt is no space for dirt");
+    check(!DefaultTriggerProvider.triggerInventoryBelow75.isTriggerActive(buffer, Direction.UP, null, cobble),
+      "48 of 64 cobblestone in the only cobblestone slot are not below 75%");
+    helper.succeed();
+  }
+
+  /** Original {@code TriggerFluidContainer}: a searched fluid has space only where it can be filled in. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void fluidSpaceTriggerAsksForTheSearchedFluid(GameTestHelper helper) {
+    helper.setBlock(CENTER, FactoryBlocks.TANK.get());
+    var tank = helper.getBlockEntity(CENTER);
+    var handler = tank.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN).resolve().orElseThrow();
+    handler.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 15500),
+      net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+    var space = DefaultTriggerProvider.triggerSpaceFluid;
+    check(space.isTriggerActive(tank, Direction.UP, null, searching(new ItemStack(Items.WATER_BUCKET))), "Half a bucket of water still fits");
+    check(!space.isTriggerActive(tank, Direction.UP, null, searching(new ItemStack(Items.LAVA_BUCKET))), "Lava does not fit on water");
+    helper.succeed();
+  }
+
   /** Original {@code TileEngineIron.blockFluidHandlerTriggers()}. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)

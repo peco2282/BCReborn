@@ -22,7 +22,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -74,11 +73,12 @@ public class TriggerFluidContainer extends BCStatement implements ITriggerExtern
           }
         }
 
-        if (handler.fill(searchedFluid.isEmpty() ? new FluidStack(Fluids.WATER, 1) : searchedFluid, IFluidHandler.FluidAction.SIMULATE) > 0) {
-          foundSpace = true;
-        } else if (stack.isEmpty() || stack.getAmount() < handler.getTankCapacity(i)) {
-          foundSpace = true;
-        }
+        foundSpace |= searchedFluid.isEmpty() && stack.getAmount() < handler.getTankCapacity(i);
+      }
+      // Original: a searched fluid needs a tank that takes it, whatever room the others have.
+      if (!searchedFluid.isEmpty()) {
+        searchedFluid.setAmount(1);
+        foundSpace = handler.fill(searchedFluid, IFluidHandler.FluidAction.SIMULATE) > 0;
       }
 
       return switch (state) {

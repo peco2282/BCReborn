@@ -12,6 +12,8 @@
 package com.peco2282.bcreborn.core.statements;
 
 import com.peco2282.bcreborn.BCRebornCore;
+import com.peco2282.bcreborn.api.StackHelper;
+import com.peco2282.bcreborn.api.items.IList;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
 import com.peco2282.bcreborn.api.statements.ITriggerExternal;
@@ -21,7 +23,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -67,19 +68,11 @@ public class TriggerInventory extends BCStatement implements ITriggerExternal {
 
       for (int i = 0; i < handler.getSlots(); i++) {
         ItemStack stack = handler.getStackInSlot(i);
-
-        if (!stack.isEmpty()) {
-          if (searchedStack.isEmpty() || (ItemStack.isSameItemSameTags(stack, searchedStack))) {
-            foundItems = true;
-          }
-        }
-
-        if (handler.insertItem(i, searchedStack.isEmpty() ? new ItemStack(Items.STONE) : searchedStack, true).getCount() < (searchedStack.isEmpty() ? 1 : searchedStack.getCount())) {
-          // This is a bit rough for "space" but it's a start
-          foundSpace = true;
-        } else if (stack.isEmpty()) {
-          foundSpace = true;
-        }
+        boolean matches = StackHelper.canStacksOrListsMerge(stack, searchedStack);
+        foundItems |= !stack.isEmpty() && (searchedStack.isEmpty() || matches);
+        // Original: without a parameter only an empty slot is space; a searched item must also be allowed there.
+        foundSpace |= (stack.isEmpty() || matches && stack.getCount() < stack.getMaxStackSize())
+          && (searchedStack.isEmpty() || searchedStack.getItem() instanceof IList || handler.isItemValid(i, searchedStack));
       }
 
       if (!hasSlots) {

@@ -12,6 +12,7 @@
 package com.peco2282.bcreborn.core.statements;
 
 import com.peco2282.bcreborn.BCRebornCore;
+import com.peco2282.bcreborn.api.StackHelper;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
 import com.peco2282.bcreborn.api.statements.ITriggerExternal;
@@ -73,14 +74,16 @@ public class TriggerInventoryLevel extends BCStatement implements ITriggerExtern
       int foundItems = 0;
       for (int i = 0; i < handler.getSlots(); i++) {
         ItemStack stackInSlot = handler.getStackInSlot(i);
-        if (stackInSlot.isEmpty() || ItemStack.isSameItemSameTags(stackInSlot, searchStack)) {
-          stackSpace++;
+        // Original: only the slots that take the item count (a filtered buffer has one of them per filter).
+        if (handler.isItemValid(i, searchStack)
+          && (stackInSlot.isEmpty() || StackHelper.canStacksOrListsMerge(stackInSlot, searchStack))) {
+          stackSpace += Math.min(searchStack.getMaxStackSize(), handler.getSlotLimit(i));
           foundItems += stackInSlot.getCount();
         }
       }
 
       if (stackSpace > 0) {
-        float percentage = foundItems / ((float) stackSpace * (float) searchStack.getMaxStackSize());
+        float percentage = foundItems / (float) stackSpace;
         return percentage < type.level;
       }
       return false;
