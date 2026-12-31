@@ -202,6 +202,28 @@ public class RecheckGameTests {
     helper.succeed();
   }
 
+  /** Original BlockGenericPipe.getPickBlock(): aiming at a pluggable picks it, aiming at the pipe picks the pipe. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void pickBlockTakesThePluggable(GameTestHelper helper) {
+    var pipe = itemPipe(helper);
+    pipe.setPipePluggable(net.minecraft.core.Direction.NORTH,
+      new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(Blocks.STONE_BRICKS.defaultBlockState()));
+    BlockPos abs = helper.absolutePos(POS);
+    var player = helper.makeMockPlayer();
+    // The outer edge of the facade is nearer to the west side of the block than to its north side.
+    var edge = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(abs).add(0, 0.1, 0.1),
+      net.minecraft.core.Direction.WEST, abs, false);
+    var state = helper.getBlockState(POS);
+    ItemStack picked = state.getCloneItemStack(edge, helper.getLevel(), abs, player);
+    check(helper, picked.is(com.peco2282.bcreborn.transport.TransportItems.FACADE.get()), "The facade must be picked, got " + picked);
+    var core = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atLowerCornerOf(abs).add(0.5, 0.75, 0.5),
+      net.minecraft.core.Direction.UP, abs, false);
+    picked = state.getCloneItemStack(core, helper.getLevel(), abs, player);
+    check(helper, picked.is(state.getBlock().asItem()), "The pipe must be picked, got " + picked);
+    helper.succeed();
+  }
+
   private static com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity itemPipe(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
       com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get());

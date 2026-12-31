@@ -51,6 +51,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -143,9 +144,34 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
   }
 
   /**
+   * Original {@code doRayTrace()} with {@code Part.Pluggable}: the side of the pluggable whose box was hit, or null.
+   * A facade reaches the edges of the block, so the hit position alone would name the wrong side there.
+   */
+  @Nullable
+  public static Direction hitPluggable(PipeBlockEntity pipe, BlockPos pos, Vec3 location) {
+    Vec3 local = location.subtract(pos.getX(), pos.getY(), pos.getZ());
+    Direction found = null;
+    double nearest = Double.POSITIVE_INFINITY;
+    for (Direction side : Direction.values()) {
+      PipePluggable<?> pluggable = pipe.getPipePluggable(side);
+      if (pluggable == null || !pluggable.getBoundingBox(side).inflate(1.0E-4).contains(local)) continue;
+      // Where two facades meet at an edge, the one whose outer face is hit is in front.
+      double depth = side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+        ? 1.0 - local.get(side.getAxis()) : local.get(side.getAxis());
+      if (depth < nearest) {
+        nearest = depth;
+        found = side;
+      }
+    }
+    return found;
+  }
+
+  /**
    * The side the player aimed at: the connection arm (or pluggable) that was hit, otherwise the clicked face.
    */
-  private static Direction clickedSide(BlockPos pos, BlockHitResult hit) {
+  private static Direction clickedSide(PipeBlockEntity pipe, BlockPos pos, BlockHitResult hit) {
+    Direction pluggable = hitPluggable(pipe, pos, hit.getLocation());
+    if (pluggable != null) return pluggable;
     Direction arm = IronPipeLogic.resolveHitArm(pos, hit);
     return arm != null ? arm : hit.getDirection();
   }
@@ -208,7 +234,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
 
       // Original: sneak + empty hand strips the pluggable on the clicked side first, then a wire.
       if (player.isShiftKeyDown() && stack.isEmpty()) {
-        Direction side = clickedSide(pos, hit);
+        Direction side = clickedSide(pipeBE, pos, hit);
         if (pipeBE.hasPipePluggable(side) || hasAnyWire(pipeBE)) {
           if (!level.isClientSide) {
             stripEquipment(level, pos, pipeBE, player, side);
@@ -253,7 +279,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       if (!stack.isEmpty() && stack.getItem() instanceof IPipePluggableItem pluggableItem) {
         // Original addOrStripPipePluggable(): the arm that was hit, otherwise the clicked face. Sneaking with an item of
         // the same kind takes the pluggable off.
-        Direction side = clickedSide(pos, hit);
+        Direction side = clickedSide(pipeBE, pos, hit);
         PipePluggable<?> pluggable = pluggableItem.createPipePluggable(pipeBE.getPipe(), side, stack);
         PipePluggable<?> installed = pipeBE.getPipePluggable(side);
         if (pluggable != null && installed != null && player.isShiftKeyDown() && pluggable.getClass().isInstance(installed)) {
@@ -274,7 +300,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       }
 
       // The wrench goes to the pipe, not to the gate; everything else opens the screen of the gate that was hit.
-      Direction gateSide = clickedSide(pos, hit);
+      Direction gateSide = clickedSide(pipeBE, pos, hit);
       if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(stack) == null && pipeBE.getPipe().hasGate(gateSide)) {
         if (player instanceof ServerPlayer serverPlayer) {
           Direction side = gateSide;
@@ -305,19 +331,19 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         shape = Shapes.or(shape, SIDE_SHAPES.get(direction));
       }
     }
-    // Original addCollisionBoxesToList / getSelectedBoundingBox: facades, gates, plugs and lenses are part of the
-    // pipe's shape (collision, outline, click target), and a solid facade makes that face sturdy.
+    // Original doRayTrace(): facades, gates, plugs and lenses are click targets, a hollow facade as a whole panel.
     if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) {
       for (Direction direction : Direction.values()) {
         var pluggable = pipe.getPipePluggable(direction);
-        if (pluggable instanceof com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable facade) {
-          for (var box : facade.getBoxes(direction)) shape = Shapes.or(shape, Shapes.create(box));
-        } else if (pluggable != null) {
-          shape = Shapes.or(shape, Shapes.create(pluggable.getBoundingBox(direction)));
-        }
+        if (pluggable != null) shape = Shapes.or(shape, Shapes.create(pluggable.getBoundingBox(direction)));
       }
     }
     return shape;
+  }
+
+  /** The box of a connection arm in block space, or of the centre for null (original {@code getPipeBoundingBox()}). */
+  public static VoxelShape partShape(@Nullable Direction side) {
+    return side == null ? CORE_SHAPE : SIDE_SHAPES.get(side);
   }
 
   /**
@@ -527,18 +553,20 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     if (!state.is(newState.getBlock())) {
       BlockEntity blockEntity = level.getBlockEntity(pos);
       if (blockEntity instanceof PipeBlockEntity pipeBE && !pipeBE.isMoving()) {
-        pipeBE.dropItems();
-        // Original Pipe.computeItemDrop(): installed wires drop with the pipe.
-        for (PipeWire wire : PipeWire.VALUES) {
-          if (pipeBE.isWired(wire)) {
-            popResource(level, pos, wire.getStack());
-          }
-        }
         // Neighbouring wire networks lose this pipe; let them recompute.
         for (Direction dir : Direction.values()) {
           BlockPos neighborPos = pos.relative(dir);
           if (level.isLoaded(neighborPos) && level.getBlockEntity(neighborPos) instanceof PipeBlockEntity neighbor) {
             neighbor.scheduleWireUpdate();
+          }
+        }
+      }
+      if (blockEntity instanceof PipeBlockEntity pipeBE && !pipeBE.isMoving()) {
+        pipeBE.dropItems();
+        // Original Pipe.computeItemDrop(): installed wires drop with the pipe.
+        for (PipeWire wire : PipeWire.VALUES) {
+          if (pipeBE.isWired(wire)) {
+            popResource(level, pos, wire.getStack());
           }
         }
         for (PipePluggable pluggable : pipeBE.sideProperties.pluggables) {
@@ -613,9 +641,15 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     }
   }
 
-  /** Pick block keeps the glass colour, like the drop. */
+  /** Original {@code getPickBlock()}: the pluggable that was aimed at, otherwise the pipe with its glass colour. */
   @Override
   public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player) {
+    if (level.getBlockEntity(pos) instanceof PipeBlockEntity aimed) {
+      Direction side = target == null ? null : hitPluggable(aimed, pos, target.getLocation());
+      PipePluggable<?> pluggable = side == null ? null : aimed.getPipePluggable(side);
+      ItemStack[] drops = pluggable == null ? new ItemStack[0] : pluggable.getDropItems(aimed);
+      if (drops.length > 0 && !drops[0].isEmpty()) return drops[0].copy();
+    }
     ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
     return level.getBlockEntity(pos) instanceof PipeBlockEntity pipe && pipe.getGlassColor() != null
       ? PipeGlassColor.with(stack, pipe.getGlassColor()) : stack;
