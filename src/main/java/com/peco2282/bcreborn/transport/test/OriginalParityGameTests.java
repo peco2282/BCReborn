@@ -760,4 +760,21 @@ public class OriginalParityGameTests {
       check(TestBlocks.be(helper, CENTER.east(), ChestBlockEntity.class).countItem(Items.BUCKET) == 3, "The buckets go to the chest");
     });
   }
+
+  /** Original {@code PipeTransportPower.updateEntity()}: what lies behind a closed valve is not asked for its demand. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void closedValveStopsThePowerQuery(GameTestHelper helper) {
+    helper.setBlock(CENTER.east(), FactoryBlocks.MINING_WELL.get());
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ENERGY, PipeMaterial.STONE);
+    var module = TestBlocks.req(pipe.getEnergyTransportModule());
+    helper.runAfterDelay(5, () -> {
+      check(module.isQueryingPower(), "The empty mining well must ask for power");
+      pipe.setValve(Direction.EAST, true, false);
+      helper.runAfterDelay(5, () -> {
+        check(!module.isQueryingPower(), "With the output closed there is no demand");
+        helper.succeed();
+      });
+    });
+  }
 }

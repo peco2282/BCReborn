@@ -246,7 +246,7 @@ public class EnergyTransportModule {
 
     // 4. 隣接機械から需要を収集（次tick用）
     for (Direction dir : Direction.values()) {
-      if (!canTransfer(dir)) continue;
+      if (!canTransfer(dir) || !pipe.isOutputOpen(dir)) continue; // original: a closed valve asks for nothing
       IEnergyStorage plugged = pluggableReceiver(dir);
       if (plugged != null) {
         if (plugged.canReceive()) {
@@ -293,7 +293,7 @@ public class EnergyTransportModule {
       }
       int request = (int) Math.min(query, maxPower);
       Direction dir = Direction.from3DDataValue(i);
-      if (!canTransfer(dir)) continue;
+      if (!canTransfer(dir) || !pipe.isInputOpen(dir)) continue;
       BlockPos neighborPos = pos.relative(dir);
       if (request <= 0 || !level.isLoaded(neighborPos)) continue;
       if (level.getBlockEntity(neighborPos) instanceof PipeBlockEntity neighbor
