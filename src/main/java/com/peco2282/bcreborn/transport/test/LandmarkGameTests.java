@@ -25,6 +25,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -166,5 +167,49 @@ public class LandmarkGameTests {
     LaserData any = a.lasers.get(0);
     check(helper, any != null, "Lasers must never contain null entries");
     finish(helper);
+  }
+
+  /** Placed like in the game (without calling initialize() here): the beams must show without a neighbour update. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, batch = "landmark_poweredwhenplaced")
+  public void landmarkShowsSignalsWhenPlacedOnPower(GameTestHelper helper) {
+    helper.setBlock(A.below(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    helper.setBlock(A, CoreBlocks.BLUE_MARKER.get().defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP));
+    helper.runAfterDelay(5, () -> {
+      MarkerBlockEntity a = TestBlocks.be(helper, A, MarkerBlockEntity.class);
+      check(helper, a.showSignals && a.signals.size() == 6, "A landmark placed on power must show its beams, got " + a.signals.size());
+      finish(helper);
+    });
+  }
+
+  /** The block entities of a loaded chunk are only ticked: that alone must bring the box back. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, batch = "landmark_boxsurvivesreload")
+  public void landmarkBoxSurvivesReload(GameTestHelper helper) {
+    placeMarker(helper, A);
+    placeMarker(helper, B);
+    placeMarker(helper, C);
+    TestBlocks.be(helper, A, MarkerBlockEntity.class).tryConnection();
+    BlockPos[] all = {A, B, C};
+    net.minecraft.nbt.CompoundTag[] saved = new net.minecraft.nbt.CompoundTag[3];
+    BlockState[] states = new BlockState[3];
+    for (int i = 0; i < 3; i++) {
+      saved[i] = TestBlocks.be(helper, all[i], MarkerBlockEntity.class).saveWithFullMetadata();
+      states[i] = helper.getBlockState(all[i]);
+    }
+    for (BlockPos pos : all) helper.setBlock(pos, Blocks.AIR.defaultBlockState());
+    for (int i = 0; i < 3; i++) {
+      helper.setBlock(all[i], states[i]);
+      TestBlocks.be(helper, all[i], MarkerBlockEntity.class).load(saved[i]);
+    }
+    helper.runAfterDelay(5, () -> {
+      MarkerBlockEntity a = TestBlocks.be(helper, A, MarkerBlockEntity.class);
+      MarkerBlockEntity c = TestBlocks.be(helper, C, MarkerBlockEntity.class);
+      check(helper, a.origin.isSet() && a.origin == c.origin, "The loaded landmarks must share their origin again");
+      BlockPos min = helper.absolutePos(A);
+      check(helper, a.xMax() == min.getX() + 2 && a.zMax() == min.getZ() + 2, "The box must span the landmarks again");
+      check(helper, !a.lasers.isEmpty(), "The box lasers must be back");
+      finish(helper);
+    });
   }
 }

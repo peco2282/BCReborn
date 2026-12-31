@@ -39,6 +39,15 @@ public class BlueMarkerBlock extends MarkerBlock {
     return new BlueMarkerBlockEntity(p_153215_, p_153216_);
   }
 
+  /** The first tick runs {@code initialize()}: it restores the box of a loaded landmark and reads the redstone. */
+  @Nullable
+  @Override
+  public <T extends BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+    Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+    return level.isClientSide ? null : createTickerHelper(type, com.peco2282.bcreborn.core.CoreBlockEntityTypes.BLUE_MARKER.get(),
+      com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity.ticker());
+  }
+
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState p_60503_, Level p_60504_, BlockPos p_60505_, Player p_60506_, InteractionHand p_60507_, BlockHitResult p_60508_) {
