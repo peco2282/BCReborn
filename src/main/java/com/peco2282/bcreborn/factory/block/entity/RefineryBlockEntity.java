@@ -51,7 +51,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     LazyOptional.of(() -> this);
 
   public static int LIQUID_PER_SLOT = 4000;
-  private final SafeTimeTracker updateNetworkTime = new SafeTimeTracker(20);
+  private final SafeTimeTracker updateNetworkTime = new SafeTimeTracker(com.peco2282.bcreborn.core.CoreConfig.getUpdateFactor());
   public SingleUseTank[] tanks = {new SingleUseTank(LIQUID_PER_SLOT), new SingleUseTank(LIQUID_PER_SLOT)};
   public FluidTank result = new FluidTank(LIQUID_PER_SLOT);
   /** What the current recipe makes, for the screen (original {@code craftingResult}). */
@@ -74,14 +74,7 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
   @Override
   public void tick(Level level, BlockPos pos, BlockState state) {
     if (level.isClientSide) {
-      if (isActive) {
-        animationStage += (short) animationSpeed;
-        if (animationStage > 300) {
-          animationStage -= 300;
-        }
-      } else {
-        animationStage = 0;
-      }
+      simpleAnimationIterate();
       return;
     }
 
@@ -103,14 +96,18 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
     if (recipe == null) {
       progress = 0;
       recipeId = "";
+      decreaseAnimation();
     } else {
       if (!recipe.id().toString().equals(recipeId)) {
         progress = 0;
         recipeId = recipe.id().toString();
       }
-      if (result.fill(recipe.result(), FluidAction.SIMULATE) == recipe.result().getAmount()
-        && getBattery().getEnergyStored() >= recipe.energy()) {
-        isActive = true;
+      // Original: at work as soon as there is a recipe and room for its result; without energy the magnets slow down.
+      isActive = result.fill(recipe.result(), FluidAction.SIMULATE) == recipe.result().getAmount();
+      boolean running = isActive && getBattery().getEnergyStored() >= recipe.energy();
+      if (running) increaseAnimation();
+      else decreaseAnimation();
+      if (running) {
         if (++progress >= Math.max(1, recipe.delay())) {
           int first = inputOrder(recipe);
           getBattery().useEnergy(recipe.energy(), recipe.energy(), false);
@@ -125,6 +122,32 @@ public class RefineryBlockEntity extends BuildCraftBlockEntity implements IFluid
   }
 
   // ---- Filters (original setFilter / getFilter / resetFilters) ----
+
+  /** Original: moves the magnets on the client, with the speed the server sent. */
+  private void simpleAnimationIterate() {
+    if (animationSpeed > 1) moveMagnets();
+    else if (animationStage > 0) animationStage--;
+  }
+
+  private void increaseAnimation() {
+    if (animationSpeed < 2) animationSpeed = 2;
+    else if (animationSpeed <= 5) animationSpeed += 0.1F;
+    moveMagnets();
+  }
+
+  private void decreaseAnimation() {
+    if (animationSpeed >= 1) {
+      animationSpeed -= 0.1F;
+      moveMagnets();
+    } else if (animationStage > 0) {
+      animationStage--;
+    }
+  }
+
+  private void moveMagnets() {
+    animationStage += (short) animationSpeed;
+    if (animationStage > 300) animationStage = 100;
+  }
 
   public Fluid getFilter(int tank) {
     return tanks[tank].getAcceptedFluid();
