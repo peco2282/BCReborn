@@ -314,3 +314,4 @@ Checked in the client on the code of commit `33d16d5a`, English, world `BCR veri
 | Mining pipe | PASS | The player stops at it |
 | Gate copier messages | PASS | "Gate settings copied" and "Gate copier cleared"; the texts are the port's own |
 | Drips on oil or fuel, colours on a map, wheel on gate parameters, Shift + click on phantom slots, dropped path markers | not checked in the client | GameTest or code comparison only |
+| Power in pipes, facades in the world and as items, pipe and plug items, outline and pick block on pipes, item pipes next to the workbench / requester / zone planner / architect / library, name field of the architect, selection in the library (00b66dfa to 957c7185) | not checked in the client | The client pass was put off by the user; the server side has GameTests. Scene: `/function bcr:ao0`, then `bcr:ao1` |
