@@ -67,6 +67,8 @@ public class EnergyBlockStateProvider extends BCBlockStateHelper {
       .getBuilder(getName(block))
       .parent(model)
       .transforms()
+      .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.25F).end()
+      .transform(ItemDisplayContext.FIXED).scale(0.5F).end()
       .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(30, 160, 0).translation(0, 3, -2).scale(0.23F, 0.23F, 0.23F).end()
       .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(30, 160, 0).translation(0, 3, 0).scale(0.375F, 0.375F, 0.375F).end()
       .transform(ItemDisplayContext.GUI).rotation(30, 160, 0).translation(2, 3, 0).scale(0.5325F, 0.5325F, 0.5325F).end()

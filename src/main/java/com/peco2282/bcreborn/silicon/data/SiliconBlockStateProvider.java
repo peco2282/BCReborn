@@ -30,6 +30,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Laser
     simpleBlockWithItem(SiliconBlocks.LASER.get(), models()
       .getBuilder("laser")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("bottom", modLoc("block/laser_block/bottom"))
       .texture("side", modLoc("block/laser_block/side"))
       .texture("top", modLoc("block/laser_block/top"))
@@ -64,6 +65,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Assembly Table
     simpleBlockWithItem(SiliconBlocks.ASSEMBLY_TABLE.get(), models()
       .getBuilder("assembly_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/assembly_table/default"))
       .texture("particle", modLoc("block/assembly_table/default"))
       .element()
@@ -101,6 +103,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Advanced Crafting Table
     simpleBlockWithItem(SiliconBlocks.ADVANCED_CRAFTING_TABLE.get(), models()
       .getBuilder("advanced_crafting_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/advanced_crafting_table/default"))
       .texture("particle", modLoc("block/advanced_crafting_table/default"))
       .element().from(0, 3, 0).to(16, 8, 16)
@@ -161,6 +164,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Integration Table
     simpleBlockWithItem(SiliconBlocks.INTEGRATION_TABLE.get(), models()
       .getBuilder("integration_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/integration_table/default"))
       .texture("particle", modLoc("block/integration_table/default"))
       .element().from(0, 0, 0).to(16, 1, 16)
@@ -249,6 +253,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Charging Table
     simpleBlockWithItem(SiliconBlocks.CHARGING_TABLE.get(), models()
       .getBuilder("charging_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/charging_table/default"))
       .texture("particle", modLoc("block/charging_table/default"))
       .element().from(0, 5, 0).to(16, 8, 16)
@@ -304,6 +309,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Programming Table
     simpleBlockWithItem(SiliconBlocks.PROGRAMMING_TABLE.get(), models()
       .getBuilder("programming_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/programming_table/default"))
       .texture("particle", modLoc("block/programming_table/default"))
       .element().from(0, 3, 0).to(4, 8, 16)
@@ -404,6 +410,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Stamping Table
     simpleBlockWithItem(SiliconBlocks.STAMPING_TABLE.get(), models()
       .getBuilder("stamping_table")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/stamping_table/default"))
       .texture("particle", modLoc("block/stamping_table/default"))
       .element().from(0, 3, 0).to(16, 8, 16)
@@ -464,6 +471,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
     // Packager
     simpleBlockWithItem(SiliconBlocks.PACKAGER.get(), models()
       .getBuilder("packager")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("bottom", modLoc("block/packager_block/bottom"))
       .texture("side", modLoc("block/packager_block/side"))
       .texture("top", modLoc("block/packager_block/top"))

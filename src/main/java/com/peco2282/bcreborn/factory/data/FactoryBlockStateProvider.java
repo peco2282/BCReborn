@@ -83,6 +83,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     floodGate();
 
     ModelFile miningWell = models().getBuilder("mining_well")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("particle", modLoc("block/mining_well_block/side"))
       .texture("back", modLoc("block/mining_well_block/back"))
       .texture("front", modLoc("block/mining_well_block/front"))
@@ -133,6 +134,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     );
 
     var tank = models().getBuilder("tank")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("particle", modLoc("block/tank_block/side"))
       .texture("side", modLoc("block/tank_block/side"))
       .texture("topbottom", modLoc("block/tank_block/topbottom"))
@@ -153,6 +155,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       .end();
 
     var tankStacked = models().getBuilder("tank_stacked")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("particle", modLoc("block/tank_block/side_stacked"))
       .texture("side", modLoc("block/tank_block/side_stacked"))
       .texture("topbottom", modLoc("block/tank_block/topbottom"))
@@ -191,6 +194,8 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       .texture("particle", modLoc("block/hopper_block/bottom"))
       .parent(new ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
       .transforms()
+      .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.25F).end()
+      .transform(ItemDisplayContext.FIXED).scale(0.5F).end()
       .transform(ItemDisplayContext.GUI)
       .rotation(30, 160, 0)
       .translation(2, 3, 0)
@@ -221,6 +226,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
         .texture("particle", modLoc("block/refinery_block/refinery"))));
 
     simpleBlockItem(FactoryBlocks.REFINERY.get(), models().getBuilder("refinery_inventory")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("refinery", modLoc("block/refinery_block/refinery"))
 
       .element()
@@ -289,6 +295,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
     );
 
     simpleBlockWithItem(FactoryBlocks.PLAIN_PIPE.get(), models().getBuilder("block/plain_pipe")
+      .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("particle", modLoc("block/plain_pipe_block/default"))
       .element()
       .from(4, 0, 4)
