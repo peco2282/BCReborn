@@ -105,7 +105,9 @@ public final class GateExpansionPulsar extends GateExpansionBuildcraft implement
         pipeTile.getCapability(ForgeCapabilities.ENERGY).ifPresent(
           storage -> storage.receiveEnergy(energy, false));
         hasPulsed = true;
-        pipeTile.setChanged();
+        // Without a sync: the whole tag would restart the pulse animation on the client.
+        if (pipeTile instanceof com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity entity) entity.setChangedWithoutSync();
+        else pipeTile.setChanged();
       }
       gate.setPulsing(true);
     }
