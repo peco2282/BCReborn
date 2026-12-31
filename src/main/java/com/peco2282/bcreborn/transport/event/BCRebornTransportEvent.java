@@ -94,9 +94,7 @@ public class BCRebornTransportEvent {
       if (block != null) {
         event.register((stack, tintIndex) -> {
           DyeColor color = tintIndex == 0 ? PipeGlassColor.get(stack) : null;
-          if (color == null) return 0xFFFFFF;
-          float[] rgb = color.getTextureDiffuseColors();
-          return Math.round(rgb[0] * 255) << 16 | Math.round(rgb[1] * 255) << 8 | Math.round(rgb[2] * 255);
+          return color == null ? 0xFFFFFF : PipeGlassColor.rgb(color);
         }, block.get());
       }
     });
@@ -124,7 +122,7 @@ public class BCRebornTransportEvent {
       Map<BakedModel, BakedModel> wrapped = new IdentityHashMap<>();
       for (BlockState state : block.get().getStateDefinition().getPossibleStates()) {
         event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state),
-          (location, model) -> wrapped.computeIfAbsent(model, StainedPipeModel::new));
+          (location, model) -> wrapped.computeIfAbsent(model, m -> new StainedPipeModel(m, type == PipeType.STRUCTURE)));
       }
     });
   }

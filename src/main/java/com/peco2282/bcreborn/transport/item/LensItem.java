@@ -14,6 +14,7 @@ package com.peco2282.bcreborn.transport.item;
 import com.peco2282.bcreborn.api.transport.IPipe;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableItem;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
+import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import com.peco2282.bcreborn.transport.pipe.pluggable.LensPluggable;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
@@ -47,9 +48,7 @@ public class LensItem extends Item implements IPipePluggableItem {
 
   /** Tint of the glass layer of the item model; white for the clear variant. */
   public int getTint() {
-    if (color == null) return 0xFFFFFF;
-    float[] rgb = color.getTextureDiffuseColors();
-    return ((int) (rgb[0] * 255) << 16) | ((int) (rgb[1] * 255) << 8) | (int) (rgb[2] * 255);
+    return color == null ? 0xFFFFFF : PipeGlassColor.rgb(color);
   }
 
   @Override

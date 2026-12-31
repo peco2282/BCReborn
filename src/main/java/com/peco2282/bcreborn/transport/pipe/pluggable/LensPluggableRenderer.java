@@ -17,6 +17,7 @@ import com.peco2282.bcreborn.api.transport.IPipe;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableRenderer;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.transport.block.render.BoxQuads;
+import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -62,10 +63,10 @@ public class LensPluggableRenderer implements IPipePluggableRenderer {
     float g = 1;
     float b = 1;
     if (color != null) {
-      float[] rgb = color.getTextureDiffuseColors();
-      r = rgb[0];
-      g = rgb[1];
-      b = rgb[2];
+      int rgb = PipeGlassColor.rgb(color);
+      r = (rgb >> 16 & 0xFF) / 255.0f;
+      g = (rgb >> 8 & 0xFF) / 255.0f;
+      b = (rgb & 0xFF) / 255.0f;
     }
     PlugPluggableRenderer.draw(pose, buffer.getBuffer(RenderType.translucent()), atlas.apply(color == null ? CLEAR_OVERLAY : OVERLAY),
       PluggableBoxes.box(side, 0.1875f + Z_FIGHT_OFFSET, 0.8125f - Z_FIGHT_OFFSET, Z_FIGHT_OFFSET, 0.125f - Z_FIGHT_OFFSET),

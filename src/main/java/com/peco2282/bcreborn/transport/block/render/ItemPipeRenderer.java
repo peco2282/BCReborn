@@ -35,6 +35,13 @@ import java.util.List;
 
 public class ItemPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
 
+  /** Original {@code EnumColor.LIGHT_HEX}, by dye id. */
+  private static final int[] BOX_COLORS = {
+    0xE4E4E4, 0xEA7835, 0xD943C6, 0x66AAFF,
+    0xFFD91C, 0x39D52E, 0xD97199, 0x7A7A7A,
+    0xA0A7A7, 0x299799, 0x7E34BF, 0x253193,
+    0x89502D, 0x007F0E, 0xBE2B27, 0x181414
+  };
   private static final int MAX_ITEMS_TO_RENDER = 10;
   // PipeTransportItemsRenderer used 0.7 and explicitly disabled bobbing/spreading.
   private static final float ITEM_SCALE = 0.7f;
@@ -108,14 +115,15 @@ public class ItemPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
     // Original PipeTransportItemsRenderer: a painted item travels inside a box of its colour.
     DyeColor color = travelingItem.getColor();
     if (color != null) {
-      float[] rgb = color.getTextureDiffuseColors();
+      int rgb = BOX_COLORS[color.getId()];
       TextureAtlasSprite box = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(ITEM_BOX);
       // BoxQuads lays the texture out by position inside 0..1, so a whole unit box is drawn and scaled down; a smaller
       // box would only show the transparent middle of the texture.
       poseStack.translate(-0.25f, -0.25f, -0.25f);
       poseStack.scale(0.5f, 0.5f, 0.5f);
       BoxQuads.box(poseStack.last(), bufferSource.getBuffer(RenderType.cutout()), box,
-        0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, rgb[0], rgb[1], rgb[2], 1.0f, packedLight, BoxQuads.ALL_FACES);
+        0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,
+        (rgb >> 16 & 0xFF) / 255.0f, (rgb >> 8 & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f, 1.0f, packedLight, BoxQuads.ALL_FACES);
     }
 
     poseStack.popPose();

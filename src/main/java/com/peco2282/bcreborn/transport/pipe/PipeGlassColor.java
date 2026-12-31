@@ -37,7 +37,20 @@ public final class PipeGlassColor {
   /** The item property that picks the model of a stained pipe item. */
   public static final ResourceLocation STAINED_PROPERTY = BCRebornTransport.location("stained");
 
+  /** Original {@code ColorUtils.WOOL_TO_RGB}, by dye id. */
+  private static final int[] RGB = {
+    0xFAFAFA, 0xD87F33, 0xB24CD8, 0x6699D8,
+    0xE5E533, 0x7FCC19, 0xF27FA5, 0x4C4C4C,
+    0x999999, 0x4C7F99, 0x7F3FB2, 0x334CB2,
+    0x664C33, 0x667F33, 0x993333, 0x191919
+  };
+
   private PipeGlassColor() {
+  }
+
+  /** The colour of stained pipes, lenses and filters. */
+  public static int rgb(DyeColor color) {
+    return RGB[color.getId()];
   }
 
   public static boolean isPipe(ItemStack stack) {
