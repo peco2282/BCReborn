@@ -329,7 +329,9 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
       // Every other pipe that uses power (Wood, Emerald, Obsidian, Stripes), a power adapter and a robot station.
       return pipe.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).isPresent();
     }
-    return be.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).map(IEnergyStorage::canReceive).orElse(false);
+    // Original canConnectEnergy(): a machine with a battery counts, also while the battery is full.
+    return be.getCapability(ForgeCapabilities.ENERGY, side.getOpposite())
+      .map(storage -> be instanceof BuildCraftBlockEntity || storage.canReceive()).orElse(false);
   }
 
   /** Original {@code switchOrientation}: turn to the next face with a receiver, pipes first if asked. */
@@ -526,9 +528,20 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
       progressPart = data.getInt("progressPart");
     }
     heat = data.getFloat("heat");
+    if (data.contains("clientStage")) {
+      energyStage = EnergyStage.VALUES[data.getByte("clientStage")];
+    }
     if (data.contains("engineEnergy")) {
       energyStorage.readTag(data.getCompound("engineEnergy"));
     }
+  }
+
+  /** Original description packet: a client that starts to track the engine gets its stage too. */
+  @Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag tag = super.getUpdateTag();
+    tag.putByte("clientStage", (byte) energyStage.ordinal());
+    return tag;
   }
 
   @Override
