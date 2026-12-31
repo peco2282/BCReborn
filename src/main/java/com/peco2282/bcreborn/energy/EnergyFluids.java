@@ -40,6 +40,7 @@ public class EnergyFluids {
   private static final DeferredRegister<FluidType> FLUID_TYPES =
     DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, BCRebornEnergy.MODID);
 
+  // No tint: the textures of the original already have the colour of the fluid.
   private static final int OIL_VISCOSITY = 10000;
   private static final int FUEL_VISCOSITY = 1000;
 
@@ -68,11 +69,6 @@ public class EnergyFluids {
           public ResourceLocation getFlowingTexture() {
             return FLOW;
           }
-
-          @Override
-          public int getTintColor() {
-            return 0xFF1A1A1A;
-          }
         });
       }
     });
@@ -98,11 +94,6 @@ public class EnergyFluids {
           @Override
           public ResourceLocation getFlowingTexture() {
             return FLOW;
-          }
-
-          @Override
-          public int getTintColor() {
-            return 0xFFD4A017;
           }
         });
       }
