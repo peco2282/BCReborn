@@ -398,4 +398,33 @@ The fixes of this round and what they show in the client. The first four rows ra
 | Pulsar gate | PASS | The plate slides all the way out and back in about 5 s |
 | Builder: floor torch, lever, ladder, fences, leaves, snow | PASS | All are built and the Builder finishes. Fences are joined, the leaves are persistent, the snow has 3 layers |
 
-Covered by GameTest only: gate statements in a turned blueprint, stained pipes and wires with a stripes pipe, the slots of the Packager and the charging and integration tables, ore costs, plugs beside structure pipes, tridents and the obsidian pipe, TNT and robots.
+Covered by GameTest only at that time (most were looked at later, see the next section): gate statements in a turned blueprint, stained pipes and wires with a stripes pipe, the slots of the Packager and the charging and integration tables, ore costs, plugs beside structure pipes, tridents and the obsidian pipe, TNT and robots.
+
+### Comparison of the remaining classes (2026-12-31, 21:07)
+
+Rows marked "775774c7" ran on that commit, before the fixes of this round; the others ran on f034b3db.
+
+| Item | Result | Notes |
+|---|---|---|
+| Laser on walls, floor and ceiling | FAIL → fixed and re-checked | Every laser stood upright; it now points away from its block on the floor, the ceiling, the south, east and west side (23d8a905). North was not in view |
+| Flood gate | FAIL → fixed and re-checked | The open sides had a white border; the plain texture now shows below the valve (e9d280b0) |
+| Refinery | FIXED, looks right | Turned by 90 degrees, the output tank is now on the facing side (looked at south and east). Far walls and the fluid are drawn without flicker in still pictures (5f5fb0d5) |
+| Programming, integration and charging table | FAIL → fixed and re-checked | The screen of the programming table was a white plate; it is glass now. The other two are as high and wide as in the original (23d8a905) |
+| Arms of wood and emerald kinesis pipes | FAIL → fixed and re-checked | Solid towards every engine, two at once on the wood pipe, and open again when the engine is removed (4695894c) |
+| Light of the robot station | PASS after the fix | Green when free, red when a robot is linked, also after reopening the world (a907eff6) |
+| Robot without power after reopening the world | PASS after the fix | Still a miner (3908fee7) |
+| Laser of the construction marker | PASS after the fix | Drawn after reopening the world, bright at midnight (10f85bb4) |
+| Emzuli pipe buttons | PASS after the fix | From none: left click gives white, right click black (57a605ce) |
+| Filler pattern in a gate | PASS after the fix | The tooltip says "Pattern: Stairs" (ec44a11c) |
+| Gate in a turned blueprint | PASS | Architect facing south, Builder facing east: "pipe direction east" became "north" in the built pipe |
+| Stained pipe and wire with a stripes pipe | PASS | The new pipe has the red glass of the item. A void pipe pulled the row back and it was laid again: red glass and red wire were still there |
+| Builder in survival: ores | PASS (775774c7) | Diamond ore is built as stone, iron ore as iron ore for one iron ore |
+| Trident and arrow at an obsidian pipe | PASS (775774c7) | The arrow is sucked in, the trident stays |
+| Slot of the packager and the charging table | PASS | Cobblestone is refused (packager on 775774c7) |
+| Plug beside a structure pipe | PASS | The red wire ends at the plug and goes on without one |
+| Fuel of an engine | PASS | 7 coal are there after reopening the world and drop when the engine is broken |
+| TNT without an igniter beside a robot | PASS | The robot is alive with full health. This robot had no power and was pushed away by the blast; the original adds the blast to its motion in the same way (read in the code) |
+
+Covered by GameTest only: shares of a fluid between outputs, inputs of an empty fluid pipe, wooden fluid pipes without a tank, energy triggers on wooden kinesis pipes, uncut power demand, redstone at Iron and Daizuli pipes, lists by type and material, stations on emerald pipes, saving the used materials, handing back items that are no blueprint, the slots of the integration table.
+
+Changed but neither tested nor looked at: name and settings of the Architect Table for other players and after a reload (0caabaed), clicks below the list, entries of the wrong kind and entries over 1 MB in the Electronic Library (f0f80b5a), the first click on the direction parameter (fe92efe8), the missing "Inventory" label of the List (b46ccdc9), the box of a Builder for players who come later (10f85bb4), the laser of a robot in the dark (nothing in the mod switches it on, apart from the API).
