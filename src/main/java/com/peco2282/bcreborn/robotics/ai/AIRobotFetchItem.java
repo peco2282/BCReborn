@@ -107,6 +107,7 @@ public class AIRobotFetchItem extends AIRobot<AIRobotFetchItem> {
 
   private void scanForItem() {
     double previousDistance = Double.MAX_VALUE;
+    TransactorSimple inventoryInsert = new TransactorSimple(robot);
 
     AABB area = robot.getBoundingBox().inflate(maxRange);
     List<ItemEntity> items = robot.level().getEntitiesOfClass(ItemEntity.class, area);
@@ -124,7 +125,8 @@ public class AIRobotFetchItem extends AIRobot<AIRobotFetchItem> {
         double maxDistance = maxRange * maxRange;
 
         if (sqrDistance < maxDistance && (stackFilter == null || stackFilter.matches(e.getItem()))) {
-          if (robot.hasFreeSlot()) {
+          // Original: it is enough that the item fits on one of the robot's stacks.
+          if (inventoryInsert.inject(e.getItem(), Direction.UP, false) > 0) {
             if (target == null) {
               previousDistance = sqrDistance;
               target = e;

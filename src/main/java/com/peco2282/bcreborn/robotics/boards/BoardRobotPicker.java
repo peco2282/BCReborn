@@ -34,6 +34,7 @@ public class BoardRobotPicker extends RedstoneBoardRobot<BoardRobotPicker> {
   }
 
   public static void onServerStart() {
+    targettedItems.clear();
   }
 
   private void fetchNewItem() {

@@ -66,7 +66,7 @@ public class AIRobotUseToolOnBlock extends AIRobot<AIRobotUseToolOnBlock> {
       } else {
         setSuccess(false);
         if (!stack.isDamageableItem()) {
-          BlockUtils.dropItem((ServerLevel) robot.level(), pos, 6000, stack);
+          BlockUtils.dropItem((ServerLevel) robot.level(), robot.blockPosition(), 6000, stack);
           robot.setItemInUse(ItemStack.EMPTY);
         }
       }

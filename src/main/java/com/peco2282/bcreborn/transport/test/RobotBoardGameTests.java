@@ -348,6 +348,24 @@ public class RobotBoardGameTests {
     });
   }
 
+  /** Original AIRobotFetchItem: no slot has to be free, the item may also fit on a stack the robot already carries. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void pickerFillsUpAStackItCarries(GameTestHelper helper) {
+    stand(helper, JOB);
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    boolean[] loaded = {false};
+    runBoard(helper, home, RoboticsRedstoneRobots.ROBOT_PICKER.get(), ItemStack.EMPTY, robot -> {
+      if (!loaded[0]) {
+        loaded[0] = true;
+        robot.setItem(0, new ItemStack(Items.DIAMOND, 10));
+        for (int i = 1; i < robot.getContainerSize(); i++) robot.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        helper.spawnItem(Items.DIAMOND, JOB.getX() + 0.5f, JOB.getY() + 0.2f, JOB.getZ() + 0.5f);
+      }
+      assertThat(helper, robot, robot.getItem(0).getCount() == 11, () -> "The eleventh diamond must join the ten the robot carries");
+    });
+  }
+
   /**
    * Original BoardRobotDelivery: finds a station with an open item request (a Requester next to its pipe), loads
    * the requested amount at a station that provides it, and hands it to the requester.

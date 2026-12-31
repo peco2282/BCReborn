@@ -96,6 +96,7 @@ public class BCRebornRobotics implements BCReborn {
   // You can use SubscribeEvent apply let the Event Bus discover methods to call
   @SubscribeEvent
   public void onServerStarting(ServerStartingEvent event) {
+    com.peco2282.bcreborn.robotics.boards.BoardRobotPicker.onServerStart();
     // Original BuildCraftRobotics.serverLoad(): the map for the Zone Planner.
     MapManager.start(event.getServer());
   }

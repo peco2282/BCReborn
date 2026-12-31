@@ -67,7 +67,11 @@ public class AIRobotBreak extends AIRobot<AIRobotBreak> {
         f += efficiency * efficiency + 1;
       }
     }
-    return f;
+    if (robot.level() instanceof ServerLevel level) {
+      f = net.minecraftforge.event.ForgeEventFactory.getBreakSpeed(
+        BlockUtils.getFakePlayerWithTool(level, blockToBreak, tool), state, f, blockToBreak);
+    }
+    return Math.max(f, 0);
   }
 
   @Override
