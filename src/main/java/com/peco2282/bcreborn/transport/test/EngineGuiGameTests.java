@@ -171,4 +171,85 @@ public class EngineGuiGameTests {
     check(helper, buf.readableBytes() == 0, "Sync must carry only stage / pumping / orientation");
     helper.succeed();
   }
+
+  /** The flag the client's piston follows: bit 3 of the synced state. */
+  private static boolean isPumping(com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> engine) {
+    var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+    engine.writeData(buffer);
+    return (buffer.readUnsignedByte() & 0x08) != 0;
+  }
+
+  /** Original TileEngineBase.sendPower(): the piston rests while the receiver is full, and moves again after. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void enginePistonRestsWhileTheReceiverIsFull(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos.above(), com.peco2282.bcreborn.builders.BuildersBlock.FILLER.get());
+    var filler = TestBlocks.be(helper, pos.above(), com.peco2282.bcreborn.builders.block.entity.FillerBlockEntity.class);
+    filler.getBattery().setEnergy(filler.getBattery().getMaxEnergyStored());
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.CREATIVE_ENGINE.get());
+    helper.setBlock(pos.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK);
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.CreativeEngineBlockEntity.class);
+    helper.runAfterDelay(60, () -> {
+      check(helper, engine.getOrientation() == net.minecraft.core.Direction.UP, "The engine must face the filler");
+      check(helper, engine.getEnergyStored() > 0, "The engine must run");
+      check(helper, !isPumping(engine), "Nothing is sent to a full receiver, so the piston must rest");
+      filler.getBattery().setEnergy(0);
+    });
+    helper.runAfterDelay(64, () -> {
+      check(helper, filler.getBattery().getEnergyStored() > 0, "The filler must be charged again");
+      check(helper, isPumping(engine), "The piston must move while power goes out");
+      helper.succeed();
+    });
+  }
+
+  /** Original TileEngineStone: paper burns for 400 ticks at 1 RF a tick, also when it was the last sheet. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void stoneEngineBurnsPaper(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get());
+    helper.setBlock(pos.west(), net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK);
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity.class);
+    ItemStack paper = new ItemStack(net.minecraft.world.item.Items.PAPER);
+    check(helper, engine.canPlaceItem(0, paper), "Paper is a fuel of the Stirling engine");
+    engine.setItem(0, paper);
+    helper.runAfterDelay(40, () -> {
+      check(helper, engine.getItem(0).isEmpty() && engine.isBurning(), "The paper must burn");
+      check(helper, engine.currentOutput == 1, "Paper gives 1 RF a tick, got " + engine.currentOutput);
+      check(helper, engine.getEnergyStored() > 0 && engine.getEnergyStored() <= 41, "Stored " + engine.getEnergyStored());
+      helper.succeed();
+    });
+  }
+
+  /** Original TileEngineBase.updateEntity(): an overheated engine loses 50 RF a tick, whatever its output limit is. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void overheatedStoneEngineLosesFiftyPerTick(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get());
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity.class);
+    engine.energyStage = com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.EnergyStage.OVERHEAT;
+    engine.receiveEnergyFromEngine(engine.getOrientation().getOpposite(), 5000, false);
+    int before = engine.getEnergyStored();
+    helper.runAfterDelay(20, () -> {
+      int lost = before - engine.getEnergyStored();
+      check(helper, before == 5000 && lost >= 18 * 50 && lost <= 22 * 50, "Lost " + lost + " of " + before);
+      helper.succeed();
+    });
+  }
+
+  /** Original TileEngineIron.canFill() / canDrain(): no fluid goes through the side the engine outputs to. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void ironEngineTakesNoFluidThroughItsOutput(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 2, 1);
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.IRON_ENGINE.get());
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity.class);
+    for (var side : net.minecraft.core.Direction.values()) {
+      boolean open = engine.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER, side).isPresent();
+      check(helper, open == (side != engine.getOrientation()), "Fluid access on " + side + ": " + open);
+    }
+    helper.succeed();
+  }
 }

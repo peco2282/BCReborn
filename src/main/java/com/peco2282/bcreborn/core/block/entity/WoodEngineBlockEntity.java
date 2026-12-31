@@ -188,7 +188,6 @@ public class WoodEngineBlockEntity extends EngineBlockEntity<WoodEngineBlockEnti
 
   @Override
   protected float getPistonSpeed() {
-    if (!isActive()) return 0;
     if (level != null && !level.isClientSide) return Math.max(0.08f * getHeatLevel(), 0.01f);
     // Original TileEngineWood.getPistonSpeed() on the client: by the synced stage.
     return switch (energyStage) {

@@ -102,6 +102,14 @@ public class EngineEnergyStorage<E extends EngineBlockEntity<?>> implements IEne
     }
   }
 
+  /** Energy the engine loses by itself (cooling down, overheating); the output limit does not apply. */
+  public void loseEnergy(int amount) {
+    int lost = Math.min(amount, energy);
+    if (lost <= 0) return;
+    energy -= lost;
+    engine.markEnergyChanged();
+  }
+
   public void clearEnergy() {
     if (energy == 0) return;
     energy = 0;

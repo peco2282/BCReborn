@@ -54,7 +54,13 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
 
   @Override
   public boolean isFuelable(ItemStack stack) {
-    return stack.is(CommonItemTags.ENGINE_ENERGY) || ForgeHooks.getBurnTime(stack, null) > 0;
+    return stack.is(CommonItemTags.ENGINE_ENERGY) || fuelTime(stack) > 0;
+  }
+
+  /** Original {@code getItemBurnTime()}: paper burns too, for 400 ticks (at 1 RF a tick). */
+  private static int fuelTime(ItemStack stack) {
+    if (stack.isEmpty()) return 0;
+    return stack.is(Items.PAPER) ? 400 : ForgeHooks.getBurnTime(stack, null);
   }
 
   /** Original isItemValidForSlot(): only fuel goes into the fuel slot. */
@@ -70,11 +76,12 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
 
   @Override
   public void updateProgress() {
+    if (burnTime <= 0) currentOutput = 0;
     // TileEngineStone only consumes the next item while redstone-powered.
     if (burnTime <= 0 && isRedstonePowered && !isOverheated()) {
       ItemStack stack = getItem(0);
       if (!stack.isEmpty() && isFuelable(stack)) {
-        int time = ForgeHooks.getBurnTime(stack, null);
+        int time = fuelTime(stack);
         if (time > 0) {
           totalBurnTime = burnTime = time;
           burnItem = stack.copy();
@@ -93,25 +100,18 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
   }
 
   @Override
-  public void explode() {
-    // Original TileEngineBase.overheat(): createExplosion(..., 3, true) breaks blocks, like the other engines.
-    getLevel().explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3, Level.ExplosionInteraction.BLOCK);
-    getLevel().setBlock(getBlockPos(), Blocks.AIR.defaultBlockState(), 3);
-  }
-
-  @Override
   public void burning() {
     if (burnTime > 0) {
       burnTime--;
       if (isRedstonePowered && this.energyStorage != null) {
-        this.energyStorage.generateEnergy(getIdealOutput(), false);
+        currentOutput = getIdealOutput();
+        this.energyStorage.generateEnergy(currentOutput, false);
       }
-      setPumping(true); // 石エンジンは常にピストンを動かそうとする
     } else {
       burnItem = null;
       burnTime = 0;
+      currentOutput = 0;
       setActive(false);
-      setPumping(false);
     }
   }
 
@@ -125,16 +125,6 @@ public class StoneEngineBlockEntity extends EngineBlockEntityContainer<StoneEngi
   @Override
   protected int getCurrentOutputLimit() {
     return (int) Math.floor(getIdealOutput() * heat / IDEAL_HEAT);
-  }
-
-  @Override
-  public void onActivated() {
-    super.onActivated();
-    getItem(0);
-    burnItem = getItem(0).copy();
-    if (burnItem.isEmpty()) {
-      setItem(0, ItemStack.EMPTY);
-    }
   }
 
   public int getLeftBurnTime(int pixel) {

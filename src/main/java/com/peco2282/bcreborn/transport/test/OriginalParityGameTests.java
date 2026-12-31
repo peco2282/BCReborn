@@ -641,4 +641,15 @@ public class OriginalParityGameTests {
     check(helper.getBlockState(CENTER).isFaceSturdy(helper.getLevel(), pos, Direction.NORTH), "A pump is a solid block");
     helper.succeed();
   }
+
+  /** Original {@code TileEngineIron.blockFluidHandlerTriggers()}. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void combustionEngineOffersNoTankTriggers(GameTestHelper helper) {
+    helper.setBlock(CENTER, EnergyBlocks.IRON_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.UP));
+    var triggers = new DefaultTriggerProvider().getExternalTriggers(Direction.NORTH, helper.getBlockEntity(CENTER));
+    check(!triggers.contains(DefaultTriggerProvider.triggerSpaceFluid) && !triggers.contains(DefaultTriggerProvider.triggerFullFluid),
+      "The combustion engine only offers its own fuel triggers");
+    helper.succeed();
+  }
 }

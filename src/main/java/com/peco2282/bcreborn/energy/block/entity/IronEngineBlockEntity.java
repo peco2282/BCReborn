@@ -35,7 +35,19 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngineBlockEntity> implements IFluidHandler {
+public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngineBlockEntity> implements IFluidHandler, com.peco2282.bcreborn.core.statements.IBlockDefaultTriggers {
+
+  @Override
+  public boolean blockInventoryTriggers(Direction side) {
+    return false;
+  }
+
+  /** Original: the engine offers its own fuel triggers instead of the tank ones. */
+  @Override
+  public boolean blockFluidHandlerTriggers(Direction side) {
+    return true;
+  }
+
 
   public static final float HEAT_PER_FE = 0.00023F;
   public static final float COOLDOWN_RATE = 0.05F;
@@ -61,7 +73,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   public IronEngineBlockEntity(BlockPos p_155229_, BlockState p_155230_) {
     super(EnergyBlockEntityTypes.IRON_ENGINE.get(), p_155229_, p_155230_, 1);
-    configureEnergy(100000, 100);
+    configureEnergy(100000, Integer.MAX_VALUE);
   }
 
   @Override
@@ -200,6 +212,7 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
         float mult = getOutputMultiplier();
         // The fuel API supplies FE/t; do not apply an implicit MJ conversion here.
         int gen = Math.round(currentFuel.getPowerPerCycle() * mult);
+        currentOutput = gen;
         this.energyStorage.generateEnergy(gen, false);
       }
       burnTime--;
@@ -208,14 +221,11 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
       heat += currentFuel.getPowerPerCycle() * HEAT_PER_FE * getBiomeTempScalar();
       lastPowered = true;
 
-      setPumping(true);
       if (burnTime <= 0) {
         // Take the next mB at once, so the ACTIVE block state does not flip off and on for every mB burnt.
         updateProgress();
         if (burnTime <= 0) setActive(false);
       }
-    } else {
-      setPumping(false);
     }
   }
 
@@ -274,6 +284,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
   @Override
   public void load(CompoundTag data) {
     super.load(data);
+    // Older worlds saved an output limit of 100 RF a tick; the original had none.
+    configureEnergy(100000, Integer.MAX_VALUE);
     tankManager.readTag(data);
     burnTime = data.getInt("burnTime");
     totalBurnTime = data.getInt("totalBurnTime");
@@ -362,6 +374,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   @Override
   public <C> @NotNull LazyOptional<C> getCapability(Capability<C> cap, @Nullable Direction side) {
+    // Original canFill() / canDrain(): every side except the one the engine outputs to.
+    if (cap == ForgeCapabilities.FLUID_HANDLER && side == getOrientation()) return LazyOptional.empty();
     if (cap == ForgeCapabilities.FLUID_HANDLER) {
       return LazyOptional.of(() -> this).cast();
     }

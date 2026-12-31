@@ -50,7 +50,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   private boolean checkOrientation = true;
   public boolean isRedstonePowered = false;
   public float progress;
-  /** Original {@code currentOutput}: RF sent in the last active tick, shown in the engine ledger. */
+  /** Original {@code currentOutput}: RF per tick a burning engine makes, shown in the engine ledger. */
   public int currentOutput;
   public float heat = MIN_HEAT;
   public EnergyStage energyStage = EnergyStage.BLUE;
@@ -172,7 +172,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
 
   public void explode() {
     if (!getLevel().isClientSide) {
-      getLevel().explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3.0F, true, Level.ExplosionInteraction.BLOCK);
+      getLevel().explode(null, worldPosition.getX() + 0.5D, worldPosition.getY() + 0.5D, worldPosition.getZ() + 0.5D, 3.0F, Level.ExplosionInteraction.BLOCK);
       getLevel().removeBlock(worldPosition, false);
     }
   }
@@ -215,7 +215,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
 
     if (isOverheated()) {
       if (energyStorage != null) {
-        energyStorage.extractEnergy(50, false);
+        energyStorage.loseEnergy(50);
       }
       updateHeatAndStage(false);
       return;
@@ -249,12 +249,10 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
       }
     } else if (isRedstonePowered && canSendPower()) {
       // 実際には出力先があるかどうかのチェックが必要
-      if (canPushEnergy()) {
-        progressPart = 1;
-        setPumping(true);
-      } else {
-        setPumping(false);
-      }
+      // Original: the piston only starts with a receiver there, and clients only see it move while power goes out.
+      boolean hasReceiver = isPoweredTile(orientation);
+      if (hasReceiver) progressPart = 1;
+      setPumping(hasReceiver && canPushEnergy());
     } else {
       setPumping(false);
     }
@@ -281,8 +279,23 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   protected void onPistonCycled() {
   }
 
+  /** Original {@code getPowerToExtract() > 0}: there is power to send and the receiver has room for it. */
   protected boolean canPushEnergy() {
-    return isPoweredTile(orientation);
+    return getPowerToExtract() > 0;
+  }
+
+  /** Original {@code getPowerToExtract()}: what the receiver would take of what the engine may send now. */
+  private int getPowerToExtract() {
+    if (level == null || energyStorage == null) return 0;
+    int available = Math.min(energyStorage.getEnergyStored(), Math.min(energyStorage.getMaxExtract(), getCurrentOutputLimit()));
+    if (available <= 0) return 0;
+    BlockEntity target = level.getBlockEntity(worldPosition.relative(orientation));
+    if (target == null) return 0;
+    if (target instanceof EngineBlockEntity<?> engine) {
+      return engine.receiveEnergyFromEngine(orientation.getOpposite(), available, true);
+    }
+    return target.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite())
+      .map(storage -> storage.receiveEnergy(available, true)).orElse(0);
   }
 
   /**
@@ -359,9 +372,7 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   protected void engineUpdate() {
     // デフォルトのエネルギー減少処理
     if (!isRedstonePowered) {
-      if (energyStorage.getEnergyStored() > 0) {
-        energyStorage.extractEnergy(10, false);
-      }
+      energyStorage.loseEnergy(10);
     }
   }
 
@@ -474,37 +485,17 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
   }
 
   protected void pushEnergyToNeighbor() {
-    if (getLevel().isClientSide) return;
-    if (energyStorage == null) return;
-
-    BlockPos outPos = getBlockPos().relative(orientation);
-    BlockEntity be = getLevel().getBlockEntity(outPos);
-    if (be == null) return;
-
-    // Original getPowerToExtract / sendPower: an engine in front takes the power through its back (IEngine).
-    if (be instanceof EngineBlockEntity<?> engine) {
-      int canExtract = Math.min(energyStorage.getMaxExtract(), getCurrentOutputLimit());
-      int toSend = Math.min(canExtract, energyStorage.getEnergyStored());
-      if (toSend <= 0) return;
-      int accepted = engine.receiveEnergyFromEngine(orientation.getOpposite(), toSend, false);
-      currentOutput = accepted;
-      if (accepted > 0) energyStorage.extractEnergy(accepted, false);
-      return;
-    }
-
-    be.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite()).ifPresent(target -> {
-      int canExtract = Math.min(energyStorage.getMaxExtract(), getCurrentOutputLimit());
-      if (canExtract <= 0) return;
-      int available = energyStorage.getEnergyStored();
-      if (available <= 0) return;
-      int toSend = Math.min(canExtract, available);
-      // Original getPowerToExtract(): ask first (a Wood power pipe only takes what its network asked for).
-      int accepted = target.receiveEnergy(target.receiveEnergy(toSend, true), false);
-      currentOutput = accepted;
-      if (accepted > 0) {
-        energyStorage.extractEnergy(accepted, false);
-      }
-    });
+    if (level == null || level.isClientSide || !isPoweredTile(orientation)) return;
+    int toSend = getPowerToExtract();
+    setPumping(toSend > 0);
+    if (toSend <= 0) return;
+    BlockEntity target = level.getBlockEntity(worldPosition.relative(orientation));
+    if (target == null) return;
+    int accepted = target instanceof EngineBlockEntity<?> engine
+      ? engine.receiveEnergyFromEngine(orientation.getOpposite(), toSend, false)
+      : target.getCapability(ForgeCapabilities.ENERGY, orientation.getOpposite())
+        .map(storage -> storage.receiveEnergy(toSend, false)).orElse(0);
+    if (accepted > 0) energyStorage.extractEnergy(accepted, false);
   }
 
   // サブクラス用：容量と最大出力量を調整
