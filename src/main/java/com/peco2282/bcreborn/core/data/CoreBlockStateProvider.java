@@ -46,9 +46,9 @@ public class CoreBlockStateProvider extends BCBlockStateHelper {
 
     // Original BlockSpring uses the bedrock texture.
     simpleBlockWithItem(CoreBlocks.SPRING.get(), models().cubeAll("eternal_spring", mcLoc("block/bedrock")));
-    // The build tool and its box have no textures of their own: the original "unknown" icon stands in.
-    simpleBlockWithItem(CoreBlocks.BUILD_TOOL.get(), models().cubeAll("build_tool", modLoc("item/unknown")));
-    withExistingItemParent("build_tool_box", mcLoc("item/generated")).texture("layer0", modLoc("item/unknown"));
+    // The original build tool was drawn with the red laser beam; these textures keep its colour.
+    simpleBlockWithItem(CoreBlocks.BUILD_TOOL.get(), models().cubeAll("build_tool", modLoc("block/build_tool")));
+    withExistingItemParent("build_tool_box", mcLoc("item/generated")).texture("layer0", modLoc("item/build_tool_box"));
 
     basicItem(CoreItems.WOODEN_GEAR.get());
     basicItem(CoreItems.STONE_GEAR.get());

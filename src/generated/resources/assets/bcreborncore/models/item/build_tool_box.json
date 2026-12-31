@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "bcreborncore:item/unknown"
+    "layer0": "bcreborncore:item/build_tool_box"
   }
 }
