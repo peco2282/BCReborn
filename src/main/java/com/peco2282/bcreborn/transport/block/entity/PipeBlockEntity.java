@@ -831,12 +831,21 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
       // Original resetGate() -> pipe.updateNeighbors(true): the blocks the gate powered (directly or through the
       // block beside the pipe) are told.
       if (old instanceof com.peco2282.bcreborn.transport.gates.GatePluggable && !level.isClientSide) {
-        level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
-        for (Direction side : Direction.values()) {
-          level.updateNeighborsAt(worldPosition.relative(side), getBlockState().getBlock());
-        }
+        updateNeighborsAround();
       }
       level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+    }
+  }
+
+  /**
+   * Original {@code Pipe.updateNeighbors(true)}: a gate powers the blocks beside the pipe strongly, so the blocks
+   * around those have to be told as well.
+   */
+  public void updateNeighborsAround() {
+    if (level == null || level.isClientSide) return;
+    level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+    for (Direction side : Direction.values()) {
+      level.updateNeighborsAt(worldPosition.relative(side), getBlockState().getBlock());
     }
   }
 

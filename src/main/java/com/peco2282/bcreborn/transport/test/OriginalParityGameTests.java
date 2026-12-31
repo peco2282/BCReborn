@@ -689,4 +689,25 @@ public class OriginalParityGameTests {
       "The combustion engine only offers its own fuel triggers");
     helper.succeed();
   }
+
+  /** Original {@code Pipe.updateNeighbors()}: a gate powers the block beside the pipe strongly, and what is behind it follows. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void gateSignalReachesALampBehindABlock(GameTestHelper helper) {
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    BlockPos lamp = CENTER.west().above();
+    helper.setBlock(CENTER.west(), Blocks.STONE);
+    helper.setBlock(lamp, Blocks.REDSTONE_LAMP);
+    Gate gate = attachGate(pipe, Direction.NORTH);
+    gate.setTrigger(0, TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.empty).get());
+    gate.setAction(0, com.peco2282.bcreborn.core.statements.DefaultActionProvider.actionRedstone);
+    helper.runAfterDelay(5, () -> {
+      helper.assertBlockProperty(lamp, net.minecraft.world.level.block.RedstoneLampBlock.LIT, true);
+      gate.setTrigger(0, TransportStatements.TRIGGER_PIPE_CONTENTS.get(PipeContents.containsItems).get());
+      helper.runAfterDelay(10, () -> {
+        helper.assertBlockProperty(lamp, net.minecraft.world.level.block.RedstoneLampBlock.LIT, false);
+        helper.succeed();
+      });
+    });
+  }
 }

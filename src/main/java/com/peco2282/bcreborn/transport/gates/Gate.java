@@ -480,7 +480,7 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
 
       // Original: pipe.updateNeighbors(true) so neighbours see the new redstone output.
       if (oldRedstoneOutput != redstoneOutput || oldRedstoneOutputSide != redstoneOutputSide) {
-        pipeBE.getLevel().updateNeighborsAt(pipeBE.getBlockPos(), pipeBE.getBlockState().getBlock());
+        pipeBE.updateNeighborsAround();
       }
     }
 
