@@ -12,6 +12,7 @@
 package com.peco2282.bcreborn.transport.pipe;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,8 +28,13 @@ import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 public class TravelingItem {
+  /** The format of {@code ItemStack.CODEC}, which leaves out the capability data other mods keep on their items. */
+  private static final Codec<ItemStack> STACK_CODEC = CompoundTag.CODEC.comapFlatMap(tag -> {
+    ItemStack stack = ItemStack.of(tag);
+    return stack.isEmpty() ? DataResult.error(() -> "Unknown item in a pipe: " + tag.getString("id")) : DataResult.success(stack);
+  }, stack -> stack.save(new CompoundTag()));
   public static final Codec<TravelingItem> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-    ItemStack.CODEC.fieldOf("stack").forGetter(TravelingItem::getStack),
+    STACK_CODEC.fieldOf("stack").forGetter(TravelingItem::getStack),
     Direction.CODEC.fieldOf("entry_direction").forGetter(TravelingItem::getEntryDirection),
     Codec.FLOAT.optionalFieldOf("progress", 0.0f).forGetter(TravelingItem::getProgress),
     Direction.CODEC.optionalFieldOf("next_direction").forGetter(item -> Optional.ofNullable(item.getNextDirection())),
