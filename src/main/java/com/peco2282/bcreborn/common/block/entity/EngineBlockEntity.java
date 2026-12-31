@@ -235,6 +235,8 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
 
     // 温度の更新と段階計算 (木エンジンなどは独自の updateHeatAndStage を持つ場合があるが、基本はこれ)
     if (!(this instanceof IRedstoneEngine)) updateHeatAndStage(burning);
+    // Original updateEntity(): the tick in which the engine overheats ends here, so it neither pumps nor sends power.
+    if (isOverheated() || isRemoved()) return;
 
     // ピストンロジック (TileEngineBase.updateEntity より)
     if (progressPart != 0) {

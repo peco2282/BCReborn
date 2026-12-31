@@ -25,6 +25,7 @@ import com.peco2282.bcreborn.common.utils.BlockMiner;
 import com.peco2282.bcreborn.energy.EnergyBlocks;
 import com.peco2282.bcreborn.energy.EnergyFluids;
 import com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity;
+import com.peco2282.bcreborn.energy.block.entity.StoneEngineBlockEntity;
 import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
@@ -242,6 +243,31 @@ public class MigrationRegressionGameTests {
         && engine.energyStage == com.peco2282.bcreborn.common.block.entity.EngineBlockEntity.EnergyStage.BLUE,
       "A wrench must take the engine back to the stage of its heat, got " + engine.energyStage);
     check(helper, !engine.resetOverheat(), "Only an overheated engine is reset");
+    helper.succeed();
+  }
+
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void engineStopsPumpingInTheTickItOverheats(GameTestHelper helper) {
+    BlockPos relative = new BlockPos(1, 1, 1);
+    helper.setBlock(relative.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    helper.setBlock(relative, EnergyBlocks.STONE_ENGINE.get().defaultBlockState()
+      .setValue(com.peco2282.bcreborn.common.block.EngineBlock.FACING, net.minecraft.core.Direction.UP));
+    helper.setBlock(relative.above(), com.peco2282.bcreborn.silicon.SiliconBlocks.LASER.get().defaultBlockState());
+    StoneEngineBlockEntity engine = TestBlocks.be(helper, relative, StoneEngineBlockEntity.class);
+    net.minecraft.nbt.CompoundTag energy = new net.minecraft.nbt.CompoundTag();
+    energy.putInt("MaxEnergy", 10000);
+    energy.putInt("MaxExtract", 10);
+    energy.putInt("Energy", 10000);
+    net.minecraft.nbt.CompoundTag tag = engine.saveWithFullMetadata();
+    tag.put("engineEnergy", energy);
+    engine.load(tag);
+    BuildCraftBlockEntity.<StoneEngineBlockEntity>ticker()
+      .tick(helper.getLevel(), engine.getBlockPos(), engine.getBlockState(), engine);
+    tag = engine.saveWithFullMetadata();
+    // Original TileEngineBase.updateEntity(): it returns before the piston and sendPower() once it is overheated.
+    check(helper, engine.isOverheated() && !tag.getBoolean("isPumping"), "An engine that overheats must stop pumping");
+    int left = tag.getCompound("engineEnergy").getInt("Energy");
+    check(helper, left == 10000, "It must not send power in that tick, left " + left);
     helper.succeed();
   }
 
