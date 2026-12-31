@@ -263,6 +263,23 @@ public class RecheckGameTests {
     helper.succeed();
   }
 
+  /** Original dropBlockAsItemWithChance(): a pipe ignores the chance, so an explosion never destroys it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void explosionsAlwaysLeaveThePipe(GameTestHelper helper) {
+    var pipe = itemPipe(helper);
+    BlockPos abs = helper.absolutePos(POS);
+    var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(helper.getLevel())
+      .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, abs.getCenter())
+      .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.TOOL, ItemStack.EMPTY)
+      .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY, pipe)
+      .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.EXPLOSION_RADIUS, 1000.0F);
+    for (int i = 0; i < 20; i++) {
+      check(helper, helper.getBlockState(POS).getDrops(params).size() == 1, "The pipe must drop");
+    }
+    helper.succeed();
+  }
+
   private static com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity itemPipe(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
       com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get());

@@ -18,6 +18,10 @@ import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
 import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -38,7 +42,9 @@ public class BCBlockLoot extends BlockLootSubProvider {
     for (Block block : getKnownBlocks()) {
       if (block instanceof PipeBlock) {
         // Original BlockGenericPipe: a stained pipe drops as a stained pipe item.
-        this.add(block, this.createSingleItemTable(block).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
+        // It ignores the chance an explosion passes, so a pipe always drops (no survives_explosion condition).
+        this.add(block, LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F))
+          .add(LootItem.lootTableItem(block))).apply(CopyNbtFunction.copyData(ContextNbtProvider.BLOCK_ENTITY)
           .copy(PipeGlassColor.TAG, BlockItem.BLOCK_ENTITY_TAG + "." + PipeGlassColor.TAG)));
       } else if (block.asItem() != Items.AIR) {
         this.dropSelf(block);
