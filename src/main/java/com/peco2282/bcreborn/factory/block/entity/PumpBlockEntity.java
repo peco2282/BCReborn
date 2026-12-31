@@ -408,6 +408,29 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     return tank.drain(maxDrain, action);
   }
 
+  // Original: the pump is an IFluidHandler on every side, so pipes connect to it and gates read its tank.
+  private net.minecraftforge.common.util.LazyOptional<IFluidHandler> fluidHandler =
+    net.minecraftforge.common.util.LazyOptional.of(() -> this);
+
+  @Override
+  public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(
+    net.minecraftforge.common.capabilities.Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
+    if (cap == net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER && !isRemoved()) return fluidHandler.cast();
+    return super.getCapability(cap, side);
+  }
+
+  @Override
+  public void invalidateCaps() {
+    super.invalidateCaps();
+    fluidHandler.invalidate();
+  }
+
+  @Override
+  public void reviveCaps() {
+    super.reviveCaps();
+    fluidHandler = net.minecraftforge.common.util.LazyOptional.of(() -> this);
+  }
+
   /** Original: a redstone engine can drive the pump unless pumpsNeedRealPower is on. */
   @Override
   public boolean canConnectRedstoneEngine(Direction side) {
