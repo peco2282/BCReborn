@@ -26,6 +26,8 @@ import net.minecraftforge.fluids.FluidStack;
 import org.joml.Matrix4f;
 
 public class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
+  /** Original FluidRenderer.DISPLAY_STAGES. */
+  private static final int STAGES = 100;
 
   public TankRenderer(BlockEntityRendererProvider.Context context) {
   }
@@ -48,77 +50,43 @@ public class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
     float a = ((color >> 24) & 0xFF) / 255.0f;
     if (a == 0) a = 1.0f;
 
-    VertexConsumer consumer = bufferSource.getBuffer(RenderType.translucent());
-    Matrix4f matrix = poseStack.last().pose();
+    // Original FluidRenderer: 0.01..0.99 wide in 100 steps of height (at least one), scaled by RenderTank to 0.75 of the
+    // block. The fluid stands on the floor and a full tank reaches 0.99, so stacked tanks look like one column.
+    int stage = Math.max(1, Math.min(STAGES - 1, (int) (fillRatio * (STAGES - 1))));
+    float level = stage / (float) STAGES;
+    float min = 0.125F + 0.75F * 0.01F;
+    float max = 0.125F + 0.75F * 0.99F;
+    float bottom = 0.0005F;
+    float top = bottom + 0.999F * level;
 
-    poseStack.pushPose();
-    // 1.7.10: GL11.glTranslatef((float) x + 0.125F, (float) y + 0.5F, (float) z + 0.125F);
-    // 1.7.10: GL11.glScalef(0.75F, 0.999F, 0.75F);
-    // 1.7.10: GL11.glTranslatef(0, -0.5F, 0);
-    poseStack.translate(0.125F, 0.005F, 0.125F);
-    // 0.75F, 0.990F, 0.75F は元の比率を維持するための値
-    // 液体の高さだけを調整し、テクスチャの引き伸ばしを防ぐ
-    float height = 0.990F * fillRatio;
+    float u0 = sprite.getU(0.16D);
+    float u1 = sprite.getU(15.84D);
+    float v0 = sprite.getV(0.16D);
+    float v1 = sprite.getV(15.84D);
+    float vTop = sprite.getV(16.0D * (1.0D - level));
+    float vBottom = sprite.getV1();
 
-    renderCube(matrix, consumer, sprite, 0.126F, 0.01F, 0.126F, 0.874F, height, 0.874F, r, g, b, a, packedLight);
+    Quads quads = new Quads(poseStack.last().pose(), bufferSource.getBuffer(RenderType.translucent()), r, g, b, a, packedLight);
 
-    poseStack.popPose();
+    quads.vertex(min, top, min, u0, v0).vertex(min, top, max, u0, v1).vertex(max, top, max, u1, v1).vertex(max, top, min, u1, v0);
+    quads.vertex(min, bottom, min, u0, v0).vertex(max, bottom, min, u1, v0).vertex(max, bottom, max, u1, v1).vertex(min, bottom, max, u0, v1);
+    side(quads, min, min, min, max, bottom, top, u0, u1, vTop, vBottom);
+    side(quads, max, max, max, min, bottom, top, u0, u1, vTop, vBottom);
+    side(quads, max, min, min, min, bottom, top, u0, u1, vTop, vBottom);
+    side(quads, min, max, max, max, bottom, top, u0, u1, vTop, vBottom);
   }
 
-  private void renderCube(Matrix4f matrix, VertexConsumer consumer, TextureAtlasSprite sprite, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, float r, float g, float b, float a, int packedLight) {
-    float u0 = sprite.getU0();
-    float u1 = sprite.getU1();
-    float v0 = sprite.getV0();
-    float v1 = sprite.getV1();
+  /** One side, from (x0, z0) to (x1, z1) as seen from outside, left to right. */
+  private static void side(Quads quads, float x0, float z0, float x1, float z1, float bottom, float top,
+                           float u0, float u1, float vTop, float vBottom) {
+    quads.vertex(x0, bottom, z0, u0, vBottom).vertex(x1, bottom, z1, u1, vBottom)
+      .vertex(x1, top, z1, u1, vTop).vertex(x0, top, z0, u0, vTop);
+  }
 
-    // 縦方向のUVを調整 (maxYに合わせてテクスチャの下側を使う)
-    // MinecraftのV座標は上が0、下が1。
-    // 液体の高さが半分(0.5)なら、テクスチャのVは 1.0(底) から 0.5(中間) になるべき。
-    // ※ 1ブロック分の高さを 0.990F と想定
-    float vHeightSide = (v1 - v0) * (maxY - minY) / 0.990F;
-    float vTopSide = v1 - vHeightSide;
-
-    // The top uses the whole texture.
-
-    // Top
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, v0).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u1, v1).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u1, v0).overlayCoords(0).uv2(packedLight).normal(0, 1, 0).endVertex();
-
-    // Bottom
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v0).overlayCoords(0).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u1, v0).overlayCoords(0).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(u1, v1).overlayCoords(0).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, -1, 0).endVertex();
-
-    // Sides
-    // 横方向のUV (u0からu1) も、ボックスの幅に合わせて調整
-    float uWidthSide = (u1 - u0) * (maxX - minX);
-    float uEndSide = u0 + uWidthSide;
-
-    // X- (Normal: -1, 0, 0) - CCW: (minX, minY, minZ) -> (minX, minY, maxZ) -> (minX, maxY, maxZ) -> (minX, maxY, minZ)
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-
-    // X+ (Normal: 1, 0, 0) - CCW: (maxX, minY, minZ) -> (maxX, maxY, minZ) -> (maxX, maxY, maxZ) -> (maxX, minY, maxZ)
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(1, 0, 0).endVertex();
-
-    // Z- (Normal: 0, 0, -1) - CCW: (minX, minY, minZ) -> (minX, maxY, minZ) -> (maxX, maxY, minZ) -> (maxX, minY, minZ)
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, -1).endVertex();
-
-    // Z+ (Normal: 0, 0, 1) - CCW: (minX, minY, maxZ) -> (maxX, minY, maxZ) -> (maxX, maxY, maxZ) -> (minX, maxY, maxZ)
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u0, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(uEndSide, v1).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(uEndSide, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, vTopSide).overlayCoords(0).uv2(packedLight).normal(0, 0, 1).endVertex();
+  private record Quads(Matrix4f matrix, VertexConsumer consumer, float r, float g, float b, float a, int light) {
+    Quads vertex(float x, float y, float z, float u, float v) {
+      consumer.vertex(matrix, x, y, z).color(r, g, b, a).uv(u, v).overlayCoords(0).uv2(light).normal(0, 1, 0).endVertex();
+      return this;
+    }
   }
 }
