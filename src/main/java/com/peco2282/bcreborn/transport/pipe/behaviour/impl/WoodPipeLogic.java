@@ -45,6 +45,16 @@ public final class WoodPipeLogic {
       : neighbour.getCapability(ForgeCapabilities.ITEM_HANDLER, side.getOpposite()).isPresent();
   }
 
+  /** Whether the pipe has a source at all (original metadata below 6); its stored side may be an old one. */
+  public static boolean hasSource(PipeBlockEntity pipe) {
+    return isValidSource(pipe, pipe.getExtractionSide());
+  }
+
+  /** The side to draw as the extraction arm (original metadata, 6 = {@code UNKNOWN} without a source). */
+  public static int shownSide(PipeBlockEntity pipe) {
+    return hasSource(pipe) ? pipe.getExtractionSide().get3DDataValue() : PipeBlock.EXTRACTION_SIDE_NONE;
+  }
+
   /**
    * Original {@code switchSource()}: the next valid side after the current one.
    *
@@ -112,7 +122,7 @@ public final class WoodPipeLogic {
     for (Direction dir : Direction.values()) {
       updated = updated.setValue(PipeBlock.PROPERTY_MAP.get(dir), block.canConnectTo(level, pos, dir));
     }
-    updated = updated.setValue(PipeBlock.EXTRACTION_SIDE, side.get3DDataValue());
+    updated = updated.setValue(PipeBlock.EXTRACTION_SIDE, shownSide(pipe));
     if (updated != state) level.setBlock(pos, updated, 3);
   }
 }

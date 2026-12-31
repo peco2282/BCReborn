@@ -96,7 +96,7 @@ public class EmeraldFluidPipeBehaviour implements FluidPipeBehaviour {
   /** Original {@code PipeFluidsWood.outputOpen()} (inherited): never back into the block the pipe pulls from. */
   @Override
   public boolean canOutputFluid(PipeBlockEntity pipe, Direction dir) {
-    return dir != pipe.getExtractionSide();
+    return dir != pipe.getExtractionSide() || !WoodPipeLogic.hasSource(pipe);
   }
 
   /**

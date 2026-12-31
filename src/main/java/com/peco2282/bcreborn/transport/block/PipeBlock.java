@@ -420,7 +420,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       newState = newState.setValue(PROPERTY_MAP.get(dir), canConnectTo(level, currentPos, dir));
     }
     if (pipe != null && WoodPipeLogic.isWoodFamily(material) && (transportType == PipeType.ITEM || transportType == PipeType.FLUID)) {
-      newState = newState.setValue(EXTRACTION_SIDE, pipe.getExtractionSide().get3DDataValue());
+      newState = newState.setValue(EXTRACTION_SIDE, WoodPipeLogic.shownSide(pipe));
     }
     return newState;
   }
@@ -558,10 +558,10 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     return getSignal(state, level, pos, direction);
   }
 
-  /** Original {@code Pipe.canConnectRedstone()}: dust connects to a pipe with a gate, and always to Iron pipes. */
+  /** Original {@code Pipe.canConnectRedstone()}: dust connects to a pipe with a gate, and always to Iron (not kinesis) and Daizuli pipes. */
   @Override
   public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
-    if (material == PipeMaterial.IRON) return true;
+    if (material == PipeMaterial.IRON && transportType != PipeType.ENERGY || material == PipeMaterial.DAIZULI) return true;
     if (!(level.getBlockEntity(pos) instanceof PipeBlockEntity pipe)) return false;
     for (Direction side : Direction.values()) {
       if (pipe.getPipePluggable(side) instanceof com.peco2282.bcreborn.transport.gates.GatePluggable) return true;

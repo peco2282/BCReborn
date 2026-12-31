@@ -69,7 +69,7 @@ public class WoodenFluidPipeBehaviour implements FluidPipeBehaviour {
   /** Original {@code PipeFluidsWood.outputOpen()}: never back into the block the pipe pulls from. */
   @Override
   public boolean canOutputFluid(PipeBlockEntity pipe, Direction dir) {
-    return dir != pipe.getExtractionSide();
+    return dir != pipe.getExtractionSide() || !WoodPipeLogic.hasSource(pipe);
   }
 
   @Override
