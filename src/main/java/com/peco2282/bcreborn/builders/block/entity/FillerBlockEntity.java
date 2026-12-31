@@ -109,6 +109,8 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
         if (box.isInitialized()) {
           box.createLaserData();
           provider.removeFromWorld();
+          // Original sendNetworkUpdate(): the clients draw the box from now on.
+          setChanged();
         }
       }
     } else {
@@ -498,7 +500,10 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
 
   @Override
   public ItemStack removeItem(int p_18942_, int p_18943_) {
-    return inv.removeItem(p_18942_, p_18943_);
+    ItemStack removed = inv.removeItem(p_18942_, p_18943_);
+    // Original inv.addListener(this): used blocks must not come back with the next load.
+    if (!removed.isEmpty()) setChangedWithoutSync();
+    return removed;
   }
 
   @Override
@@ -509,6 +514,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   @Override
   public void setItem(int p_18944_, ItemStack p_18945_) {
     inv.setItem(p_18944_, p_18945_);
+    setChangedWithoutSync();
   }
 
   @Override

@@ -39,12 +39,13 @@ public class BuilderMenu extends BuildCraftMenu<BuilderMenu> {
     this.addWidget(scrollbarWidget);
 
     // Main slot
-    this.addSlot(new Slot(builder.getInventory(), 0, 80, 27));
+    // Original: the slots of the tile, not of its bare inventory, so that a change is saved.
+    this.addSlot(new Slot(builder, 0, 80, 27));
 
     // Builder inventory
     for (int k = 0; k < 3; k++) {
       for (int j1 = 0; j1 < 9; j1++) {
-        this.addSlot(new Slot(builder.getInventory(), 1 + j1 + k * 9, 8 + j1 * 18, 72 + k * 18));
+        this.addSlot(new Slot(builder, 1 + j1 + k * 9, 8 + j1 * 18, 72 + k * 18));
       }
     }
 

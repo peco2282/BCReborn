@@ -226,8 +226,17 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
         currentPathIterator = null;
         box.reset();
         scheduleRequirementUpdate();
+        // Original: with nothing left to build the builder is done on the next tick (the "has work" gate trigger).
+        done = true;
+        setChanged();
+        return;
+      }
+      if (!done) {
+        done = true;
         setChanged();
       }
+      // Original: an item that is no blueprint moves on to the building materials.
+      handBackBlueprint();
       return;
     }
 
@@ -260,6 +269,11 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
       setChanged();
     }
 
+    handBackBlueprint();
+  }
+
+  /** Original {@code iterateBpt()}, last part: when done, the item in slot 0 moves to a free slot or drops. */
+  private void handBackBlueprint() {
     if (done && !inv.getItem(0).isEmpty()) {
       ItemStack blueprint = inv.getItem(0);
       boolean dropBlueprint = true;
@@ -716,7 +730,10 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
 
   @Override
   public ItemStack removeItem(int p_18942_, int p_18943_) {
-    return inv.removeItem(p_18942_, p_18943_);
+    ItemStack removed = inv.removeItem(p_18942_, p_18943_);
+    // Original SimpleInventory.markDirty(): used materials must not come back with the next load.
+    if (!removed.isEmpty()) setChangedWithoutSync();
+    return removed;
   }
 
   @Override
@@ -727,6 +744,7 @@ public class BuilderBlockEntity extends AbstractBuilderBlockEntity implements Me
   @Override
   public void setItem(int p_18944_, ItemStack p_18945_) {
     inv.setItem(p_18944_, p_18945_);
+    setChangedWithoutSync();
   }
 
   @Override
