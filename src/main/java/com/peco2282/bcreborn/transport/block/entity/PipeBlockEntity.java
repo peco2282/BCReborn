@@ -43,7 +43,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
@@ -87,7 +86,7 @@ import java.util.Map;
  * </p>
  * Pipe state and transport selection are owned by {@link PipeRuntime}.
  */
-public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlockEntity, Container, IDebuggable {
+public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlockEntity, IDebuggable {
   public final SideProperties sideProperties = new SideProperties();
   private final PipeRuntime runtime;
   // Capability lazy optionals
@@ -285,6 +284,11 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   }
 
   public void setBrokenInCreative() {
+    brokenInCreative = true;
+  }
+
+  /** The caller has taken everything out of this pipe before removing it, so nothing drops either. */
+  public void setDropsTaken() {
     brokenInCreative = true;
   }
 
@@ -649,59 +653,6 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     }
   }
 
-  // --- Container Implementation ---
-  @Override
-  public int getContainerSize() {
-    return 9; // Filtered Buffer holds 9 slots
-  }
-
-  @Override
-  public boolean isEmpty() {
-    for (int i = 0; i < getContainerSize(); i++) {
-      if (!getItem(i).isEmpty()) return false;
-    }
-    return true;
-  }
-
-  @Override
-  public ItemStack getItem(int p_18941_) {
-    // We reuse filters as storage for simplicity in this port,
-    // though ideally Filtered Buffer should have its own inventory.
-    return getFilter(Direction.UP).getItem(p_18941_);
-  }
-
-  @Override
-  public ItemStack removeItem(int p_18942_, int p_18943_) {
-    return getFilter(Direction.UP).removeItem(p_18942_, p_18943_);
-  }
-
-  @Override
-  public ItemStack removeItemNoUpdate(int p_18944_) {
-    return getFilter(Direction.UP).removeItemNoUpdate(p_18944_);
-  }
-
-  @Override
-  public void setItem(int p_18945_, ItemStack p_18946_) {
-    getFilter(Direction.UP).setItem(p_18945_, p_18946_);
-    setChanged();
-  }
-
-  @Override
-  public boolean stillValid(Player p_18946_) {
-    return true;
-  }
-
-  @Override
-  public void clearContent() {
-    getFilter(Direction.UP).clearContent();
-  }
-
-  @Override
-  public boolean canPlaceItem(int slot, ItemStack stack) {
-    return runtime.type() == PipeType.ITEM;
-  }
-  // --- End Container Implementation ---
-
   @Override
   public void load(CompoundTag tag) {
     super.load(tag);
@@ -1015,18 +966,26 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
 
   @Override
   public boolean canInjectItems(@Nullable Direction from) {
-    return runtime.type() == PipeType.ITEM;
+    return runtime.type() == PipeType.ITEM && (from == null || PipeBlock.isConnected(getBlockState(), from));
   }
 
+  /** Original: only through a connected side (no plug, facade or gate on it) whose valve is open. */
   @Override
   public int injectItem(ItemStack stack, boolean doAdd, @Nullable Direction from, @Nullable Integer color) {
+    if (!canInjectItems(from) || from != null && !isInputOpen(from)) return 0;
+    return injectItemUnchecked(stack, doAdd, from, color);
+  }
+
+  /** Like {@link #injectItem}, but from any side: a robot station sits on a side that is closed for blocks. */
+  public int injectItemUnchecked(ItemStack stack, boolean doAdd, @Nullable Direction from, @Nullable Integer color) {
     if (runtime.type() != PipeType.ITEM) {
       return 0;
     }
     if (doAdd) {
       // The colour is a DyeColor id (original IPipeTile.injectItem(..., EnumColor color)).
       // Like the item handler, an item from no particular side enters from above.
-      injectItemWithSpeed(stack, from != null ? from : Direction.UP, runtime.material().getItemSpeed(),
+      // A copy: the callers take what was accepted off their own stack.
+      injectItemWithSpeed(stack.copy(), from != null ? from : Direction.UP, runtime.material().getItemSpeed(),
         color != null ? DyeColor.byId(color) : null);
     }
     return stack.getCount();

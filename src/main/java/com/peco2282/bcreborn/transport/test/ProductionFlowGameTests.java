@@ -373,7 +373,8 @@ public class ProductionFlowGameTests {
         "Hopper must use the upper capability and deduct only its accepted count");
       tick(helper, hopper);
       check(helper, hopper.getItem(0).getCount() == 2 && target.isEmpty(), "Full capability must not fall back to the container");
-      helper.setBlock(pos.below(), TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState());
+      helper.setBlock(pos.below(), TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get().defaultBlockState()
+        .setValue(com.peco2282.bcreborn.transport.block.PipeBlock.PROPERTY_MAP.get(Direction.UP), true));
       tick(helper, hopper);
       check(helper, hopper.getItem(0).getCount() == 2, "Original TileHopper: feeding a pipe needs 10 RF");
       hopper.getBattery().setEnergy(10);

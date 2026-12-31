@@ -52,7 +52,8 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
       if (p == null) {
         return 0;
       }
-      return p.injectItem(stack, doAdd, from, color);
+      return p instanceof PipeBlockEntity entity ? entity.injectItemUnchecked(stack, doAdd, from, color)
+        : p.injectItem(stack, doAdd, from, color);
     }
   };
   private IPipeBlockEntity pipe;
