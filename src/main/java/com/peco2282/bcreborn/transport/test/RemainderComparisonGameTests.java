@@ -30,6 +30,7 @@ import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
+import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
 import com.peco2282.bcreborn.BCRebornBuilders;
 import com.peco2282.bcreborn.api.blueprints.BlueprintDeployer;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
@@ -47,6 +48,7 @@ import com.peco2282.bcreborn.transport.pipe.TravelingItem;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.InteractionHand;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
@@ -467,6 +469,33 @@ public class RemainderComparisonGameTests {
     loaded.load(architect.saveWithoutMetadata());
     check(loaded.name.equals("my house"), "The name is lost: " + loaded.name);
     check(loaded.readConfiguration.rotate == config.rotate, "The settings are lost");
+    helper.succeed();
+  }
+
+  /** Original handleRightClick(): a container with fluid fills the tank and never takes fluid out of it. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void filledContainersNeverDrainATank(GameTestHelper helper) {
+    ResourceLocation id = BCRebornTransport.location("gametest_fluid");
+    java.util.function.Consumer<AttachCapabilitiesEvent<ItemStack>> listener = event -> {
+      if (event.getObject().is(Items.BARRIER)) event.addCapability(id, new FluidHandlerItemStack(event.getObject(), 2000));
+    };
+    MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, listener);
+    try {
+      ItemStack held = new ItemStack(Items.BARRIER);
+      held.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(f -> f.fill(new FluidStack(Fluids.WATER, 500), FluidAction.EXECUTE));
+      var player = helper.makeMockPlayer();
+      player.setItemInHand(InteractionHand.MAIN_HAND, held);
+      Tank tank = new Tank("test", 1000);
+      tank.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE);
+      check(!TankUtils.handleRightClick(tank, Direction.UP, player, true, false), "A full tank takes nothing");
+      check(tank.getFluidAmount() == 1000, "The container must not drain the tank, left: " + tank.getFluidAmount());
+      tank.drain(800, FluidAction.EXECUTE);
+      check(TankUtils.handleRightClick(tank, Direction.UP, player, true, false), "A tank with room is filled");
+      check(tank.getFluidAmount() == 700, "The 500 mB of the container must arrive, now: " + tank.getFluidAmount());
+    } finally {
+      MinecraftForge.EVENT_BUS.unregister(listener);
+    }
     helper.succeed();
   }
 }
