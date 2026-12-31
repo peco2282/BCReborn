@@ -33,7 +33,6 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
@@ -324,14 +323,6 @@ public final class Gate implements IGate, ISidedStatementContainer, IRedstoneSta
     for (GateExpansionController expansion : expansions.values()) {
       expansion.tick(this);
     }
-  }
-
-  public ItemStack getGateItem() {
-    return ItemStack.EMPTY; // TODO: ItemGate
-  }
-
-  public void dropGate() {
-    // pipe.dropItem(getGateItem());
   }
 
   public void resetGate() {
