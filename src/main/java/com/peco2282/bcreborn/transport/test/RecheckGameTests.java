@@ -290,4 +290,25 @@ public class RecheckGameTests {
     return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
       new net.minecraft.world.phys.AABB(helper.absolutePos(POS)).inflate(1), e -> e.isAlive());
   }
+
+  /** Original ItemFacade: "Facade: Stone Bricks (Hollow)", and the default state is the first line of a phased one. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void facadesAreNamedLikeTheOriginal(GameTestHelper helper) {
+    var item = (com.peco2282.bcreborn.transport.item.FacadeItem) com.peco2282.bcreborn.transport.TransportItems.FACADE.get();
+    var bricks = Blocks.STONE_BRICKS.defaultBlockState();
+    ItemStack hollow = new ItemStack(item);
+    item.setFacadeStates(hollow, new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState[]{
+      new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState(bricks, null, true)});
+    check(helper, "Facade: Stone Bricks (Hollow)".equals(hollow.getHoverName().getString()), "Got " + hollow.getHoverName().getString());
+    ItemStack phased = new ItemStack(item);
+    item.setFacadeStates(phased, new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState[]{
+      new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState(Blocks.GLASS.defaultBlockState(), com.peco2282.bcreborn.api.transport.PipeWire.RED, false),
+      new com.peco2282.bcreborn.transport.item.FacadeItem.FacadeState(bricks, null, false)});
+    var lines = new java.util.ArrayList<net.minecraft.network.chat.Component>(java.util.List.of(phased.getHoverName()));
+    item.appendHoverText(phased, helper.getLevel(), lines, net.minecraft.world.item.TooltipFlag.NORMAL);
+    check(helper, lines.size() == 3 && lines.get(1).getString().equals("Default: Stone Bricks")
+      && lines.get(2).getString().equals("Red: Glass"), "Got " + lines);
+    helper.succeed();
+  }
 }

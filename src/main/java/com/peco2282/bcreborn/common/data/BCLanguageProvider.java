@@ -479,8 +479,8 @@ public class BCLanguageProvider extends LanguageProvider {
     var res = com.peco2282.bcreborn.common.utils.RegistryKeys.of(TransportItems.FACADE);
     var name = res.getNamespace() + "." + res.getPath();
     addItem(TransportItems.FACADE, "Facade");
-    add("item." + name + ".facade_basic_format", "%s Facade");
-    add("item." + name + ".state_hollow_format", "Hollow %s");
+    add("item." + name + ".facade_basic_format", "Facade: %s");
+    add("item." + name + ".state_hollow_format", "%s (Hollow)");
     add("item." + name + ".name", "Phased Facade");
     add("item." + name + ".state_transparent", "Transparent");
     add("item." + name + ".state", "%s: %s");

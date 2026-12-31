@@ -156,6 +156,14 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem, IPipePlug
     FacadeType type = getFacadeType(stack);
     FacadeState[] states = getFacadeStates(stack);
 
+    // Original: the lines of the shown blocks come first.
+    for (FacadeState state : states) {
+      if (state.state() != null && state.state().getBlock().asItem() != net.minecraft.world.item.Items.AIR) {
+        ItemStack shown = new ItemStack(state.state().getBlock());
+        shown.getItem().appendHoverText(shown, level, tooltip, flag);
+      }
+    }
+
     if (type == FacadeType.Phased) {
       FacadeState defaultState = null;
       for (FacadeState state : states) {
@@ -166,7 +174,8 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem, IPipePlug
         tooltip.add(Component.translatable("item.FacadePhased.state", state.wire.getColor(), state.getDisplayName()));
       }
       if (defaultState != null) {
-        tooltip.add(Component.translatable("item.FacadePhased.state_default", defaultState.getDisplayName()));
+        // Original: right below the name.
+        tooltip.add(Math.min(1, tooltip.size()), Component.translatable("item.FacadePhased.state_default", defaultState.getDisplayName()));
       }
     }
   }
