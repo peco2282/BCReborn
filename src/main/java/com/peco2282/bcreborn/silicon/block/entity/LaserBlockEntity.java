@@ -274,7 +274,7 @@ public class LaserBlockEntity extends BuildCraftBlockEntity implements IHasWork,
 
   @Override
   public boolean hasWork() {
-    return isValidTable() && getBattery().getEnergyStored() > 0;
+    return isValidTable();
   }
 
   @Override
