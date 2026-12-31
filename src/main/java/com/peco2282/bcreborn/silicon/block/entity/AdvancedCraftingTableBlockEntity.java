@@ -84,7 +84,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     return false;
   }
 
-  private ItemStack @org.jetbrains.annotations.Nullable [] plan() {
+  private ItemStack @org.jetbrains.annotations.Nullable [] plan(java.util.List<ItemStack> leftovers) {
     if (level == null) return null;
     int[] used = new int[15];
     var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, patternGrid(), level).orElse(null);
@@ -97,7 +97,11 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     for (int i = 0; i < used.length; i++) next[i].shrink(used[i]);
     if (!MachineInventory.insert(next, 15, 24, result)) return null;
     for (var remainder : recipe.getRemainingItems(grid)) {
-      if (!remainder.isEmpty() && !MachineInventory.insert(next, 15, 24, remainder)) return null;
+      // Original: only the result needs room; what is left of the ingredients may go elsewhere.
+      for (int i = 0; i < remainder.getCount(); i++) {
+        ItemStack one = remainder.copyWithCount(1);
+        if (!MachineInventory.insert(next, 15, 24, one)) leftovers.add(one);
+      }
     }
     return next;
   }
@@ -112,7 +116,8 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     if (!ItemStack.matches(getItem(PREVIEW), preview)) setItem(PREVIEW, preview);
     clientRequiredEnergy = preview.isEmpty() ? 0 : ENERGY_PER_CRAFT;
     if (recipe != null) searchNeighborsForIngredients(recipe);
-    var next = plan();
+    var leftovers = new java.util.ArrayList<ItemStack>();
+    var next = plan(leftovers);
     // Original TileAdvancedCraftingTable: when it cannot craft and output, the laser energy is lost.
     if (next == null) {
       if (getEnergy() > 0) setEnergy(0);
@@ -120,6 +125,10 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
     }
     if (getEnergy() < ENERGY_PER_CRAFT) return;
     MachineInventory.commit(this, next);
+    for (ItemStack leftover : leftovers) {
+      leftover.shrink(com.peco2282.bcreborn.common.utils.Utils.addToRandomInventoryAround(level, pos, leftover));
+      if (!leftover.isEmpty()) net.minecraft.world.level.block.Block.popResource(level, pos.above(), leftover);
+    }
     subtractEnergy(ENERGY_PER_CRAFT);
     setChanged();
   }
@@ -203,7 +212,7 @@ public class AdvancedCraftingTableBlockEntity extends LaserTableBaseBlockEntity 
 
   @Override
   public boolean canCraft() {
-    return plan() != null;
+    return plan(new java.util.ArrayList<>()) != null;
   }
 
   @Override

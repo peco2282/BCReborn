@@ -739,4 +739,25 @@ public class OriginalParityGameTests {
       helper.succeed();
     });
   }
+
+  /** Original {@code TileAdvancedCraftingTable.craftItem()}: what is left of the ingredients goes to an inventory beside the table. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void craftingTablePassesOnRemaindersWithoutRoom(GameTestHelper helper) {
+    helper.setBlock(CENTER.east(), Blocks.CHEST);
+    helper.setBlock(CENTER, com.peco2282.bcreborn.silicon.SiliconBlocks.ADVANCED_CRAFTING_TABLE.get());
+    var table = TestBlocks.be(helper, CENTER, com.peco2282.bcreborn.silicon.block.entity.AdvancedCraftingTableBlockEntity.class);
+    var cake = List.of(Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET, Items.SUGAR, Items.EGG, Items.SUGAR,
+      Items.WHEAT, Items.WHEAT, Items.WHEAT);
+    for (int i = 0; i < 9; i++) {
+      table.setItem(24 + i, new ItemStack(cake.get(i)));
+      table.setItem(i, new ItemStack(cake.get(i)));
+    }
+    for (int i = 16; i < 24; i++) table.setItem(i, new ItemStack(Items.DIRT, 64));
+    table.receiveLaserEnergy(5000);
+    helper.succeedWhen(() -> {
+      check(table.getItem(15).is(Items.CAKE), "The cake must be made although the buckets have no room");
+      check(TestBlocks.be(helper, CENTER.east(), ChestBlockEntity.class).countItem(Items.BUCKET) == 3, "The buckets go to the chest");
+    });
+  }
 }

@@ -144,8 +144,9 @@ public class ProductionFlowGameTests {
     helper.succeed();
   }
 
+  /** Original TileAdvancedCraftingTable: only the result needs room (see craftingTablePassesOnRemaindersWithoutRoom). */
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
-  public void craftingRemaindersNeedOutputSpace(GameTestHelper helper) {
+  public void craftingReturnsItsRemaindersOnce(GameTestHelper helper) {
     helper.setBlock(new BlockPos(1, 1, 1), SiliconBlocks.ADVANCED_CRAFTING_TABLE.get().defaultBlockState());
     var table = TestBlocks.be(helper, new BlockPos(1, 1, 1), AdvancedCraftingTableBlockEntity.class);
     var ingredients = new Item[]{Items.MILK_BUCKET, Items.MILK_BUCKET, Items.MILK_BUCKET,
@@ -154,11 +155,12 @@ public class ProductionFlowGameTests {
       table.setItem(24 + i, new ItemStack(ingredients[i]));
       table.setItem(i, new ItemStack(ingredients[i]));
     }
-    for (int i = 16; i < 24; i++) table.setItem(i, new ItemStack(Items.DIRT, 64));
+    for (int i = 15; i < 24; i++) table.setItem(i, new ItemStack(Items.DIRT, 64));
     table.receiveLaserEnergy(5000);
     tick(helper, table);
     check(helper, table.getItem(0).is(Items.MILK_BUCKET) && table.getEnergy() == 0,
-      "A craft must reserve space for buckets as well as its result (the energy is lost meanwhile)");
+      "Without room for the cake nothing is crafted (the energy is lost meanwhile)");
+    table.setItem(15, ItemStack.EMPTY);
     table.setItem(16, ItemStack.EMPTY);
     table.receiveLaserEnergy(5000);
     tick(helper, table);
