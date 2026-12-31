@@ -239,7 +239,8 @@ public class PathMarkerBlockEntity extends MarkerBlockEntity implements IPathPro
 
     List<BlockPos> path = getPath();
     for (BlockPos b : path) {
-      level.removeBlock(b, false);
+      // Original: the markers drop as items.
+      level.destroyBlock(b, true);
     }
   }
 

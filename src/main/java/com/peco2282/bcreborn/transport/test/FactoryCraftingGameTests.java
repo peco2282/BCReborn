@@ -224,4 +224,26 @@ public class FactoryCraftingGameTests {
       "Got " + client.getEnergy() + " / " + client.clientRequiredEnergy + " / " + client.getRecentEnergyAverage());
     helper.succeed();
   }
+
+  /** Original TilePathMarker.removeFromWorld(): the markers a Builder has read the path from drop as items. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void pathMarkersDropWhenTheirPathIsTaken(GameTestHelper helper) {
+    BlockPos a = new BlockPos(0, 1, 0);
+    BlockPos b = new BlockPos(2, 1, 2);
+    helper.setBlock(a, com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
+    helper.setBlock(b, com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
+    var first = TestBlocks.be(helper, a, com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
+    first.createAndConnect(TestBlocks.be(helper, b, com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class));
+    first.removeFromWorld();
+    helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, a);
+    helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, b);
+    int dropped = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+        new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(1, 1, 1))).inflate(2),
+        entity -> entity.getItem().is(com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get().asItem()))
+      .stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+    check(helper, dropped == 2, "Both markers must drop, got " + dropped);
+    helper.succeed();
+  }
+
 }
