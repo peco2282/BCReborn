@@ -64,7 +64,7 @@ public class ArchitectScreen extends BuildCraftScreen<ArchitectMenu> {
 
     EditBox nameField = addRenderableWidget(new EditBox(this.font, leftPos + 90, topPos + 62, 156, 12, Component.empty()));
     nameField.setMaxLength(32);
-    nameField.setValue(architect.getName().getString());
+    nameField.setValue(architect.name);
     nameField.setResponder(this::onNameChanged);
     setInitialFocus(nameField);
 

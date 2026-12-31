@@ -281,7 +281,8 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
 
   @Override
   public Component getDisplayName() {
-    return name.isEmpty() ? Component.translatable("menu.bcrebornbuilders.architect") : Component.literal(name);
+    // Original GuiArchitect: the title is the name of the block; the blueprint's name is only in the text field.
+    return Component.translatable("menu.bcrebornbuilders.architect");
   }
 
   @Override
