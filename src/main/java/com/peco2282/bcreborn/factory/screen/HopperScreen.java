@@ -26,7 +26,9 @@ public class HopperScreen extends BuildCraftScreen<HopperMenu> {
     super(menu, playerInv, title);
     this.imageWidth = 176;
     this.imageHeight = 153;
-    this.inventoryLabelY = this.imageHeight - 94;
+    // The original draws no labels here.
+    this.titleLabelY = Integer.MIN_VALUE;
+    this.inventoryLabelY = Integer.MIN_VALUE;
   }
 
   @Override

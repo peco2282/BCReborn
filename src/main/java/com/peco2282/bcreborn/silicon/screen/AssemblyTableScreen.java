@@ -37,8 +37,9 @@ public class AssemblyTableScreen extends LaserTableScreen<AssemblyTableMenu> {
     super(container, playerInventory, title, (AssemblyTableBlockEntity) container.getSlot(0).container);
     this.assemblyTable = (AssemblyTableBlockEntity) table;
     this.imageWidth = 176;
-    this.imageHeight = 205;
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.imageHeight = 207;
+    this.titleLabelY = 15;
+    this.inventoryLabelY = this.imageHeight - 97;
   }
 
   @Override

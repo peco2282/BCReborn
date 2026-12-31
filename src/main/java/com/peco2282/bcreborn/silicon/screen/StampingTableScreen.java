@@ -26,7 +26,9 @@ public class StampingTableScreen extends LaserTableScreen<StampingTableMenu> {
     super(container, playerInventory, title, (StampingTableBlockEntity) container.getSlot(0).container);
     this.imageWidth = 176;
     this.imageHeight = 151;
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.titleLabelY = 5;
+    // The original draws no inventory label here.
+    this.inventoryLabelY = Integer.MIN_VALUE;
   }
 
   @Override

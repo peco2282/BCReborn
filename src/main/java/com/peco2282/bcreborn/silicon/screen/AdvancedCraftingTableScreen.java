@@ -26,8 +26,7 @@ public class AdvancedCraftingTableScreen extends LaserTableScreen<AdvancedCrafti
     super(container, playerInventory, title, (AdvancedCraftingTableBlockEntity) container.getSlot(0).container);
     this.imageWidth = 176;
     this.imageHeight = 240;
-    // The player inventory of this GUI starts at y = 153, not at the vanilla imageHeight - 82.
-    this.inventoryLabelY = 141;
+    this.inventoryLabelY = this.imageHeight - 97;
   }
 
   @Override

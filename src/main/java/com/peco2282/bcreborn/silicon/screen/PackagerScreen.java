@@ -29,6 +29,8 @@ public class PackagerScreen extends BuildCraftScreen<PackagerMenu> {
     PackagerBlockEntity bench = (PackagerBlockEntity) container.getSlot(0).container; // 暫定的に。実際にはContainerが保持
     this.imageWidth = 176;
     this.imageHeight = 197;
+    // The original draws no title here.
+    this.titleLabelY = Integer.MIN_VALUE;
     this.inventoryLabelY = this.imageHeight - 94;
   }
 

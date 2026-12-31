@@ -30,8 +30,9 @@ public class ProgrammingTableScreen extends LaserTableScreen<ProgrammingTableMen
   public ProgrammingTableScreen(ProgrammingTableMenu container, Inventory playerInventory, Component title) {
     super(container, playerInventory, title, (ProgrammingTableBlockEntity) container.getSlot(0).container);
     this.imageWidth = 176;
-    this.imageHeight = 205;
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.imageHeight = 207;
+    this.titleLabelY = 15;
+    this.inventoryLabelY = this.imageHeight - 97;
   }
 
   @Override

@@ -26,7 +26,7 @@ public class ChargingTableScreen extends LaserTableScreen<ChargingTableMenu> {
     super(container, playerInventory, title, (ChargingTableBlockEntity) container.getSlot(0).container);
     this.imageWidth = 176;
     this.imageHeight = 132;
-    this.inventoryLabelY = this.imageHeight - 94;
+    this.inventoryLabelY = this.imageHeight - 97;
   }
 
   @Override

@@ -26,7 +26,8 @@ public class IntegrationTableScreen extends LaserTableScreen<IntegrationTableMen
     super(container, playerInventory, title, (IntegrationTableBlockEntity) container.getSlot(0).container);
     this.imageWidth = 176;
     this.imageHeight = 186;
-    this.inventoryLabelY = this.imageHeight - 94;
+    // The original draws no inventory label here.
+    this.inventoryLabelY = Integer.MIN_VALUE;
   }
 
   @Override

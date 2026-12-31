@@ -30,6 +30,13 @@ public abstract class BuildCraftScreen<M extends BuildCraftMenu<M>> extends Abst
     this.initilaizeLedger(p_97742_);
   }
 
+  /** The original screens centre their title ({@code getCenteredOffset()}). */
+  @Override
+  protected void init() {
+    super.init();
+    titleLabelX = (imageWidth - font.width(title)) / 2;
+  }
+
   protected abstract void initilaizeLedger(Inventory p_97742_);
 
   public void drawTexturedModalRect(GuiGraphics guiGraphics, int x, int y, int u, int v, int width, int height) {
