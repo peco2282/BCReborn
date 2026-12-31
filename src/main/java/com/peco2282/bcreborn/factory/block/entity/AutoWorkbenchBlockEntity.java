@@ -108,6 +108,15 @@ public class AutoWorkbenchBlockEntity extends BuildCraftBlockEntity implements W
     return tile instanceof IRedstoneEngine;
   }
 
+  /** Original {@code canConnectEnergy()}: only redstone engines speed the workbench up. */
+  @Override
+  public <T> net.minecraftforge.common.util.LazyOptional<T> getCapability(net.minecraftforge.common.capabilities.Capability<T> cap, @Nullable Direction side) {
+    if (cap == net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY && side != null && level != null && !canConnectEnergy(side)) {
+      return net.minecraftforge.common.util.LazyOptional.empty();
+    }
+    return super.getCapability(cap, side);
+  }
+
   public ResultContainer getCraftResult() {
     return craftResult;
   }

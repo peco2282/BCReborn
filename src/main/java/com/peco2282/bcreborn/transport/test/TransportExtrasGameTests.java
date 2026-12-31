@@ -352,4 +352,19 @@ public class TransportExtrasGameTests {
     helper.succeedWhen(() -> helper.assertTrue(tank.tank.getFluidAmount() == 1000, "The powered pump must push its water out, tank has "
       + tank.tank.getFluidAmount()));
   }
+
+  /** Original {@code TileAutoWorkbench.canConnectEnergy()}: redstone engines only. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void onlyRedstoneEnginesPowerTheAutoWorkbench(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    helper.setBlock(pos, com.peco2282.bcreborn.factory.FactoryBlocks.AUTO_WORKBENCH.get());
+    helper.setBlock(pos.west(), com.peco2282.bcreborn.core.CoreBlocks.WOODEN_ENGINE.get());
+    helper.setBlock(pos.east(), com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get());
+    var bench = helper.getBlockEntity(pos);
+    var energy = net.minecraftforge.common.capabilities.ForgeCapabilities.ENERGY;
+    check(helper, bench.getCapability(energy, Direction.WEST).isPresent(), "A redstone engine connects");
+    check(helper, !bench.getCapability(energy, Direction.EAST).isPresent(), "A stirling engine does not");
+    helper.succeed();
+  }
 }
