@@ -22,6 +22,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
+import com.peco2282.bcreborn.transport.pipe.transport.EnergyTransportModule;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 
 import java.util.function.Function;
@@ -59,9 +61,14 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
    * pipe's extraction battery) and machines only count as neighbours.
    */
   public static boolean isTriggeringPipe(@Nullable BlockEntity tile) {
-    return tile instanceof com.peco2282.bcreborn.api.transport.IPipeBlockEntity pipe
-      && pipe.getPipeType() == com.peco2282.bcreborn.transport.pipe.PipeType.ENERGY
-      && tile.getCapability(ForgeCapabilities.ENERGY, null).map(storage -> storage.getMaxEnergyStored() > 0).orElse(false);
+    return sourcePipe(tile) != null;
+  }
+
+  /** The energy of a Wood or Emerald kinesis pipe. It has no capability without a side: power needs one to come in. */
+  @Nullable
+  private static EnergyTransportModule sourcePipe(@Nullable BlockEntity tile) {
+    EnergyTransportModule module = tile instanceof PipeBlockEntity pipe ? pipe.getEnergyTransportModule() : null;
+    return module != null && module.isSource() ? module : null;
   }
 
   /** Original {@code getTriggeringNeighbor()}: the first neighbour that has an energy storage towards the gate. */
@@ -88,9 +95,8 @@ public class TriggerEnergy extends BCStatement implements ITriggerInternal {
     if (source == null) return false;
     BlockEntity tile = source.getTile();
     if (tile == null) return false;
-    if (isTriggeringPipe(tile)) {
-      return isActive(tile, null);
-    }
+    EnergyTransportModule sourcePipe = sourcePipe(tile);
+    if (sourcePipe != null) return sourcePipe.isSourceLevel(high);
     Direction side = getTriggeringNeighbor(tile);
     net.minecraft.world.level.Level level = tile.getLevel();
     return side != null && level != null && isActive(level.getBlockEntity(tile.getBlockPos().relative(side)), side.getOpposite());
