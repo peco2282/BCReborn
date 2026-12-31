@@ -64,7 +64,7 @@ public class EmeraldFluidPipeBehaviour implements FluidPipeBehaviour {
   /** Original {@code PipeLogicWood}: the side faces a fluid handler and only the wrench turns it. */
   @Override
   public InteractionResult onWrenchUse(PipeBlockEntity pipe, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-    if (!level.isClientSide) WoodPipeLogic.onWrench(pipe, player);
+    if (!level.isClientSide) WoodPipeLogic.onWrench(pipe, player, hit);
     return InteractionResult.sidedSuccess(level.isClientSide);
   }
 

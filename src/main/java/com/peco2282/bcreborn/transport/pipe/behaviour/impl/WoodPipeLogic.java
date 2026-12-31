@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Original {@code PipeLogicWood}: the side a wooden-family pipe extracts from. It must face an inventory (item
  * pipes) or a fluid handler (fluid pipes) that is not a pipe. The pipe keeps its side while it stays valid and only
- * moves on when it no longer is; the wrench moves it to the next valid side.
+ * moves on when it no longer is; the wrench picks the arm it hits, or the next valid side at the centre.
  */
 public final class WoodPipeLogic {
   private WoodPipeLogic() {
@@ -91,8 +91,11 @@ public final class WoodPipeLogic {
   }
 
   /** The wrench (original {@code blockActivated()} with an {@code IToolWrench}). */
-  public static void onWrench(PipeBlockEntity pipe, @Nullable Player player) {
-    Direction side = switchSource(pipe);
+  public static void onWrench(PipeBlockEntity pipe, @Nullable Player player, net.minecraft.world.phys.BlockHitResult hit) {
+    Direction side = IronPipeLogic.resolveHitArm(pipe.getBlockPos(), hit);
+    if (side == null) side = switchSource(pipe);
+    else if (isValidSource(pipe, side)) apply(pipe, side);
+    else return;
     if (player != null && side != null) {
       player.displayClientMessage(Component.translatable("message.bcreborntransport.extraction_side", side.getName()), true);
     }
