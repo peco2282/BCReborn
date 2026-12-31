@@ -365,3 +365,15 @@ Code of 1aea4720. No new fault was found.
 | Amounts in phantom slots | PASS | Auto workbench: 9, Shift + left click 5, Shift + right click 10, right click 11. A drag sets one item in each slot, also in the filtered buffer |
 | Robot turning past ±180° | PASS | Yaw set to 170 and -170 in turn: all 18 pictures show it on the short way |
 | Block sounds | NOT TESTED | They have to be heard by a person |
+
+### Items without a record (2026-12-31, 18:55)
+
+Code of 582b1594. Moving things were measured on pictures of the window taken about every 30 ms.
+
+| Item | Result | Notes |
+|---|---|---|
+| Placed sandstone and emerald kinesis pipes | PASS | Cream and green bars with red corners. Emerald joins the engine and the laser, sandstone joins only pipes and leaves the laser beside it alone |
+| Item sucked in by an obsidian pipe | PASS | The diamond flies to the pipe in about 0.15 s, faster towards the end, and is gone inside it |
+| Stamping table bar | PASS | Two shades of blue change places every 0.2 s (4 ticks) |
+| Overheated engine and the wrench | PASS, one fault fixed | A full stone engine stops with a black trunk and stays stopped at 20 degrees and 0 RF. A wrench starts it again (blue trunk, piston moving, power rising) and does not turn it. Fixed on the way: the engine still sent power in the tick it overheated and kept its pumping flag (c121040d). The fix shows nothing new on screen and is covered by GameTest only |
+| Piston speed of the creative engine | PASS | One stroke takes 2.6 s at 20 RF/t, about 0.7 s at 160 RF/t and 0.45 s at 1280 RF/t: 52, 14 and 9 ticks, as the original formula gives |

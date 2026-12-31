@@ -271,7 +271,8 @@ GameTest ではサーバー側だけを確認した。見た目と操作を確�
 
 1. **音**: 素材ごとに変えたブロックの音（人が聞いて確かめる）。
 2. **途中参加のプレイヤー（2 人必要）**: 3-8 のランドマークの枠と、3-11 の飛行中の建材。
-3. **見た記録がないもの**: Stamping Table の点滅（2-14）、Obsidian パイプの吸い込みの見た目（3-13）、置いた Sandstone / Emerald 動力パイプの見た目、オーバーヒートしたエンジンがレンチで動き出すこと、Creative Engine の出力を上げたときのピストンの速さ（3-12）。
+
+見た記録がなかった 5 項目（Stamping Table の点滅、Obsidian パイプの吸い込み、置いた Sandstone / Emerald 動力パイプ、オーバーヒートしたエンジンのレンチでの復帰、Creative Engine のピストンの速さ）は 2026-12-31 に実機で確認し、すべて合格した（[結果](client-verification-results.md) の「Items without a record」）。
 
 ここにあったほかの項目（Zone Planner のドラッグ、壊したときの粒、エンジンにつながるパイプ、古い地図の書き直し、見本スロットの個数、ロボットの向き）は 2026-12-31 に実機で確認し、すべて合格した（[結果](client-verification-results.md) の「Last remaining items」）。
 
