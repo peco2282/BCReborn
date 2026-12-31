@@ -625,7 +625,8 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
     if (pos.equals(worldPosition)) return false;
     BlockState state = getLevel().getBlockState(pos);
     if (state.getBlock() == BuildersBlock.FRAME.get()) return false;
-    if (state.isAir()) return false;
+    // Original: soft blocks (air, plants, snow layers) are left alone, they cost no trip of the arm.
+    if (com.peco2282.bcreborn.api.core.BuildCraftAPI.isSoftBlock(getLevel(), pos)) return false;
     // We want to skip liquids and mine blocks below them
     if (!state.getFluidState().isEmpty() && state.equals(state.getFluidState().createLegacyBlock())) return false;
     Block block = state.getBlock();
