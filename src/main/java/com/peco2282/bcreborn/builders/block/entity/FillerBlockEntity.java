@@ -64,7 +64,9 @@ import java.util.List;
 public class FillerBlockEntity extends AbstractBuilderBlockEntity implements MenuProvider, IBlockEntityContainer, ILEDProvider, IAreaProvider, IBoxProvider, IBoxesProvider, IDropControlInventory, IControllable, IHasWork {
   /** Original: the filler only works while at least this much energy is stored (it is not consumed). */
   public static final int POWER_ACTIVATION = 500;
-  private final SimpleInventory inv = new SimpleInventory(28, "Filler", 64);
+  private final SimpleInventory inv = new SimpleInventory(27, "Filler", 64);
+  /** An item from the 28th slot older worlds had: no GUI showed it, but pipes could fill it. Dropped on load. */
+  private ItemStack hiddenSlotItem = ItemStack.EMPTY;
   public int currentPattern;
   public Box box = new Box();
   public boolean excavate = true;
@@ -92,6 +94,11 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   @Override
   public void initialize() {
     super.initialize();
+    if (!getLevel().isClientSide && !hiddenSlotItem.isEmpty()) {
+      com.peco2282.bcreborn.common.inventory.InvUtils.dropItems(getLevel(), hiddenSlotItem, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ());
+      hiddenSlotItem = ItemStack.EMPTY;
+      setChanged();
+    }
     box.kind = Box.Kind.STRIPES;
     cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
     if (!box.isInitialized()) {
@@ -283,6 +290,10 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   public void load(CompoundTag nbt) {
     super.load(nbt);
     inv.readTag(nbt);
+    for (Tag tag : nbt.getList("Items", Tag.TAG_COMPOUND)) {
+      CompoundTag slot = (CompoundTag) tag;
+      if (slot.getByte("Slot") == 27) hiddenSlotItem = ItemStack.of(slot);
+    }
     // Pattern is stored by id (original: getUniqueTag()); "delta" is the older registry-index format.
     if (nbt.contains("pattern", Tag.TAG_STRING)) {
       currentPattern = indexOf(ResourceLocation.tryParse(nbt.getString("pattern")));
