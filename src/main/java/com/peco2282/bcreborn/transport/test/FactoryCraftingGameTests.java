@@ -268,4 +268,15 @@ public class FactoryCraftingGameTests {
     helper.succeed();
   }
 
+  /** Original BlockPlainPipe: the pipe of the Mining Well is a solid half-block column that can be climbed. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void miningPipeIsSolid(GameTestHelper helper) {
+    helper.setBlock(POS, FactoryBlocks.PLAIN_PIPE.get());
+    var state = helper.getBlockState(POS);
+    var shape = state.getCollisionShape(helper.getLevel(), helper.absolutePos(POS));
+    check(helper, !shape.isEmpty() && shape.bounds().getXsize() == 0.5 && shape.bounds().getYsize() == 1.0, "The pipe must be solid, got " + shape);
+    helper.succeed();
+  }
+
 }

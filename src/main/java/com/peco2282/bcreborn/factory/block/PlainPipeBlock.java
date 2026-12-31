@@ -37,7 +37,6 @@ public class PlainPipeBlock extends Block implements SimpleWaterloggedBlock {
       .sound(SoundType.GLASS)
       .instabreak()
       .noOcclusion()
-      .noCollission()
       // Original getItemDropped() / getDrops(): a plain pipe never drops anything.
       .noLootTable());
     this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
