@@ -295,3 +295,22 @@ Checked in the client on the code of commit `ec5ac014`, English, world `BCR veri
 | Build Tool Box flying to a block | PASS | A Filler clearing obsidian sends a line of red boxes |
 | Cracks while a block is cleared | PASS | Seen on iron blocks; gone once the block is gone |
 | The other fixes of this comparison | not checked in the client | GameTest or code comparison only |
+
+### After the comparison of screens and clicks (2026-12-31, 14:13)
+
+Checked in the client on the code of commit `33d16d5a`, English, world `BCR verification 3`.
+
+| Item | Result | Notes |
+|---|---|---|
+| Architect Table name | PASS | The field has the focus on opening, "e" is typed instead of closing the screen, Escape first leaves the field |
+| List label | PASS | "stone eg" typed and still there after reopening; the tooltip of a filter shows at the mouse |
+| Builder with 35 kinds of blocks | PASS | Scrollbar drawn and dragged to the end, "Needed: 1" tooltip at the mouse, the erase button turns red under the mouse |
+| Electronic Library with 20 entries | PASS | Scrollbar dragged, blueprints blue and templates black, long names cut, the selection stays while scrolling |
+| Emerald pipe, Emerald Fluid Pipe, Filler | PASS | Original texts of the three filter modes, buttons light up under the mouse only; pattern changes on click |
+| Filtered Buffer | FAIL → fixed and re-checked | Closed signs were missing; the sign goes away once the slot has a filter (c3ddb8ad) |
+| Engine heat | PASS | The ledger reads 95.21 °C |
+| Engine chamber | FAIL → fixed and re-checked | Seen on a Stirling Engine facing up and east with the piston out (15032f0b); items show the piston half out |
+| Robot on a station | PASS | Station put on a pipe and a Picker robot placed in survival |
+| Mining pipe | PASS | The player stops at it |
+| Gate copier messages | PASS | "Gate settings copied" and "Gate copier cleared"; the texts are the port's own |
+| Drips on oil or fuel, colours on a map, wheel on gate parameters, Shift + click on phantom slots, dropped path markers | not checked in the client | GameTest or code comparison only |
