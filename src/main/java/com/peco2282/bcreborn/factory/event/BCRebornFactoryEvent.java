@@ -53,9 +53,11 @@ public class BCRebornFactoryEvent {
     event.registerBlockEntityRenderer(FactoryBlockEntityTypes.REFINERY.get(), RefineryRenderer::new);
     event.registerBlockEntityRenderer(FactoryBlockEntityTypes.TANK.get(), TankRenderer::new);
     event.registerBlockEntityRenderer(FactoryBlockEntityTypes.PUMP.get(), PumpTubeRenderer::new);
-    // Original RenderLEDTile on the Mining Well.
-    event.registerBlockEntityRenderer(FactoryBlockEntityTypes.MINING_WELL.get(), context -> (blockEntity, partialTick, poseStack, buffer, light, overlay) ->
-      com.peco2282.bcreborn.core.block.render.LedRenderer.render(blockEntity, poseStack, buffer));
+    // Original RenderLEDTile and BlockHatched on the Mining Well.
+    event.registerBlockEntityRenderer(FactoryBlockEntityTypes.MINING_WELL.get(), context -> (blockEntity, partialTick, poseStack, buffer, light, overlay) -> {
+      com.peco2282.bcreborn.core.block.render.HatchRenderer.render(blockEntity, poseStack, buffer);
+      com.peco2282.bcreborn.core.block.render.LedRenderer.render(blockEntity, poseStack, buffer);
+    });
   }
 
   @SubscribeEvent

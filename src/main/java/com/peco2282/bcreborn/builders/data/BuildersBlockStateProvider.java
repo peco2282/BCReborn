@@ -134,7 +134,23 @@ public class BuildersBlockStateProvider extends com.peco2282.bcreborn.common.dat
     simpleBlockItem(BuildersBlock.BUILDER.get(), models().getExistingFile(builder));
     simpleBlockItem(BuildersBlock.FILLER.get(), models().getExistingFile(filler));
     simpleBlockItem(BuildersBlock.BLUEPRINT_LIBRARY.get(), models().getExistingFile(library));
-    simpleBlockItem(BuildersBlock.QUARRY.get(), models().getExistingFile(quarry));
+    // Original BlockHatched.getIconAbsolute(): the item shows the hatch on its top.
+    itemModels().getBuilder("quarry").parent(models().getExistingFile(quarry))
+      .texture("hatch", createTexture("quarry", "item_hatch"))
+      .renderType("cutout")
+      .element()
+      .from(0, 0, 0).to(16, 16, 16)
+      .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#front").end()
+      .face(Direction.SOUTH).uvs(0, 0, 16, 16).texture("#back").end()
+      .face(Direction.EAST).uvs(0, 0, 16, 16).texture("#left").end()
+      .face(Direction.WEST).uvs(0, 0, 16, 16).texture("#right").end()
+      .face(Direction.UP).uvs(0, 0, 16, 16).texture("#top").end()
+      .face(Direction.DOWN).uvs(0, 0, 16, 16).texture("#bottom").end()
+      .end()
+      .element()
+      .from(0, 16.01F, 0).to(16, 16.01F, 16)
+      .face(Direction.UP).uvs(0, 0, 16, 16).texture("#hatch").end()
+      .end();
 
     registerMarker(BuildersBlock.CONSTRUCTION_MARKER.get(), "construction_marker", modLoc("block/construction_marker_block/default"));
     ResourceLocation frameTex = createTexture("frame", "default");

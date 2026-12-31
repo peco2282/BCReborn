@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "bcrebornfactory:block/mining_well",
+      "y": 90
+    },
+    "facing=north": {
       "model": "bcrebornfactory:block/mining_well"
+    },
+    "facing=south": {
+      "model": "bcrebornfactory:block/mining_well",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "bcrebornfactory:block/mining_well",
+      "y": 270
     }
   }
 }

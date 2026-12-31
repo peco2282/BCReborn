@@ -82,7 +82,7 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
 
     floodGate();
 
-    simpleBlockWithItem(FactoryBlocks.MINING_WELL.get(), models().getBuilder("mining_well")
+    ModelFile miningWell = models().getBuilder("mining_well")
       .texture("back", modLoc("block/mining_well_block/back"))
       .texture("front", modLoc("block/mining_well_block/front"))
       .texture("side", modLoc("block/mining_well_block/side"))
@@ -101,8 +101,25 @@ public class FactoryBlockStateProvider extends BCBlockStateHelper {
       .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(.3F, .3F, .3F).end()
       .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(.3F, .3F, .3F).end()
       .transform(ItemDisplayContext.GUI).rotation(22.5F, 135, 0).scale(.6F, .6F, .6F).end()
+      .end();
+    horizontalBlock(FactoryBlocks.MINING_WELL.get(), miningWell);
+    itemModels().getBuilder("mining_well").parent(miningWell)
+      .texture("hatch", modLoc("block/mining_well_block/item_hatch"))
+      .renderType("cutout")
+      .element()
+      .from(0, 0, 0).to(16, 16, 16)
+      .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#front").end()
+      .face(Direction.EAST).uvs(0, 0, 16, 16).texture("#side").end()
+      .face(Direction.SOUTH).uvs(0, 0, 16, 16).texture("#back").end()
+      .face(Direction.WEST).uvs(0, 0, 16, 16).texture("#side").end()
+      .face(Direction.UP).uvs(0, 0, 16, 16).texture("#top").end()
+      .face(Direction.DOWN).uvs(0, 0, 16, 16).texture("#bottom").end()
       .end()
-    );
+      // Original BlockHatched.getIconAbsolute(): the item shows the hatch on its top.
+      .element()
+      .from(0, 16.01F, 0).to(16, 16.01F, 16)
+      .face(Direction.UP).uvs(0, 0, 16, 16).texture("#hatch").end()
+      .end();
 
     simpleBlockWithItem(
       FactoryBlocks.PUMP.get(),

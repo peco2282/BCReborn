@@ -40,6 +40,7 @@ public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
 
   @Override
   public void render(QuarryBlockEntity quarry, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
+    com.peco2282.bcreborn.core.block.render.HatchRenderer.render(quarry, poseStack, buffer);
     com.peco2282.bcreborn.core.block.render.LedRenderer.render(quarry, poseStack, buffer);
     // Render the box (lasers)
     Box box = quarry.getBox();
