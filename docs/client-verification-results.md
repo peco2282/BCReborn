@@ -330,3 +330,22 @@ Checked in the client on the code of commit `33d16d5a`, English, world `BCR veri
 | Fluid in stacked tanks | FAIL → fixed and re-checked | A gap at every joint. Water, lava and oil looked at |
 | Map on the front of the zone planner | FAIL → fixed and re-checked | It was dark at night; the original is always lit |
 | Turning of robots across the south | fixed, not seen | Code comparison only: the yaw was interpolated the long way round |
+
+### Remaining items (2026-12-31, 17:26)
+
+| Item | Result | Notes |
+|---|---|---|
+| Red bars of an overloaded energy pipe | PASS | Seen on a cobblestone kinesis pipe |
+| Engine on a wood fluid pipe | FAIL → fixed and re-checked | Only the redstone engine powered wood, emerald, obsidian and stripes pipes, power adapters and robot stations (093ec498). A creative engine now moves lava from tank to tank; the other pipes and the station are covered by GameTest only |
+| Direction of the flow in a fluid pipe | PASS | In pictures 0.8 s apart the bright spots of the lava move the way the lava goes |
+| Break particles | FAIL → fixed and re-checked | Purple and black pieces (fd30b0bd). Looked at on the filler and the stone engine only |
+| Machines dropped, in the hand and in item frames | FAIL → fixed and re-checked | As large as the placed block (b51a3f66) |
+| Breaking in survival | PASS | A stone engine stands 4 s of bare hands and drops with an iron pickaxe; so does the filler. Standing beside the body of an engine was not tried |
+| Torches | PASS | They fall off the filler, builder, architect, laser, stone engine and tank and hold on the pump and on stone |
+| Path marker | PASS | Refused on a slab, placed on the side of a stone, drops when its support is removed |
+| Colours on a map | PASS | Black oil, yellow fuel, grey machines, brown workbench; tanks and pipes do not show |
+| Wheel in the gate screen | PASS | Trigger, action and the parameter of the redstone action |
+| Chute | PASS | Shift + click moves stacks in and out; a pipe in the hand is placed instead of opening it |
+| Shift + click on a phantom slot | PASS | Sets the held item. Halving, doubling and dragging are covered by GameTest only |
+| Map location on a pipe | PASS | Stores the position and the side |
+| Old map with a large zone | PASS | Opened in a copy of the old world: no disconnect, no error, tooltip fine. Rewriting it in a zone planner is covered by GameTest only |
