@@ -17,6 +17,7 @@ import com.peco2282.bcreborn.builders.block.ConstructionMarkerBlock;
 import com.peco2282.bcreborn.builders.item.BlueprintItem;
 import com.peco2282.bcreborn.common.Box;
 import com.peco2282.bcreborn.common.LaserData;
+import com.peco2282.bcreborn.common.LaserKind;
 import com.peco2282.bcreborn.common.block.entity.BuildCraftBlockEntity;
 import com.peco2282.bcreborn.common.blueprint.*;
 import com.peco2282.bcreborn.common.builder.BuildingItem;
@@ -49,17 +50,30 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   public BptContext bptContext;
   private NonNullList<ItemStack> items = NonNullList.withSize(1, ItemStack.EMPTY);
   private CompoundTag initNBT;
+  /** Original {@code direction}: which way the blueprint is built, chosen by whoever placed the marker. */
+  @org.jetbrains.annotations.Nullable
+  private Direction direction;
 
   public ConstructionMarkerBlockEntity(BlockPos pos, BlockState state) {
     super(BuildersBlockEntityTypes.CONSTRUCTION_MARKER.get(), pos, state);
   }
 
+  /** The way the blueprint is built; {@link Direction#UP} if none was chosen (original {@code UNKNOWN}). */
   public Direction getDirection() {
+    if (direction != null) return direction;
+    // Markers placed before the direction was stored kept it in the block state.
     BlockState state = getBlockState();
     if (state.hasProperty(ConstructionMarkerBlock.FACING)) {
-      return state.getValue(ConstructionMarkerBlock.FACING);
+      Direction facing = state.getValue(ConstructionMarkerBlock.FACING);
+      if (facing.getAxis().isHorizontal()) return facing;
     }
-    return Direction.NORTH;
+    return Direction.UP;
+  }
+
+  public void setDirection(Direction direction) {
+    this.direction = direction;
+    laser = null;
+    setChanged();
   }
 
   public ItemStack getBlueprint() {
@@ -129,6 +143,7 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
         bluePrintBuilder = new BptBuilderBlueprint(adjusted, getLevel(), pos1.getX(), pos1.getY(), pos1.getZ());
         bptContext = bluePrintBuilder.getContext();
         box.initialize(bluePrintBuilder.xMin(), bluePrintBuilder.yMin(), bluePrintBuilder.zMin(), bluePrintBuilder.xMax(), bluePrintBuilder.yMax(), bluePrintBuilder.zMax());
+        setChanged();
       } else {
         return;
       }
@@ -143,6 +158,8 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
         pos2.getY() + 0.5F + direction.getStepY() * 0.5F,
         pos2.getZ() + 0.5F + direction.getStepZ() * 0.5F);
       laser.isVisible = true;
+      laser.kind = LaserKind.Stripes;
+      setChanged();
     }
 
     if (initNBT != null) {
@@ -160,6 +177,8 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
     items = NonNullList.withSize(1, ItemStack.EMPTY);
     ContainerHelper.loadAllItems(nbt, items);
 
+    direction = nbt.contains("direction") ? Direction.from3DDataValue(nbt.getByte("direction")) : null;
+
     if (nbt.contains("bptBuilder")) {
       initNBT = nbt.getCompound("bptBuilder").copy();
     }
@@ -169,6 +188,9 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   protected void saveAdditional(CompoundTag nbt) {
     super.saveAdditional(nbt);
     ContainerHelper.saveAllItems(nbt, items);
+    if (direction != null) {
+      nbt.putByte("direction", (byte) direction.get3DDataValue());
+    }
 
     CompoundTag bptNBT = new CompoundTag();
     if (bluePrintBuilder != null) {
@@ -243,6 +265,9 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
   @Override
   public void readData(FriendlyByteBuf data) {
     box.readData(data);
+    if (box.isInitialized()) {
+      box.createLaserData();
+    }
     int flags = data.readUnsignedByte();
     if ((flags & 1) != 0) {
       laser = new LaserData();

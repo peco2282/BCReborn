@@ -1,3 +1,6 @@
 {
-  "parent": "bcrebornbuilders:block/construction_marker"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "bcrebornbuilders:block/construction_marker_block/default"
+  }
 }

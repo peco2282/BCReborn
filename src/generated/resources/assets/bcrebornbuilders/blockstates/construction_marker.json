@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
+    "facing=down": {
+      "model": "bcrebornbuilders:block/construction_marker",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "bcrebornbuilders:block/construction_marker",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "bcrebornbuilders:block/construction_marker",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "bcrebornbuilders:block/construction_marker",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
       "model": "bcrebornbuilders:block/construction_marker"
+    },
+    "facing=west": {
+      "model": "bcrebornbuilders:block/construction_marker",
+      "x": 90,
+      "y": 270
     }
   }
 }

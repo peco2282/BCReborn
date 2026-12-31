@@ -6,6 +6,7 @@
     },
     "facing=east": {
       "model": "bcreborncore:block/blue_marker",
+      "x": 90,
       "y": 90
     },
     "facing=north": {
@@ -14,7 +15,7 @@
     },
     "facing=south": {
       "model": "bcreborncore:block/blue_marker",
-      "x": 270,
+      "x": 90,
       "y": 180
     },
     "facing=up": {
@@ -22,6 +23,7 @@
     },
     "facing=west": {
       "model": "bcreborncore:block/blue_marker",
+      "x": 90,
       "y": 270
     }
   }

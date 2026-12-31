@@ -65,13 +65,9 @@ public class ConstructionMarkerBlock extends MarkerBlock {
 
   @Override
   public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-    if (placer != null) {
-      Direction facing = Direction.getNearest(
-        (float) placer.getLookAngle().x,
-        (float) placer.getLookAngle().y,
-        (float) placer.getLookAngle().z
-      ).getOpposite();
-      level.setBlock(pos, state.setValue(FACING, facing), 3);
+    // FACING is the face the marker is mounted on; the building direction is where the player looks.
+    if (placer != null && !level.isClientSide && level.getBlockEntity(pos) instanceof ConstructionMarkerBlockEntity marker) {
+      marker.setDirection(placer.getDirection());
     }
   }
 

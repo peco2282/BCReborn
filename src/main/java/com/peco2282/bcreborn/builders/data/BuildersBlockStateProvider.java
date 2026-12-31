@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.model.generators.*;
 import net.minecraftforge.common.data.ExistingFileHelper;
 
-public class BuildersBlockStateProvider extends BlockStateProvider {
+public class BuildersBlockStateProvider extends com.peco2282.bcreborn.common.data.BCBlockStateHelper {
   public BuildersBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
     super(output, BCRebornBuilders.MODID, exFileHelper);
   }
@@ -136,7 +136,7 @@ public class BuildersBlockStateProvider extends BlockStateProvider {
     simpleBlockItem(BuildersBlock.BLUEPRINT_LIBRARY.get(), models().getExistingFile(library));
     simpleBlockItem(BuildersBlock.QUARRY.get(), models().getExistingFile(quarry));
 
-    simpleBlockWithItem(BuildersBlock.CONSTRUCTION_MARKER.get(), models().withExistingParent("construction_marker", mcLoc("block/template_torch")).texture("torch", "block/construction_marker_block/default").renderType(mcLoc("cutout")));
+    registerMarker(BuildersBlock.CONSTRUCTION_MARKER.get(), "construction_marker", modLoc("block/construction_marker_block/default"));
     ResourceLocation frameTex = createTexture("frame", "default");
     BlockModelBuilder frameCenterModel = models().withExistingParent("block/frame_center", mcLoc("block/block"))
       .renderType(mcLoc("cutout"))
