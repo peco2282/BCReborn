@@ -270,7 +270,8 @@ public class RobotBoardGameTests {
   @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
   public void planterPlantsSeed(GameTestHelper helper) {
     stand(helper, JOB);
-    helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState());
+    // Moist: dry farmland without water turns into dirt on its first random tick.
+    helper.setBlock(JOB, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7));
     // The test structure is dark and closed to the sky; wheat can only be planted in light.
     helper.setBlock(JOB.above().south(), Blocks.GLOWSTONE.defaultBlockState());
     BlockPos abs = helper.absolutePos(JOB);
