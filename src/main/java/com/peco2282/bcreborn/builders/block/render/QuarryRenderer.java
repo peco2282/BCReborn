@@ -49,7 +49,6 @@ public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
       poseStack.translate(-quarry.getBlockPos().getX(), -quarry.getBlockPos().getY(), -quarry.getBlockPos().getZ());
       for (LaserData laser : box.lasersData) {
         if (laser == null) continue;
-        laser.iterateTexture();
         laser.update();
         LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
       }

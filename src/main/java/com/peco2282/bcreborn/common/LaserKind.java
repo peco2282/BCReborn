@@ -18,7 +18,8 @@ public enum LaserKind implements StringRepresentable {
   Blue,
   Stripes,
   Yellow,
-  Green;
+  Green,
+  BlueStripes;
 
   @Override
   public String getSerializedName() {

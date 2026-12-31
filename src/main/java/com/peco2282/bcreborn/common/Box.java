@@ -227,7 +227,7 @@ public class Box implements IBox, IBufferSerializable, INBTSerializable {
 
   @Override
   public void createLaserData() {
-    lasersData = LaserUtils.createLaserDataBox(xMin, yMin, zMin, xMax, yMax, zMax, LaserKind.Blue).toArray(new LaserData[0]);
+    lasersData = LaserUtils.createLaserDataBox(xMin, yMin, zMin, xMax, yMax, zMax, kind.laser).toArray(new LaserData[0]);
   }
 
   @Override
@@ -342,11 +342,18 @@ public class Box implements IBox, IBufferSerializable, INBTSerializable {
   }
 
   public enum Kind {
-    LASER_RED,
-    LASER_YELLOW,
-    LASER_GREEN,
-    LASER_BLUE,
-    STRIPES,
-    BLUE_STRIPES,
+    LASER_RED(LaserKind.Red),
+    LASER_YELLOW(LaserKind.Yellow),
+    LASER_GREEN(LaserKind.Green),
+    LASER_BLUE(LaserKind.Blue),
+    STRIPES(LaserKind.Stripes),
+    BLUE_STRIPES(LaserKind.BlueStripes);
+
+    /** The laser the box is drawn with (original {@code RenderBoxProvider.getTexture()}). */
+    public final LaserKind laser;
+
+    Kind(LaserKind laser) {
+      this.laser = laser;
+    }
   }
 }
