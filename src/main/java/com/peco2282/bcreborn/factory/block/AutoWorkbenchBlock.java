@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class AutoWorkbenchBlock extends BuildCraftBlock {
   public AutoWorkbenchBlock() {
-    super(Properties.of().sound(SoundType.WOOD).strength(3.0F));
+    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD).strength(3.0F));
     this.registerDefaultState(this.stateDefinition.any().setValue(HORIZONTAL_FACING, Direction.NORTH));
   }
 

@@ -55,6 +55,8 @@ public class FluidBlockGameTests {
       && fuel.getFireSpreadSpeed(level, pos, Direction.UP) == BuildCraftFluidBlock.FIRE_SPREAD_SPEED, "Fuel burns (flammability 5)");
     check(helper, !fuel.isFireSource(level, pos, Direction.UP), "Fuel burns away, so it is no fire source");
     check(helper, oil.canBeReplaced(Fluids.WATER), "Oil is replaceable like water");
+    check(helper, oil.getMapColor(level, pos) == net.minecraft.world.level.material.MapColor.COLOR_BLACK
+      && fuel.getMapColor(level, pos) == net.minecraft.world.level.material.MapColor.COLOR_YELLOW, "Oil is black and fuel yellow on a map");
     helper.succeed();
   }
 
@@ -130,5 +132,30 @@ public class FluidBlockGameTests {
       }
       helper.succeed();
     });
+  }
+
+
+  /** Original: the colour on a map comes from the block's material (iron, wood, ground, glass). */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void machinesHaveTheirMaterialColourOnMaps(GameTestHelper helper) {
+    java.util.Map<String, net.minecraft.world.level.material.MapColor> colours = new java.util.LinkedHashMap<>();
+    var metal = net.minecraft.world.level.material.MapColor.METAL;
+    for (String id : new String[]{"bcrebornbuilders:architect", "bcrebornbuilders:builder", "bcrebornbuilders:filler", "bcrebornbuilders:quarry",
+      "bcrebornbuilders:blueprint_library", "bcreborncore:wood_engine", "bcrebornenergy:stone_engine", "bcrebornenergy:iron_engine",
+      "bcrebornfactory:pump", "bcrebornfactory:refinery", "bcrebornfactory:hopper", "bcrebornfactory:flood_gate", "bcrebornsilicon:laser", "bcrebornsilicon:assembly_table",
+      "bcrebornsilicon:packager", "bcreborntransport:filtered_buffer"}) {
+      colours.put(id, metal);
+    }
+    colours.put("bcrebornfactory:mining_well", net.minecraft.world.level.material.MapColor.DIRT);
+    colours.put("bcrebornfactory:auto_workbench", net.minecraft.world.level.material.MapColor.WOOD);
+    colours.put("bcrebornfactory:tank", net.minecraft.world.level.material.MapColor.NONE);
+    colours.forEach((id, colour) -> {
+      var block = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(net.minecraft.resources.ResourceLocation.tryParse(id));
+      check(helper, block != null && block != Blocks.AIR, "Unknown block " + id);
+      var found = block.defaultBlockState().getMapColor(helper.getLevel(), helper.absolutePos(POS));
+      check(helper, found == colour, id + " has map colour " + found.id + " instead of " + colour.id);
+    });
+    helper.succeed();
   }
 }

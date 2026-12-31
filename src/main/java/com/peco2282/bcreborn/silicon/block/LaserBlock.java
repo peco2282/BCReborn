@@ -55,7 +55,7 @@ public class LaserBlock extends BuildCraftBlock {
   protected static final VoxelShape EAST = Shapes.or(EAST_BASE, EAST_HEAD);
 
   public LaserBlock() {
-    super(Properties.of().strength(10F).requiresCorrectToolForDrops());
+    super(Properties.of().mapColor(net.minecraft.world.level.material.MapColor.METAL).strength(10F).requiresCorrectToolForDrops());
     this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.UP));
   }
 

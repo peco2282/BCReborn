@@ -16,6 +16,6 @@ import net.minecraft.world.level.material.MapColor;
 
 public class BuildToolBlock extends Block {
   public BuildToolBlock() {
-    super(Properties.of().mapColor(MapColor.RAW_IRON));
+    super(Properties.of().mapColor(MapColor.METAL));
   }
 }

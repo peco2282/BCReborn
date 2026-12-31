@@ -165,7 +165,7 @@ public class EnergyFluids {
   /** Original: fuel burns (flammability 5) and is not dense. */
   public static final RegistryObject<LiquidBlock> FUEL_BLOCK = REGISTRY.registerBlock("fuel",
     () -> new com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock(FUEL_SOURCE, BlockBehaviour.Properties.of()
-      .mapColor(MapColor.GOLD)
+      .mapColor(MapColor.COLOR_YELLOW)
       .noCollission()
       .strength(100.0F, 0.0F) // an explosion removes the original fluids, see onBlockExploded()
       .noLootTable()
