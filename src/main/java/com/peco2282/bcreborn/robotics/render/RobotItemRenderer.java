@@ -44,6 +44,8 @@ public class RobotItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     // モデルを描画
     this.box.render(poseStack, bufferSource.getBuffer(RenderType.entityCutout(texture)), packedLight, packedOverlay);
+    // Original: a robot in the hand or an inventory shows its lights at 90 %.
+    RenderRobot.renderLights(box, 0.9F, poseStack, bufferSource);
 
     poseStack.popPose();
   }

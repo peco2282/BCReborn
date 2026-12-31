@@ -18,13 +18,19 @@ import com.mojang.math.Axis;
 import com.peco2282.bcreborn.BCRebornRobotics;
 import com.peco2282.bcreborn.api.robots.IRobotOverlayItem;
 import com.peco2282.bcreborn.common.LaserData;
+import com.peco2282.bcreborn.common.LaserKind;
+import com.peco2282.bcreborn.core.block.render.LaserRenderer;
 import com.peco2282.bcreborn.robotics.entity.RobotEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.SkullModelBase;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
@@ -34,28 +40,28 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.ForgeHooksClient;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.HashMap;
 import java.util.Map;
 
 public class RenderRobot extends EntityRenderer<RobotEntity> {
   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(BCRebornRobotics.location("robot"), "main");
   private static final ResourceLocation OVERLAY_RED = BCRebornRobotics.location("textures/entity/overlay_side.png");
   private static final ResourceLocation OVERLAY_CYAN = BCRebornRobotics.location("textures/entity/overlay_bottom.png");
-  private static final ResourceLocation LASER_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/laser.png");
   private final ModelPart box;
-  private final ModelPart skullOverlayBox;
+  private final ModelPart helmetBox;
+  private final HumanoidModel<RobotEntity> armorModel;
+  private final Map<SkullBlock.Type, SkullModelBase> skulls;
   private final ItemRenderer itemRenderer;
-
-  private final Map<String, GameProfile> gameProfileCache = new HashMap<>();
 
   public RenderRobot(EntityRendererProvider.Context context) {
     super(context);
@@ -63,8 +69,9 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
 
     ModelPart root = context.bakeLayer(RobotModelLayers.ROBOT);
     this.box = root.getChild("box");
-    ModelPart helmetBox = root.getChild("helmetBox");
-    this.skullOverlayBox = root.getChild("skullOverlayBox");
+    this.helmetBox = root.getChild("helmetBox");
+    this.armorModel = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR));
+    this.skulls = SkullBlockRenderer.createSkullRenderers(context.getModelSet());
   }
 
   public static LayerDefinition createLayer() {
@@ -72,12 +79,12 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
     PartDefinition root = mesh.getRoot();
     root.addOrReplaceChild("box", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -4F, -4F, 8, 8, 8), PartPose.ZERO);
     root.addOrReplaceChild("helmetBox", CubeListBuilder.create().texOffs(0, 0).addBox(-4F, -8F, -4F, 8, 8, 8), PartPose.ZERO);
-    root.addOrReplaceChild("skullOverlayBox", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, new CubeDeformation(0.5F)), PartPose.ZERO);
     return LayerDefinition.create(mesh, 64, 32);
   }
 
   @Override
   public void render(RobotEntity robot, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    renderLaser(robot, partialTicks, poseStack, bufferSource);
     poseStack.pushPose();
 
     float robotYaw = Mth.lerp(partialTicks, robot.yRotO, robot.getYRot());
@@ -113,20 +120,6 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
       poseStack.popPose();
     }
 
-    // Laser
-    LaserData laser = robot.laser;
-    if (laser != null && laser.isVisible) {
-      poseStack.pushPose();
-      // Laser is rendered relative to robot position
-      // RobotEntity sets laser head to its own pos, so we render at 0,0,0 relative to robot
-      laser.update();
-      poseStack.mulPose(Axis.YP.rotationDegrees((float) laser.angleZ));
-      poseStack.mulPose(Axis.ZP.rotationDegrees((float) laser.angleY));
-      VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutout(LASER_TEXTURE));
-      renderLaserLine(poseStack, vertexConsumer, laser.renderSize, laser.laserTexAnimation, packedLight);
-      poseStack.popPose();
-    }
-
     // Robot body
     ResourceLocation texture = robot.getTexture();
     if (texture == null) {
@@ -139,20 +132,12 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
     }
 
     VertexConsumer bodyConsumer = bufferSource.getBuffer(RenderType.entityCutout(texture));
-    int bodyRed = 255;
-    int bodyGreen = robot.hurtTime > 0 ? 153 : 255;
-    int bodyBlue = robot.hurtTime > 0 ? 153 : 255;
-    box.render(poseStack, bodyConsumer, packedLight, OverlayTexture.NO_OVERLAY, bodyRed, bodyGreen, bodyBlue, 255);
+    float tint = robot.hurtTime > 0 ? 0.6F : 1.0F;
+    box.render(poseStack, bodyConsumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, tint, tint, 1.0F);
 
     // Original RenderRobot.doRenderRobot(isAsleep = robot.isActive()): the lights only while the robot is awake.
     if (!robot.isActive()) {
-      // Overlay
-      VertexConsumer redConsumer = bufferSource.getBuffer(RenderType.entityTranslucent(OVERLAY_RED));
-      int alpha = (int) (storagePercent * 255);
-      box.render(poseStack, redConsumer, packedLight, OverlayTexture.NO_OVERLAY, 255, 255, 255, alpha);
-
-      VertexConsumer cyanConsumer = bufferSource.getBuffer(RenderType.entityCutout(OVERLAY_CYAN));
-      box.render(poseStack, cyanConsumer, packedLight, OverlayTexture.NO_OVERLAY, 255, 255, 255, 255);
+      renderLights(box, storagePercent, poseStack, bufferSource);
     }
     poseStack.popPose();
 
@@ -163,6 +148,26 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
 
     poseStack.popPose();
     super.render(robot, entityYaw, partialTicks, poseStack, bufferSource, packedLight);
+  }
+
+  /** Original {@code doRenderRobot()}: the glowing sides, as bright as the battery is full, and the glowing bottom. */
+  static void renderLights(ModelPart box, float storagePercent, PoseStack poseStack, MultiBufferSource bufferSource) {
+    box.render(poseStack, bufferSource.getBuffer(RenderType.entityTranslucent(OVERLAY_RED)), LightTexture.FULL_BRIGHT,
+      OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, storagePercent);
+    box.render(poseStack, bufferSource.getBuffer(RenderType.entityCutout(OVERLAY_CYAN)), LightTexture.FULL_BRIGHT,
+      OverlayTexture.NO_OVERLAY);
+  }
+
+  /** The laser runs from the robot to a point of the world, so it does not turn with the robot. */
+  private static void renderLaser(RobotEntity robot, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource) {
+    if (!robot.laser.isVisible) return;
+    Vec3 origin = robot.getPosition(partialTicks);
+    LaserData laser = new LaserData(
+      new Vec3(robot.laser.tail.x, robot.laser.tail.y, robot.laser.tail.z).subtract(origin), Vec3.ZERO, LaserKind.Yellow);
+    laser.isVisible = true;
+    laser.isGlowing = robot.laser.isGlowing;
+    laser.update();
+    LaserRenderer.renderLaser(poseStack, bufferSource, laser, partialTicks);
   }
 
   private void doRenderItem(ItemStack stack, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
@@ -179,91 +184,61 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
       // IRobotOverlayItem still uses TextureManager, this is a limitation of not updating API
       ((IRobotOverlayItem) item).renderRobotOverlay(wearable, Minecraft.getInstance().getTextureManager());
     } else if (item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.HEAD) {
+      ResourceLocation material = ResourceLocation.parse(armorItem.getMaterial().getName());
+      String texture = material.getNamespace() + ":textures/models/armor/" + material.getPath() + "_layer_1";
       poseStack.pushPose();
       poseStack.scale(1.0125F, 1.0125F, 1.0125F);
       poseStack.translate(0.0f, -0.25f, 0.0f);
       poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
 
-      @SuppressWarnings({"unchecked", "UnstableApiUsage"}) HumanoidModel<RobotEntity> armorModel = (HumanoidModel<RobotEntity>) ForgeHooksClient.getArmorModel(entity, wearable, EquipmentSlot.HEAD, new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(RobotModelLayers.ARMOR_HELMET)));
-      @SuppressWarnings("UnstableApiUsage") ResourceLocation armorTexture = ResourceLocation.parse(ForgeHooksClient.getArmorTexture(entity, wearable, "layer1", EquipmentSlot.HEAD, null));
-
-      VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(armorTexture));
-      armorModel.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+      int color = item instanceof DyeableLeatherItem dyeable ? dyeable.getColor(wearable) : 0xFFFFFF;
+      renderHelmet(entity, wearable, texture + ".png", null, color, poseStack, bufferSource, packedLight);
+      if (item instanceof DyeableLeatherItem) {
+        renderHelmet(entity, wearable, texture + "_overlay.png", "overlay", 0xFFFFFF, poseStack, bufferSource, packedLight);
+      }
 
       poseStack.popPose();
-    } else if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof SkullBlock) {
+    } else if (item instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock) {
       doRenderSkull(wearable, poseStack, bufferSource, packedLight);
     }
   }
 
-  private void doRenderSkull(ItemStack wearable, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+  /** Original: the model of the item if it has one of its own, otherwise the head of the armour as a plain box. */
+  @SuppressWarnings("UnstableApiUsage")
+  private void renderHelmet(RobotEntity entity, ItemStack wearable, String defaultTexture, @Nullable String type, int color,
+                            PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    ResourceLocation texture = ResourceLocation.parse(
+      ForgeHooksClient.getArmorTexture(entity, wearable, defaultTexture, EquipmentSlot.HEAD, type));
+    VertexConsumer consumer = bufferSource.getBuffer(RenderType.armorCutoutNoCull(texture));
+    float red = (color >> 16 & 255) / 255.0F;
+    float green = (color >> 8 & 255) / 255.0F;
+    float blue = (color & 255) / 255.0F;
+    Model model = ForgeHooksClient.getArmorModel(entity, wearable, EquipmentSlot.HEAD, armorModel);
     poseStack.pushPose();
-    poseStack.scale(1.0125F, 1.0125F, 1.0125F);
-    GameProfile gameProfile = null;
-    CompoundTag nbt = wearable.getTag();
-    if (nbt != null) {
-      if (nbt.contains("SkullOwner", 10)) {
-        gameProfile = NbtUtils.readGameProfile(nbt.getCompound("SkullOwner"));
-      }
-    }
-
-    poseStack.translate(-0.5F, -0.25F, -0.5F);
-    SkullBlock.Type skullType = ((SkullBlock) ((BlockItem) wearable.getItem()).getBlock()).getType();
-    SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, bufferSource, packedLight, SkullBlockRenderer.createSkullRenderers(Minecraft.getInstance().getEntityModels()).get(skullType), SkullBlockRenderer.getRenderType(skullType, gameProfile));
-
-    if (gameProfile != null) {
-      poseStack.pushPose();
-      poseStack.translate(0.5F, 0.25F, 0.5F);
-      poseStack.mulPose(Axis.ZP.rotationDegrees(180F));
-      poseStack.mulPose(Axis.YP.rotationDegrees(-90.0f));
-      VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(SkullBlockRenderer.getRenderType(skullType, gameProfile).toString().contains("overlay") ? OVERLAY_RED : OVERLAY_CYAN)); // Dummy logic for skull overlay
-      skullOverlayBox.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
-      poseStack.popPose();
+    poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+    if (model != armorModel) {
+      model.renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
+    } else {
+      helmetBox.render(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
     }
     poseStack.popPose();
   }
 
-  private void renderLaserLine(PoseStack poseStack, VertexConsumer consumer, double length, int texIndex, int packedLight) {
-    Matrix4f matrix4f = poseStack.last().pose();
-    Matrix3f matrix3f = poseStack.last().normal();
+  /** The hat layer of a player's skin, a box of its own in the original, is part of the game's skull model now. */
+  private void doRenderSkull(ItemStack wearable, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    SkullBlock.Type type = ((AbstractSkullBlock) ((BlockItem) wearable.getItem()).getBlock()).getType();
+    SkullModelBase model = skulls.get(type);
+    if (model == null) return;
+    CompoundTag nbt = wearable.getTag();
+    GameProfile profile = nbt != null && nbt.contains("SkullOwner", Tag.TAG_COMPOUND)
+      ? NbtUtils.readGameProfile(nbt.getCompound("SkullOwner")) : null;
 
-    float size = 1.0f / 16.0f;
-    float v0 = texIndex / 40.0f;
-    float v1 = v0 + (1.0f / 40.0f);
-
-    drawQuad(matrix4f, matrix3f, consumer, (float) length, size, v0, v1, packedLight);
-  }
-
-  private void drawQuad(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer consumer, float length, float size, float v0, float v1, int packedLight) {
-    vertex(matrix4f, matrix3f, consumer, 0, -size, -size, 0, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, -size, -size, 1, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, size, -size, 1, v1, packedLight);
-    vertex(matrix4f, matrix3f, consumer, 0, size, -size, 0, v1, packedLight);
-
-    vertex(matrix4f, matrix3f, consumer, 0, size, size, 0, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, size, size, 1, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, -size, size, 1, v1, packedLight);
-    vertex(matrix4f, matrix3f, consumer, 0, -size, size, 0, v1, packedLight);
-
-    vertex(matrix4f, matrix3f, consumer, 0, size, -size, 0, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, size, -size, 1, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, size, size, 1, v1, packedLight);
-    vertex(matrix4f, matrix3f, consumer, 0, size, size, 0, v1, packedLight);
-
-    vertex(matrix4f, matrix3f, consumer, 0, -size, size, 0, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, -size, size, 1, v0, packedLight);
-    vertex(matrix4f, matrix3f, consumer, length, -size, -size, 1, v1, packedLight);
-    vertex(matrix4f, matrix3f, consumer, 0, -size, -size, 0, v1, packedLight);
-  }
-
-  private void vertex(Matrix4f matrix4f, Matrix3f matrix3f, VertexConsumer consumer, float x, float y, float z, float u, float v, int packedLight) {
-    consumer.vertex(matrix4f, x, y, z)
-      .color(255, 255, 255, 255)
-      .uv(u, v)
-      .overlayCoords(OverlayTexture.NO_OVERLAY)
-      .uv2(packedLight)
-      .normal(matrix3f, 0, 1, 0)
-      .endVertex();
+    poseStack.pushPose();
+    poseStack.scale(1.0125F, 1.0125F, 1.0125F);
+    poseStack.translate(-0.5F, -0.25F, -0.5F);
+    SkullBlockRenderer.renderSkull(null, -90.0F, 0.0F, poseStack, bufferSource, packedLight, model,
+      SkullBlockRenderer.getRenderType(type, profile));
+    poseStack.popPose();
   }
 
   @Override

@@ -16,5 +16,4 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 
 public class RobotModelLayers {
   public static final ModelLayerLocation ROBOT = new ModelLayerLocation(BCRebornRobotics.location("robot"), "main");
-  public static final ModelLayerLocation ARMOR_HELMET = new ModelLayerLocation(BCRebornRobotics.location("robot"), "armor_helmet");
 }
