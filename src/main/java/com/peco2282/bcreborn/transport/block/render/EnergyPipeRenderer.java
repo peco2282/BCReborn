@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.transport.block.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.peco2282.bcreborn.BCRebornCore;
 import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableRenderer;
 import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
@@ -27,33 +28,19 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix4f;
 
+/**
+ * The power inside a pipe, after the original {@code PipeTransportPowerRenderer}: one bar per connected side that
+ * carries power, from the edge of the block to the centre, as thick as the power that passes there. The bars are cyan,
+ * and red while the pipe is overloaded.
+ */
 public class EnergyPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> {
-
-  // 通常時の色: 黄色
-  private static final float R_NORMAL = 1.0f;
-  private static final float G_NORMAL = 0.8f;
-  private static final float B_NORMAL = 0.0f;
-
-  // オーバーロード時の色: 赤
-  private static final float R_OVERLOAD = 1.0f;
-  private static final float G_OVERLOAD = 0.1f;
-  private static final float B_OVERLOAD = 0.0f;
-
-  // パイプ腕の最小断面半幅（エネルギー0時）
-  private static final float MIN_HALF = 0.05f;
-  // パイプ腕の最大断面半幅（エネルギー最大時）
-  private static final float MAX_HALF = 0.125f;
-
-  // 中心部の固定サイズ
-  private static final float CENTER_MIN = 0.5f - MAX_HALF;
-  private static final float CENTER_MAX = 0.5f + MAX_HALF;
-
-  // エネルギーテクスチャ（白いプレーンテクスチャを流用）
-  private static final ResourceLocation ENERGY_TEXTURE =
-    ResourceLocation.withDefaultNamespace("block/white_concrete");
+  private static final ResourceLocation POWER = BCRebornCore.location("block/misc/texture_cyan");
+  private static final ResourceLocation OVERLOAD = BCRebornCore.location("block/misc/texture_red_lit");
+  private static final int POWER_STAGES = 256;
+  private static final double POWER_MAGIC = 0.7;
+  private static final float MIN_SIZE = 0.005f;
+  private static final float PIPE_SIZE = 0.5f;
 
   public EnergyPipeRenderer(BlockEntityRendererProvider.Context context) {
   }
@@ -67,159 +54,40 @@ public class EnergyPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> 
     EnergyTransportModule module = blockEntity.getEnergyTransportModule();
     if (module == null) return;
 
-    short[] internalPower = module.displayPower;
-    int maxPower = module.getMaxPower();
-    boolean overloaded = module.isOverloaded();
-
-    // いずれかの方向にエネルギーが流れているか確認
-    double totalPower = 0;
-    for (double p : internalPower) totalPower += p;
-    if (totalPower <= 0) return;
-
-    float r = overloaded ? R_OVERLOAD : R_NORMAL;
-    float g = overloaded ? G_OVERLOAD : G_NORMAL;
-    float b = overloaded ? B_OVERLOAD : B_NORMAL;
-    float a = 1.0f;
-
-    TextureAtlasSprite sprite = Minecraft.getInstance()
-      .getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-      .apply(ENERGY_TEXTURE);
-
-    VertexConsumer consumer = bufferSource.getBuffer(RenderType.cutout());
-    Matrix4f matrix = poseStack.last().pose();
-
-    BlockState state = blockEntity.getBlockState();
-
-    // 中心部を描画（最大サイズ固定）
-    renderCube(matrix, consumer, sprite,
-      CENTER_MIN, CENTER_MIN, CENTER_MIN,
-      CENTER_MAX, CENTER_MAX, CENTER_MAX,
-      r, g, b, a, packedLight);
-
-    // 各方向の腕を描画（接続されている方向のみ）
-    for (Direction dir : Direction.values()) {
-      if (!isConnected(state, dir)) continue;
-
-      int side = dir.get3DDataValue();
-      float ratio = (maxPower > 0) ? Math.min(1.0f, (float) internalPower[side] / maxPower) : 0.0f;
-      // 0.7乗でBuildCraft同様の非線形スケール感
-      float scaledRatio = (float) Math.pow(ratio, 0.7);
-      float half = MIN_HALF + (MAX_HALF - MIN_HALF) * scaledRatio;
-
-      renderArm(matrix, consumer, sprite, dir, half, r, g, b, a, packedLight);
+    TextureAtlasSprite sprite = null;
+    VertexConsumer consumer = null;
+    for (Direction side : Direction.values()) {
+      float half = halfThickness(module.displayPower[side.get3DDataValue()]);
+      if (half <= 0 || !PipeBlock.isConnected(blockEntity.getBlockState(), side)) continue;
+      if (consumer == null) {
+        sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(module.isOverloaded() ? OVERLOAD : POWER);
+        consumer = bufferSource.getBuffer(RenderType.cutout());
+      }
+      float lo = 0.5f - half;
+      float hi = 0.5f + half;
+      float x0 = side == Direction.WEST ? 0 : lo;
+      float y0 = side == Direction.DOWN ? 0 : lo;
+      float z0 = side == Direction.NORTH ? 0 : lo;
+      float x1 = side == Direction.EAST ? 1 : hi;
+      float y1 = side == Direction.UP ? 1 : hi;
+      float z1 = side == Direction.SOUTH ? 1 : hi;
+      poseStack.pushPose();
+      // The bars overlap in the centre: a slightly different size for each keeps them from flickering.
+      float scale = 1.0f - side.get3DDataValue() * 0.0001f;
+      poseStack.translate(0.5f, 0.5f, 0.5f);
+      poseStack.scale(scale, scale, scale);
+      poseStack.translate(-0.5f, -0.5f, -0.5f);
+      BoxQuads.box(poseStack.last(), consumer, sprite, x0, y0, z0, x1, y1, z1, 1.0f, 1.0f, 1.0f, 1.0f, packedLight,
+        BoxQuads.ALL_FACES);
+      poseStack.popPose();
     }
   }
 
-  private boolean isConnected(BlockState state, Direction dir) {
-    return PipeBlock.isConnected(state, dir);
-  }
-
-  private void renderArm(Matrix4f matrix, VertexConsumer consumer, TextureAtlasSprite sprite,
-                         Direction dir, float half, float r, float g, float b, float a, int packedLight) {
-    float minX, minY, minZ, maxX, maxY, maxZ;
-    float lo = 0.5f - half;
-    float hi = 0.5f + half;
-
-    switch (dir) {
-      case EAST -> {
-        minX = CENTER_MAX;
-        maxX = 1.0f;
-        minY = lo;
-        maxY = hi;
-        minZ = lo;
-        maxZ = hi;
-      }
-      case WEST -> {
-        minX = 0.0f;
-        maxX = CENTER_MIN;
-        minY = lo;
-        maxY = hi;
-        minZ = lo;
-        maxZ = hi;
-      }
-      case NORTH -> {
-        minX = lo;
-        maxX = hi;
-        minY = lo;
-        maxY = hi;
-        minZ = 0.0f;
-        maxZ = CENTER_MIN;
-      }
-      case SOUTH -> {
-        minX = lo;
-        maxX = hi;
-        minY = lo;
-        maxY = hi;
-        minZ = CENTER_MAX;
-        maxZ = 1.0f;
-      }
-      case UP -> {
-        minX = lo;
-        maxX = hi;
-        minY = CENTER_MAX;
-        maxY = 1.0f;
-        minZ = lo;
-        maxZ = hi;
-      }
-      case DOWN -> {
-        minX = lo;
-        maxX = hi;
-        minY = 0.0f;
-        maxY = CENTER_MIN;
-        minZ = lo;
-        maxZ = hi;
-      }
-      default -> {
-        return;
-      }
-    }
-
-    renderCube(matrix, consumer, sprite, minX, minY, minZ, maxX, maxY, maxZ, r, g, b, a, packedLight);
-  }
-
-  private void renderCube(Matrix4f matrix, VertexConsumer consumer, TextureAtlasSprite sprite,
-                          float minX, float minY, float minZ, float maxX, float maxY, float maxZ,
-                          float r, float g, float b, float a, int packedLight) {
-    float u0 = sprite.getU0();
-    float u1 = sprite.getU1();
-    float v0 = sprite.getV0();
-    float v1 = sprite.getV1();
-
-    // DOWN face (Y-)
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(0, -1, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(0, -1, 0).endVertex();
-
-    // UP face (Y+)
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(0, 1, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(0, 1, 0).endVertex();
-
-    // NORTH face (Z-)
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(0, 0, -1).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(0, 0, -1).endVertex();
-
-    // SOUTH face (Z+)
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(0, 0, 1).endVertex();
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(0, 0, 1).endVertex();
-
-    // WEST face (X-)
-    consumer.vertex(matrix, minX, maxY, minZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, maxY, maxZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, maxZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(-1, 0, 0).endVertex();
-    consumer.vertex(matrix, minX, minY, minZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(-1, 0, 0).endVertex();
-
-    // EAST face (X+)
-    consumer.vertex(matrix, maxX, maxY, maxZ).color(r, g, b, a).uv(u0, v0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, maxY, minZ).color(r, g, b, a).uv(u1, v0).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, minZ).color(r, g, b, a).uv(u1, v1).uv2(packedLight).normal(1, 0, 0).endVertex();
-    consumer.vertex(matrix, maxX, minY, maxZ).color(r, g, b, a).uv(u0, v1).uv2(packedLight).normal(1, 0, 0).endVertex();
+  /** Half the width of the bar for {@code power} RF/t, 0 for none. */
+  private static float halfThickness(int power) {
+    if (power <= 0) return 0;
+    int stage = Math.min((int) Math.ceil(Math.pow(power, POWER_MAGIC)), POWER_STAGES - 1);
+    return MIN_SIZE / 2 + (PIPE_SIZE - MIN_SIZE) / 2 / POWER_STAGES * stage;
   }
 
   @Override
@@ -227,6 +95,7 @@ public class EnergyPipeRenderer implements BlockEntityRenderer<PipeBlockEntity> 
     return false;
   }
 
+  @SuppressWarnings({"rawtypes", "unchecked"})
   private void renderPluggables(PipeBlockEntity pipe, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
     for (Direction side : Direction.values()) {
       PipePluggable<?> pluggable = pipe.sideProperties.pluggables[side.ordinal()];
