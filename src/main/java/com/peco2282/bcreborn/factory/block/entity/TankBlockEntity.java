@@ -40,7 +40,7 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
     return fluid.isEmpty() ? 0 : fluid.getFluid().getFluidType().getLightLevel(fluid);
   }
   public boolean hasNetworkUpdate = false;
-  public SafeTimeTracker tracker = new SafeTimeTracker(20); // Placeholder
+  public SafeTimeTracker tracker = new SafeTimeTracker(2L * com.peco2282.bcreborn.core.CoreConfig.getUpdateFactor());
   private int cachedComparatorOverride = 0;
 
   public TankBlockEntity(BlockPos pos, BlockState state) {
@@ -198,12 +198,12 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
 
   @Override
   public FluidStack getFluidInTank(int tank) {
-    return this.tank.getFluid();
+    return column().fluid();
   }
 
   @Override
   public int getTankCapacity(int tank) {
-    return this.tank.getCapacity();
+    return column().capacity();
   }
 
   @Override
@@ -226,10 +226,6 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
     FluidStack bottomFluid = bottom.tank.getFluid();
     if (!bottomFluid.isEmpty() && !bottomFluid.isFluidEqual(resource)) return 0;
     // A column whose bottom is empty must not hold another fluid higher up either.
-    for (TankBlockEntity t = bottom; t != null; t = getTankAbove(t)) {
-      FluidStack held = t.tank.getFluid();
-      if (!held.isEmpty() && !held.isFluidEqual(resource)) return 0;
-    }
     int totalFilled = 0;
     FluidStack toFill = resource.copy();
     TankBlockEntity current = bottom;
@@ -246,82 +242,55 @@ public class TankBlockEntity extends BuildCraftBlockEntity implements IFluidHand
   @Override
   public FluidStack drain(FluidStack resource, FluidAction action) {
     int before = getComparatorInputOverride();
-    FluidStack drained = drainColumn(resource, action);
+    FluidStack drained = resource.isFluidEqual(getBottomTank().tank.getFluid()) ? drainBottom(resource.getAmount(), action) : FluidStack.EMPTY;
     if (!drained.isEmpty() && action.execute()) updateComparatorsIfChanged(before);
     return drained;
-  }
-
-  private FluidStack drainColumn(FluidStack resource, FluidAction action) {
-    TankBlockEntity top = getTopTank();
-    FluidStack totalDrained = FluidStack.EMPTY;
-    FluidStack toDrain = resource.copy();
-    TankBlockEntity current = top;
-    while (current != null && !toDrain.isEmpty()) {
-      FluidStack drained = current.tank.drain(toDrain, action);
-      if (!drained.isEmpty()) {
-        if (totalDrained.isEmpty()) {
-          totalDrained = drained.copy();
-        } else {
-          totalDrained.grow(drained.getAmount());
-        }
-        toDrain.shrink(drained.getAmount());
-        if (action.execute()) current.hasNetworkUpdate = true;
-      }
-      current = getTankBelow(current);
-    }
-    return totalDrained;
   }
 
   @Override
   public FluidStack drain(int maxDrain, FluidAction action) {
     int before = getComparatorInputOverride();
-    FluidStack drained = drainColumn(maxDrain, action);
+    FluidStack drained = drainBottom(maxDrain, action);
     if (!drained.isEmpty() && action.execute()) updateComparatorsIfChanged(before);
     return drained;
   }
 
-  private FluidStack drainColumn(int maxDrain, FluidAction action) {
-    TankBlockEntity top = getTopTank();
-    FluidStack totalDrained = FluidStack.EMPTY;
-    int remaining = maxDrain;
-    TankBlockEntity current = top;
-    while (current != null && remaining > 0) {
-      FluidStack drained = current.tank.drain(remaining, action);
-      if (!drained.isEmpty()) {
-        if (totalDrained.isEmpty()) {
-          totalDrained = drained.copy();
-        } else {
-          totalDrained.grow(drained.getAmount());
-        }
-        remaining -= drained.getAmount();
-        if (action.execute()) current.hasNetworkUpdate = true;
-      }
-      current = getTankBelow(current);
-    }
-    return totalDrained;
+  /** Original {@code drain()}: from the bottom tank; the tanks above flow down in the next ticks. */
+  private FluidStack drainBottom(int maxDrain, FluidAction action) {
+    TankBlockEntity bottom = getBottomTank();
+    FluidStack drained = bottom.tank.drain(maxDrain, action);
+    if (!drained.isEmpty() && action.execute()) bottom.hasNetworkUpdate = true;
+    return drained;
+  }
+
+  /** Original {@code TileTank.calculateComparatorInputOverride()}: how full the counted column is, 0 to 15. */
+  public int calculateComparatorInputOverride() {
+    Column column = column();
+    return (int) ((long) column.fluid().getAmount() * 15 / column.capacity());
+  }
+
+  /** The fluid of a column and the room of the tanks counted for it. */
+  private record Column(FluidStack fluid, int capacity) {
   }
 
   /**
-   * Original {@code TileTank.calculateComparatorInputOverride()}: the fluid of the whole column, counted from the
-   * bottom tank up to the first tank with another fluid, over the capacity of the tanks counted.
+   * Original {@code getTankInfo()}: the fluid of the whole column, counted from the bottom tank up to the first tank
+   * with another fluid; an empty bottom tank stands for itself only.
    */
-  public int calculateComparatorInputOverride() {
+  private Column column() {
     TankBlockEntity tile = getBottomTank();
-    FluidStack bottom = tile.tank.getFluid();
-    if (bottom.isEmpty()) return 0;
-    long amount = bottom.getAmount();
-    long capacity = tile.tank.getCapacity();
-    tile = getTankAbove(tile);
-    while (tile != null) {
+    FluidStack fluid = tile.tank.getFluid().copy();
+    int capacity = tile.tank.getCapacity();
+    if (fluid.isEmpty()) return new Column(FluidStack.EMPTY, capacity);
+    for (tile = getTankAbove(tile); tile != null; tile = getTankAbove(tile)) {
       FluidStack liquid = tile.tank.getFluid();
       if (!liquid.isEmpty()) {
-        if (!liquid.isFluidEqual(bottom)) break;
-        amount += liquid.getAmount();
+        if (!liquid.isFluidEqual(fluid)) break;
+        fluid.grow(liquid.getAmount());
       }
       capacity += tile.tank.getCapacity();
-      tile = getTankAbove(tile);
     }
-    return (int) (amount * 15 / capacity);
+    return new Column(fluid, capacity);
   }
 
   public int getComparatorInputOverride() {

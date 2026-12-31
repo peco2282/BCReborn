@@ -54,13 +54,18 @@ public class ComparatorGameTests {
     TankBlockEntity bottom = TestBlocks.be(helper, POS, TankBlockEntity.class);
     TankBlockEntity top = TestBlocks.be(helper, POS.above(), TankBlockEntity.class);
     check(helper, signal(helper, POS) == 0, "An empty tank gives no signal");
-    int capacity = bottom.getTankCapacity(0);
+    int capacity = bottom.tank.getCapacity();
     top.fill(new FluidStack(Fluids.WATER, capacity), FluidAction.EXECUTE);
     check(helper, signal(helper, POS) == 7 && signal(helper, POS.above()) == 7,
       "One full tank of two gives 15 / 2 on both tanks, got " + signal(helper, POS) + " / " + signal(helper, POS.above()));
     bottom.fill(new FluidStack(Fluids.WATER, capacity), FluidAction.EXECUTE);
     check(helper, signal(helper, POS) == 15, "A full column gives 15, got " + signal(helper, POS));
-    top.drain(capacity * 2, FluidAction.EXECUTE);
+    check(helper, top.getFluidInTank(0).getAmount() == capacity * 2 && top.getTankCapacity(0) == capacity * 2,
+      "Gates and pipes see the whole column, got " + top.getFluidInTank(0).getAmount() + " of " + top.getTankCapacity(0));
+    check(helper, top.drain(capacity * 2, FluidAction.EXECUTE).getAmount() == capacity && bottom.tank.isEmpty() && !top.tank.isEmpty(),
+      "The bottom tank is drained first");
+    top.moveFluidBelow();
+    top.drain(capacity, FluidAction.EXECUTE);
     check(helper, signal(helper, POS) == 0, "Draining it gives 0 again, got " + signal(helper, POS));
     helper.succeed();
   }
