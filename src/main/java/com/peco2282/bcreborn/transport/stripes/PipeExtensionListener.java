@@ -63,7 +63,10 @@ public class PipeExtensionListener {
    */
   public void requestPipeExtension(ItemStack stack, Level world, BlockPos pos, Direction direction, IStripesActivator activator) {
     if (world.isClientSide) return;
-    requests.computeIfAbsent(world, k -> new LinkedHashSet<>()).add(new Request(stack.copy(), pos, direction, activator));
+    if (!requests.computeIfAbsent(world, k -> new LinkedHashSet<>()).add(new Request(stack.copy(), pos, direction, activator))) {
+      // The pipe already moves in this tick: the second pipe item goes back instead of being lost.
+      activator.sendItem(stack, direction.getOpposite());
+    }
   }
 
   @SubscribeEvent

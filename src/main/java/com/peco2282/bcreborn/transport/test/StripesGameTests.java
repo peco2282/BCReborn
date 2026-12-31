@@ -253,4 +253,18 @@ public class StripesGameTests {
       helper.setBlock(FRONT.below(), Blocks.STONE);
     });
   }
+
+  /** Two pipe items that arrive in the same tick: one extends the line and the other one must not be lost. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void stripesKeepsASecondPipeItem(GameTestHelper helper) {
+    clearOldDrops(helper);
+    PipeBlockEntity stripes = line(helper);
+    stripes.injectItem(new ItemStack(pipeItem(PipeMaterial.STONE)), Direction.WEST);
+    stripes.injectItem(new ItemStack(pipeItem(PipeMaterial.STONE)), Direction.WEST);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(isPipe(helper, FRONT, PipeMaterial.STRIPES), "The stripes pipe must move one block forward");
+      helper.assertTrue(found(helper, pipeItem(PipeMaterial.STONE)) == 1, "The second pipe item must be sent back");
+    });
+  }
 }
