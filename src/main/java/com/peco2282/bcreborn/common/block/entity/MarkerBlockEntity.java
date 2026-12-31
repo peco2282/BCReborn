@@ -148,6 +148,8 @@ public class MarkerBlockEntity extends BuildCraftBlockEntity implements IBlockEn
       signals.add(new LaserData(center, center.add(step), LaserKind.Blue));
       signals.add(new LaserData(center.subtract(step), center, LaserKind.Blue));
     }
+    // Original LaserUtils.createLaser(): as bright as the box (brightness 210).
+    signals.forEach(laser -> laser.isGlowing = true);
   }
 
   // -----------------------------------------------------------------------

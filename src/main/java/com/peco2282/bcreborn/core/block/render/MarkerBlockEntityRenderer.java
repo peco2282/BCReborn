@@ -29,12 +29,12 @@ public class MarkerBlockEntityRenderer<T extends MarkerBlockEntity> implements B
     poseStack.translate(-blockEntity.getBlockPos().getX(), -blockEntity.getBlockPos().getY(), -blockEntity.getBlockPos().getZ());
     for (LaserData laser : blockEntity.lasers) {
       laser.update();
-      LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+      LaserRenderer.renderLaser(poseStack, buffer, laser, combinedLight);
     }
 
     for (LaserData laser : blockEntity.signals) {
       laser.update();
-      LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+      LaserRenderer.renderLaser(poseStack, buffer, laser, combinedLight);
     }
 
     poseStack.popPose();

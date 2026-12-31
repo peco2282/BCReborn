@@ -90,9 +90,6 @@ public class PathMarkerBlockEntity extends MarkerBlockEntity implements IPathPro
         ));
       }
     }
-    for (LaserData ld : lasers) {
-      ld.isGlowing = true;
-    }
     if (level != null && !level.isClientSide) {
       level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
     }

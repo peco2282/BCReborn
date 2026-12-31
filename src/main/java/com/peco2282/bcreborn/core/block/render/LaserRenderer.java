@@ -17,6 +17,7 @@ import com.mojang.math.Axis;
 import com.peco2282.bcreborn.BCRebornCore;
 import com.peco2282.bcreborn.common.LaserData;
 import com.peco2282.bcreborn.common.LaserKind;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -38,7 +39,11 @@ public class LaserRenderer {
   private static final int WAVE_RINGS = 20;
   private static final int WAVE_LENGTH = 100;
 
-  public static void renderLaser(PoseStack poseStack, MultiBufferSource buffer, LaserData laser, float partialTicks) {
+  /**
+   * @param packedLight the light at the laser's owner; a glowing laser is always at full brightness (original
+   *                    {@code doRenderLaser()})
+   */
+  public static void renderLaser(PoseStack poseStack, MultiBufferSource buffer, LaserData laser, int packedLight) {
     if (!laser.isVisible) return;
 
     ResourceLocation texture = texture(laser.kind);
@@ -58,7 +63,8 @@ public class LaserRenderer {
     VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(texture));
 
     // Original getBox(): the texture moves by one texel for every step of the animation.
-    renderLine(poseStack.last().pose(), poseStack.last().normal(), consumer, 0, (float) laser.renderSize, 40 - laser.laserTexAnimation);
+    renderLine(poseStack.last().pose(), poseStack.last().normal(), consumer, 0, (float) laser.renderSize, 40 - laser.laserTexAnimation,
+      laser.isGlowing ? LightTexture.FULL_BRIGHT : packedLight);
 
     poseStack.popPose();
   }
@@ -102,7 +108,7 @@ public class LaserRenderer {
       x = end;
     }
     if (x < length) {
-      renderLine(m4, m3, consumer, x, length, 40 - laser.laserTexAnimation);
+      renderLine(m4, m3, consumer, x, length, 40 - laser.laserTexAnimation, LightTexture.FULL_BRIGHT);
     }
     poseStack.popPose();
   }
@@ -111,15 +117,15 @@ public class LaserRenderer {
    * Original {@code RenderLaser.doRenderLaserLine()}: model boxes of 16 x 1 x 1 texels on a 64 x 32 texture, one per
    * block, the last one squeezed into what is left.
    */
-  private static void renderLine(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float from, float to, int texel) {
+  private static void renderLine(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float from, float to, int texel, int light) {
     float half = 1.0F / 32.0F;
     for (float x = from; x < to; x += 1.0F) {
       float end = Math.min(to, x + 1.0F);
       // The faces of a model box: top and bottom in the first row of texels, the sides in the second.
-      renderSide(m4, m3, consumer, x, end, -half, -half, half, -half, u(texel + 1), u(texel + 17), v(0), v(1), 0, -1, 0, 255, 255, 255, 255);
-      renderSide(m4, m3, consumer, x, end, half, half, -half, half, u(texel + 17), u(texel + 33), v(0), v(1), 0, 1, 0, 255, 255, 255, 255);
-      renderSide(m4, m3, consumer, x, end, -half, half, -half, -half, u(texel + 1), u(texel + 17), v(1), v(2), 0, 0, -1, 255, 255, 255, 255);
-      renderSide(m4, m3, consumer, x, end, half, -half, half, half, u(texel + 18), u(texel + 34), v(1), v(2), 0, 0, 1, 255, 255, 255, 255);
+      renderSide(m4, m3, consumer, x, end, -half, -half, half, -half, u(texel + 1), u(texel + 17), v(0), v(1), 0, -1, 0, light);
+      renderSide(m4, m3, consumer, x, end, half, half, -half, half, u(texel + 17), u(texel + 33), v(0), v(1), 0, 1, 0, light);
+      renderSide(m4, m3, consumer, x, end, -half, half, -half, -half, u(texel + 1), u(texel + 17), v(1), v(2), 0, 0, -1, light);
+      renderSide(m4, m3, consumer, x, end, half, -half, half, half, u(texel + 18), u(texel + 34), v(1), v(2), 0, 0, 1, light);
     }
   }
 
@@ -132,10 +138,10 @@ public class LaserRenderer {
   }
 
   private static void renderTube(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float x1, float x2, float half, float v1, float v2) {
-    renderSide(m4, m3, consumer, x1, x2, -half, -half, half, -half, 0, 1, v1, v2, 0, 1, 0, 255, 255, 255, 255);
-    renderSide(m4, m3, consumer, x1, x2, half, half, -half, half, 0, 1, v1, v2, 0, -1, 0, 255, 255, 255, 255);
-    renderSide(m4, m3, consumer, x1, x2, -half, half, -half, -half, 0, 1, v1, v2, 0, 0, 1, 255, 255, 255, 255);
-    renderSide(m4, m3, consumer, x1, x2, half, -half, half, half, 0, 1, v1, v2, 0, 0, -1, 255, 255, 255, 255);
+    renderSide(m4, m3, consumer, x1, x2, -half, -half, half, -half, 0, 1, v1, v2, 0, 1, 0, LightTexture.FULL_BRIGHT);
+    renderSide(m4, m3, consumer, x1, x2, half, half, -half, half, 0, 1, v1, v2, 0, -1, 0, LightTexture.FULL_BRIGHT);
+    renderSide(m4, m3, consumer, x1, x2, -half, half, -half, -half, 0, 1, v1, v2, 0, 0, 1, LightTexture.FULL_BRIGHT);
+    renderSide(m4, m3, consumer, x1, x2, half, -half, half, half, 0, 1, v1, v2, 0, 0, -1, LightTexture.FULL_BRIGHT);
   }
 
   private static void renderCap(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float x, float half, float nx) {
@@ -145,10 +151,10 @@ public class LaserRenderer {
     }
   }
 
-  private static void renderSide(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float x1, float x2, float y1, float y2, float z1, float z2, float u1, float u2, float v1, float v2, float nx, float ny, float nz, int r, int g, int b, int alpha) {
-    consumer.vertex(m4, x1, y1, z1).color(r, g, b, alpha).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x2, y1, z1).color(r, g, b, alpha).uv(u2, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x2, y2, z2).color(r, g, b, alpha).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
-    consumer.vertex(m4, x1, y2, z2).color(r, g, b, alpha).uv(u1, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(15728880).normal(m3, nx, ny, nz).endVertex();
+  private static void renderSide(Matrix4f m4, Matrix3f m3, VertexConsumer consumer, float x1, float x2, float y1, float y2, float z1, float z2, float u1, float u2, float v1, float v2, float nx, float ny, float nz, int light) {
+    consumer.vertex(m4, x1, y1, z1).color(255, 255, 255, 255).uv(u1, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x2, y1, z1).color(255, 255, 255, 255).uv(u2, v1).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x2, y2, z2).color(255, 255, 255, 255).uv(u2, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(m3, nx, ny, nz).endVertex();
+    consumer.vertex(m4, x1, y2, z2).color(255, 255, 255, 255).uv(u1, v2).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(m3, nx, ny, nz).endVertex();
   }
 }

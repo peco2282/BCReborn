@@ -84,7 +84,7 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
 
   @Override
   public void render(RobotEntity robot, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-    renderLaser(robot, partialTicks, poseStack, bufferSource);
+    renderLaser(robot, partialTicks, poseStack, bufferSource, packedLight);
     poseStack.pushPose();
 
     float robotYaw = Mth.rotLerp(partialTicks, robot.yRotO, robot.getYRot());
@@ -159,7 +159,7 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
   }
 
   /** The laser runs from the robot to a point of the world, so it does not turn with the robot. */
-  private static void renderLaser(RobotEntity robot, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource) {
+  private static void renderLaser(RobotEntity robot, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
     if (!robot.laser.isVisible) return;
     Vec3 origin = robot.getPosition(partialTicks);
     LaserData laser = new LaserData(
@@ -167,7 +167,7 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
     laser.isVisible = true;
     laser.isGlowing = robot.laser.isGlowing;
     laser.update();
-    LaserRenderer.renderLaser(poseStack, bufferSource, laser, partialTicks);
+    LaserRenderer.renderLaser(poseStack, bufferSource, laser, packedLight);
   }
 
   private void doRenderItem(ItemStack stack, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {

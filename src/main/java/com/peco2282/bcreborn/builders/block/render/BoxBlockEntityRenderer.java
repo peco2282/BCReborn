@@ -76,7 +76,7 @@ public class BoxBlockEntityRenderer<T extends BlockEntity & IBoxProvider> implem
       poseStack.translate(-blockEntity.getBlockPos().getX(), -blockEntity.getBlockPos().getY(), -blockEntity.getBlockPos().getZ());
       for (LaserData laser : builder.getPathLasers()) {
         laser.update();
-        LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+        LaserRenderer.renderLaser(poseStack, buffer, laser, LightTexture.FULL_BRIGHT);
       }
       poseStack.popPose();
     }
@@ -89,10 +89,11 @@ public class BoxBlockEntityRenderer<T extends BlockEntity & IBoxProvider> implem
     // Translate from world coordinates to local coordinates
     poseStack.translate(-blockEntity.getBlockPos().getX(), -blockEntity.getBlockPos().getY(), -blockEntity.getBlockPos().getZ());
 
+    // Full brightness: the light inside an opaque machine is 0, so the box would be black.
     for (LaserData laser : box.lasersData) {
       if (laser == null) continue;
       laser.update();
-      LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+      LaserRenderer.renderLaser(poseStack, buffer, laser, LightTexture.FULL_BRIGHT);
     }
 
     poseStack.popPose();
@@ -132,7 +133,7 @@ public class BoxBlockEntityRenderer<T extends BlockEntity & IBoxProvider> implem
       poseStack.pushPose();
       poseStack.translate(-marker.getBlockPos().getX(), -marker.getBlockPos().getY(), -marker.getBlockPos().getZ());
       marker.laser.update();
-      LaserRenderer.renderLaser(poseStack, buffer, marker.laser, partialTicks);
+      LaserRenderer.renderLaser(poseStack, buffer, marker.laser, combinedLight);
       poseStack.popPose();
     }
     if (marker.hasBlueprint()) {

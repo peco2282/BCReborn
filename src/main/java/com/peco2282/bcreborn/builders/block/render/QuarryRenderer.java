@@ -51,7 +51,7 @@ public class QuarryRenderer implements BlockEntityRenderer<QuarryBlockEntity> {
       for (LaserData laser : box.lasersData) {
         if (laser == null) continue;
         laser.update();
-        LaserRenderer.renderLaser(poseStack, buffer, laser, partialTicks);
+        LaserRenderer.renderLaser(poseStack, buffer, laser, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
       }
       poseStack.popPose();
     }

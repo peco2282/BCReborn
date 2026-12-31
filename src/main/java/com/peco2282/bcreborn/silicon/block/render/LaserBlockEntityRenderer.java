@@ -39,7 +39,7 @@ public class LaserBlockEntityRenderer implements BlockEntityRenderer<LaserBlockE
     BlockPos pos = laserBlockEntity.getBlockPos();
     poseStack.pushPose();
     poseStack.translate(-pos.getX(), -pos.getY(), -pos.getZ());
-    LaserRenderer.renderLaser(poseStack, bufferSource, laser, partialTick);
+    LaserRenderer.renderLaser(poseStack, bufferSource, laser, net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
     poseStack.popPose();
   }
 
