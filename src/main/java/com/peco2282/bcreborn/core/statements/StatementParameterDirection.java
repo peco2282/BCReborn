@@ -59,9 +59,9 @@ public class StatementParameterDirection implements IStatementParameter {
 
   @Override
   public void onClick(@Nullable IStatementContainer source, @Nullable IStatement stmt, ItemStack stack, StatementMouseClick mouse) {
-    // Original: on to the next side that the pipe is connected to.
+    // Original: on to the next side that the pipe is connected to (UNKNOWN is 6, so the first left click gives up).
     if (source == null || !(source.getTile() instanceof IPipeBlockEntity pipe)) return;
-    int index = direction == null ? (mouse.button() > 0 ? 6 : -1) : direction.ordinal();
+    int index = direction == null ? 6 : direction.ordinal();
     for (int i = 0; i < 6; i++) {
       index = Math.floorMod(index + (mouse.button() > 0 ? -1 : 1), 6);
       direction = Direction.from3DDataValue(index);
