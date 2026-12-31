@@ -129,6 +129,15 @@ public class BuildingSlotBlock extends BuildingSlot {
 
   /** Original {@code postProcessing()}. */
   @Override
+  public void writeCompleted(IBuilderContext context, double complete) {
+    if (mode == Mode.ClearIfInvalid) {
+      // Original: the cracks grow while the tools work on the block (-1 takes them away when it is gone).
+      BlockPos pos = new BlockPos(x, y, z);
+      context.world().destroyBlockProgress(pos.hashCode(), pos, complete >= 1 ? -1 : (int) (complete * 10.0F) - 1);
+    }
+  }
+
+  @Override
   public void postProcessing(IBuilderContext context) {
     getSchematic().postProcessing(context, x, y, z);
   }

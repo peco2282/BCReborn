@@ -22,7 +22,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -101,7 +100,7 @@ public class BuildingItem implements IBufferSerializable, IBuildingItem {
 
       if (stacksToDisplay.isEmpty()) {
         StackAtPosition sPos = new StackAtPosition();
-        sPos.stack = ItemStack.EMPTY;
+        sPos.stack = new ItemStack(com.peco2282.bcreborn.core.CoreItems.BUILD_TOOL_BOX.get());
         stacksToDisplay.add(sPos);
       }
 
@@ -164,7 +163,6 @@ public class BuildingItem implements IBufferSerializable, IBuildingItem {
       int destZ = (int) Math.floor(destination.z);
       BlockPos destPos = new BlockPos(destX, destY, destZ);
       BlockState oldState = context.world().getBlockState(destPos);
-      Block oldBlock = oldState.getBlock();
 
       if (slotToBuild.writeToWorld(context)) {
         context.world().levelEvent(null, 2001, destPos,
@@ -172,7 +170,7 @@ public class BuildingItem implements IBufferSerializable, IBuildingItem {
       } else if (slotToBuild.stackConsumed != null) {
         for (ItemStack s : slotToBuild.stackConsumed) {
           // The build tool box only marks a block to destroy (BptBuilderBase.createDestroyItems); it is never a real drop.
-          if (s != null && !s.isEmpty() && !s.is(com.peco2282.bcreborn.core.CoreItems.BUILD_TOOL_BOX.get()) && !(s.getItem() instanceof BlockItem && Block.byItem(s.getItem()) == oldBlock)) {
+          if (s != null && !s.isEmpty() && !s.is(com.peco2282.bcreborn.core.CoreItems.BUILD_TOOL_BOX.get())) {
             InvUtils.dropItems(context.world(), s, destX, destY, destZ);
           }
         }
