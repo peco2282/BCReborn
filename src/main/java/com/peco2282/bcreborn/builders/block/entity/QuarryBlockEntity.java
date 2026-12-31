@@ -112,7 +112,8 @@ public class QuarryBlockEntity extends AbstractBuilderBlockEntity implements IBo
         // Forge restores the tickets on world load; forcing again also covers chunk loading enabled later.
         forceChunkLoading(false);
       }
-      if (!restoredHead) {
+      // Original: also when the head is outside the frame, e.g. the position of the quarry a blueprint was made of.
+      if (!restoredHead || headPosX < box.xMin || headPosX > box.xMax + 1 || headPosZ < box.zMin || headPosZ > box.zMax + 1) {
         headPosX = box.xMin + 1.5;
         headPosY = worldPosition.getY() + 2.0;
         headPosZ = box.zMin + 1.5;
