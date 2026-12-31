@@ -349,3 +349,19 @@ Checked in the client on the code of commit `33d16d5a`, English, world `BCR veri
 | Shift + click on a phantom slot | PASS | Sets the held item. Halving, doubling and dragging are covered by GameTest only |
 | Map location on a pipe | PASS | Stores the position and the side |
 | Old map with a large zone | PASS | Opened in a copy of the old world: no disconnect, no error, tooltip fine. Rewriting it in a zone planner is covered by GameTest only |
+
+### Last remaining items (2026-12-31, 18:42)
+
+Code of 1aea4720. No new fault was found.
+
+| Item | Result | Notes |
+|---|---|---|
+| Zone Planner: painting and erasing | PASS | Left drag paints a rectangle. Shift + click erases, and so does a drag with the remove tool. Shift + drag itself could not be sent; Shift is read when the button goes down, and the drag is the one of the remove tool |
+| Zone Planner: moving the map | PASS | Right drag moves the map and the zone by the dragged distance, in the window and in fullscreen; right click centres. The right drag was sent to the window as mouse messages |
+| Break particles of the other blocks | PASS | Wood, iron and creative engine, chute, tank, refinery, mining well, requester, zone planner, builder, architect, library and the three markers: no purple pieces |
+| Engines on the other pipes | PASS | Creative engine on an obsidian pipe (picked up 8 ingots), a stripes pipe (broke a plank), a power adapter on a wood pipe (moved 64 cobblestone), an emerald pipe with a filter (moved 64). Without a filter the emerald pipe moves nothing, as in the original. The engine below a robot station runs |
+| Old map rewritten in a zone planner | PASS | The large zone was imported and written back; the player file shrank from 125 KB to 1.7 KB, and `/item replace` with the map gives no error |
+| Standing beside the body of an engine | PASS | Engine facing up: on the base, at half a block. Engine facing east: on top of the trunk, at three quarters |
+| Amounts in phantom slots | PASS | Auto workbench: 9, Shift + left click 5, Shift + right click 10, right click 11. A drag sets one item in each slot, also in the filtered buffer |
+| Robot turning past ±180° | PASS | Yaw set to 170 and -170 in turn: all 18 pictures show it on the short way |
+| Block sounds | NOT TESTED | They have to be heard by a person |
