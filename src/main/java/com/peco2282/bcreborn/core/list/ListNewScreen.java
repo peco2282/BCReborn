@@ -148,7 +148,7 @@ public class ListNewScreen extends AdvancedInterfaceScreen<ListNewMenu> implemen
 
   @Override
   protected void renderLabels(GuiGraphics graphics, int par1, int par2) {
-    graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0x404040, false);
+    // Original GuiListNew draws no labels.
   }
 
   /** The labels are drawn relative to the GUI corner, so the tooltip of a list slot is drawn here, at the mouse. */

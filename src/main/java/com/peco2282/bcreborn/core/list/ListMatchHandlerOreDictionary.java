@@ -27,7 +27,8 @@ import java.util.Map;
  * Original {@code ListMatchHandlerOreDictionary}, with item tags for the ore dictionary. A tag such as
  * {@code forge:ingots/iron} has a type ({@code ingots}, the original "ingot") and a material ({@code iron}). TYPE
  * matches items of the same type, MATERIAL items of the same material (from the item's most specific tag, as the
- * original took the ore name with the most words), CLASS items sharing any tag.
+ * original took the ore name with the most words), CLASS items sharing a tag that has
+ * both ({@code ingots/iron}, the original "ingotIron"). Groups such as {@code forge:ingots} had no ore name.
  */
 public class ListMatchHandlerOreDictionary extends ListMatchHandler {
 
@@ -73,9 +74,10 @@ public class ListMatchHandlerOreDictionary extends ListMatchHandler {
     if (type == Type.CLASS) {
       List<TagKey<Item>> targetTags = target.getTags().toList();
       for (TagKey<Item> tag : stackTags) {
-        if (targetTags.contains(tag)) return true;
+        if (Parts.of(tag) != null && targetTags.contains(tag)) return true;
       }
-      return false;
+      // Without such a tag (stone, glass) only the item itself is left.
+      return best(stack) == null && StackHelper.isMatchingItem(stack, target, false, false);
     }
     Parts parts = best(stack);
     if (parts == null) return type == Type.TYPE && StackHelper.isMatchingItem(stack, target, false, false);
@@ -94,7 +96,8 @@ public class ListMatchHandlerOreDictionary extends ListMatchHandler {
     List<ItemStack> stacks = new ArrayList<>();
     if (type == Type.CLASS) {
       var tags = net.minecraftforge.registries.ForgeRegistries.ITEMS.tags();
-      if (tags != null) stack.getTags().forEach(tag -> tags.getTag(tag).forEach(item -> stacks.add(new ItemStack(item))));
+      if (tags != null) stack.getTags().filter(tag -> Parts.of(tag) != null).forEach(tag -> tags.getTag(tag).forEach(item -> stacks.add(new ItemStack(item))));
+      if (stacks.isEmpty()) stacks.add(new ItemStack(stack.getItem()));
       return stacks;
     }
     Parts parts = best(stack);

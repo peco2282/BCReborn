@@ -395,7 +395,10 @@ public class MachineGuiGameTests {
     old.getOrCreateTag().putBoolean("written", true);
     check(helper, ListItem.isOldList(old), "A list with old data must open the old GUI");
     ListItem.saveLabel(list, Component.literal("Ores"));
-    check(helper, list.getHoverName().getString().equals("Ores"), "A labelled list shows its label");
+    var tooltip = new java.util.ArrayList<Component>();
+    list.getItem().appendHoverText(list, null, tooltip, net.minecraft.world.item.TooltipFlag.NORMAL);
+    check(helper, !list.getHoverName().getString().equals("Ores") && tooltip.stream().filter(line -> line.getString().equals("Ores")).count() == 1,
+      "Original ItemList: a labelled list keeps its name and shows the label once below it");
     helper.succeed();
   }
 
