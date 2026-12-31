@@ -40,13 +40,16 @@ public class EnergyFluids {
   private static final DeferredRegister<FluidType> FLUID_TYPES =
     DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, BCRebornEnergy.MODID);
 
+  private static final int OIL_VISCOSITY = 10000;
+  private static final int FUEL_VISCOSITY = 1000;
+
   // --- Oil (Black Oil) ---
 
   public static final RegistryObject<FluidType> OIL_TYPE = FLUID_TYPES.register("oil",
     () -> new FluidType(FluidType.Properties.create()
       .descriptionId("fluid.bcrebornenergy.oil")
-      .density(900)
-      .viscosity(1500)
+      .density(800)
+      .viscosity(OIL_VISCOSITY)
       .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
       .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
     ) {
@@ -76,8 +79,8 @@ public class EnergyFluids {
   public static final RegistryObject<FluidType> FUEL_TYPE = FLUID_TYPES.register("fuel",
     () -> new FluidType(FluidType.Properties.create()
       .descriptionId("fluid.bcrebornenergy.fuel")
-      .density(800)
-      .viscosity(1000)
+      .density(1000)
+      .viscosity(FUEL_VISCOSITY)
       .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
       .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
     ) {
@@ -105,18 +108,26 @@ public class EnergyFluids {
       }
     });
 
+  /**
+   * The original fluids are 1.7.10 {@code BlockFluidClassic}s: they lose one level per block and look four blocks for a
+   * slope (both the defaults here), and the viscosity gives the speed, so oil flows ten times slower than water.
+   */
+  private static int tickRate(int viscosity) {
+    return viscosity / 200;
+  }
+
   private static ForgeFlowingFluid.Properties oilProperties() {
     return new ForgeFlowingFluid.Properties(OIL_TYPE, OIL_SOURCE, OIL_FLOWING)
-      .slopeFindDistance(3)
-      .levelDecreasePerBlock(2)
+      .tickRate(tickRate(OIL_VISCOSITY))
+      .explosionResistance(0F)
       .block(OIL_BLOCK)
       .bucket(OIL_BUCKET);
   }
 
   private static ForgeFlowingFluid.Properties fuelProperties() {
     return new ForgeFlowingFluid.Properties(FUEL_TYPE, FUEL_SOURCE, FUEL_FLOWING)
-      .slopeFindDistance(3)
-      .levelDecreasePerBlock(2)
+      .tickRate(tickRate(FUEL_VISCOSITY))
+      .explosionResistance(0F)
       .block(FUEL_BLOCK)
       .bucket(FUEL_BUCKET);
   }
@@ -138,11 +149,11 @@ public class EnergyFluids {
     () -> new com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock(OIL_SOURCE, BlockBehaviour.Properties.of()
       .mapColor(MapColor.COLOR_BLACK)
       .noCollission()
-      .strength(100.0F)
+      .strength(100.0F, 0.0F) // an explosion removes the original fluids, see onBlockExploded()
       .noLootTable()
       .replaceable()
       .liquid(),
-      EnergyConfig::isOilBurn, 0, EnergyConfig::isOilDense));
+      EnergyConfig::isOilBurn, 0, EnergyConfig::isOilDense, 8));
 
 
   public static final RegistryObject<BucketItem> OIL_BUCKET = REGISTRY.registerItem("oil_bucket",
@@ -165,11 +176,11 @@ public class EnergyFluids {
     () -> new com.peco2282.bcreborn.energy.block.BuildCraftFluidBlock(FUEL_SOURCE, BlockBehaviour.Properties.of()
       .mapColor(MapColor.GOLD)
       .noCollission()
-      .strength(100.0F)
+      .strength(100.0F, 0.0F) // an explosion removes the original fluids, see onBlockExploded()
       .noLootTable()
       .replaceable()
       .liquid(),
-      () -> true, 5, () -> false).setParticleColor(0.7F, 0.7F, 0.0F));
+      () -> true, 5, () -> false, 3).setParticleColor(0.7F, 0.7F, 0.0F));
 
   public static final RegistryObject<BucketItem> FUEL_BUCKET = REGISTRY.registerItem("fuel_bucket",
     () -> new BucketItem(FUEL_SOURCE, new Item.Properties()

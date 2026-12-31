@@ -45,6 +45,7 @@ public class BuildCraftFluidBlock extends LiquidBlock {
   private final BooleanSupplier flammable;
   private final int flammability;
   private final BooleanSupplier dense;
+  private final int lightOpacity;
   /** Original setParticleColor(): the colour of the drops under the fluid (oil kept the default black). */
   private float particleRed, particleGreen, particleBlue;
 
@@ -75,11 +76,19 @@ public class BuildCraftFluidBlock extends LiquidBlock {
   }
 
   public BuildCraftFluidBlock(Supplier<? extends FlowingFluid> fluid, Properties properties,
-                              BooleanSupplier flammable, int flammability, BooleanSupplier dense) {
+                              BooleanSupplier flammable, int flammability, BooleanSupplier dense, int lightOpacity) {
     super(fluid, properties);
     this.flammable = flammable;
     this.flammability = flammability;
     this.dense = dense;
+    this.lightOpacity = lightOpacity;
+  }
+
+  /** Original {@code setLightOpacity()}: how much light each block of the fluid takes. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    return lightOpacity;
   }
 
   public boolean isFlammableFluid() {

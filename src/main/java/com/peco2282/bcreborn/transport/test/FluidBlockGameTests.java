@@ -90,14 +90,45 @@ public class FluidBlockGameTests {
     TestBlocks.req(nether).setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, true);
     try {
       nether.setBlock(pos.below(), Blocks.NETHERRACK.defaultBlockState(), 3);
+      nether.setBlock(pos.east(), EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), 2);
       nether.setBlock(pos, EnergyFluids.FUEL_BLOCK.get().defaultBlockState(), 3);
       check(helper, nether.getBlockTicks().hasScheduledTick(pos, EnergyFluids.FUEL_BLOCK.get()), "Fuel placed in the Nether must schedule its explosion");
       nether.getBlockState(pos).tick(nether, pos, nether.random);
       check(helper, !nether.getBlockState(pos).is(EnergyFluids.FUEL_BLOCK.get()), "The fuel must be gone after exploding");
       check(helper, !nether.getBlockState(pos.below()).is(Blocks.NETHERRACK), "The explosion must break the netherrack below");
+      check(helper, !nether.getBlockState(pos.east()).is(EnergyFluids.FUEL_BLOCK.get()), "The explosion must take the fuel next to it, so it chains");
     } finally {
       nether.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
     }
     helper.succeed();
+  }
+
+  /** Original {@code BlockFluidClassic}: one level per block, a tick rate of viscosity / 200, and the light opacity. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "quarry_13x8x13", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void fluidsFlowLikeTheOriginal(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    check(helper, EnergyFluids.OIL_SOURCE.get().getTickDelay(level) == 50, "Oil flows every 50 ticks");
+    check(helper, EnergyFluids.FUEL_SOURCE.get().getTickDelay(level) == 5, "Fuel flows every 5 ticks like water");
+    BlockPos pos = helper.absolutePos(POS);
+    check(helper, EnergyFluids.OIL_BLOCK.get().defaultBlockState().getLightBlock(level, pos) == 8, "Oil takes 8 light");
+    check(helper, EnergyFluids.FUEL_BLOCK.get().defaultBlockState().getLightBlock(level, pos) == 3, "Fuel takes 3 light");
+
+    // A closed trench, longer than the seven blocks that the fuel can flow.
+    BlockPos source = new BlockPos(2, 3, 5);
+    for (int x = -1; x <= 9; x++) {
+      for (int z = -1; z <= 1; z++) {
+        helper.setBlock(source.offset(x, -1, z), Blocks.GLASS);
+        if (z != 0 || x == -1 || x == 9) helper.setBlock(source.offset(x, 0, z), Blocks.GLASS);
+      }
+    }
+    helper.setBlock(source, EnergyFluids.FUEL_BLOCK.get());
+    helper.runAfterDelay(80, () -> {
+      for (int x = 1; x <= 8; x++) {
+        int amount = helper.getBlockState(source.east(x)).getFluidState().getAmount();
+        check(helper, amount == 8 - x, "Fuel " + x + " blocks away must have level " + (8 - x) + ", has " + amount);
+      }
+      helper.succeed();
+    });
   }
 }
