@@ -27,11 +27,12 @@ public class SchematicRotateMetaSupported extends SchematicRotateMeta {
 
   @Override
   public Set<BlockPos> getPrerequisiteBlocks(IBuilderContext context) {
-    Direction side = Direction.NORTH;
+    // The block it hangs on. The original asks for the one in front instead: with air there the Builder never ends.
+    Direction side = Direction.DOWN;
     if (state.hasProperty(BlockStateProperties.FACING)) {
-      side = state.getValue(BlockStateProperties.FACING);
+      side = state.getValue(BlockStateProperties.FACING).getOpposite();
     } else if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-      side = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+      side = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
     }
     return Sets.newHashSet(RELATIVE_INDEXES[side.get3DDataValue()]);
   }

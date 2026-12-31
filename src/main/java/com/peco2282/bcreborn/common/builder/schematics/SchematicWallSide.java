@@ -16,6 +16,7 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import java.util.Set;
@@ -23,8 +24,12 @@ import java.util.Set;
 public class SchematicWallSide extends SchematicBlock {
   @Override
   public Set<BlockPos> getPrerequisiteBlocks(IBuilderContext context) {
-    Direction side = Direction.UP;
-    if (state.hasProperty(BlockStateProperties.FACING)) {
+    // Original metadata 5 / 6 and 0 / 7: on the floor or the ceiling. A torch on the floor has no direction at all.
+    Direction side = Direction.DOWN;
+    if (state.hasProperty(BlockStateProperties.ATTACH_FACE)
+      && state.getValue(BlockStateProperties.ATTACH_FACE) != AttachFace.WALL) {
+      side = state.getValue(BlockStateProperties.ATTACH_FACE) == AttachFace.CEILING ? Direction.UP : Direction.DOWN;
+    } else if (state.hasProperty(BlockStateProperties.FACING)) {
       side = state.getValue(BlockStateProperties.FACING).getOpposite();
     } else if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
       side = state.getValue(BlockStateProperties.HORIZONTAL_FACING).getOpposite();
