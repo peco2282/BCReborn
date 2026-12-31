@@ -284,3 +284,14 @@ Checked in the client on commit `bf9aab41`, English, world `BCR verification 3`.
 | Engine piston | PASS | It rests on an engine without a receiver, and moves on the engines that feed a Mining Well and a Refinery |
 | Refinery magnets | PASS | They move up and down while oil turns into fuel |
 | The other fixes of the comparison | not checked in the client | GameTest or code comparison only |
+
+### After the comparison of items, blueprints and lists (2026-12-31, 13:55)
+
+Checked in the client on the code of commit `ec5ac014`, English, world `BCR verification 3`.
+
+| Item | Result | Notes |
+|---|---|---|
+| Item leaving an open pipe | PASS | It lands about a block further in the direction of the pipe |
+| Build Tool Box flying to a block | PASS | A Filler clearing obsidian sends a line of red boxes |
+| Cracks while a block is cleared | PASS | Seen on iron blocks; gone once the block is gone |
+| The other fixes of this comparison | not checked in the client | GameTest or code comparison only |
