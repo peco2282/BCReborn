@@ -323,7 +323,9 @@ public abstract class EngineBlockEntity<T extends BlockEntity>
     // Original PipePowerWood.canConnectEnergy() is true on every side; its connection follows the engine's facing.
     if (be instanceof com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity pipe) {
       var module = pipe.getEnergyTransportModule();
-      return module != null && module.isSource();
+      if (module != null && !pipe.hasPipePluggable(side.getOpposite())) return module.isSource();
+      // Every other pipe that uses power (Wood, Emerald, Obsidian, Stripes), a power adapter and a robot station.
+      return pipe.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).isPresent();
     }
     return be.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).map(IEnergyStorage::canReceive).orElse(false);
   }

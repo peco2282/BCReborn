@@ -759,6 +759,11 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     if (cap == ForgeCapabilities.ENERGY && side != null && getPipePluggable(side) instanceof PowerAdapterPluggable) {
       return LazyOptional.of(() -> PowerAdapterPluggable.storage(this)).cast();
     }
+    if (cap == ForgeCapabilities.ENERGY && side != null) {
+      // Original internalGetEnergyHandler(): a pluggable that takes power (robot station), else a blocked side takes none.
+      if (getPipePluggable(side) instanceof net.minecraftforge.energy.IEnergyStorage station) return LazyOptional.of(() -> station).cast();
+      if (hasBlockingPluggable(side)) return LazyOptional.empty();
+    }
     if (cap == ForgeCapabilities.ENERGY && runtime.type() == PipeType.ENERGY) {
       if (side != null) {
         if (!canTransferEnergy(side)) return LazyOptional.empty();

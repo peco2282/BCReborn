@@ -359,6 +359,49 @@ public class OriginalParityGameTests {
     });
   }
 
+  /** Original TileEngineBase.isPoweredTile(): every engine works the pipes that use power, not only the redstone engine. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void enginesDriveExtractionPipes(GameTestHelper helper) {
+    BlockPos enginePos = CENTER.above();
+    helper.setBlock(new BlockPos(0, 1, 1), FactoryBlocks.TANK.get().defaultBlockState());
+    helper.setBlock(new BlockPos(2, 1, 1), FactoryBlocks.TANK.get().defaultBlockState());
+    var from = TestBlocks.be(helper, new BlockPos(0, 1, 1), com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    var to = TestBlocks.be(helper, new BlockPos(2, 1, 1), com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    from.tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 4000),
+      net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.FLUID, PipeMaterial.WOOD);
+    pipe.setExtractionSide(Direction.WEST);
+    helper.setBlock(enginePos, EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.DOWN));
+    helper.setBlock(enginePos.north(), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    EngineBlockEntity<?> engine = TestBlocks.be(helper, enginePos, EngineBlockEntity.class);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(engine.isPoweredTile(Direction.DOWN), "The wood fluid pipe takes engine power");
+      helper.assertTrue(to.tank.getFluidAmount() > 0, "The engine must move the fluid");
+    });
+  }
+
+  /** Original TileGenericPipe.internalGetEnergyHandler(): which pipes and pluggables take power on a side. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void enginesFindEveryPowerReceiverOnPipes(GameTestHelper helper) {
+    BlockPos enginePos = CENTER.above();
+    helper.setBlock(enginePos, EnergyBlocks.STONE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, Direction.DOWN));
+    EngineBlockEntity<?> engine = TestBlocks.be(helper, enginePos, EngineBlockEntity.class);
+    for (PipeMaterial material : new PipeMaterial[]{PipeMaterial.WOOD, PipeMaterial.EMERALD, PipeMaterial.OBSIDIAN, PipeMaterial.STRIPES}) {
+      placePipe(helper, CENTER, PipeType.ITEM, material);
+      check(engine.isPoweredTile(Direction.DOWN), material + " item pipes take engine power");
+    }
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.STONE);
+    check(!engine.isPoweredTile(Direction.DOWN), "A stone item pipe takes no power");
+    pipe.setPipePluggable(Direction.UP, new com.peco2282.bcreborn.robotics.station.RobotStationPluggable());
+    check(engine.isPoweredTile(Direction.DOWN), "A robot station takes engine power");
+    pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.WOOD);
+    pipe.setPipePluggable(Direction.UP, new com.peco2282.bcreborn.transport.pipe.pluggable.PlugPluggable());
+    check(!engine.isPoweredTile(Direction.DOWN), "A plug keeps the power out");
+    helper.succeed();
+  }
+
   /** Original: a Wood power pipe never feeds a machine; it hands power only to other power pipes. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
