@@ -99,13 +99,7 @@ public abstract class MarkerBlock extends BuildCraftBlock {
     if (state.canSurvive(context.getLevel(), context.getClickedPos())) {
       return state;
     }
-    // Try all directions as fallback
-    for (Direction dir : Direction.values()) {
-      BlockState candidate = defaultBlockState().setValue(FACING, dir);
-      if (candidate.canSurvive(context.getLevel(), context.getClickedPos())) {
-        return candidate;
-      }
-    }
+    // Original canPlaceBlockOnSide(): only the clicked side counts.
     return null;
   }
 

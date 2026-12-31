@@ -246,4 +246,26 @@ public class FactoryCraftingGameTests {
     helper.succeed();
   }
 
+  /** Original BlockMarker.canPlaceBlockOnSide(): a marker goes on the clicked side or nowhere. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void markersOnlyGoOnTheClickedSide(GameTestHelper helper) {
+    BlockPos ground = helper.absolutePos(new BlockPos(1, 1, 1));
+    helper.setBlock(new BlockPos(1, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(new BlockPos(1, 2, 0), net.minecraft.world.level.block.Blocks.GLASS_PANE);
+    helper.setBlock(new BlockPos(1, 1, 1).above(), net.minecraft.world.level.block.Blocks.AIR);
+    var player = net.minecraftforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+      new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "MarkerPlacer"));
+    BlockPos pane = helper.absolutePos(new BlockPos(1, 2, 0));
+    ItemStack marker = new ItemStack(com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get(), 2);
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, marker);
+    player.gameMode.useItemOn(player, helper.getLevel(), marker, net.minecraft.world.InteractionHand.MAIN_HAND,
+      new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pane), net.minecraft.core.Direction.SOUTH, pane, false));
+    helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.AIR, new BlockPos(1, 2, 1));
+    player.gameMode.useItemOn(player, helper.getLevel(), marker, net.minecraft.world.InteractionHand.MAIN_HAND,
+      new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground), net.minecraft.core.Direction.UP, ground, false));
+    helper.assertBlockPresent(com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get(), new BlockPos(1, 2, 1));
+    helper.succeed();
+  }
+
 }
