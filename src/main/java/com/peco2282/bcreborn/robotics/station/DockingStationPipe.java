@@ -11,7 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.station;
 
-import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
+import com.peco2282.bcreborn.transport.pipe.behaviour.impl.WoodPipeLogic;
 import com.peco2282.bcreborn.api.gates.IGate;
 import com.peco2282.bcreborn.api.robots.RobotEntityBase;
 import com.peco2282.bcreborn.api.statements.IStatement;
@@ -109,12 +109,12 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     return side().getOpposite();
   }
 
-  /** Original: a wooden pipe is this station's source; {@code null} for every other pipe. */
+  /** Original: a wooden pipe (Emerald and Emzuli extend it) is this station's source; {@code null} for others. */
   @Nullable
   private Direction sourceSide(PipeType type) {
     IPipeBlockEntity p = getPipe();
     if (!(p instanceof PipeBlockEntity pipeEntity) || p.getPipeType() != type
-      || pipeEntity.getPipeMaterial() != PipeMaterial.WOOD) {
+      || !WoodPipeLogic.isWoodFamily(pipeEntity.getPipeMaterial())) {
       return null;
     }
     return pipeEntity.getExtractionSide();

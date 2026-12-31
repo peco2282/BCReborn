@@ -60,10 +60,15 @@ public class RobotStationPluggable extends PipePluggable<RobotStationPluggable> 
 
   @Override
   public void writeTag(CompoundTag nbt) {
+    // Pipes send their pluggables as NBT; the client draws the station in the colour of its state.
+    nbt.putByte("state", (byte) getRenderState().ordinal());
   }
 
   @Override
   public void readTag(CompoundTag nbt) {
+    RobotStationState[] states = RobotStationState.values();
+    int state = nbt.contains("state") ? nbt.getByte("state") : RobotStationState.Available.ordinal();
+    renderState = state >= 0 && state < states.length ? states[state] : RobotStationState.Available;
   }
 
   @Override
