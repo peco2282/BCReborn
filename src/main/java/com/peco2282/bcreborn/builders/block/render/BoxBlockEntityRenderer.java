@@ -81,9 +81,11 @@ public class BoxBlockEntityRenderer<T extends BlockEntity & IBoxProvider> implem
       poseStack.popPose();
     }
     Box box = blockEntity.getBox();
-    if (!box.isInitialized() || box.lasersData == null) {
+    if (!box.isInitialized()) {
       return;
     }
+    // Original RenderBox: a box that came with the chunk has no lasers yet.
+    if (box.lasersData == null) box.createLaserData();
 
     poseStack.pushPose();
     // Translate from world coordinates to local coordinates

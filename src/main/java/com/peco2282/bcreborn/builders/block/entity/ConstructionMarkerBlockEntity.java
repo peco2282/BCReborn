@@ -184,6 +184,29 @@ public class ConstructionMarkerBlockEntity extends BuildCraftBlockEntity impleme
     }
   }
 
+  /** Original description packet: a player who comes to the marker later gets its box and direction laser too. */
+  @Override
+  public CompoundTag getUpdateTag() {
+    CompoundTag nbt = super.getUpdateTag();
+    if (box.isInitialized()) {
+      CompoundTag boxTag = new CompoundTag();
+      box.writeTag(boxTag);
+      nbt.put("clientBox", boxTag);
+    }
+    if (laser != null) nbt.put("clientLaser", laser.toNBT());
+    return nbt;
+  }
+
+  @Override
+  public void handleUpdateTag(CompoundTag nbt) {
+    super.handleUpdateTag(nbt);
+    if (nbt.contains("clientBox")) {
+      box.initialize(nbt.getCompound("clientBox"));
+      box.createLaserData();
+    }
+    laser = nbt.contains("clientLaser") ? new LaserData(nbt.getCompound("clientLaser")) : null;
+  }
+
   @Override
   protected void saveAdditional(CompoundTag nbt) {
     super.saveAdditional(nbt);
