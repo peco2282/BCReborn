@@ -380,7 +380,7 @@ Code of 582b1594. Moving things were measured on pictures of the window taken ab
 
 ### Second comparison with the original (2026-12-31, 19:58)
 
-The fixes of this round and what they show in the client. The first five rows ran on the code before the pipe fixes, the rest on abd4284f, except the wrench, mining well, pump and engine rows, which ran on 176efed2.
+The fixes of this round and what they show in the client. The first four rows ran on the code before the pipe fixes, the rest on abd4284f, except the wrench, mining well, pump and engine rows, which ran on 176efed2.
 
 | Item | Result | Notes |
 |---|---|---|
