@@ -12,6 +12,7 @@
 package com.peco2282.bcreborn.core.item;
 
 import com.peco2282.bcreborn.robotics.zone.ZonePlan;
+import com.peco2282.bcreborn.robotics.zone.ZoneStorage;
 import com.peco2282.bcreborn.api.core.IAreaProvider;
 import com.peco2282.bcreborn.api.core.IBox;
 import com.peco2282.bcreborn.api.core.IPathProvider;
@@ -38,6 +39,7 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
   public static final String TAG_NAME = "name";
   public static final String TAG_KIND = "kind";
   public static final String TAG_PATH = "path";
+  private static final String TAG_ZONE_ID = "id";
 
   public static final byte KIND_SPOT = 0;
   public static final byte KIND_AREA = 1;
@@ -68,11 +70,7 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
   public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
     CompoundTag tag = stack.getOrCreateTag();
 
-    String name = tag.getString(TAG_NAME);
-    if (!name.isEmpty()) {
-      tooltip.add(Component.literal(name));
-    }
-
+    // The name is the title of the tooltip already, see getName().
     if (!tag.contains(TAG_KIND)) {
       return;
     }
@@ -146,12 +144,20 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
     return name.isEmpty() ? super.getName(stack) : Component.literal(name);
   }
 
-  /** Original {@code ItemMapLocation.setZone()}: the Zone Planner writes a painted zone onto the map. */
+  /**
+   * Original {@code ItemMapLocation.setZone()}: the Zone Planner writes a painted zone onto the map. The zone itself
+   * goes to the {@link ZoneStorage}, the map only gets its id.
+   */
   public static void setZone(ItemStack stack, ZonePlan plan) {
     CompoundTag tag = stack.getOrCreateTag();
     tag.putByte(TAG_KIND, KIND_ZONE);
     CompoundTag zone = new CompoundTag();
-    plan.writeTag(zone);
+    ZoneStorage storage = ZoneStorage.get();
+    if (storage != null) {
+      zone.putString(TAG_ZONE_ID, storage.put(plan));
+    } else {
+      plan.writeTag(zone);
+    }
     tag.put("zone", zone);
   }
 
@@ -224,8 +230,14 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
     }
 
     if (tag.contains(TAG_KIND) && tag.getByte(TAG_KIND) == KIND_ZONE) {
+      CompoundTag zone = tag.getCompound("zone");
+      ZoneStorage storage = zone.contains(TAG_ZONE_ID) ? ZoneStorage.get() : null;
+      if (storage != null) {
+        return storage.read(zone.getString(TAG_ZONE_ID));
+      }
+      // Maps written before the zones were stored with the world.
       ZonePlan plan = new ZonePlan();
-      plan.readTag(tag.getCompound("zone"));
+      plan.readTag(zone);
       return plan;
     }
 

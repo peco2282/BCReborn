@@ -24,6 +24,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.RandomSource;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -111,22 +112,31 @@ public class ZonePlan implements IZone, IBufferSerializable, INBTSerializable {
    */
   @Override
   public void writeTag(CompoundTag nbt) {
+    nbt.putByteArray("chunks", toBytes());
+  }
+
+  /** The zone in the packet format. */
+  byte[] toBytes() {
     FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
     writeData(buffer);
     byte[] data = new byte[buffer.readableBytes()];
     buffer.readBytes(data);
-    nbt.putByteArray("chunks", data);
+    return data;
+  }
+
+  /** Damaged data, e.g. of an item made with a command, gives an empty zone. */
+  void fromBytes(byte[] data) {
+    try {
+      readData(new FriendlyByteBuf(Unpooled.wrappedBuffer(data)));
+    } catch (IndexOutOfBoundsException | DecoderException e) {
+      chunkMapping.clear();
+    }
   }
 
   @Override
   public void readTag(CompoundTag nbt) {
     if (nbt.contains("chunks", Tag.TAG_BYTE_ARRAY)) {
-      try {
-        readData(new FriendlyByteBuf(Unpooled.wrappedBuffer(nbt.getByteArray("chunks"))));
-      } catch (IndexOutOfBoundsException | DecoderException e) {
-        // Damaged data, e.g. of an item made with a command: no zone.
-        chunkMapping.clear();
-      }
+      fromBytes(nbt.getByteArray("chunks"));
       return;
     }
     // Zones saved before 2026-12-30.
@@ -212,9 +222,12 @@ public class ZonePlan implements IZone, IBufferSerializable, INBTSerializable {
   @Override
   public void writeData(FriendlyByteBuf stream) {
     stream.writeInt(chunkMapping.size());
-    for (Map.Entry<ChunkIndex, ZoneChunk> e : chunkMapping.entrySet()) {
-      e.getKey().writeData(stream);
-      e.getValue().writeData(stream);
-    }
+    // In a fixed order: equal zones must give equal data (see ZoneStorage).
+    chunkMapping.entrySet().stream()
+      .sorted(Comparator.comparingInt((Map.Entry<ChunkIndex, ZoneChunk> e) -> e.getKey().x).thenComparingInt(e -> e.getKey().z))
+      .forEach(e -> {
+        e.getKey().writeData(stream);
+        e.getValue().writeData(stream);
+      });
   }
 }

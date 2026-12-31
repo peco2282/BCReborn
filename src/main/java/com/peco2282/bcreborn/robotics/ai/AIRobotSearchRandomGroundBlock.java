@@ -70,6 +70,8 @@ public class AIRobotSearchRandomGroundBlock extends AIRobot<AIRobotSearchRandomG
       BlockPos b = zone.getRandomBlockIndex(robot.level().random);
       x = b.getX();
       z = b.getZ();
+      // An empty zone has no block to give.
+      if (!zone.contains(x, b.getY(), z)) return;
     }
 
     // From the top of the world down to the first block (the world no longer starts at y = 0).

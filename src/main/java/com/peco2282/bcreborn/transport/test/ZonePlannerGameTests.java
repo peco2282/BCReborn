@@ -22,6 +22,7 @@ import com.peco2282.bcreborn.robotics.block.entity.ZonePlanBlockEntity;
 import com.peco2282.bcreborn.robotics.zone.ZoneChunk;
 import com.peco2282.bcreborn.robotics.zone.ZoneMapView;
 import com.peco2282.bcreborn.robotics.zone.ZonePlan;
+import com.peco2282.bcreborn.robotics.zone.ZoneStorage;
 import com.peco2282.bcreborn.api.serialization.NbtWriter;
 import io.netty.buffer.Unpooled;
 import java.util.Arrays;
@@ -125,6 +126,54 @@ public class ZonePlannerGameTests {
     damaged.putByteArray("chunks", new byte[]{0, 0, 1, 0, 9});
     loaded.readTag(damaged);
     check(helper, !loaded.get(-32 + 3, 112 + 4), "Damaged data must give an empty zone");
+    helper.succeed();
+  }
+
+  /** A map only carries the id of its zone: it can be shown in chat, copied and written again without side effects. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = SMALL, templateNamespace = BCRebornTransport.MODID)
+  public void zoneOfAMapIsStoredWithTheWorld(GameTestHelper helper) {
+    MapLocationItem item = CoreItems.MAP_LOCATION.get();
+    ZonePlan zone = new ZonePlan();
+    for (int x = 0; x < 2048; x += 16) {
+      for (int z = 0; z < 2048; z += 16) zone.fill(x, z, x + 14, z + 15, true);
+    }
+    ItemStack map = new ItemStack(item);
+    MapLocationItem.setZone(map, zone);
+    String shown = net.minecraft.network.chat.Component.Serializer.toJson(map.getDisplayName());
+    check(helper, shown.length() < 262144, "The name of a map in chat must fit in a packet, got " + shown.length());
+
+    // Changing the painted zone, or the zone read from one map, must not change what the map holds.
+    ItemStack copy = map.copy();
+    zone.fill(0, 0, 100, 100, false);
+    ((ZonePlan) item.getZone(copy)).fill(0, 0, 100, 100, false);
+    check(helper, item.getZone(map).contains(0, 64, 0) && item.getZone(copy).contains(0, 64, 0), "A stored zone must not change");
+    MapLocationItem.setZone(copy, zone);
+    check(helper, item.getZone(map).contains(0, 64, 0) && !item.getZone(copy).contains(0, 64, 0), "A copy must be independent");
+
+    // The same zone, painted in another order, is stored once.
+    ZonePlan a = new ZonePlan();
+    a.fill(0, 0, 40, 3, true);
+    ZonePlan b = new ZonePlan();
+    b.fill(20, 0, 40, 3, true);
+    b.fill(0, 0, 20, 3, true);
+    ZoneStorage storage = new ZoneStorage();
+    String id = storage.put(a);
+    check(helper, id.equals(storage.put(b)), "Equal zones must share an id");
+    ZoneStorage loaded = ZoneStorage.load(storage.save(new CompoundTag()));
+    check(helper, loaded.read(id).get(40, 3) && !loaded.read(id).get(41, 3), "The zones must be saved");
+
+    // A map of another world: an empty zone, not "no zone", which would send a robot anywhere around it.
+    ItemStack foreign = map.copy();
+    foreign.getOrCreateTag().getCompound("zone").putString("id", "unknown");
+    check(helper, item.getZone(foreign) instanceof ZonePlan none && !none.contains(0, 64, 0), "An unknown zone must be empty");
+
+    // Maps written before the zones moved to the world.
+    ItemStack old = map.copy();
+    CompoundTag inline = new CompoundTag();
+    a.writeTag(inline);
+    old.getOrCreateTag().put("zone", inline);
+    check(helper, item.getZone(old).contains(40, 64, 3) && !item.getZone(old).contains(41, 64, 3), "An old map must keep its zone");
     helper.succeed();
   }
 
