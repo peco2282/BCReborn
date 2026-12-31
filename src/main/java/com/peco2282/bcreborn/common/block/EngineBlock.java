@@ -16,6 +16,9 @@ import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -127,6 +130,29 @@ public abstract class EngineBlock extends BuildCraftBlock {
       }
     }
     return super.use(state, level, pos, player, hand, hit);
+  }
+
+  /** Original {@code BlockEngineBase.randomDisplayTick()}: smoke when overheated, redstone dust while running. */
+  @Override
+  public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+    if (!(level.getBlockEntity(pos) instanceof com.peco2282.bcreborn.common.block.entity.EngineBlockEntity<?> engine)) return;
+    if (engine.isOverheated()) {
+      for (int i = 0; i < 16; i++) {
+        level.addParticle(ParticleTypes.SMOKE,
+          pos.getX() + 0.4F + random.nextFloat() * 0.2F, pos.getY() + random.nextFloat() * 0.5F, pos.getZ() + 0.4F + random.nextFloat() * 0.2F,
+          random.nextFloat() * 0.04F - 0.02F, random.nextFloat() * 0.05F + 0.02F, random.nextFloat() * 0.04F - 0.02F);
+      }
+    } else if (engine.isActive()) {
+      double x = pos.getX() + 0.5;
+      double y = pos.getY() + random.nextFloat() * 6.0F / 16.0F;
+      double z = pos.getZ() + 0.5;
+      double out = 0.52;
+      double along = random.nextFloat() * 0.6F - 0.3F;
+      level.addParticle(DustParticleOptions.REDSTONE, x - out, y, z + along, 0, 0, 0);
+      level.addParticle(DustParticleOptions.REDSTONE, x + out, y, z + along, 0, 0, 0);
+      level.addParticle(DustParticleOptions.REDSTONE, x + along, y, z - out, 0, 0, 0);
+      level.addParticle(DustParticleOptions.REDSTONE, x + along, y, z + out, 0, 0, 0);
+    }
   }
 
   /** Turns a sideways engine with the structure (blueprints, structure blocks); an upright one stays upright. */
