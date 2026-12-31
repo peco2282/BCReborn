@@ -237,4 +237,20 @@ public class StripesGameTests {
       "MinecartDestroy", "RightClick", "Dispenser", "PlaceBlock", "Use")), "Wrong handler order: " + names);
     helper.succeed();
   }
+
+  /** Original StripesHandlerBucket: a horizontal stripes pipe pours the bucket out one block lower. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void stripesPoursABucketOut(GameTestHelper helper) {
+    clearOldDrops(helper);
+    PipeBlockEntity stripes = line(helper);
+    helper.setBlock(FRONT.below(), Blocks.AIR);
+    stripes.injectItem(new ItemStack(Items.LAVA_BUCKET), Direction.WEST);
+    helper.succeedWhen(() -> {
+      helper.assertBlockPresent(Blocks.LAVA, FRONT.below());
+      helper.assertBlockPresent(Blocks.AIR, FRONT);
+      helper.assertTrue(found(helper, Items.BUCKET) == 1, "The empty bucket must come back");
+      helper.setBlock(FRONT.below(), Blocks.STONE);
+    });
+  }
 }
