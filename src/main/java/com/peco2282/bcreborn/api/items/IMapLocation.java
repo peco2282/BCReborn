@@ -53,8 +53,9 @@ public interface IMapLocation extends INamedItem {
    * Gets the zone represented by this location.
    *
    * @param stack The item stack.
-   * @return The {@link IZone}.
+   * @return The {@link IZone}, or null if the map holds none (a clean map or a path).
    */
+  @org.jetbrains.annotations.Nullable
   IZone getZone(ItemStack stack);
 
   /**

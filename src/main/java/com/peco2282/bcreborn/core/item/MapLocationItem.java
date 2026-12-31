@@ -218,6 +218,7 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
   }
 
   @Override
+  @org.jetbrains.annotations.Nullable
   public IZone getZone(ItemStack stack) {
     CompoundTag tag = stack.getOrCreateTag();
 
@@ -241,7 +242,8 @@ public class MapLocationItem extends BuildCraftItem implements IMapLocation {
       return plan;
     }
 
-    return Box.EMPTY;
+    // Original: a clean map or a path sets no zone at all (an empty box would keep a robot from working anywhere).
+    return null;
   }
 
   @Override
