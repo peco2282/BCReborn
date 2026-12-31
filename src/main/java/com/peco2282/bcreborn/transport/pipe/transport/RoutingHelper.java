@@ -63,7 +63,8 @@ class RoutingHelper {
 
     List<Direction> possibleDirections = new ArrayList<>();
     for (Direction dir : Direction.values()) {
-      if (dir == from) continue;
+      // Original getPossibleMovements(): neither back to where it came from nor to a side that refused it before.
+      if (dir == from || item.isBlacklisted(dir)) continue;
       if (!pipe.getBlockState().getValue(PipeBlock.PROPERTY_MAP.get(dir))) continue;
       if (!isOpenTowards(pipe, dir)) continue;
       if (!canReceive(pipe, dir, item.getStack())) continue;

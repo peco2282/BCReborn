@@ -54,13 +54,12 @@ final class MovementHelper {
     BlockPos nextPos = pos.relative(dir);
     Level level = pipe.getLevel();
 
-    // Original valve: a closed output, or a closed input on the next pipe, sends the item back.
-    if (!pipe.isOutputOpen(dir)) return MovementResult.BLOCKED;
 
     BlockEntity be = level.getBlockEntity(nextPos);
 
     if (be instanceof PipeBlockEntity nextPipe) {
-      if (!nextPipe.isInputOpen(dir.getOpposite())) return MovementResult.BLOCKED;
+      // Original passToNextPipe(): a pipe that is no longer an item pipe does not take the item; it is dropped.
+      if (nextPipe.getTransportType() != com.peco2282.bcreborn.transport.pipe.PipeType.ITEM) return MovementResult.NO_TARGET;
       nextPipe.injectItemWithSpeed(item.getStack(), dir.getOpposite(), item.getSpeed(), item.getColor());
       return MovementResult.SUCCESS;
     } else if (be != null) {

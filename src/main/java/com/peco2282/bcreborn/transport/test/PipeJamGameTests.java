@@ -146,4 +146,20 @@ public class PipeJamGameTests {
     check(helper, swords == ItemTransportModule.MAX_PIPE_STACKS + 1, "The burst pipe must drop its contents, got " + swords);
     helper.succeed();
   }
+
+  /** Original dropItem(): the item leaves half a block further on, thrown the way it travelled. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void droppedItemFliesOn(GameTestHelper helper) {
+    helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(PIPE)).inflate(4)).forEach(ItemEntity::discard);
+    PipeBlockEntity pipe = placePipe(helper, PIPE, PipeMaterial.COBBLESTONE);
+    pipe.injectItemWithSpeed(new ItemStack(Items.FEATHER), Direction.WEST, 0.08f);
+    helper.succeedWhen(() -> {
+      var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(PIPE)).inflate(4),
+        e -> e.getItem().is(Items.FEATHER));
+      helper.assertTrue(!drops.isEmpty(), "The item must be dropped");
+      double x = drops.get(0).getX() - helper.absolutePos(PIPE).getX();
+      helper.assertTrue(x > 0.9, "The item came from the west and must be dropped east of the centre, x " + x);
+    });
+  }
 }

@@ -22,6 +22,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import java.util.EnumSet;
 import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
@@ -64,6 +65,8 @@ public class TravelingItem {
   private int bounceCount;
   // 金パイプ加速後の残り距離カウンタ（ブロック数）。丸石=16、焼石=32 で減衰完了。
   private int boostedBlocksRemaining;
+  /** Original {@code blacklist}: the sides this item came from or was refused at in this pipe (not saved). */
+  private final EnumSet<Direction> blacklist = EnumSet.noneOf(Direction.class);
   /**
    * Original {@code TravelingItem.color}: the paint applied by a Lapis or Emzuli pipe, or null if unpainted.
    * It belongs to the travelling item, not to the stack, so it is lost when the item leaves the pipe network.
@@ -132,6 +135,18 @@ public class TravelingItem {
    */
   public Direction getEntryDirection() {
     return entryDirection;
+  }
+
+  public void addToBlacklist(Direction side) {
+    blacklist.add(side);
+  }
+
+  public boolean isBlacklisted(Direction side) {
+    return blacklist.contains(side);
+  }
+
+  public boolean hasSameBlacklist(TravelingItem other) {
+    return blacklist.equals(other.blacklist);
   }
 
   public void reverse() {

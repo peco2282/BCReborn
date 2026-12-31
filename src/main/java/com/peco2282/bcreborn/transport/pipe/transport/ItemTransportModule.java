@@ -180,6 +180,7 @@ public class ItemTransportModule {
   }
 
   private void chooseDestination(TravelingItem item, PipeBehaviour behaviour) {
+    item.addToBlacklist(item.getEntryDirection());
     Direction next = null;
     boolean bounces = false;
     if (behaviour instanceof ItemPipeBehaviour ib) {
@@ -298,6 +299,7 @@ public class ItemTransportModule {
         if (item.isCenterReached() != other.isCenterReached()
           || item.getNextDirection() != other.getNextDirection()
           || item.getColor() != other.getColor()
+          || !item.hasSameBlacklist(other)
           || !ItemStack.isSameItemSameTags(item.getStack(), other.getStack())
           || item.getStack().getCount() + other.getStack().getCount() > other.getStack().getMaxStackSize()) {
           continue;
@@ -322,16 +324,22 @@ public class ItemTransportModule {
       return;
     }
     BlockPos pos = pipe.getBlockPos();
-    ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack.copy());
+    // Original dropItem(): from where the item is (the centre, or the end it reached) half a block on in the direction
+    // it came in, and thrown that way.
+    Direction dir = item.getNextDirection();
+    Direction input = item.getEntryDirection().getOpposite();
+    double end = dir == null ? 0 : 0.5;
+    ItemEntity entity = new ItemEntity(level,
+      pos.getX() + 0.5 + (dir == null ? 0 : dir.getStepX() * end) + input.getStepX() * 0.5,
+      pos.getY() + 0.5 + (dir == null ? 0 : dir.getStepY() * end) + input.getStepY() * 0.5,
+      pos.getZ() + 0.5 + (dir == null ? 0 : dir.getStepZ() * end) + input.getStepZ() * 0.5, stack.copy());
     entity.lifespan = CoreConfig.getItemLifespan() * 20;
     entity.setPickUpDelay(10);
-    Direction dir = item.getNextDirection();
-    double push = dir == null ? 0 : 0.1 + item.getSpeed() * 2F;
-    float spread = level.random.nextFloat() * 0.04F - 0.02F;
+    double push = item.getSpeed() * 5;
     entity.setDeltaMovement(
-      level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepX() * push),
-      level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepY() * push),
-      level.random.nextGaussian() * spread + (dir == null ? 0 : dir.getStepZ() * push));
+      input.getStepX() * push + level.random.nextGaussian() * 0.1,
+      input.getStepY() * push + level.random.nextGaussian() * 0.1,
+      input.getStepZ() * push + level.random.nextGaussian() * 0.1);
     if (pipe.getBehaviour() instanceof ItemPipeBehaviour behaviour) {
       behaviour.onItemDropped(pipe, entity);
     }
