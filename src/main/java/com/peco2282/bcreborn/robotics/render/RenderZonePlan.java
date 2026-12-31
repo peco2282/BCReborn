@@ -15,7 +15,7 @@ import java.util.Iterator;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -97,7 +97,6 @@ public class RenderZonePlan implements BlockEntityRenderer<ZonePlanBlockEntity> 
     BlockState state = zonePlan.getBlockState();
     Direction facing = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
       ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
-    int light = LevelRenderer.getLightColor(zonePlan.getLevel(), zonePlan.getBlockPos().relative(facing));
 
     poseStack.pushPose();
     // The model's front is its north face; the block model is turned the same way.
@@ -106,7 +105,8 @@ public class RenderZonePlan implements BlockEntityRenderer<ZonePlanBlockEntity> 
     poseStack.translate(-0.5D, -0.5D, -0.5D);
 
     VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(resourceLocations.get(zonePlan)));
-    renderFace(poseStack, vertexConsumer, light);
+    // Original: the preview is a screen, always lit (RenderInfo.light = 15).
+    renderFace(poseStack, vertexConsumer, LightTexture.FULL_BRIGHT);
 
     poseStack.popPose();
   }
