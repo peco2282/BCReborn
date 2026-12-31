@@ -273,3 +273,14 @@ Branch `unattended-work`, up to `a64d6249`. Computer use on Windows 11, "Use Ite
 | Hardness, tools, collision of engines, solid sides | not checked in the client | GameTest only (7f160ff4, 649f8e3b) |
 | Old wide map in `run/bcr-server-verification` | not checked | The old formats are covered by GameTest |
 | Right drag, Shift + left drag on the zone map | SKIPPED | Computer use cannot send them |
+
+### After the machine comparison (2026-12-31, 13:33)
+
+Checked in the client on commit `bf9aab41`, English, world `BCR verification 3`.
+
+| Item | Result | Notes |
+|---|---|---|
+| Stirling Engine burning paper | PASS | 1 RF per tick: the stored energy rose by 300 in 15 s, and the ledger reads 1 RF/t |
+| Engine piston | PASS | It rests on an engine without a receiver, and moves on the engines that feed a Mining Well and a Refinery |
+| Refinery magnets | PASS | They move up and down while oil turns into fuel |
+| The other fixes of the comparison | not checked in the client | GameTest or code comparison only |

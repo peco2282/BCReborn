@@ -103,3 +103,8 @@ Flood Gate の弁は `67452dec` で実装し、実機でも確認済み。残り
 - [x] パイプを右クリックしたときのアイテムの働き: `0a779b24`。
 - [x] ランドマークの範囲とビーム、エンジンと Chute の明るさ: `bcde9bfc` `97d70267`。
 - [x] 差がなかったもの: コンパレーターの出力、作業台・Assembly のレシピ、スタックの上限、設定項目。
+- [x] ブロックの右クリックと設置、アイテム、レンチ、液体の容器: `d503caba`。
+- [x] 機械の内部処理: タンクの列 `a62130e6`、Pump `33ff2660`、Refinery `fd7a688e`、Auto Workbench `29dc62af`、Laser `433f29ed`、Quarry `523e4697`、Builder への配達 `1d1ba89c`、Filler `d8442246`、エンジン `4955ca72`、Advanced Crafting Table `340d2dd8`。
+- [x] ゲートとパイプ: トリガー `c8f2481c`、レッドストーン出力 `0c0a6066`、Diamond 液体パイプ `d94e75bc`、木系アイテムパイプの待ち時間 `a1864375`、閉じたバルブ `f1f20c18`。
+- [x] ロボット: AI とボードの全種類 `56576070`、収穫の音と粒 `bf9aab41`。
+- [x] 差がなかったもの: Flood Gate、Mining Well、Chute、レーザーテーブル、Packager、Requester、Filtered Buffer、Architect、Electronic Library、電力パイプの配分、画面の Shift + クリック、効果音。
