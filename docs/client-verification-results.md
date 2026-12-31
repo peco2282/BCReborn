@@ -427,4 +427,20 @@ Rows marked "775774c7" ran on that commit, before the fixes of this round; the o
 
 Covered by GameTest only: shares of a fluid between outputs, inputs of an empty fluid pipe, wooden fluid pipes without a tank, energy triggers on wooden kinesis pipes, uncut power demand, redstone at Iron and Daizuli pipes, lists by type and material, stations on emerald pipes, saving the used materials, handing back items that are no blueprint, the slots of the integration table.
 
-Changed but neither tested nor looked at: name and settings of the Architect Table for other players and after a reload (0caabaed), clicks below the list, entries of the wrong kind and entries over 1 MB in the Electronic Library (f0f80b5a), the first click on the direction parameter (fe92efe8), the missing "Inventory" label of the List (b46ccdc9), the box of a Builder for players who come later (10f85bb4), the laser of a robot in the dark (nothing in the mod switches it on, apart from the API).
+Changed but not seen: the laser of a robot in the dark (nothing in the mod switches it on, apart from the API). The other changes of this round were checked in the next section.
+
+### The changes nobody had looked at (2026-12-31, 21:25)
+
+On 471b52d2.
+
+| Item | Result | Notes |
+|---|---|---|
+| Architect Table: name and settings | PASS | "house" and "Rotate: Off" are still there after closing the screen and after reopening the world |
+| Electronic Library: click below the list | PASS | With 15 entries, a click on the inventory leaves the selection alone |
+| Electronic Library: entry of the wrong kind | PASS | A template entry is not written onto a blueprint and the item stays. As in the original, the item has to be put in again after another entry is selected; then it is written |
+| Integration Table slots | PASS | Cobblestone is refused by an expansion slot, the preview and the output |
+| Direction parameter of a gate | PASS | Emerald gate on a fluid pipe with tanks west and east: the first click gives west, the second east, kept after reopening the screen |
+| Screen of the List | PASS | No "Inventory" label |
+| Box of the Builder | PASS | Drawn after reopening the world. A second player who joins later was not tried |
+
+Covered by GameTest only: a library entry over 1 MB stays in its slot, the 400 mB limit of the pump, containers with fluid never drain a tank (d80c01ba), the blueprint deployer of the API (3561f394), capability data of items in pipes (e9f27154).

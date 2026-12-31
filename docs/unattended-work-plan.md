@@ -137,5 +137,7 @@ Flood Gate の弁は `67452dec` で実装し、実機でも確認済み。残り
 - [x] 残りの範囲の照合（ロボット）: 止まっている間に保存するとプログラムを失う `3908fee7`、Emerald / Emzuli パイプのステーションと灯りの色 `a907eff6`。
 - [x] 残りの範囲の照合（パイプ、リスト、ゲート）: 液体の配分 `6cc62dd8`、木系パイプの古い抽出面とレッドストーン `abec50f0`、動力パイプ `4695894c`、電力トリガー `342e9fe1`、リスト `b46ccdc9`、方向の条件 `fe92efe8`、Emzuli `57a605ce`。
 - 案だけ: Filtered Buffer がアイテムの NBT まで比べるか（原作のコードだけでは決めきれない）。
-- まだ照合していない範囲: EngineModel と EngineTextures、SiliconConfig、BlueprintServerDatabase、RealBlueprintDeployer、HeuristicBlockDetection、RestrictedTank と TankUtils、RoboticsProxy、パイプの輸送モジュールの保存処理。Refinery などのテクスチャは、手元の原作の PNG が壊れていて比べられない。
+- [x] 最後に残っていたクラスの照合: Pump が 1 tick に出す量と、液体の入った容器がタンクから吸う不具合 `d80c01ba`、他 MOD から設計図を置く API `3561f394`、パイプの中のアイテムが能力（Capability）のデータを失う `e9f27154`。
+- [x] 差がなかったもの: EngineModel、EngineTextures、SiliconConfig、BlueprintServerDatabase、HeuristicBlockDetection、RestrictedTank、RoboticsProxy、液体と電力の輸送の保存。
+- 比べられないもの: Refinery などのテクスチャ（手元の原作の PNG が壊れている）。
 - 原作と同じ動きで案だけ: 機械が搬出する先は `Container` のブロックだけで、能力（Capability）だけを持つ他 MOD の倉庫には入らない。
