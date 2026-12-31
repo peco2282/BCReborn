@@ -13,6 +13,8 @@ package com.peco2282.bcreborn.builders.screen;
 
 import com.peco2282.bcreborn.builders.blueprints.BlueprintLibraryClient;
 import com.peco2282.bcreborn.BCRebornBuilders;
+import com.peco2282.bcreborn.api.library.LibraryAPI;
+import com.peco2282.bcreborn.api.library.LibraryTypeHandler;
 import com.peco2282.bcreborn.builders.block.entity.BlueprintLibraryBlockEntity;
 import com.peco2282.bcreborn.builders.menu.BlueprintLibraryMenu;
 import com.peco2282.bcreborn.common.blueprint.LibraryId;
@@ -25,6 +27,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMenu> {
   private static final ResourceLocation TEXTURE = BCRebornBuilders.location("textures/gui/library_rw.png");
+  /** The entries shown at once. */
+  private static final int LINES = 12;
   private final BlueprintLibraryBlockEntity library;
   private Button deleteButton;
 
@@ -64,8 +68,7 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
       int ySlot = (int) ((y - 22) / 9) + off;
 
       if (y >= 22 && ySlot >= 0 && ySlot < library.entries.size()) {
-        // Original: clicking the selected entry again deselects it.
-        BlueprintLibraryClient.select(library, ySlot == library.getSelectedBlueprint() ? -1 : ySlot);
+        BlueprintLibraryClient.select(library, ySlot);
         updateDeleteButton();
         return true;
       }
@@ -77,9 +80,19 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
   protected void initilaizeLedger(Inventory inventory) {
   }
 
+  /** The scrollbar is drawn from the texture of the GUI. */
+  @Override
+  protected ResourceLocation getMenuTexture() {
+    return TEXTURE;
+  }
+
   @Override
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+
+    menu.getScrollbarWidget().hidden = library.entries.size() <= LINES;
+    menu.getScrollbarWidget().setLength(Math.max(0, library.entries.size() - LINES));
+    drawWidgets(graphics, mouseX - leftPos, mouseY - topPos);
 
     int inP = menu.getProgressIn() * 22 / 100;
     int outP = menu.getProgressOut() * 22 / 100;
@@ -93,7 +106,7 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
     graphics.drawString(this.font, this.title, imageWidth / 2 - this.font.width(this.title) / 2, 6, 0x404040, false);
 
     int off = menu.getScrollbarWidget().getPosition();
-    for (int i = off; i < (off + 12); i++) {
+    for (int i = off; i < (off + LINES); i++) {
       if (i >= library.entries.size()) {
         break;
       }
@@ -108,7 +121,9 @@ public class BlueprintLibraryScreen extends BuildCraftScreen<BlueprintLibraryMen
         graphics.fill(8, 22 + 9 * (i - off), 8 + 146, 22 + 9 * (i - off + 1), 0x80ffffff);
       }
 
-      graphics.drawString(this.font, name, 9, 23 + 9 * (i - off), 0x404040, false);
+      LibraryTypeHandler handler = LibraryAPI.getHandlerFor(bpt.extension);
+      graphics.drawString(this.font, this.font.plainSubstrByWidth(name, 160 - 9), 9, 23 + 9 * (i - off),
+        handler != null ? handler.getTextColor() : 0x404040, false);
     }
   }
 }
