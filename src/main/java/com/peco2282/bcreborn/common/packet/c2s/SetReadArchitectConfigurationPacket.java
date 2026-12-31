@@ -46,7 +46,7 @@ public record SetReadArchitectConfigurationPacket(
     ctx.enqueueWork(() -> getMenuBlockEntity(ctx, pos, BuildersBlockEntityTypes.ARCHITECT.get())
       .ifPresent(be -> {
         be.setReadConfiguration(config);
-        be.getUpdatePacket();
+        be.setChanged();
       }));
     ctx.setPacketHandled(true);
   }

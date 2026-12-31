@@ -42,7 +42,11 @@ public record SetArchitectNamePacket(
 
     ctx.enqueueWork(() ->
       getMenuBlockEntity(ctx, pos, BuildersBlockEntityTypes.ARCHITECT.get())
-        .ifPresent(be -> be.setName(name)));
+        .ifPresent(be -> {
+          be.setName(name);
+          // Original: the name is saved and sent to the other players.
+          be.setChanged();
+        }));
     ctx.setPacketHandled(true);
   }
 }
