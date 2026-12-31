@@ -45,7 +45,9 @@ public abstract class StatementParameterSlot extends AdvancedSlot {
 
     // HACK: We're explicitly returning null so that the item stack description is used.
     if (parameter != null && !(parameter instanceof StatementParameterItemStack)) {
-      return parameter.getDescription() != null ? parameter.getDescription() : "";
+      // The filler patterns give keys (their own screen translates them); a text that is no key stays as it is.
+      String description = parameter.getDescription();
+      return description != null ? com.peco2282.bcreborn.common.utils.StringUtils.localize(description) : "";
     } else {
       return null;
     }

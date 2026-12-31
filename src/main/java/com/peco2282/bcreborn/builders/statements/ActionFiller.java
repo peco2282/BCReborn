@@ -18,6 +18,7 @@ import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
 import com.peco2282.bcreborn.builders.block.entity.FillerBlockEntity;
 import com.peco2282.bcreborn.common.builder.patterns.FillerPattern;
+import com.peco2282.bcreborn.common.utils.StringUtils;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -31,7 +32,7 @@ public record ActionFiller(FillerPattern pattern) implements IActionExternal {
 
   @Override
   public String getDescription() {
-    return "Pattern: " + pattern.getDescription();
+    return "Pattern: " + StringUtils.localize(pattern.getDescription());
   }
 
   @Override
