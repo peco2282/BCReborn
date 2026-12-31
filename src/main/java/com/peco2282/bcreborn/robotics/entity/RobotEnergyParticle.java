@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.entity;
 
+import com.peco2282.bcreborn.common.render.ParticleSprites;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
@@ -20,10 +21,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
 public class RobotEnergyParticle extends TextureSheetParticle {
-  /** The particle atlas (TextureAtlas.LOCATION_PARTICLES, deprecated as a field). */
-  private static final net.minecraft.resources.ResourceLocation PARTICLE_ATLAS =
-    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "textures/atlas/particles.png");
-
   private final float smokeParticleScale;
 
   public RobotEnergyParticle(ClientLevel world, double x, double y, double z,
@@ -60,9 +57,12 @@ public class RobotEnergyParticle extends TextureSheetParticle {
    */
   private void pickSprite() {
     int frame = Mth.clamp(7 - this.age * 8 / Math.max(1, this.lifetime), 0, 7);
-    setSprite(net.minecraft.client.Minecraft.getInstance()
-      .getTextureAtlas(PARTICLE_ATLAS)
-      .apply(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "generic_" + frame)));
+    var sprite = ParticleSprites.get("generic_" + frame);
+    if (sprite == null) {
+      remove();
+    } else {
+      setSprite(sprite);
+    }
   }
 
   @Override

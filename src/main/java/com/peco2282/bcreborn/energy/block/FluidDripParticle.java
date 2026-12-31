@@ -11,12 +11,10 @@
  */
 package com.peco2282.bcreborn.energy.block;
 
-import net.minecraft.client.Minecraft;
+import com.peco2282.bcreborn.common.render.ParticleSprites;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
-import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -26,14 +24,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
  */
 @OnlyIn(Dist.CLIENT)
 public class FluidDripParticle extends TextureSheetParticle {
-  /**
-   * The particle atlas (TextureAtlas.LOCATION_PARTICLES, deprecated as a field). The particle engine owns it and
-   * registers it with the texture manager; the model manager does not hold it, so
-   * {@code Minecraft.getTextureAtlas} cannot be used for it.
-   */
-  private static final ResourceLocation PARTICLE_ATLAS =
-    ResourceLocation.fromNamespaceAndPath("minecraft", "textures/atlas/particles.png");
-
   /** Original bobTimer: how long the drop hangs before it falls. */
   private int bobTimer = 40;
 
@@ -50,10 +40,11 @@ public class FluidDripParticle extends TextureSheetParticle {
   }
 
   private void sprite(String name) {
-    if (Minecraft.getInstance().getTextureManager().getTexture(PARTICLE_ATLAS) instanceof TextureAtlas atlas) {
-      setSprite(atlas.getSprite(ResourceLocation.fromNamespaceAndPath("minecraft", name)));
-    } else {
+    var sprite = ParticleSprites.get(name);
+    if (sprite == null) {
       remove();
+    } else {
+      setSprite(sprite);
     }
   }
 
