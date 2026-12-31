@@ -13,6 +13,7 @@ package com.peco2282.bcreborn.transport.block;
 
 import com.peco2282.bcreborn.api.transport.IPipeConnection;
 import com.peco2282.bcreborn.transport.pipe.behaviour.impl.WoodPipeLogic;
+import com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable;
 import com.peco2282.bcreborn.transport.pipe.pluggable.PowerAdapterPluggable;
 import com.peco2282.bcreborn.api.transport.PipeWire;
 import com.peco2282.bcreborn.common.utils.Utils;
@@ -336,6 +337,37 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       for (Direction direction : Direction.values()) {
         var pluggable = pipe.getPipePluggable(direction);
         if (pluggable != null) shape = Shapes.or(shape, Shapes.create(pluggable.getBoundingBox(direction)));
+      }
+    }
+    return shape;
+  }
+
+  /** Original {@code addCollisionBoxesToList()}: the pipe and its facades, except those in the transparent state. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+    VoxelShape shape = CORE_SHAPE;
+    PipeBlockEntity pipe = level.getBlockEntity(pos) instanceof PipeBlockEntity entity ? entity : null;
+    for (Direction direction : Direction.values()) {
+      if (state.getValue(PROPERTY_MAP.get(direction))) shape = Shapes.or(shape, SIDE_SHAPES.get(direction));
+      if (pipe != null && pipe.getPipePluggable(direction) instanceof FacadePluggable facade && !facade.isTransparent()) {
+        shape = Shapes.or(shape, Shapes.create(facade.getBoundingBox(direction)));
+      }
+    }
+    return shape;
+  }
+
+  /** Original {@code isSideSolid()}: only a pluggable that is solid on its side holds torches and the like. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+    VoxelShape shape = Shapes.empty();
+    if (level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) {
+      for (Direction direction : Direction.values()) {
+        PipePluggable<?> pluggable = pipe.getPipePluggable(direction);
+        if (pluggable != null && pluggable.isSolidOnSide(pipe, direction)) {
+          shape = Shapes.or(shape, Shapes.create(pluggable.getBoundingBox(direction)));
+        }
       }
     }
     return shape;

@@ -176,7 +176,7 @@ public class FacadePluggable extends PipePluggable<FacadePluggable> {
 
   @Override
   public boolean isSolidOnSide(IPipeBlockEntity pipe, Direction direction) {
-    return !isTransparent() && !isHollow();
+    return !isHollow();
   }
 
   @Override
@@ -188,7 +188,7 @@ public class FacadePluggable extends PipePluggable<FacadePluggable> {
   public static final double THICKNESS = 2.0 / 16.0;
 
   /**
-   * The facade's boxes in block space (collision and rendering): the panel, or for a hollow facade the frame around
+   * The facade's boxes in block space (rendering): the panel, or for a hollow facade the frame around
    * the 4/16..12/16 hole (original FacadeRenderHelper).
    */
   public java.util.List<AABB> getBoxes(Direction side) {

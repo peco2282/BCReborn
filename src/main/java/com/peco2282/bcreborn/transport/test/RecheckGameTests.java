@@ -224,6 +224,27 @@ public class RecheckGameTests {
     helper.succeed();
   }
 
+  /** Original addCollisionBoxesToList(): facades block the way, gates and plugs do not; only facades are solid sides. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void onlyVisibleFacadesBlockTheWay(GameTestHelper helper) {
+    var pipe = itemPipe(helper);
+    BlockPos abs = helper.absolutePos(POS);
+    var level = helper.getLevel();
+    var north = net.minecraft.core.Direction.NORTH;
+    pipe.setPipePluggable(north, new com.peco2282.bcreborn.transport.pipe.pluggable.PlugPluggable());
+    var state = helper.getBlockState(POS);
+    check(helper, state.getCollisionShape(level, abs).bounds().minZ == 0.25, "A plug does not block the way");
+    check(helper, state.getShape(level, abs).bounds().minZ == 0.125, "A plug can be clicked");
+    check(helper, !state.isFaceSturdy(level, abs, north), "A plug holds nothing");
+    pipe.setPipePluggable(north, new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(Blocks.STONE_BRICKS.defaultBlockState()));
+    check(helper, state.getCollisionShape(level, abs).bounds().minZ == 0, "A facade blocks the way");
+    check(helper, state.isFaceSturdy(level, abs, north), "A facade is a solid side");
+    pipe.setPipePluggable(north, new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(Blocks.STONE_BRICKS.defaultBlockState(), true));
+    check(helper, !state.isFaceSturdy(level, abs, north), "A hollow facade is no solid side");
+    helper.succeed();
+  }
+
   private static com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity itemPipe(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
       com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get());
