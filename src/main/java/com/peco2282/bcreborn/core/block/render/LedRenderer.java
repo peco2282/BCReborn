@@ -52,7 +52,8 @@ public final class LedRenderer {
     String[] suffixes = "architect".equals(id.getPath()) ? ARCHITECT_SUFFIXES : DEFAULT_SUFFIXES;
 
     int faces;
-    Direction front = state.hasProperty(BuildCraftBlock.HORIZONTAL_FACING) ? state.getValue(BuildCraftBlock.HORIZONTAL_FACING) : null;
+    boolean turns = state.getBlock() instanceof BuildCraftBlock block && block.isHorizontalRotatable();
+    Direction front = turns ? state.getValue(BuildCraftBlock.HORIZONTAL_FACING) : null;
     if (front != null) {
       faces = BoxQuads.mask(front);
     } else {

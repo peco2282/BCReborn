@@ -82,9 +82,13 @@ public class PumpBlock extends BuildCraftBlock {
     builder.add(HORIZONTAL_FACING);
   }
 
+  /**
+   * The original pump looks the same from every side and does not turn (its LEDs are on all four sides). The state
+   * property only stays so that saved worlds and blueprints keep loading.
+   */
   @Override
-  public boolean isHorizontalRotatable() {
-    return true;
+  public boolean isRotatable() {
+    return false;
   }
 
   /** Original BlockPump.onNeighborBlockChange(): a redstone signal stops the pump. */

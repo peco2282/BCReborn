@@ -148,4 +148,15 @@ public class AppearanceGameTests {
     filler.getBuilders().clear();
     helper.succeed();
   }
+
+  /** Original {@code BlockPump} has no front (LEDs on all four sides), the Mining Well and the Quarry have one. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void pumpHasNoFront(GameTestHelper helper) {
+    check(FactoryBlocks.PUMP.get().getDirectionProperty() == null, "A wrench must not turn the pump");
+    for (var block : java.util.List.of(FactoryBlocks.MINING_WELL.get(), com.peco2282.bcreborn.builders.BuildersBlock.QUARRY.get())) {
+      check(block.getDirectionProperty() == com.peco2282.bcreborn.common.block.BuildCraftBlock.HORIZONTAL_FACING, block + " has a front");
+    }
+    helper.succeed();
+  }
 }
