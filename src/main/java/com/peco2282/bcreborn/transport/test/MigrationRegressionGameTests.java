@@ -470,4 +470,24 @@ public class MigrationRegressionGameTests {
   private static void check(GameTestHelper helper, boolean condition, String message) {
     if (!condition) throw new net.minecraft.gametest.framework.GameTestAssertException(message);
   }
+
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void blocksOfMissingModsAreMissing(GameTestHelper helper) {
+    MappingRegistry writer = new MappingRegistry();
+    writer.getIdForBlock(net.minecraft.world.level.block.Blocks.STONE);
+    CompoundTag mappings = new CompoundTag();
+    writer.write(mappings);
+    String saved = mappings.toString();
+    try {
+      mappings = net.minecraft.nbt.TagParser.parseTag(saved.replace("minecraft:stone", "missing_mod:stone"));
+    } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+      throw new net.minecraft.gametest.framework.GameTestAssertException("The mapping must parse: " + saved);
+    }
+    MappingRegistry reader = new MappingRegistry();
+    reader.read(mappings);
+    boolean missing = false;
+    try { reader.getBlockForId(0); } catch (MappingNotFoundException expected) { missing = true; }
+    check(helper, missing, "A block of a missing mod must be missing, not air: " + mappings);
+    helper.succeed();
+  }
 }

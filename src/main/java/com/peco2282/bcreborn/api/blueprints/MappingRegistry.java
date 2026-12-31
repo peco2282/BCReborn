@@ -360,7 +360,7 @@ public class MappingRegistry {
       }
       String name = sub.getString("name");
       ResourceLocation rl = ResourceLocation.tryParse(name);
-      Block b = rl != null ? BuiltInRegistries.BLOCK.get(rl) : null;
+      Block b = rl != null ? BuiltInRegistries.BLOCK.getOptional(rl).orElse(null) : null;
 
       if (b != null) {
         BLOCK.register(b);
