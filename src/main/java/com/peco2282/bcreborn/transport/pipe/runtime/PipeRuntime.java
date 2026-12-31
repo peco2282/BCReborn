@@ -101,7 +101,10 @@ public final class PipeRuntime {
     this.host = host;
     this.itemTransport = new ItemTransportModule(host);
     for (Direction direction : Direction.values()) {
-      filters.put(direction, new SimpleInventory(9, "Filter " + direction.name(), 1));
+      SimpleInventory filter = new SimpleInventory(9, "Filter " + direction.name(), 1);
+      // A filter set in the screen must mark the chunk for saving.
+      filter.addListener(host);
+      filters.put(direction, filter);
     }
     reconfigure(type, material);
   }
@@ -430,12 +433,12 @@ public final class PipeRuntime {
     BlockPos pos = host.getBlockPos().relative(dir);
     if (!level.isLoaded(pos) || !(level.getBlockEntity(pos) instanceof PipeBlockEntity neighbor)) return null;
     if (!neighbor.getRuntime().wireSet[wire.ordinal()]) return null;
+    if (host.hasBlockingPluggable(dir) || neighbor.hasBlockingPluggable(dir.getOpposite())) return null;
     // Original: a structure pipe carries wires to and from any pipe next to it, connected or not.
     if (type == PipeType.STRUCTURE || neighbor.getPipeType() == PipeType.STRUCTURE) return neighbor;
     if (!PipeBlock.isConnected(host.getBlockState(), dir) || !PipeBlock.isConnected(neighbor.getBlockState(), dir.getOpposite())) {
       return null;
     }
-    if (host.hasBlockingPluggable(dir) || neighbor.hasBlockingPluggable(dir.getOpposite())) return null;
     return neighbor;
   }
 

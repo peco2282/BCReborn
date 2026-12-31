@@ -64,6 +64,11 @@ public class FilteredBufferBlockEntity extends BuildCraftBlockEntity implements 
   protected void tick(Level level, BlockPos pos, BlockState state) {
   }
 
+  {
+    storage.addListener(this);
+    filters.addListener(this);
+  }
+
   @Override
   public int getContainerSize() {
     return storage.getContainerSize();
