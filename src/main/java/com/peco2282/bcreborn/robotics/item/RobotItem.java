@@ -31,6 +31,7 @@ import com.peco2282.bcreborn.robotics.entity.RobotEntity;
 import com.peco2282.bcreborn.robotics.render.RobotItemRenderer;
 import com.peco2282.bcreborn.robotics.station.RobotStationPluggable;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
+import com.peco2282.bcreborn.transport.pipe.behaviour.impl.IronPipeLogic;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -214,7 +215,9 @@ public class RobotItem extends BuildCraftItem {
       return InteractionResult.PASS;
     }
 
-    Direction side = context.getClickedFace();
+    // Original: the station that is aimed at, whichever of its faces was clicked.
+    Direction arm = IronPipeLogic.resolveHitArm(context.getClickedPos(), context.getHitResult());
+    Direction side = arm != null ? arm : context.getClickedFace();
     PipePluggable<?> pluggable = pipe.sideProperties.pluggables[side.ordinal()];
     if (!(pluggable instanceof RobotStationPluggable stationPluggable)) {
       return InteractionResult.PASS;

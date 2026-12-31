@@ -607,4 +607,35 @@ public class RobotGameTests {
       level.setChunkForced(cx, cz, false);
     });
   }
+
+  /** Original ItemRobot.onItemUse(): the robot goes to the station that is aimed at, whichever of its faces is clicked. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void robotItemIsPlacedFromAnyFaceOfTheStation(GameTestHelper helper) {
+    DockingStation<?> station = placeStation(helper);
+    var player = net.minecraftforge.common.util.FakePlayerFactory.get(helper.getLevel(),
+      new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "RobotPlacer"));
+    player.getAbilities().instabuild = false;
+    ItemStack item = com.peco2282.bcreborn.robotics.item.RobotItem.createRobotStack(RoboticsRedstoneRobots.ROBOT_PICKER.get(), 0);
+    player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item);
+    BlockPos pipe = helper.absolutePos(PIPE);
+    // The north face of the station on top of the pipe.
+    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pipe).add(0, 0.32, -0.25), Direction.NORTH, pipe, false);
+    item.useOn(new net.minecraft.world.item.context.UseOnContext(player, net.minecraft.world.InteractionHand.MAIN_HAND, hit));
+    check(helper, station.isTaken() && item.isEmpty(), "The robot must dock at the clicked station, left " + item);
+    check(helper, station.robotTaking() instanceof RobotEntity, "The station must know its robot");
+    RobotEntity robot = (RobotEntity) station.robotTaking();
+    var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+    ItemStack stand = new ItemStack(Items.ARMOR_STAND);
+    player.setItemInHand(hand, stand);
+    robot.mobInteract(player, hand);
+    check(helper, stand.getCount() == 1, "An armour stand is nothing a robot wears");
+    ItemStack skull = new ItemStack(Items.SKELETON_SKULL);
+    player.setItemInHand(hand, skull);
+    robot.mobInteract(player, hand);
+    check(helper, skull.isEmpty(), "A skull is worn");
+    robot.discard();
+    helper.succeed();
+  }
+
 }
