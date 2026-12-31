@@ -65,8 +65,9 @@ public class ActionValve extends BCStatement implements IActionInternal {
   public void actionActivate(IStatementContainer container, IStatementParameter[] parameters) {
     // Original: with a direction parameter only that side, otherwise every side.
     if (!(container.getTile() instanceof PipeBlockEntity pipe)) return;
-    if (parameters.length > 0 && parameters[0] instanceof StatementParameterDirection param && param.direction != null) {
-      pipe.setValve(param.direction, state.inputOpen, state.outputOpen);
+    if (parameters.length > 0 && parameters[0] instanceof StatementParameterDirection param) {
+      // Original: a parameter without a side changes nothing; only no parameter at all means every side.
+      if (param.direction != null) pipe.setValve(param.direction, state.inputOpen, state.outputOpen);
     } else {
       for (Direction side : Direction.values()) {
         pipe.setValve(side, state.inputOpen, state.outputOpen);

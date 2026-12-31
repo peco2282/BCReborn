@@ -17,6 +17,7 @@ import com.peco2282.bcreborn.api.statements.IStatement;
 import com.peco2282.bcreborn.api.statements.IStatementContainer;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
 import com.peco2282.bcreborn.api.statements.StatementMouseClick;
+import com.peco2282.bcreborn.api.transport.IPipeBlockEntity;
 import com.peco2282.bcreborn.common.utils.StringUtils;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
@@ -58,15 +59,15 @@ public class StatementParameterDirection implements IStatementParameter {
 
   @Override
   public void onClick(@Nullable IStatementContainer source, @Nullable IStatement stmt, ItemStack stack, StatementMouseClick mouse) {
-    // Direction parameter logic usually depends on pipe connection, but we can cycle directions
-    int dirIdx = direction == null ? -1 : direction.ordinal();
-    dirIdx = (dirIdx + (mouse.button() > 0 ? -1 : 1)) % 7;
-    if (dirIdx < -1) dirIdx = 5;
-    if (dirIdx == -1 || dirIdx == 6) {
-      direction = null;
-    } else {
-      direction = Direction.values()[dirIdx];
+    // Original: on to the next side that the pipe is connected to.
+    if (source == null || !(source.getTile() instanceof IPipeBlockEntity pipe)) return;
+    int index = direction == null ? (mouse.button() > 0 ? 6 : -1) : direction.ordinal();
+    for (int i = 0; i < 6; i++) {
+      index = Math.floorMod(index + (mouse.button() > 0 ? -1 : 1), 6);
+      direction = Direction.from3DDataValue(index);
+      if (pipe.isPipeConnected(direction)) return;
     }
+    direction = null;
   }
 
   @Override

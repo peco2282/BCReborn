@@ -138,6 +138,28 @@ public class GateActionGameTests {
     });
   }
 
+  /** Original StatementParameterDirection: a click goes to the next connected side, and no side means no change. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void valveDirectionOffersConnectedSides(GameTestHelper helper) {
+    helper.setBlock(PIPE.north(), Blocks.CHEST.defaultBlockState());
+    helper.setBlock(PIPE.south(), Blocks.CHEST.defaultBlockState());
+    PipeBlockEntity pipe = placePipe(helper, PipeType.ITEM, PipeMaterial.COBBLESTONE);
+    Gate gate = gateWithAction(pipe, TransportStatements.ACTION_VALVE.get(ValveState.OPEN).get());
+    StatementParameterDirection param = new StatementParameterDirection();
+    IStatementParameter[] params = {param, null, null};
+    TransportStatements.ACTION_VALVE.get(ValveState.CLOSED).get().actionActivate(gate, params);
+    check(helper, pipe.isOutputOpen(Direction.NORTH) && pipe.isOutputOpen(Direction.SOUTH), "A parameter without a side must change nothing");
+    StatementMouseClick left = new StatementMouseClick(0, false);
+    for (Direction expected : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.NORTH}) {
+      param.onClick(gate, null, ItemStack.EMPTY, left);
+      check(helper, param.direction == expected, "The next connected side is " + expected + ", got " + param.direction);
+    }
+    param.onClick(gate, null, ItemStack.EMPTY, new StatementMouseClick(1, false));
+    check(helper, param.direction == Direction.SOUTH, "A right click goes back to south, got " + param.direction);
+    helper.succeed();
+  }
+
   /** Original filters: a parameter whose item was taken out again is no filter; the robot parameter ends empty. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
