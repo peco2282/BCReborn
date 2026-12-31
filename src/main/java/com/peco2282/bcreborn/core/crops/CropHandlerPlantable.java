@@ -99,7 +99,12 @@ public class CropHandlerPlantable implements ICropHandler {
   @Override
   public boolean harvestCrop(Level world, BlockPos pos, List<ItemStack> drops) {
     if (!world.isClientSide) {
-      return BlockUtils.breakBlock((ServerLevel) world, pos, drops);
+      var state = world.getBlockState(pos);
+      if (BlockUtils.breakBlock((ServerLevel) world, pos, drops)) {
+        world.levelEvent(net.minecraft.world.level.block.LevelEvent.PARTICLES_DESTROY_BLOCK, pos,
+          net.minecraft.world.level.block.Block.getId(state));
+        return true;
+      }
     }
     return false;
   }
