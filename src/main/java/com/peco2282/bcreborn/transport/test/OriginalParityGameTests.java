@@ -231,8 +231,8 @@ public class OriginalParityGameTests {
     check(!requester.canPlaceItem(0, new ItemStack(Items.DIRT)), "Another item does not fit a requested slot");
     check(!requester.canPlaceItem(1, new ItemStack(Items.COBBLESTONE)), "Nothing fits a slot without a request");
     var handler = requester.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.UP).resolve();
-    handler.ifPresent(h -> check(h.insertItem(1, new ItemStack(Items.DIRT), true).getCount() == 1,
-      "Pipes and hoppers follow the same rule"));
+    check(handler.isPresent(), "Pipes and hoppers reach the slots");
+    check(handler.get().insertItem(1, new ItemStack(Items.DIRT), true).getCount() == 1, "Pipes and hoppers follow the same rule");
     helper.succeed();
   }
 

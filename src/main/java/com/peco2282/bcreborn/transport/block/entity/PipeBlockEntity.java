@@ -277,7 +277,6 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   private Direction stripesActionDirection;
   /** Set while {@code PipeExtensionListener} moves this pipe, so removing it drops nothing. */
   private boolean moving;
-
   @Nullable
   public Direction getStripesActionDirection() {
     return stripesActionDirection;
@@ -741,6 +740,8 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
     if (cap == ForgeCapabilities.ITEM_HANDLER && runtime.type() == PipeType.ITEM) {
       return (side == null ? itemHandlerCap : itemSideCaps.get(side)).cast();
     }
+    // The slots of other pipes are not for machines.
+    if (cap == ForgeCapabilities.ITEM_HANDLER) return LazyOptional.empty();
     if (cap == ForgeCapabilities.FLUID_HANDLER && runtime.type() == PipeType.FLUID) {
       return (side == null ? fluidHandlerCap : fluidSideCaps.get(side)).cast();
     }

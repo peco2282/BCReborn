@@ -27,6 +27,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Container;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,6 +38,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.InvWrapper;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
@@ -50,6 +55,9 @@ public abstract class BuildCraftBlockEntity extends BlockEntity implements IEner
   private long worldTimeEnergyReceive;
   @Nullable
   private EnergyStorage battery;
+  /** The slots of a machine that is a {@link Container}, by side; the last one is for a caller without a side. */
+  @SuppressWarnings("unchecked")
+  private final LazyOptional<IItemHandler>[] itemHandlers = new LazyOptional[Direction.values().length + 1];
 
   public BuildCraftBlockEntity(BlockEntityType<?> p_155228_, BlockPos p_155229_, BlockState p_155230_) {
     super(p_155228_, p_155229_, p_155230_);
@@ -236,6 +244,23 @@ public abstract class BuildCraftBlockEntity extends BlockEntity implements IEner
       var energy = this.getBattery();
       return LazyOptional.of(() -> energy).cast();
     }
+    // Original pipes and hoppers reach every IInventory; machines with narrower rules answer before this.
+    if (cap == ForgeCapabilities.ITEM_HANDLER && this instanceof Container container && !isRemoved()) {
+      int index = side == null ? itemHandlers.length - 1 : side.ordinal();
+      if (itemHandlers[index] == null || !itemHandlers[index].isPresent()) {
+        itemHandlers[index] = LazyOptional.of(() -> container instanceof WorldlyContainer sided
+          ? new SidedInvWrapper(sided, side) : new InvWrapper(container));
+      }
+      return itemHandlers[index].cast();
+    }
     return super.getCapability(cap, side);
+  }
+
+  @Override
+  public void invalidateCaps() {
+    super.invalidateCaps();
+    for (LazyOptional<IItemHandler> handler : itemHandlers) {
+      if (handler != null) handler.invalidate();
+    }
   }
 }

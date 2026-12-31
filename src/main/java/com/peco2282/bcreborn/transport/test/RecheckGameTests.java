@@ -135,4 +135,81 @@ public class RecheckGameTests {
     helper.getLevel().getEntitiesOfClass(ArmorStand.class, new net.minecraft.world.phys.AABB(abs).inflate(1)).forEach(ArmorStand::discard);
     helper.succeed();
   }
+
+  /**
+   * Original PipeTransportItems.canPipeConnect(): an item pipe joins every IInventory. These machines had no item
+   * capability, so no pipe or wooden pipe reached them.
+   */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void itemPipesJoinEveryMachineWithSlots(GameTestHelper helper) {
+    var machines = java.util.List.of(com.peco2282.bcreborn.factory.FactoryBlocks.AUTO_WORKBENCH.get(),
+      com.peco2282.bcreborn.robotics.RoboticsBlocks.REQUESTER.get(), com.peco2282.bcreborn.robotics.RoboticsBlocks.ZONE_PLAN.get(),
+      com.peco2282.bcreborn.builders.BuildersBlock.ARCHITECT.get(), com.peco2282.bcreborn.builders.BuildersBlock.BLUEPRINT_LIBRARY.get(),
+      com.peco2282.bcreborn.builders.BuildersBlock.BUILDER.get(), com.peco2282.bcreborn.builders.BuildersBlock.FILLER.get());
+    var pipe = com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
+      com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get();
+    for (var machine : machines) {
+      helper.setBlock(POS, machine);
+      var state = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(pipe.defaultBlockState(), helper.getLevel(),
+        helper.absolutePos(POS.above()));
+      helper.setBlock(POS.above(), state);
+      check(helper, com.peco2282.bcreborn.transport.block.PipeBlock.isConnected(helper.getBlockState(POS.above()),
+        net.minecraft.core.Direction.DOWN), "An item pipe must join " + machine);
+      helper.setBlock(POS.above(), Blocks.AIR);
+      helper.setBlock(POS, Blocks.AIR);
+    }
+    helper.succeed();
+  }
+
+  /** Original TileRequester / TileAutoWorkbench: what a pipe may put in and take out follows the slots' own rules. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void pipesFillTheRequester(GameTestHelper helper) {
+    helper.setBlock(POS, com.peco2282.bcreborn.robotics.RoboticsBlocks.REQUESTER.get());
+    var requester = TestBlocks.be(helper, POS, com.peco2282.bcreborn.robotics.block.entity.RequesterBlockEntity.class);
+    requester.setRequest(3, new ItemStack(Items.COBBLESTONE, 16));
+    var pipe = com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
+      com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get();
+    helper.setBlock(POS.above(), net.minecraft.world.level.block.Block.updateFromNeighbourShapes(pipe.defaultBlockState(),
+      helper.getLevel(), helper.absolutePos(POS.above())));
+    TestBlocks.be(helper, POS.above(), com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity.class)
+      .injectItemWithSpeed(new ItemStack(Items.COBBLESTONE, 5), net.minecraft.core.Direction.UP, 0.05F, null);
+    helper.succeedWhen(() -> helper.assertTrue(requester.getItem(3).is(Items.COBBLESTONE) && requester.getItem(3).getCount() == 5,
+      "The pipe must fill the requested slot, got " + requester.getItem(3)));
+  }
+
+  /** Original TileAutoWorkbench.canExtractItem(): only the result can be taken out, from every side. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void pipesTakeOnlyTheResultOfTheWorkbench(GameTestHelper helper) {
+    helper.setBlock(POS, com.peco2282.bcreborn.factory.FactoryBlocks.AUTO_WORKBENCH.get());
+    var bench = TestBlocks.be(helper, POS, com.peco2282.bcreborn.factory.block.entity.AutoWorkbenchBlockEntity.class);
+    int result = com.peco2282.bcreborn.factory.block.entity.AutoWorkbenchBlockEntity.SLOT_RESULT;
+    bench.setItem(0, new ItemStack(Items.OAK_LOG, 2));
+    bench.setItem(result, new ItemStack(Items.OAK_PLANKS, 4));
+    for (var side : net.minecraft.core.Direction.values()) {
+      var items = bench.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HANDLER, side).resolve().orElse(null);
+      check(helper, items != null, "The workbench offers its slots at " + side);
+      int planks = 0;
+      for (int slot = 0; slot < items.getSlots(); slot++) {
+        ItemStack taken = items.extractItem(slot, 64, true);
+        check(helper, taken.isEmpty() || taken.is(Items.OAK_PLANKS), "Materials stay in, got " + taken);
+        planks += taken.getCount();
+      }
+      check(helper, planks == 4, "The result can be taken at " + side + ", got " + planks);
+    }
+    helper.succeed();
+  }
+
+  private static com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity itemPipe(GameTestHelper helper) {
+    helper.setBlock(POS, com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
+      com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get());
+    return TestBlocks.be(helper, POS, com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity.class);
+  }
+
+  private static java.util.List<net.minecraft.world.entity.item.ItemEntity> drops(GameTestHelper helper) {
+    return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+      new net.minecraft.world.phys.AABB(helper.absolutePos(POS)).inflate(1), e -> e.isAlive());
+  }
 }
