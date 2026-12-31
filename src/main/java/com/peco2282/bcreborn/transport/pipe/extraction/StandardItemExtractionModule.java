@@ -88,7 +88,8 @@ public class StandardItemExtractionModule implements ExtractionModule {
     IItemHandler inventory = inventory(pipe);
     Pick pick = inventory == null ? null : selector.select(inventory);
     // Original shouldTick(): before 16 ticks only if the energy pays for the whole next stack.
-    boolean early = pick != null && energy >= pick.limit() * ENERGY_PER_ITEM;
+    // Original shouldTick(): an inventory with nothing to pull ends the wait early, too (Emzuli goes on to its next preset).
+    boolean early = inventory != null && energy >= (pick == null ? 0 : pick.limit()) * ENERGY_PER_ITEM;
     if (!(ticks < MAX_PULL_TICKS ? early : energy >= ENERGY_PER_ITEM)) return false;
 
     if (pick != null && pipe.getTravelingItems().size() < ItemTransportModule.MAX_PIPE_STACKS) {

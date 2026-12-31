@@ -724,4 +724,19 @@ public class OriginalParityGameTests {
     check(destinations.keySet().equals(java.util.Set.of(Direction.EAST)), "Water may only go east, got " + destinations.keySet());
     helper.succeed();
   }
+
+  /** Original {@code PipeItemsWood.shouldTick()}: beside an inventory with nothing to pull the wait is 8 ticks, without power. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 60)
+  public void woodenPipeRestartsItsWaitAtAnEmptyChest(GameTestHelper helper) {
+    helper.setBlock(CENTER.west(), Blocks.CHEST);
+    PipeBlockEntity pipe = placePipe(helper, CENTER, PipeType.ITEM, PipeMaterial.WOOD);
+    int[] most = {0};
+    helper.onEachTick(() -> most[0] = Math.max(most[0], pipe.getTicksSincePull()));
+    helper.runAfterDelay(30, () -> {
+      check(pipe.getExtractionSide() == Direction.WEST, "The pipe must pull from the chest");
+      check(most[0] >= 7 && most[0] <= 9, "The wait must restart after 8 ticks, got " + most[0]);
+      helper.succeed();
+    });
+  }
 }
