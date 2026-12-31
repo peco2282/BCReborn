@@ -84,7 +84,7 @@ public class PipeModel extends TwoWayModel {
   }
 
   /** The arm a face runs along, or null for a face of the centre. */
-  private static @Nullable Direction arm(BakedQuad quad) {
+  static @Nullable Direction arm(BakedQuad quad) {
     int[] vertices = quad.getVertices();
     for (Direction side : Direction.values()) {
       if (side.getAxis() == quad.getDirection().getAxis()) continue;

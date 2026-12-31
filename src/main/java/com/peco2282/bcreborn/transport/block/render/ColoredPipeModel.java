@@ -101,7 +101,7 @@ public class ColoredPipeModel extends BakedModelWrapper<BakedModel> {
     return result;
   }
 
-  private static BakedQuad retexture(BakedQuad quad, TextureAtlasSprite target) {
+  static BakedQuad retexture(BakedQuad quad, TextureAtlasSprite target) {
     TextureAtlasSprite source = quad.getSprite();
     int[] vertices = quad.getVertices().clone();
     for (int i = 0; i + VERTEX_SIZE <= vertices.length; i += VERTEX_SIZE) {

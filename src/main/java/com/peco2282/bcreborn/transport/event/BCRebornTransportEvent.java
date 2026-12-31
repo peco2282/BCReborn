@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import com.peco2282.bcreborn.transport.block.render.ColoredPipeModel;
 import com.peco2282.bcreborn.transport.block.render.GateItemModel;
 import com.peco2282.bcreborn.transport.block.render.PipeModel;
+import com.peco2282.bcreborn.transport.block.render.PowerSourcePipeModel;
 import com.peco2282.bcreborn.transport.block.render.StainedPipeModel;
 import com.peco2282.bcreborn.transport.gates.GateLayers;
 import net.minecraft.client.resources.model.ModelResourceLocation;
@@ -117,6 +118,8 @@ public class BCRebornTransportEvent {
     wrapPipe(event, PipeType.ITEM, PipeMaterial.LAPIS, model -> ColoredPipeModel.byColor(model, "block/pipes/pipe_items_lapis_", DyeColor.BLUE));
     wrapPipe(event, PipeType.ITEM, PipeMaterial.DAIZULI, model -> ColoredPipeModel.byColor(model, "block/pipes/pipe_items_daizuli_", DyeColor.BLACK));
     wrapPipe(event, PipeType.ENERGY, PipeMaterial.IRON, ColoredPipeModel::byPowerMode);
+    wrapPipe(event, PipeType.ENERGY, PipeMaterial.WOOD, model -> new PowerSourcePipeModel(model, BCRebornTransport.location("block/pipes/pipe_all_wood_solid")));
+    wrapPipe(event, PipeType.ENERGY, PipeMaterial.EMERALD, model -> new PowerSourcePipeModel(model, BCRebornTransport.location("block/pipes/pipe_all_emerald_solid")));
     // Every pipe can be stained (original glassColor); this wraps the Lapis / Daizuli wrappers too.
     TransportBlocks.pipesForEach((type, material, block) -> {
       if (block == null) return;

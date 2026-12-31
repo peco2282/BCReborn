@@ -11,8 +11,11 @@
  */
 package com.peco2282.bcreborn.transport.pipe.extraction;
 
+import com.peco2282.bcreborn.transport.TransportConfig;
 import com.peco2282.bcreborn.common.item.EnergyStorage;
 import net.minecraft.nbt.CompoundTag;
+
+import java.util.function.BooleanSupplier;
 
 /**
  * Original {@code PipeFluidsWood.liquidToExtract}: the wooden and emerald fluid pipes turn the energy they receive
@@ -22,22 +25,32 @@ import net.minecraft.nbt.CompoundTag;
  * The stored value is that amount in mB; to engines the battery reports RF (20 RF when full).
  */
 public class FluidExtractionBattery extends EnergyStorage {
-  /** Original getEnergyMultiplier(): mB per RF. */
-  public static final int MB_PER_RF = 50;
-  /** Original getMaxExtractionFluid(). */
-  public static final int MAX_LIQUID = 1000;
+  /** Whether there is something to pull from; original: without it no energy is taken. */
+  private final BooleanSupplier hasSource;
 
-  public FluidExtractionBattery(int liquid) {
-    super(MAX_LIQUID, MAX_LIQUID, 0, Math.max(0, Math.min(liquid, MAX_LIQUID)));
+  /** Original getEnergyMultiplier(): mB per RF. */
+  public static int mbPerRf() {
+    return 5 * TransportConfig.getBaseFluidRate();
+  }
+
+  /** Original getMaxExtractionFluid(). */
+  public static int maxLiquid() {
+    return 100 * TransportConfig.getBaseFluidRate();
+  }
+
+  public FluidExtractionBattery(int liquid, BooleanSupplier hasSource) {
+    super(maxLiquid(), maxLiquid(), 0, Math.max(0, Math.min(liquid, maxLiquid())));
+    this.hasSource = hasSource;
   }
 
   /** Original receiveEnergy(): only whole RF that still fit into the buffer are taken. */
   @Override
   public int receiveEnergy(int maxReceive, boolean simulate) {
-    int maxToReceive = (MAX_LIQUID - getLiquid()) / MB_PER_RF;
+    if (!hasSource.getAsBoolean()) return 0;
+    int maxToReceive = (maxLiquid() - getLiquid()) / mbPerRf();
     int received = Math.max(0, Math.min(maxReceive, maxToReceive));
     if (!simulate && received > 0) {
-      addEnergy(0, received * MB_PER_RF, false);
+      addEnergy(0, received * mbPerRf(), false);
     }
     return received;
   }
@@ -49,17 +62,17 @@ public class FluidExtractionBattery extends EnergyStorage {
 
   @Override
   public int getEnergyStored() {
-    return getLiquid() / MB_PER_RF;
+    return getLiquid() / mbPerRf();
   }
 
   @Override
   public int getMaxEnergyStored() {
-    return MAX_LIQUID / MB_PER_RF;
+    return maxLiquid() / mbPerRf();
   }
 
   @Override
   public boolean canReceive() {
-    return getLiquid() + MB_PER_RF <= MAX_LIQUID;
+    return getLiquid() + mbPerRf() <= maxLiquid();
   }
 
   /** The fluid the pipe may still pull, in mB. */
@@ -75,6 +88,6 @@ public class FluidExtractionBattery extends EnergyStorage {
   /** Only the amount is read; older saves had a 1024 RF battery with other limits. */
   @Override
   public void read(CompoundTag tag) {
-    setEnergy(Math.min(tag.getInt("energy"), MAX_LIQUID));
+    setEnergy(Math.min(tag.getInt("energy"), maxLiquid()));
   }
 }

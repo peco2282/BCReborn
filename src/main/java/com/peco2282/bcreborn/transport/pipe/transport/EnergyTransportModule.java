@@ -64,6 +64,8 @@ public class EnergyTransportModule {
   private final boolean[] powerSources = new boolean[6];
   private int sources;
   private int requestedEnergy;
+  /** Far above any real demand; keeps the sum over six sides inside an int. */
+  private static final int MAX_QUERY = Integer.MAX_VALUE / 8;
   private int lastRequestedEnergy;
   private boolean allowExtraction;
   public int[] nextPowerQuery = new int[6];
@@ -346,12 +348,25 @@ public class EnergyTransportModule {
     return neighbor.getCapability(ForgeCapabilities.ENERGY, side.getOpposite()).isPresent();
   }
 
+  /** The sides with a power source, one bit per side. */
+  public int powerSourceMask(Level level) {
+    int mask = 0;
+    for (Direction dir : Direction.values()) {
+      if (isSourceSide(level, pipe.getBlockPos(), dir)) mask |= 1 << dir.get3DDataValue();
+    }
+    return mask;
+  }
+
+  private boolean isSourceSide(Level level, BlockPos pos, Direction dir) {
+    return pipe.canTransferEnergy(dir) && level.isLoaded(pos.relative(dir))
+      && isPowerSource(level.getBlockEntity(pos.relative(dir)), dir);
+  }
+
   /** Original {@code PipePowerWood.updateEntity()}. */
   private void tickSource(Level level, BlockPos pos) {
     sources = 0;
     for (Direction dir : Direction.values()) {
-      boolean source = pipe.canTransferEnergy(dir) && level.isLoaded(pos.relative(dir))
-        && isPowerSource(level.getBlockEntity(pos.relative(dir)), dir);
+      boolean source = isSourceSide(level, pos, dir);
       powerSources[dir.ordinal()] = source;
       if (source) sources++;
     }
@@ -399,6 +414,13 @@ public class EnergyTransportModule {
     if (!powerSources[from.ordinal()]) return 0;
     int space = sourceBattery.getMaxEnergyStored() - sourceBattery.getEnergyStored();
     return sourceBattery.receiveEnergy(simulate ? Math.min(maxReceive, lastRequestedEnergy) : Math.min(maxReceive, space), simulate);
+  }
+
+  /** Whether the battery of a source pipe is above 95% or, with {@code high} false, below 5%. */
+  public boolean isSourceLevel(boolean high) {
+    if (sourceBattery == null) return false;
+    float level = (float) sourceBattery.getEnergyStored() / sourceBattery.getMaxEnergyStored();
+    return high ? level > 0.95F : level < 0.05F;
   }
 
   public int getSourceEnergy() {
@@ -476,7 +498,8 @@ public class EnergyTransportModule {
       if (level == null || !(level.getBlockEntity(pipe.getBlockPos().relative(from)) instanceof PipeBlockEntity)) return;
       requestedEnergy = (int) Math.min(Integer.MAX_VALUE, (long) requestedEnergy + Math.max(0, amount));
     }
-    nextPowerQuery[side] = (int) Math.min(maxPower, (long) nextPowerQuery[side] + Math.max(0, amount));
+    // Original: not limited here (only what is passed on is), so that branches share by what they ask for.
+    nextPowerQuery[side] = (int) Math.min(MAX_QUERY, (long) nextPowerQuery[side] + Math.max(0, amount));
   }
 
   /**

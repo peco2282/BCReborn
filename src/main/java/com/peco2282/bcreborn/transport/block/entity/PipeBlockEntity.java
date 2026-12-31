@@ -260,7 +260,9 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
    * ({@link FluidExtractionBattery}).
    */
   private EnergyStorage newExtractionBattery(int stored) {
-    if (runtime.type() == PipeType.FLUID) return new FluidExtractionBattery(stored);
+    if (runtime.type() == PipeType.FLUID) {
+      return new FluidExtractionBattery(stored, () -> level == null || com.peco2282.bcreborn.transport.pipe.behaviour.impl.WoodPipeLogic.hasSource(this));
+    }
     if (runtime.material() == PipeMaterial.STRIPES) {
       return new EnergyStorage(StripesPipe.BATTERY, StripesPipe.MAX_RECEIVE, 0, Math.min(stored, StripesPipe.BATTERY));
     }
@@ -576,6 +578,21 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   /** The limit an Iron kinesis pipe is drawn with; read by the client's pipe model. */
   public static final ModelProperty<PowerMode> POWER_MODE = new ModelProperty<>();
 
+  /** The sides with a power source, one bit each, of a Wood or Emerald kinesis pipe; read by the client's pipe model. */
+  public static final ModelProperty<Integer> POWER_SOURCES = new ModelProperty<>();
+  private int shownPowerSources;
+
+  /** Client (original {@code PipePowerWood.updateEntity()}): redraws the arms when a power source comes or goes. */
+  public void updateShownPowerSources() {
+    EnergyTransportModule module = runtime.energyTransport();
+    if (level == null || module == null) return;
+    int sources = module.powerSourceMask(level);
+    if (sources == shownPowerSources) return;
+    shownPowerSources = sources;
+    requestModelDataUpdate();
+    level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+  }
+
   private boolean hasPowerModeTexture() {
     return runtime.type() == PipeType.ENERGY && runtime.material() == PipeMaterial.IRON;
   }
@@ -590,11 +607,12 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   @Override
   public ModelData getModelData() {
     DyeColor glass = runtime.glassColor();
-    if (!hasColorTexture() && !hasPowerModeTexture() && glass == null) return ModelData.EMPTY;
+    if (!hasColorTexture() && !hasPowerModeTexture() && glass == null && shownPowerSources == 0) return ModelData.EMPTY;
     ModelData.Builder builder = ModelData.builder();
     if (hasColorTexture()) builder.with(PIPE_COLOR, PipeColorLogic.colorOf(this));
     if (hasPowerModeTexture()) builder.with(POWER_MODE, PowerMode.fromMaxPower(getIronPipeEnergyLimit()));
     if (glass != null) builder.with(GLASS_COLOR, glass);
+    if (shownPowerSources != 0) builder.with(POWER_SOURCES, shownPowerSources);
     return builder.build();
   }
 

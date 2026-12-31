@@ -109,12 +109,10 @@ public class PowerPipeGameTests {
     var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at), Direction.UP, at, false);
     // Through the block, as a right click does: the block picks which behaviour method gets the click.
     Runnable click = () -> iron.getBlockState().use(helper.getLevel(), player, hand, hit);
-    check(helper, iron.getIronPipeEnergyLimit() == 1280, "A new pipe carries 1280 RF/t");
+    check(helper, iron.getIronPipeEnergyLimit() == 20, "A new pipe has the lowest limit (metadata 0)");
     click.run();
-    check(helper, iron.getIronPipeEnergyLimit() == 1280, "An empty hand must not change the limit");
+    check(helper, iron.getIronPipeEnergyLimit() == 20, "An empty hand must not change the limit");
     player.setItemInHand(hand, new net.minecraft.world.item.ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()));
-    click.run();
-    check(helper, iron.getIronPipeEnergyLimit() == 20, "After the highest limit comes the lowest, got " + iron.getIronPipeEnergyLimit());
     click.run();
     check(helper, iron.getIronPipeEnergyLimit() == 40, "A wrench must select the next limit, got " + iron.getIronPipeEnergyLimit());
     check(helper, iron.getModelData().get(PipeBlockEntity.POWER_MODE) == com.peco2282.bcreborn.api.transport.PowerMode.M4,

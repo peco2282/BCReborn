@@ -83,7 +83,8 @@ public final class PipeRuntime {
   private int ticksSincePull;
   private int fluidRoundRobinIndex;
   private Direction ironPipeOutput = Direction.UP;
-  private int ironPipeEnergyLimit = 1280;
+  /** Original {@code PipePowerIron}: a new pipe has metadata 0, the lowest limit. */
+  private int ironPipeEnergyLimit = com.peco2282.bcreborn.api.transport.PowerMode.VALUES[0].maxPower;
   /** Original {@code PipeTransport.inputsOpen / outputsOpen}: set by the gate valve action, saved. */
   private final boolean[] inputsOpen = {true, true, true, true, true, true};
   private final boolean[] outputsOpen = {true, true, true, true, true, true};
@@ -133,6 +134,7 @@ public final class PipeRuntime {
     if (level.isClientSide) {
       if (type == PipeType.ITEM) itemTransport.tick(level, pos);
       if (fluidTransport != null) fluidTransport.clientTick();
+      if (energyTransport != null && energyTransport.isSource()) host.updateShownPowerSources();
       return;
     }
     ticksSincePull++;
