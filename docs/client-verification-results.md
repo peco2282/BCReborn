@@ -313,5 +313,20 @@ Checked in the client on the code of commit `33d16d5a`, English, world `BCR veri
 | Robot on a station | PASS | Station put on a pipe and a Picker robot placed in survival |
 | Mining pipe | PASS | The player stops at it |
 | Gate copier messages | PASS | "Gate settings copied" and "Gate copier cleared"; the texts are the port's own |
-| Drips on oil or fuel, colours on a map, wheel on gate parameters, Shift + click on phantom slots, dropped path markers | not checked in the client | GameTest or code comparison only |
-| Power in pipes, facades in the world and as items, pipe and plug items, outline and pick block on pipes, item pipes next to the workbench / requester / zone planner / architect / library, name field of the architect, selection in the library (00b66dfa to 957c7185) | not checked in the client | The client pass was put off by the user; the server side has GameTests. Scene: `/function bcr:ao0`, then `bcr:ao1` |
+| Drips on fuel | PASS | Yellow drops fall below the stone |
+| Colours on a map, wheel on gate parameters, Shift + click on phantom slots, dropped path markers | not checked in the client | GameTest or code comparison only |
+| Power in pipes | PASS | Cyan bars, thicker with more power. The red bar of an overloaded pipe was not seen |
+| Facades in the world and as items, names in tooltips | PASS | "Facade: Stone Bricks (Hollow)"; a phased facade lists "Default: Oak Planks" and "Red: Transparent" |
+| Pipe, plug, lens, frame and robot station items | PASS | |
+| Outline and pick block on pipes | PASS | Centre, arm and facade |
+| Item pipes next to the workbench, requester, zone planner, architect and library | PASS | All connect |
+| Architect: title, empty name field, red LED while working | PASS | |
+| Electronic Library: selection after a delete | PASS | The next entry is selected |
+| Robot charging at a station on an energy pipe | PASS | 2220 to 5580 RF in about 9 s, cyan light on |
+| Clicks on pipes and machines in survival | PASS | A pipe is placed next to an engine; water bucket washes a stained pipe and stays full; a wire and a facade are used up. A torch holds on the Pump, whose sides are solid in the original too |
+| Colours of glass, lenses and item boxes | FAIL → fixed and re-checked | Modern dye colours were used, and the glass covered the bars of the pipe |
+| Pipes and frames | FAIL → fixed and re-checked | The inside was not drawn, arms ended in a wall and stopped short of chests and tanks |
+| Robot station | FAIL → fixed and re-checked | Its texture was squeezed |
+| Fluid in stacked tanks | FAIL → fixed and re-checked | A gap at every joint. Water, lava and oil looked at |
+| Map on the front of the zone planner | FAIL → fixed and re-checked | It was dark at night; the original is always lit |
+| Turning of robots across the south | fixed, not seen | Code comparison only: the yaw was interpolated the long way round |
