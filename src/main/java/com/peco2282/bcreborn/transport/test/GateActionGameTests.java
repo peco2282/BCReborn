@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.transport.test;
 
+import com.peco2282.bcreborn.api.statements.StatementMouseClick;
 import com.peco2282.bcreborn.BCRebornTransport;
 import com.peco2282.bcreborn.api.statements.IStatement;
 import com.peco2282.bcreborn.api.statements.IStatementParameter;
@@ -135,5 +136,23 @@ public class GateActionGameTests {
         "A closed input must refuse items from that side");
       helper.succeed();
     });
+  }
+
+  /** Original filters: a parameter whose item was taken out again is no filter; the robot parameter ends empty. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void emptiedParametersDoNotFilter(GameTestHelper helper) {
+    var filter = new com.peco2282.bcreborn.common.inventory.filters.StatementParameterStackFilter(
+      new com.peco2282.bcreborn.api.statements.StatementParameterItemStack(ItemStack.EMPTY));
+    check(helper, !filter.hasFilter() && filter.matches(new ItemStack(Items.DIRT)), "An empty parameter must let everything through");
+    var robot = new com.peco2282.bcreborn.robotics.statements.StatementParameterRobot();
+    StatementMouseClick left = new StatementMouseClick(0, false);
+    int clicks = 0;
+    do {
+      robot.onClick(null, null, ItemStack.EMPTY, left);
+      clicks++;
+    } while (!robot.getItemStack().isEmpty() && clicks < 100);
+    check(helper, clicks > 1 && clicks < 100, "After the last board the robot parameter must be empty again, clicks " + clicks);
+    helper.succeed();
   }
 }

@@ -62,9 +62,9 @@ public class StatementParameterRobot extends StatementParameterItemStack {
   public void onClick(@Nullable IStatementContainer source, @Nullable IStatement stmt, ItemStack stack,
                       StatementMouseClick mouse) {
     if (stack.isEmpty() && (this.stack.isEmpty() || this.stack.getItem() instanceof RobotItem)) {
-      RobotUtils.getNextBoard(this.stack, mouse.button() > 0).ifPresent(nextBoard ->
-        this.stack = RobotItem.createRobotStack(nextBoard, 0)
-      );
+      // Original: after the last board the parameter is empty again.
+      this.stack = RobotUtils.getNextBoard(this.stack, mouse.button() > 0)
+        .map(nextBoard -> RobotItem.createRobotStack(nextBoard, 0)).orElse(ItemStack.EMPTY);
     } else {
       super.onClick(source, stmt, stack, mouse);
     }

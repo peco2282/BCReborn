@@ -54,7 +54,7 @@ public class ArrayStackFilter implements IStackFilter {
 
   public boolean hasFilter() {
     for (ItemStack filter : stacks) {
-      if (filter != null) {
+      if (filter != null && !filter.isEmpty()) {
         return true;
       }
     }
