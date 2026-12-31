@@ -119,6 +119,8 @@ public class RobotStationPluggable extends PipePluggable<RobotStationPluggable> 
   @Override
   public void update(IPipeBlockEntity pipe, Direction direction) {
     if (pipe.getWorld().isClientSide) return;
+    // Original TileGenericPipe.validate(): a station that was loaded with its pipe is entered in the registry again.
+    validate(pipe, direction);
     RobotStationState oldState = renderState;
     refreshRenderState();
     if (oldState != renderState) {

@@ -13,12 +13,15 @@ package com.peco2282.bcreborn.transport.test;
 
 import com.peco2282.bcreborn.BCRebornTransport;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -28,6 +31,12 @@ import com.peco2282.bcreborn.core.item.MapLocationItem;
 import com.peco2282.bcreborn.core.properties.WorldPropertyIsFluidSource;
 import com.peco2282.bcreborn.robotics.RoboticsRedstoneRobots;
 import com.peco2282.bcreborn.robotics.entity.RobotEntity;
+import com.peco2282.bcreborn.robotics.station.RobotStationPluggable;
+import com.peco2282.bcreborn.api.robots.RobotManager;
+import com.peco2282.bcreborn.transport.TransportBlocks;
+import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
+import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
+import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.entity.EntityType;
 
@@ -90,6 +99,32 @@ public class RobotComparisonGameTests {
     robot.hurt(helper.getLevel().damageSources().explosion(tnt, helper.makeMockPlayer()), 5);
     check(robot.getBattery().getEnergyStored() < 50000, "TNT of a player does");
     helper.succeed();
+  }
+
+  /** Original TileGenericPipe.validate(): a station that comes from the save takes robots again. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void loadedStationsAreUsable(GameTestHelper helper) {
+    BlockState state = TransportBlocks.get(PipeType.ITEM, PipeMaterial.STONE).get().defaultBlockState();
+    helper.setBlock(CENTER, state);
+    PipeBlockEntity pipe = TestBlocks.be(helper, CENTER, PipeBlockEntity.class);
+    pipe.setPipePluggable(Direction.SOUTH, new RobotStationPluggable());
+    CompoundTag saved = pipe.saveWithoutMetadata();
+    helper.setBlock(CENTER, Blocks.AIR);
+    var registry = RobotManager.serverRegistry(helper.getLevel());
+    BlockPos abs = helper.absolutePos(CENTER);
+    check(registry.getStation(abs, Direction.SOUTH) == null, "The station goes with its pipe");
+    helper.setBlock(CENTER, state);
+    PipeBlockEntity loaded = TestBlocks.be(helper, CENTER, PipeBlockEntity.class);
+    loaded.load(saved);
+    helper.runAfterDelay(5, () -> {
+      var station = registry.getStation(abs, Direction.SOUTH);
+      check(station != null && loaded.getPipePluggable(Direction.SOUTH) instanceof RobotStationPluggable p && p.getStation() == station,
+        "The loaded station must be in the registry");
+      helper.setBlock(CENTER, Blocks.AIR);
+      check(registry.getStation(abs, Direction.SOUTH) == null, "A loaded station goes with its pipe too");
+      helper.succeed();
+    });
   }
 
   /** Original ItemMapLocation.getZone(): a clean map restricts nothing. */

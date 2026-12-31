@@ -610,6 +610,12 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         }
       }
       super.onRemove(state, level, pos, newState, isMoving);
+      // Original TileGenericPipe.invalidate(): the robot stations of this pipe leave the registry at once.
+      if (blockEntity instanceof PipeBlockEntity pipeBE) {
+        for (PipePluggable<?> pluggable : pipeBE.sideProperties.pluggables) {
+          if (pluggable != null) pluggable.invalidate();
+        }
+      }
     }
   }
 
