@@ -24,9 +24,9 @@ public class EmeraldFluidPipeScreen extends BuildCraftScreen<EmeraldFluidPipeMen
 
   public EmeraldFluidPipeScreen(EmeraldFluidPipeMenu p_97741_, Inventory p_97742_, Component p_97743_) {
     super(p_97741_, p_97742_, p_97743_);
-    this.imageWidth = 175;
+    this.imageWidth = 176;
     this.imageHeight = 132;
-    this.inventoryLabelY = this.imageHeight - 93;
+    this.inventoryLabelY = this.imageHeight - 97;
   }
 
   @Override

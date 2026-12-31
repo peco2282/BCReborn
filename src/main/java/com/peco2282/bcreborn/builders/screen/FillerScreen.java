@@ -193,7 +193,7 @@ public class FillerScreen extends BuildCraftScreen<FillerMenu> {
 
     @Override
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      if (this.isHoveredOrFocused()) {
+      if (this.isHovered()) {
         this.hover.blit(graphics, getX(), getY());
       } else {
         this.noActive.blit(graphics, getX(), getY());

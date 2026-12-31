@@ -228,11 +228,11 @@ public class GateInterfaceScreen extends AdvancedInterfaceScreen<GateInterfaceMe
     return super.mouseClicked(mouseX, mouseY, button);
   }
 
-  /** Original handleMouseInput(): the wheel cycles a statement slot (up = next, down = previous). */
+  /** Original handleMouseInput(): the wheel clicks a statement or parameter slot (up = left, down = right). */
   @Override
   public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
     AdvancedSlot slot = getSlotAtLocation(mouseX, mouseY);
-    if (delta != 0 && (slot instanceof TriggerSlot || slot instanceof ActionSlot)) {
+    if (delta != 0 && slot != null) {
       return slotClick(slot, delta > 0 ? GLFW.GLFW_MOUSE_BUTTON_LEFT : GLFW.GLFW_MOUSE_BUTTON_RIGHT);
     }
     return super.mouseScrolled(mouseX, mouseY, delta);

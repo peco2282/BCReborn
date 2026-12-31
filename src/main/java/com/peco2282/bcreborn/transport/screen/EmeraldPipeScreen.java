@@ -74,7 +74,7 @@ public class EmeraldPipeScreen extends BuildCraftScreen<EmeraldPipeMenu> {
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
       boolean selected = menu.getMode() == mode;
-      int u = selected ? 54 : isHoveredOrFocused() ? 36 : 18;
+      int u = selected ? 54 : isHovered() ? 36 : 18;
       graphics.blit(TEXTURE_BUTTON, getX(), getY(), u, 0, 18, 18);
       graphics.blit(TEXTURE_BUTTON, getX() + 1, getY() + 1, 19 + mode.ordinal() * 18, 19, 16, 16);
     }
