@@ -725,6 +725,21 @@ public class OriginalParityGameTests {
     helper.succeed();
   }
 
+  /** Original {@code StatementParameterItemStackExact.equals()}: the same item with another amount is equal. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void exactStackParametersCompareWithoutTheAmount(GameTestHelper helper) {
+    var one = new com.peco2282.bcreborn.core.statements.StatementParameterItemStackExact();
+    var many = new com.peco2282.bcreborn.core.statements.StatementParameterItemStackExact();
+    var other = new com.peco2282.bcreborn.core.statements.StatementParameterItemStackExact();
+    var click = new com.peco2282.bcreborn.api.statements.StatementMouseClick(0, false);
+    one.onClick(null, null, new ItemStack(Items.COBBLESTONE), click);
+    many.onClick(null, null, new ItemStack(Items.COBBLESTONE, 32), click);
+    other.onClick(null, null, new ItemStack(Items.DIRT), click);
+    check(one.equals(many) && !one.equals(other), "Only the item counts");
+    helper.succeed();
+  }
+
   /** Original {@code BlockMarker.onBlockAdded()}: a marker without support (put by a command) drops at once. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)

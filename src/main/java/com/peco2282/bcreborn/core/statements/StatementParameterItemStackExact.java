@@ -111,8 +111,8 @@ public class StatementParameterItemStackExact implements IStatementParameter {
   @Override
   public boolean equals(Object object) {
     if (object instanceof StatementParameterItemStackExact param) {
-
-      return ItemStack.isSameItemSameTags(stack, param.stack) && ItemStack.matches(stack, param.stack);
+      // Original areItemsEqual(): the amount does not count.
+      return ItemStack.isSameItemSameTags(stack, param.stack);
     } else {
       return false;
     }
