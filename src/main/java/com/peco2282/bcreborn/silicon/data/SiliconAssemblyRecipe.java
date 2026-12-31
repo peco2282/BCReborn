@@ -52,46 +52,46 @@ public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("redstone_chipset"))
-        .addIngredient(Items.REDSTONE)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
         .setEnergy(100000)
         .setResult(new ItemStack(SiliconItems.REDSTONE_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("iron_chipset"))
-        .addIngredient(Items.REDSTONE)
-        .addIngredient(Items.IRON_INGOT)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+        .addIngredient(Ingredient.of(Tags.Items.INGOTS_IRON))
         .setEnergy(200000)
         .setResult(new ItemStack(SiliconItems.IRON_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("gold_chipset"))
-        .addIngredient(Items.REDSTONE)
-        .addIngredient(Items.GOLD_INGOT)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+        .addIngredient(Ingredient.of(Tags.Items.INGOTS_GOLD))
         .setEnergy(400000)
         .setResult(new ItemStack(SiliconItems.GOLD_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("diamond_chipset"))
-        .addIngredient(Items.REDSTONE)
-        .addIngredient(Items.DIAMOND)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+        .addIngredient(Ingredient.of(Tags.Items.GEMS_DIAMOND))
         .setEnergy(800000)
         .setResult(new ItemStack(SiliconItems.DIAMOND_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("emerald_chipset"))
-        .addIngredient(Items.REDSTONE)
-        .addIngredient(Items.EMERALD)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+        .addIngredient(Ingredient.of(Tags.Items.GEMS_EMERALD))
         .setEnergy(1200000)
         .setResult(new ItemStack(SiliconItems.EMERALD_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("pulsating_chipset"))
-        .addIngredient(Items.REDSTONE)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
         .addIngredient(Items.ENDER_PEARL)
         .setEnergy(400000)
         .setResult(new ItemStack(SiliconItems.PULSATING_CHIPSET.get(), 2))
@@ -99,15 +99,15 @@ public class SiliconAssemblyRecipe extends AssemblyRecipeProvider {
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("quartz_chipset"))
-        .addIngredient(Items.REDSTONE)
-        .addIngredient(Items.QUARTZ)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
+        .addIngredient(Ingredient.of(Tags.Items.GEMS_QUARTZ))
         .setEnergy(600000)
         .setResult(new ItemStack(SiliconItems.QUARTZ_CHIPSET.get()))
     );
 
     addRecipe(
       AssemblyRecipeBuilder.create(loc("comp_chipset"))
-        .addIngredient(Items.REDSTONE)
+        .addIngredient(Ingredient.of(Tags.Items.DUSTS_REDSTONE))
         .addIngredient(Items.COMPARATOR)
         .setEnergy(600000)
         .setResult(new ItemStack(SiliconItems.COMP_CHIPSET.get()))

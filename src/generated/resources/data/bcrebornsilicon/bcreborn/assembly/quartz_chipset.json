@@ -4,10 +4,10 @@
   "id": "bcrebornsilicon:quartz_chipset",
   "ingredients": [
     {
-      "item": "minecraft:redstone"
+      "tag": "forge:dusts/redstone"
     },
     {
-      "item": "minecraft:quartz"
+      "tag": "forge:gems/quartz"
     }
   ],
   "result": {
