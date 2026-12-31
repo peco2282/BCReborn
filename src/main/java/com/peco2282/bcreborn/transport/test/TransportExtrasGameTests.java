@@ -219,4 +219,58 @@ public class TransportExtrasGameTests {
       helper.succeed();
     });
   }
+
+  /** A right click as the server gets it: unlike {@code BlockState.use}, it honours {@code doesSneakBypassUse()}. */
+  private static void rightClick(GameTestHelper helper, FakePlayer player, ItemStack held, Vec3 offset, Direction face, boolean sneaking) {
+    BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+    player.setItemInHand(InteractionHand.MAIN_HAND, held);
+    player.setShiftKeyDown(sneaking);
+    player.gameMode.useItemOn(player, helper.getLevel(), held, InteractionHand.MAIN_HAND,
+      new BlockHitResult(Vec3.atCenterOf(pos).add(offset), face, pos, false));
+    player.setShiftKeyDown(false);
+  }
+
+  /** Original {@code BlockGenericPipe.onBlockActivated()}: what an item in the hand does to a pipe, sneaking or not. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void itemsInTheHandReachThePipeLikeTheOriginal(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    // A diamond pipe: it opens its screen for everything that is not handled before.
+    helper.setBlock(pos, TransportBlocks.get(PipeType.ITEM, PipeMaterial.DIAMOND).get());
+    PipeBlockEntity pipe = TestBlocks.be(helper, pos, PipeBlockEntity.class);
+    FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "ClickTest"));
+    Vec3 core = new Vec3(0, 0, -0.25);
+    Vec3 plate = new Vec3(0, 0, -0.5);
+
+    com.peco2282.bcreborn.api.transport.PipeWire red = com.peco2282.bcreborn.api.transport.PipeWire.RED;
+    rightClick(helper, player, red.getStack(), core, Direction.NORTH, true);
+    check(helper, pipe.isWired(red), "Sneaking with a wire puts it on");
+    rightClick(helper, player, red.getStack(), core, Direction.NORTH, true);
+    check(helper, !pipe.isWired(red), "Sneaking again with the same wire takes it off");
+
+    ItemStack facade = TransportItems.FACADE.get().getFacadeForBlock(Blocks.STONE.defaultBlockState());
+    ItemStack plug = new ItemStack(TransportItems.PIPE_PLUG.get());
+    for (ItemStack stack : new ItemStack[]{facade, plug}) {
+      rightClick(helper, player, stack.copy(), core, Direction.NORTH, false);
+      var installed = pipe.getPipePluggable(Direction.NORTH);
+      check(helper, installed != null, stack + " must go onto the pipe instead of opening its screen");
+      rightClick(helper, player, (stack == facade ? plug : facade).copy(), plate, Direction.NORTH, true);
+      check(helper, pipe.getPipePluggable(Direction.NORTH) == installed, "Sneaking with another pluggable leaves " + stack);
+      rightClick(helper, player, stack.copy(), plate, Direction.NORTH, true);
+      check(helper, pipe.getPipePluggable(Direction.NORTH) == null, "Sneaking with the same kind takes " + stack + " off");
+    }
+
+    pipe.setGlassColor(net.minecraft.world.item.DyeColor.RED);
+    rightClick(helper, player, new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET), core, Direction.NORTH, false);
+    check(helper, pipe.getGlassColor() == null, "A water bucket washes the glass colour off");
+    check(helper, player.getMainHandItem().is(net.minecraft.world.item.Items.WATER_BUCKET), "The bucket stays full");
+
+    ItemStack map = new ItemStack(com.peco2282.bcreborn.core.CoreItems.MAP_LOCATION.get());
+    rightClick(helper, player, map, core, Direction.NORTH, false);
+    ItemStack marked = player.getMainHandItem();
+    check(helper, marked.getItem() instanceof com.peco2282.bcreborn.api.items.IMapLocation location
+        && pipe.getBlockPos().equals(location.getPoint(marked)) && location.getPointSide(marked) == Direction.NORTH,
+      "A map location records the clicked side of the pipe, got " + marked.getTag());
+    helper.succeed();
+  }
 }

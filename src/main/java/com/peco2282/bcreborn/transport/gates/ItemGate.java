@@ -181,4 +181,11 @@ public class ItemGate extends Item implements IPipePluggableItem {
       .map(GatePluggable::new)
       .orElseGet(GatePluggable::new);
   }
+
+  /** Original {@code doesSneakBypassUse()}: sneaking with the item still reaches the pipe, which then gives it back. */
+  @Override
+  public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+                                    net.minecraft.world.entity.player.Player player) {
+    return true;
+  }
 }

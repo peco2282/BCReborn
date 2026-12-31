@@ -56,4 +56,11 @@ public class LensItem extends Item implements IPipePluggableItem {
   public PipePluggable<?> createPipePluggable(IPipe pipe, Direction side, ItemStack stack) {
     return new LensPluggable(color, filter);
   }
+
+  /** Original {@code doesSneakBypassUse()}: sneaking with the item still reaches the pipe, which then gives it back. */
+  @Override
+  public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+                                    net.minecraft.world.entity.player.Player player) {
+    return true;
+  }
 }

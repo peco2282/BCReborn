@@ -11,6 +11,10 @@
  */
 package com.peco2282.bcreborn.transport.item;
 
+import com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable;
+import com.peco2282.bcreborn.api.transport.pluggable.PipePluggable;
+import com.peco2282.bcreborn.api.transport.pluggable.IPipePluggableItem;
+import com.peco2282.bcreborn.api.transport.IPipe;
 import com.peco2282.bcreborn.api.facades.FacadeType;
 import com.peco2282.bcreborn.api.facades.IFacadeItem;
 import com.peco2282.bcreborn.api.transport.PipeWire;
@@ -30,10 +34,8 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -50,7 +52,7 @@ import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
-public class FacadeItem extends BuildCraftItem implements IFacadeItem {
+public class FacadeItem extends BuildCraftItem implements IFacadeItem, IPipePluggableItem {
 
   public FacadeItem() {
     super(new Properties());
@@ -128,30 +130,11 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
     });
   }
 
+  /** All states go onto the pipe: a phased facade switches between them with the pipe wires. */
   @Override
-  public InteractionResult useOn(UseOnContext context) {
-    Level level = context.getLevel();
-    BlockPos pos = context.getClickedPos();
-    BlockEntity be = level.getBlockEntity(pos);
-
-    if (be instanceof PipeBlockEntity pipe) {
-      Direction side = context.getClickedFace();
-      if (pipe.sideProperties.pluggables[side.ordinal()] == null) {
-        if (!level.isClientSide) {
-          FacadeState[] states = getFacadeStates(context.getItemInHand());
-          if (states.length > 0 && states[0] != null && states[0].state != null) {
-            // All states go onto the pipe: a phased facade switches between them with the pipe wires.
-            pipe.setPipePluggable(side, new com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable(states));
-            if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
-              context.getItemInHand().shrink(1);
-            }
-          }
-        }
-        return InteractionResult.sidedSuccess(level.isClientSide);
-      }
-    }
-
-    return super.useOn(context);
+  public @Nullable PipePluggable<?> createPipePluggable(IPipe pipe, Direction side, ItemStack stack) {
+    FacadeState[] states = getFacadeStates(stack);
+    return states.length > 0 && states[0] != null && states[0].state != null ? new FacadePluggable(states) : null;
   }
 
   @Override
@@ -307,5 +290,12 @@ public class FacadeItem extends BuildCraftItem implements IFacadeItem {
       }
       return name;
     }
+  }
+
+  /** Original {@code doesSneakBypassUse()}: sneaking with the item still reaches the pipe, which then gives it back. */
+  @Override
+  public boolean doesSneakBypassUse(ItemStack stack, net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos,
+                                    net.minecraft.world.entity.player.Player player) {
+    return true;
   }
 }

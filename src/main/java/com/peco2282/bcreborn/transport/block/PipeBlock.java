@@ -217,6 +217,19 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         }
       }
 
+      // Original onBlockActivated(): these items do their own work on the pipe, whatever screen it would open.
+      if (stack.getItem() instanceof net.minecraft.world.item.SignItem || Block.byItem(stack.getItem()) instanceof PipeBlock
+        || stack.getItem() instanceof com.peco2282.bcreborn.transport.item.GateCopierItem
+        || stack.getItem() instanceof com.peco2282.bcreborn.api.items.IMapLocation) {
+        return InteractionResult.PASS;
+      }
+
+      // Original: a water bucket washes the stained glass off and stays full.
+      if (stack.is(net.minecraft.world.item.Items.WATER_BUCKET)) {
+        if (!level.isClientSide) pipeBE.setGlassColor(null);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+      }
+
       // Original addOrStripWire(): a wire item installs its colour, or strips it while sneaking.
       PipeWire wire = PipeWire.fromStack(stack);
       if (wire != null) {
@@ -238,11 +251,19 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       }
 
       if (!stack.isEmpty() && stack.getItem() instanceof IPipePluggableItem pluggableItem) {
-        // Original addOrStripPipePluggable(): the arm that was hit, otherwise the clicked face.
+        // Original addOrStripPipePluggable(): the arm that was hit, otherwise the clicked face. Sneaking with an item of
+        // the same kind takes the pluggable off.
         Direction side = clickedSide(pos, hit);
-        if (!pipeBE.hasPipePluggable(side)) {
+        PipePluggable<?> pluggable = pluggableItem.createPipePluggable(pipeBE.getPipe(), side, stack);
+        PipePluggable<?> installed = pipeBE.getPipePluggable(side);
+        if (pluggable != null && installed != null && player.isShiftKeyDown() && pluggable.getClass().isInstance(installed)) {
           if (!level.isClientSide) {
-            PipePluggable<?> pluggable = pluggableItem.createPipePluggable(pipeBE.getPipe(), side, stack);
+            stripEquipment(level, pos, pipeBE, player, side);
+          }
+          return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (pluggable != null && installed == null) {
+          if (!level.isClientSide) {
             pipeBE.setPipePluggable(side, pluggable);
             if (!player.getAbilities().instabuild) {
               stack.shrink(1);
@@ -252,9 +273,11 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
         }
       }
 
-      if (!player.isShiftKeyDown() && stack.isEmpty() && pipeBE.getPipe().hasGate(hit.getDirection())) {
+      // The wrench goes to the pipe, not to the gate; everything else opens the screen of the gate that was hit.
+      Direction gateSide = clickedSide(pos, hit);
+      if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(stack) == null && pipeBE.getPipe().hasGate(gateSide)) {
         if (player instanceof ServerPlayer serverPlayer) {
-          Direction side = hit.getDirection();
+          Direction side = gateSide;
           NetworkHooks.openScreen(serverPlayer,
             new SimpleMenuProvider((id, inventory, user) ->
               new GateInterfaceMenu(id, inventory, pipeBE, side),
@@ -267,9 +290,8 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
       // Lapis and Daizuli can use sneak + wrench.
       if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(stack) != null) {
         return pipeBE.getBehaviour().onWrenchUse(pipeBE, level, pos, player, hand, hit);
-      } else if (!player.isShiftKeyDown()) {
-        return pipeBE.getBehaviour().onUse(pipeBE, level, pos, player, hand, hit);
       }
+      return pipeBE.getBehaviour().onUse(pipeBE, level, pos, player, hand, hit);
     }
     return InteractionResult.sidedSuccess(level.isClientSide);
   }
