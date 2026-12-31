@@ -18,7 +18,6 @@ import com.peco2282.bcreborn.common.block.entity.EngineTextures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -69,13 +68,8 @@ public class EngineItemRenderer extends BlockEntityWithoutLevelRenderer {
 
     poseStack.translate(-0.5, -0.5, -0.5);
 
-    model.setMovingOffset(0);
-
-    model.renderBase(poseStack, bufferSource.getBuffer(RenderType.entityCutout(baseTex)), packedLight, packedOverlay);
-    model.renderMoving(poseStack, bufferSource.getBuffer(RenderType.entityCutout(baseTex)), packedLight, packedOverlay);
-    model.renderChamber(poseStack, bufferSource.getBuffer(RenderType.entityCutout(chamberTex)), packedLight, packedOverlay);
-    model.renderTrunk(poseStack, bufferSource.getBuffer(RenderType.entityCutout(trunkTex)), packedLight, packedOverlay);
-
+    // Original inventoryRender(): the item is drawn with progress 0.25, the piston half out.
+    model.render(poseStack, bufferSource, baseTex, chamberTex, trunkTex, 0.25F * 2F * 7.99F, packedLight, packedOverlay);
     poseStack.popPose();
   }
 

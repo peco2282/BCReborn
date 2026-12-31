@@ -14,6 +14,9 @@ package com.peco2282.bcreborn.common.block.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -25,14 +28,14 @@ public class EngineModel {
   final ModelPart trunk;
   final ModelPart moving;
   final ModelPart chamber;
-  private final float movingInitialY;
+  private final float initialY;
 
   public EngineModel(ModelPart root) {
     this.base = root.getChild("base");
     this.trunk = root.getChild("trunk");
     this.moving = root.getChild("moving");
     this.chamber = root.getChild("chamber");
-    this.movingInitialY = this.moving.y;
+    this.initialY = this.moving.y;
   }
 
   public static LayerDefinition createLayer() {
@@ -71,23 +74,24 @@ public class EngineModel {
     return LayerDefinition.create(mesh, 64, 32);
   }
 
-  public void renderBase(PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
-    base.render(poseStack, buffer, light, overlay);
-  }
-
-  public void renderChamber(PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
-    chamber.render(poseStack, buffer, light, overlay);
-  }
-
-  public void renderTrunk(PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
-    trunk.render(poseStack, buffer, light, overlay);
-  }
-
-  public void renderMoving(PoseStack poseStack, VertexConsumer buffer, int light, int overlay) {
-    moving.render(poseStack, buffer, light, overlay);
-  }
-
-  public void setMovingOffset(float offset) {
-    moving.setPos(moving.x, movingInitialY + offset, moving.z);
+  /**
+   * Original {@code RenderEngine.render()}.
+   *
+   * @param step how far the piston is out, 0 to 7.99 pixels
+   */
+  public void render(PoseStack poseStack, MultiBufferSource buffers, ResourceLocation baseTexture, ResourceLocation chamberTexture,
+                     ResourceLocation trunkTexture, float step, int light, int overlay) {
+    // Each buffer is used right after getBuffer(): asking for the next one may flush it.
+    VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutout(baseTexture));
+    base.render(poseStack, consumer, light, overlay);
+    moving.y = initialY + step;
+    moving.render(poseStack, consumer, light, overlay);
+    // The chamber is stacked from the base up into the piston, so it fills the gap when the piston is out.
+    consumer = buffers.getBuffer(RenderType.entityCutout(chamberTexture));
+    for (int i = 0; i <= step + 2; i += 2) {
+      chamber.y = initialY + i;
+      chamber.render(poseStack, consumer, light, overlay);
+    }
+    trunk.render(poseStack, buffers.getBuffer(RenderType.entityCutout(trunkTexture)), light, overlay);
   }
 }
