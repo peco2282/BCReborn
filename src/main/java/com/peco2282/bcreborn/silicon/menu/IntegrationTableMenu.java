@@ -41,7 +41,7 @@ public class IntegrationTableMenu extends BuildCraftMenu<IntegrationTableMenu> {
     addDataSlots(new LaserTableData(table));
 
     for (int i = 0; i < 9; i++) {
-      addSlot(new Slot(table, i, SLOT_X[i], SLOT_Y[i]));
+      addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotValidated(table, i, SLOT_X[i], SLOT_Y[i]));
     }
 
     addSlot(new SlotOutput(table, 9, 138, 49));

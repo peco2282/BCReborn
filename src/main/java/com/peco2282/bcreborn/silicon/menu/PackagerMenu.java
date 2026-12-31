@@ -36,7 +36,7 @@ public class PackagerMenu extends BuildCraftMenu<PackagerMenu> {
     this.tile = t;
 
     // sort in order of shift-click!
-    addSlot(new Slot(tile, 9, 124, 7));
+    addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotValidated(tile, 9, 124, 7));
 
     for (int x = 0; x < 9; x++) {
       addSlot(new Slot(tile, x, 8 + x * 18, 84));

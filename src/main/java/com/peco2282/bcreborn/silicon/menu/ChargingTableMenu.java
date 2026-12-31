@@ -32,7 +32,7 @@ public class ChargingTableMenu extends BuildCraftMenu<ChargingTableMenu> {
     this.table = table;
     addDataSlots(new LaserTableData(table));
 
-    addSlot(new Slot(table, 0, 80, 18));
+    addSlot(new com.peco2282.bcreborn.common.gui.slots.SlotValidated(table, 0, 80, 18));
 
     for (int y = 0; y < 3; y++) {
       for (int x = 0; x < 9; x++) {
