@@ -249,6 +249,7 @@ public class ArchitectBlockEntity extends BuildCraftBlockEntity implements MenuP
     laser.tail.y += 0.5F;
     laser.tail.z += 0.5F;
 
+    laser.kind = com.peco2282.bcreborn.common.LaserKind.Blue;
     subLasers.add(laser);
   }
 
