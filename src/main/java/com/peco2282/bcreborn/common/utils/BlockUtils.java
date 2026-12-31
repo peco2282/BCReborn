@@ -26,7 +26,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -131,6 +130,10 @@ public final class BlockUtils {
     }
 
     if (!state.canHarvestBlock(world, pos, player)) {
+      return false;
+    }
+    // Original: a tool may handle the block itself.
+    if (!tool.isEmpty() && tool.getItem().onBlockStartBreak(tool, pos, player)) {
       return false;
     }
 
@@ -289,21 +292,6 @@ public final class BlockUtils {
       }
       return FluidStack.EMPTY;
     }
-  }
-
-  /**
-   * Create an explosion which only affects a single block.
-   */
-  public static void explodeBlock(Level world, BlockPos pos) {
-    if (world.isClientSide) {
-      return;
-    }
-
-    Explosion explosion = new Explosion(world, null, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 3f, true, Explosion.BlockInteraction.KEEP);
-    // explosion.getToBlow().add(pos); // Explosion is immutable or handled differently in 1.20.1
-    // world.explode(...) is preferred
-    world.explode(null, pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, 3f, true, Level.ExplosionInteraction.BLOCK);
-    // The original sent an explosion packet to nearby players; Level.explode() already does that.
   }
 
   public static int computeBlockBreakEnergy(Level world, BlockPos pos) {
