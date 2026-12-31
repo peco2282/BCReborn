@@ -160,6 +160,16 @@ public class BCRebornCore implements BCReborn {
    * dropped every position it had to build.
    */
   private static void registerWorldProperties() {
+    // Original postInit(): fluids and plants are soft (robots fly through them, fillers and quarries replace them).
+    for (net.minecraft.world.level.block.Block block : net.minecraftforge.registries.ForgeRegistries.BLOCKS) {
+      if (block instanceof net.minecraft.world.level.block.LiquidBlock || block instanceof net.minecraftforge.fluids.IFluidBlock
+        || block instanceof net.minecraftforge.common.IPlantable) {
+        BuildCraftAPI.softBlocks.add(block);
+      }
+    }
+    BuildCraftAPI.softBlocks.add(net.minecraft.world.level.block.Blocks.SNOW_BLOCK); // 1.7.10 Blocks.snow
+    BuildCraftAPI.softBlocks.add(net.minecraft.world.level.block.Blocks.VINE);
+    BuildCraftAPI.softBlocks.add(net.minecraft.world.level.block.Blocks.FIRE);
     BuildCraftAPI.registerWorldProperty("replaceable", new WorldPropertyIsReplaceable());
     BuildCraftAPI.registerWorldProperty("soft", new WorldPropertyIsSoft());
     BuildCraftAPI.registerWorldProperty("wood", new WorldPropertyIsWood());
