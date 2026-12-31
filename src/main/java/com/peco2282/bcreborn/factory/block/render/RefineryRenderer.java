@@ -41,6 +41,7 @@ import org.joml.Matrix4f;
 public class RefineryRenderer implements BlockEntityRenderer<RefineryBlockEntity> {
 
   private static final ResourceLocation TEXTURE = BCRebornFactory.location("textures/block/refinery_block/refinery.png");
+  private static final float FLUID_INSET = 0.005F;
   private final ModelPart tank;
   private final ModelPart[] magnet = new ModelPart[4];
 
@@ -76,10 +77,11 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryBlockEntity
     poseStack.scale(0.99F, 0.99F, 0.99F);
 
     Direction facing = blockEntity.getBlockState().getValue(RefineryBlock.HORIZONTAL_FACING);
-    float angle = facing.toYRot();
-    poseStack.mulPose(Axis.YP.rotationDegrees(-angle));
+    // Original RenderRefinery: north 90, south 270, west 180, east 0, so the output tank (+x) is at the front.
+    poseStack.mulPose(Axis.YP.rotationDegrees(270 - facing.toYRot()));
 
-    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
+    // Original: no face culling, the far walls show through the windows.
+    VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
 
     // Render 3 tanks
     poseStack.pushPose();
@@ -155,9 +157,11 @@ public class RefineryRenderer implements BlockEntityRenderer<RefineryBlockEntity
     VertexConsumer consumer = bufferSource.getBuffer(RenderType.translucent());
     Matrix4f matrix = poseStack.last().pose();
 
-    float currentMaxY = minY + (maxY - minY) * fillRatio;
+    // Original FluidRenderer: the fluid is a little smaller than its tank, or it would lie in the tank's walls.
+    float currentMaxY = minY + FLUID_INSET + (maxY - minY - 2 * FLUID_INSET) * fillRatio;
 
-    renderCube(matrix, consumer, sprite, minX, minY, minZ, maxX, currentMaxY, maxZ, r, g, b, a, packedLight);
+    renderCube(matrix, consumer, sprite, minX + FLUID_INSET, minY + FLUID_INSET, minZ + FLUID_INSET,
+      maxX - FLUID_INSET, currentMaxY, maxZ - FLUID_INSET, r, g, b, a, packedLight);
   }
 
   private void renderCube(Matrix4f matrix, VertexConsumer consumer, TextureAtlasSprite sprite, float minX, float minY, float minZ, float maxX, float maxY, float maxZ, float r, float g, float b, float a, int packedLight) {
