@@ -30,6 +30,31 @@ import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
+import com.peco2282.bcreborn.BCRebornBuilders;
+import com.peco2282.bcreborn.api.blueprints.BlueprintDeployer;
+import com.peco2282.bcreborn.api.statements.IStatementContainer;
+import com.peco2282.bcreborn.api.statements.StatementMouseClick;
+import com.peco2282.bcreborn.builders.block.entity.ArchitectBlockEntity;
+import com.peco2282.bcreborn.common.Box;
+import com.peco2282.bcreborn.common.block.BlockEntityBuffer;
+import com.peco2282.bcreborn.common.blueprint.Blueprint;
+import com.peco2282.bcreborn.common.blueprint.BlueprintReadConfiguration;
+import com.peco2282.bcreborn.common.blueprint.Template;
+import com.peco2282.bcreborn.core.statements.StatementParameterDirection;
+import com.peco2282.bcreborn.energy.fluids.Tank;
+import com.peco2282.bcreborn.energy.fluids.TankUtils;
+import com.peco2282.bcreborn.transport.pipe.TravelingItem;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.energy.EnergyStorage;
+import net.minecraftforge.energy.IEnergyStorage;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import org.jetbrains.annotations.Nullable;
 import com.peco2282.bcreborn.api.lists.ListMatchHandler;
 import com.peco2282.bcreborn.api.robots.RobotManager;
 import com.peco2282.bcreborn.builders.BuildersBlock;
@@ -54,6 +79,7 @@ import com.peco2282.bcreborn.transport.pipe.extraction.FluidExtractionBattery;
 import com.peco2282.bcreborn.transport.pipe.transport.FluidTransportModule;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
 
 /** Differences to the original found by comparing the remaining classes (2026-12-31). */
 @GameTestHolder(BCRebornTransport.MODID)
@@ -304,5 +330,143 @@ public class RemainderComparisonGameTests {
       check(client.laser != null, "The client must get it with the chunk");
       helper.succeed();
     });
+  }
+
+  /** Original pushFluidToConsumers(): the limit counts for all sides together. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void pumpsShareTheirLimitBetweenTheSides(GameTestHelper helper) {
+    helper.setBlock(CENTER.east(), FactoryBlocks.TANK.get());
+    helper.setBlock(CENTER.west(), FactoryBlocks.TANK.get());
+    BlockPos abs = helper.absolutePos(CENTER);
+    Tank tank = new Tank("pump", 10000);
+    tank.fill(new FluidStack(Fluids.WATER, 10000), FluidAction.EXECUTE);
+    TankUtils.pushFluidToConsumers(tank, 400, BlockEntityBuffer.makeBuffer(helper.getLevel(), abs.getX(), abs.getY(), abs.getZ(), false));
+    check(tank.getFluidAmount() == 9600, "400 mB must leave the pump in one tick, " + (10000 - tank.getFluidAmount()) + " did");
+    helper.succeed();
+  }
+
+  /** Original BuildCraftBuilders.preInit(): BlueprintDeployer.instance places a blueprint file at once. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void otherModsCanDeployBlueprints(GameTestHelper helper) {
+    helper.setBlock(new BlockPos(0, 1, 0), Blocks.GOLD_BLOCK);
+    BlockPos from = helper.absolutePos(new BlockPos(0, 1, 0));
+    BlockPos to = helper.absolutePos(new BlockPos(2, 1, 2));
+    Blueprint bpt = new Blueprint(1, 1, 1);
+    helper.setBlock(new BlockPos(0, 2, 0), BuildersBlock.BUILDER.get());
+    bpt.readFromWorld(bpt.getContext(helper.getLevel(), new Box(from, from)), TestBlocks.be(helper, new BlockPos(0, 2, 0), BuilderBlockEntity.class),
+      from.getX(), from.getY(), from.getZ());
+    try {
+      var file = java.nio.file.Files.createTempFile("gametest", ".bpt").toFile();
+      NbtIo.writeCompressed(bpt.getNBT(), file);
+      TestBlocks.req(BlueprintDeployer.instance).deployBlueprint(helper.getLevel(), to.getX(), to.getY(), to.getZ(), Direction.EAST, file);
+      java.nio.file.Files.delete(file.toPath());
+    } catch (java.io.IOException e) {
+      throw new RuntimeException(e);
+    }
+    helper.assertBlockPresent(Blocks.GOLD_BLOCK, new BlockPos(2, 1, 2));
+    helper.succeed();
+  }
+
+  /** Original ItemStack.writeToNBT(): what another mod keeps in a capability of the item is saved too. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void travelingItemsKeepTheirCapabilities(GameTestHelper helper) {
+    ResourceLocation id = BCRebornTransport.location("gametest_cap");
+    var capability = ForgeCapabilities.ENERGY;
+    java.util.function.Consumer<AttachCapabilitiesEvent<ItemStack>> listener = event -> {
+      if (!event.getObject().is(Items.BARRIER)) return;
+      EnergyStorage storage = new EnergyStorage(1000);
+      event.addCapability(id, new ICapabilitySerializable<Tag>() {
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+          return capability.orEmpty(cap, LazyOptional.of(() -> storage));
+        }
+
+        @Override
+        public Tag serializeNBT() {
+          return storage.serializeNBT();
+        }
+
+        @Override
+        public void deserializeNBT(Tag tag) {
+          storage.deserializeNBT(tag);
+        }
+      });
+    };
+    MinecraftForge.EVENT_BUS.addGenericListener(ItemStack.class, listener);
+    try {
+      ItemStack stack = new ItemStack(Items.BARRIER);
+      stack.getCapability(capability).ifPresent(energy -> energy.receiveEnergy(700, false));
+      TravelingItem loaded = TravelingItem.load(new TravelingItem(stack, Direction.WEST).save());
+      int energy = loaded.getStack().getCapability(capability).map(IEnergyStorage::getEnergyStored).orElse(-1);
+      check(energy == 700, "The item must keep its 700 RF, has " + energy);
+    } finally {
+      MinecraftForge.EVENT_BUS.unregister(listener);
+    }
+    helper.succeed();
+  }
+
+  /** Original StatementParameterDirection.onClick(): from no direction, left goes up from UP, right down from SOUTH's side. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void directionParametersStartLikeTheOriginal(GameTestHelper helper) {
+    PipeBlockEntity pipe = pipe(helper, CENTER, PipeType.ITEM, PipeMaterial.STONE);
+    IStatementContainer source = () -> pipe;
+    StatementParameterDirection alone = new StatementParameterDirection();
+    alone.onClick(source, null, ItemStack.EMPTY, new StatementMouseClick(0, false));
+    check(alone.direction == null, "A pipe without connections has no direction, got " + alone.direction);
+    helper.setBlock(CENTER.above(), Blocks.CHEST);
+    helper.setBlock(CENTER.below(), Blocks.CHEST);
+    helper.setBlock(CENTER.east(), Blocks.CHEST);
+    StatementParameterDirection left = new StatementParameterDirection();
+    left.onClick(source, null, ItemStack.EMPTY, new StatementMouseClick(0, false));
+    check(left.direction == Direction.UP, "Left starts at the top, got " + left.direction);
+    StatementParameterDirection right = new StatementParameterDirection();
+    right.onClick(source, null, ItemStack.EMPTY, new StatementMouseClick(1, false));
+    check(right.direction == Direction.EAST, "Right starts at the last side, got " + right.direction);
+    helper.succeed();
+  }
+
+  /** An entry that does not fit into one packet stays in the library instead of breaking the world tick. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 200)
+  public void librariesKeepEntriesThatAreTooLarge(GameTestHelper helper) {
+    helper.setBlock(CENTER, BuildersBlock.BLUEPRINT_LIBRARY.get());
+    BlueprintLibraryBlockEntity library = TestBlocks.be(helper, CENTER, BlueprintLibraryBlockEntity.class);
+    BlockPos abs = helper.absolutePos(CENTER.above());
+    Template template = new Template(1, 1, 1);
+    template.readFromWorld(template.getContext(helper.getLevel(), new Box(abs, abs)), library, abs.getX(), abs.getY(), abs.getZ());
+    template.id.name = "gametest_large";
+    template.author = "GameTest";
+    CompoundTag nbt = template.getNBT();
+    byte[] noise = new byte[1_100_000];
+    new java.util.Random(1).nextBytes(noise);
+    nbt.putByteArray("noise", noise);
+    BCRebornBuilders.getServerDB().add(template.id, nbt);
+    library.setItem(0, template.getStack());
+    check(library.progressIn == 1, "The template must be readable");
+    helper.runAfterDelay(120, () -> {
+      check(!library.getItem(0).isEmpty() && library.getItem(1).isEmpty() && library.progressIn == 0, "The item must stay in its slot");
+      helper.succeed();
+    });
+  }
+
+  /** Original: name and settings of the Architect Table are saved. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void architectsSaveTheirNameAndSettings(GameTestHelper helper) {
+    helper.setBlock(CENTER, BuildersBlock.ARCHITECT.get());
+    ArchitectBlockEntity architect = TestBlocks.be(helper, CENTER, ArchitectBlockEntity.class);
+    architect.setName("my house");
+    BlueprintReadConfiguration config = new BlueprintReadConfiguration();
+    config.rotate = !config.rotate;
+    architect.setReadConfiguration(config);
+    ArchitectBlockEntity loaded = new ArchitectBlockEntity(architect.getBlockPos(), architect.getBlockState());
+    loaded.load(architect.saveWithoutMetadata());
+    check(loaded.name.equals("my house"), "The name is lost: " + loaded.name);
+    check(loaded.readConfiguration.rotate == config.rotate, "The settings are lost");
+    helper.succeed();
   }
 }
