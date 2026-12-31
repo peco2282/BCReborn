@@ -68,28 +68,20 @@ public class AIRobotDeliverRequested extends AIRobot<AIRobotDeliverRequested> {
       int count = 0;
 
       for (IInvSlot slot : InvUtils.getItems(robot, new ArrayStackOrListFilter(requested.getStack()))) {
-        int difference = slot.getStackInSlot().getCount();
+        int before = slot.getStackInSlot().getCount();
         ItemStack newStack = requester.offerItem(requested.getSlot(), slot.getStackInSlot().copy());
+        int left = newStack == null ? 0 : newStack.getCount();
 
-        if (newStack == null || newStack.isEmpty()) {
-          // Everything was taken (the original returned null here).
-          slot.setStackInSlot(ItemStack.EMPTY);
-        } else if (newStack.getCount() != slot.getStackInSlot().getCount()) {
-          slot.setStackInSlot(newStack);
-          difference = newStack.getCount() - difference;
+        if (left != before) {
+          // null or empty: everything was taken.
+          slot.setStackInSlot(left == 0 ? ItemStack.EMPTY : newStack);
+          count += before - left;
         }
-
-        count += difference;
       }
 
       setSuccess(count > 0);
       terminate();
     }
-  }
-
-  @Override
-  public boolean success() {
-    return false;
   }
 
   @Override

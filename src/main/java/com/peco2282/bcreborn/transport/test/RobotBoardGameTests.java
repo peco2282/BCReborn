@@ -1007,4 +1007,27 @@ public class RobotBoardGameTests {
     check(helper, loaded.getAction(0) instanceof ActionRobotWorkInArea, "The action must be read back");
     helper.succeed();
   }
+
+  /** A requester that takes only a part of the load still counts as a delivery, one that takes nothing does not. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void partialDeliverySucceeds(GameTestHelper helper) {
+    helper.setBlock(JOB.south(), RoboticsBlocks.REQUESTER.get().defaultBlockState());
+    RequesterBlockEntity requester = TestBlocks.be(helper, JOB.south(), RequesterBlockEntity.class);
+    requester.setRequest(0, new ItemStack(Items.IRON_INGOT, 3));
+    RobotEntity robot = new RobotEntity(helper.getLevel(), RoboticsRedstoneRobots.ROBOT_DELIVERY.get());
+    robot.setItem(0, new ItemStack(Items.IRON_INGOT, 5));
+    var request = new com.peco2282.bcreborn.robotics.station.StackRequest(requester, 0, new ItemStack(Items.IRON_INGOT, 3));
+
+    var delivery = new com.peco2282.bcreborn.robotics.ai.AIRobotDeliverRequested(robot, request);
+    delivery.delegateAIEnded(new com.peco2282.bcreborn.robotics.ai.AIRobotGotoStation(robot));
+    check(helper, requester.getItem(0).getCount() == 3 && robot.getItem(0).getCount() == 2,
+      "Three ingots go to the requester, two stay: " + requester.getItem(0) + " / " + robot.getItem(0));
+    check(helper, delivery.success(), "Delivering a part of the load is a success");
+
+    var second = new com.peco2282.bcreborn.robotics.ai.AIRobotDeliverRequested(robot, request);
+    second.delegateAIEnded(new com.peco2282.bcreborn.robotics.ai.AIRobotGotoStation(robot));
+    check(helper, robot.getItem(0).getCount() == 2 && !second.success(), "Nothing was taken, so nothing was delivered");
+    helper.succeed();
+  }
 }
