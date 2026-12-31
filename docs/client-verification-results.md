@@ -377,3 +377,25 @@ Code of 582b1594. Moving things were measured on pictures of the window taken ab
 | Stamping table bar | PASS | Two shades of blue change places every 0.2 s (4 ticks) |
 | Overheated engine and the wrench | PASS, one fault fixed | A full stone engine stops with a black trunk and stays stopped at 20 degrees and 0 RF. A wrench starts it again (blue trunk, piston moving, power rising) and does not turn it. Fixed on the way: the engine still sent power in the tick it overheated and kept its pumping flag (c121040d). The fix shows nothing new on screen and is covered by GameTest only |
 | Piston speed of the creative engine | PASS | One stroke takes 2.6 s at 20 RF/t, about 0.7 s at 160 RF/t and 0.45 s at 1280 RF/t: 52, 14 and 9 ticks, as the original formula gives |
+
+### Second comparison with the original (2026-12-31, 19:58)
+
+The fixes of this round and what they show in the client. The first five rows ran on the code before the pipe fixes, the rest on abd4284f, except the wrench, mining well, pump and engine rows, which ran on 176efed2.
+
+| Item | Result | Notes |
+|---|---|---|
+| Thrown package | FAIL (crash) → fixed and re-checked | The client crashed when a package was thrown: its entity had no renderer. It also fell at the thrower's feet. It now flies and spills its items, from the hand and from a dispenser (01c953c0) |
+| Screen of old lists | FAIL → fixed and re-checked | Background, items by cursor, the "Accept Equivalents" button and the name work and are kept after reopening (724797f4) |
+| Lasers in the dark | PASS after the fix | At midnight the laser of a path marker is dim, the beams of landmarks stay bright (1e4f2d9e). The lasers of robots and construction markers were not looked at in the dark |
+| Planned recipes of the Assembly Table | PASS | Red frame when planned, grey frame without materials |
+| Mining well into an item pipe | FAIL → fixed and re-checked | The output now travels through the pipes into the chest (9f5ef276). Before, it vanished into a hidden filter of the pipe (found in the code, not looked at) |
+| Wrench on an arm of a wood pipe | PASS | The arm that is hit becomes the extraction side ("Extraction side: east") |
+| Fluid pipes beside the pump | PASS | A wood and a cobblestone fluid pipe join it |
+| Fuel of an engine | PASS | 33 coal are in the saved data of the block. Reopening and dropping are covered by GameTest only |
+| Robot station after reopening the world | FAIL → fixed and re-checked | "Station is already taken" on a free station: a station loaded with its pipe never entered the registry (abd4284f). A robot can be put on it now |
+| Solid robot | PASS | A player stands on a docked robot at its upper face (y 150.75). A boat that stopped next to it did not pick it up |
+| Swinging tool of a robot | PASS | The pickaxe of a miner swings every 0.45 s (9 ticks) while it breaks ore |
+| Pulsar gate | PASS | The plate slides all the way out and back in about 5 s |
+| Builder: floor torch, lever, ladder, fences, leaves, snow | PASS | All are built and the Builder finishes. Fences are joined, the leaves are persistent, the snow has 3 layers |
+
+Covered by GameTest only: gate statements in a turned blueprint, stained pipes and wires with a stripes pipe, the slots of the Packager and the charging and integration tables, ore costs, plugs beside structure pipes, tridents and the obsidian pipe, TNT and robots.
