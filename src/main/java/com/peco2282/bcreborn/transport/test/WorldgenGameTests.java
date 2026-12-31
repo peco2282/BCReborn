@@ -228,4 +228,20 @@ public class WorldgenGameTests {
     }
     helper.succeed();
   }
+
+  /** Sugar cane also grows below the old bottom of the world: the harvester must see it there. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void caneIsRipeBelowZero(GameTestHelper helper) {
+    var cane = net.minecraft.world.level.block.Blocks.SUGAR_CANE.defaultBlockState();
+    var level = new net.minecraft.world.level.BlockGetter() {
+      @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos pos) { return null; }
+      @Override public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos pos) { return cane; }
+      @Override public net.minecraft.world.level.material.FluidState getFluidState(net.minecraft.core.BlockPos pos) { return cane.getFluidState(); }
+      @Override public int getHeight() { return 384; }
+      @Override public int getMinBuildHeight() { return -64; }
+    };
+    check(helper, com.peco2282.bcreborn.api.crops.CropManager.isMature(level, cane, new net.minecraft.core.BlockPos(0, -20, 0)), "Cane on cane is ripe at any height");
+    helper.succeed();
+  }
 }

@@ -91,7 +91,7 @@ public class CropHandlerPlantable implements ICropHandler {
     } else if (block instanceof NetherWartBlock) {
       return state.getValue(NetherWartBlock.AGE) == 3;
     } else if (block instanceof IPlantable) {
-      return pos.getY() > 0 && blockAccess.getBlockState(pos.below()).is(block);
+      return blockAccess.getBlockState(pos.below()).is(block);
     }
     return false;
   }
