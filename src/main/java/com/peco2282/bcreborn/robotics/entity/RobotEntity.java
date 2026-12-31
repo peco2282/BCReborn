@@ -1131,14 +1131,8 @@ public class RobotEntity extends RobotEntityBase implements
       }
       return InteractionResult.sidedSuccess(level().isClientSide);
     } else if (wearables.size() < MAX_WEARABLES && (
-      stack.is(Items.SKELETON_SKULL) ||
-        stack.is(Items.ZOMBIE_HEAD) ||
-        stack.is(Items.CREEPER_HEAD) ||
-        stack.is(Items.PLAYER_HEAD) ||
-        stack.is(Items.DRAGON_HEAD) ||
-        stack.is(Items.WITHER_SKELETON_SKULL) ||
-        stack.is(Items.DRAGON_HEAD) ||
-        stack.is(Items.ARMOR_STAND))
+      stack.getItem() instanceof net.minecraft.world.item.BlockItem item
+        && item.getBlock() instanceof net.minecraft.world.level.block.AbstractSkullBlock)
     ) {
       if (!level().isClientSide) {
         ItemStack skullStack = stack.split(1);
