@@ -63,16 +63,18 @@ public final class GateRenderer implements IPipePluggableRenderer, IPipePluggabl
     ResourceLocation body = GateLayers.bodyTexture(gate.getLogic());
     ResourceLocation front = GateLayers.frontTexture(gate.getLogic(), gate.isLit);
 
-    box(pose, consumer, side, body, BODY_TRIM, 0, 0, packedLight, BoxQuads.ALL_FACES & ~BoxQuads.mask(side));
-    box(pose, consumer, side, front, BODY_TRIM, 0, 0, frontLight, BoxQuads.mask(side));
+    // The body has a hole for the lamp, so it is drawn on the front too. Lamp and material also show at the back.
+    int frontAndBack = BoxQuads.mask(side) | BoxQuads.mask(side.getOpposite());
+    box(pose, consumer, side, body, BODY_TRIM, 0, 0, packedLight, BoxQuads.ALL_FACES);
+    box(pose, consumer, side, front, BODY_TRIM, 0, 0, frontLight, frontAndBack);
 
     float offset = pulseOffset(gate);
     if (offset > 0) {
-      box(pose, consumer, side, body, LAYER_TRIM, 0, offset, packedLight, BoxQuads.ALL_FACES & ~BoxQuads.mask(side));
+      box(pose, consumer, side, body, LAYER_TRIM, 0, offset, packedLight, BoxQuads.ALL_FACES);
       box(pose, consumer, side, front, LAYER_TRIM, 0, offset, frontLight, BoxQuads.mask(side));
     }
     if (gate.getMaterial() != GateDefinition.GateMaterial.REDSTONE) {
-      box(pose, consumer, side, GateLayers.materialTexture(gate.getMaterial()), LAYER_TRIM, 1, offset, packedLight, BoxQuads.mask(side));
+      box(pose, consumer, side, GateLayers.materialTexture(gate.getMaterial()), LAYER_TRIM, 1, offset, packedLight, frontAndBack);
     }
     for (IGateExpansion expansion : gate.getExpansions()) {
       if (expansion == null) continue;
