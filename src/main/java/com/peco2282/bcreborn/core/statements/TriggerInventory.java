@@ -22,11 +22,14 @@ import com.peco2282.bcreborn.common.utils.StringUtils;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 
 import java.util.Locale;
 import java.util.function.Function;
@@ -72,7 +75,7 @@ public class TriggerInventory extends BCStatement implements ITriggerExternal {
         foundItems |= !stack.isEmpty() && (searchedStack.isEmpty() || matches);
         // Original: without a parameter only an empty slot is space; a searched item must also be allowed there.
         foundSpace |= (stack.isEmpty() || matches && stack.getCount() < stack.getMaxStackSize())
-          && (searchedStack.isEmpty() || searchedStack.getItem() instanceof IList || handler.isItemValid(i, searchedStack));
+          && (searchedStack.isEmpty() || searchedStack.getItem() instanceof IList || canPutInSlot(tile, side.getOpposite(), handler, i, searchedStack));
       }
 
       if (!hasSlots) {
@@ -86,6 +89,19 @@ public class TriggerInventory extends BCStatement implements ITriggerExternal {
         default -> !foundSpace;
       };
     }).orElse(false);
+  }
+
+  /**
+   * Original {@code IInvSlot.canPutStackInSlot()}: the slot takes the item, and takes it through this side. The Forge
+   * wrapper of a sided container asks for the side only when it inserts, so {@code isItemValid} is not enough.
+   */
+  static boolean canPutInSlot(BlockEntity tile, Direction face, IItemHandler handler, int slot, ItemStack stack) {
+    if (!handler.isItemValid(slot, stack)) return false;
+    if (tile instanceof WorldlyContainer sided && handler instanceof SidedInvWrapper) {
+      int[] slots = sided.getSlotsForFace(face);
+      return slot < slots.length && sided.canPlaceItemThroughFace(slots[slot], stack, face);
+    }
+    return true;
   }
 
   @Override

@@ -75,7 +75,7 @@ public class TriggerInventoryLevel extends BCStatement implements ITriggerExtern
       for (int i = 0; i < handler.getSlots(); i++) {
         ItemStack stackInSlot = handler.getStackInSlot(i);
         // Original: only the slots that take the item count (a filtered buffer has one of them per filter).
-        if (handler.isItemValid(i, searchStack)
+        if (TriggerInventory.canPutInSlot(tile, side.getOpposite(), handler, i, searchStack)
           && (stackInSlot.isEmpty() || StackHelper.canStacksOrListsMerge(stackInSlot, searchStack))) {
           stackSpace += Math.min(searchStack.getMaxStackSize(), handler.getSlotLimit(i));
           foundItems += stackInSlot.getCount();

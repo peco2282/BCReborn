@@ -709,6 +709,22 @@ public class OriginalParityGameTests {
     helper.succeed();
   }
 
+  /** Original {@code canPutStackInSlot()}: a sided container is also asked whether the item may enter through the side. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void inventoryTriggersAskTheSideOfTheContainer(GameTestHelper helper) {
+    helper.setBlock(CENTER, Blocks.SHULKER_BOX);
+    var box = helper.getBlockEntity(CENTER);
+    var shulker = searching(new ItemStack(Items.SHULKER_BOX));
+    check(DefaultTriggerProvider.triggerSpaceInventory.isTriggerActive(box, Direction.UP, null, searching(new ItemStack(Items.DIRT))),
+      "Dirt fits into an empty shulker box");
+    check(!DefaultTriggerProvider.triggerSpaceInventory.isTriggerActive(box, Direction.UP, null, shulker),
+      "A shulker box has no space for another one");
+    check(!DefaultTriggerProvider.triggerInventoryBelow75.isTriggerActive(box, Direction.UP, null, shulker),
+      "Slots that refuse the item do not count as empty ones");
+    helper.succeed();
+  }
+
   /** Original {@code BlockMarker.onBlockAdded()}: a marker without support (put by a command) drops at once. */
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)

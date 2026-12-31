@@ -60,6 +60,8 @@ public class TriggerFluidContainerLevel extends BCStatement implements ITriggerE
 
       if (parameters.length >= 1 && parameters[0] != null && !parameters[0].getItemStack().isEmpty()) {
         searchedFluid = FluidUtil.getFluidContained(parameters[0].getItemStack()).orElse(FluidStack.EMPTY);
+        // Original: room for 1 mB is enough.
+        if (!searchedFluid.isEmpty()) searchedFluid.setAmount(1);
       }
 
       for (int i = 0; i < handler.getTanks(); i++) {
@@ -68,10 +70,8 @@ public class TriggerFluidContainerLevel extends BCStatement implements ITriggerE
           if (searchedFluid.isEmpty()) {
             return true;
           }
-          if (handler.fill(searchedFluid, IFluidHandler.FluidAction.SIMULATE) > 0) {
-            return true;
-          }
-          continue;
+          // Original: the first empty tank decides.
+          return handler.fill(searchedFluid, IFluidHandler.FluidAction.SIMULATE) > 0;
         }
 
         if (searchedFluid.isEmpty() || searchedFluid.isFluidEqual(stack)) {
