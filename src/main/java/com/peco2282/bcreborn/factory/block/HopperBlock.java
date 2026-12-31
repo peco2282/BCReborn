@@ -75,6 +75,8 @@ public class HopperBlock extends BuildCraftBlock {
     if (player.isShiftKeyDown()) {
       return InteractionResult.PASS;
     }
+    // Original: no screen with a pipe in the hand, so that it can be placed.
+    if (player.getItemInHand(hand).getItem() instanceof com.peco2282.bcreborn.api.transport.IItemPipe) return InteractionResult.PASS;
     if (!level.isClientSide) {
       BlockEntity entity = level.getBlockEntity(pos);
       if (entity instanceof HopperBlockEntity provider) {

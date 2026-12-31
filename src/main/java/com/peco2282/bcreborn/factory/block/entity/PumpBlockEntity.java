@@ -195,6 +195,12 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     return pumpLayerQueues.computeIfAbsent(layer, k -> new LinkedList<>());
   }
 
+  /** Original wrench action: the tank may take another fluid, and the pool is searched again. */
+  public void restart() {
+    if (tank instanceof SingleUseTank single) single.reset();
+    rebuildQueue();
+  }
+
   public void rebuildQueue() {
     numFluidBlocksFound = 0;
     pumpLayerQueues.clear();

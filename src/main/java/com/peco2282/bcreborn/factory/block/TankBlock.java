@@ -22,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -115,14 +116,19 @@ public class TankBlock extends BuildCraftBlock {
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    ItemStack held = player.getItemInHand(hand);
+    boolean container = net.minecraftforge.fluids.FluidUtil.getFluidHandler(held.copyWithCount(1)).isPresent();
     if (level.isClientSide) {
-      return InteractionResult.SUCCESS;
+      // Anything but a container does its own work, e.g. a block that is placed on the tank.
+      return container ? InteractionResult.SUCCESS : InteractionResult.PASS;
     }
     BlockEntity be = level.getBlockEntity(pos);
     if (be instanceof TankBlockEntity tank) {
       if (TankUtils.handleRightClick(tank, hit.getDirection(), player, true, true)) {
         return InteractionResult.CONSUME;
       }
+      // Original: a full container never empties next to a tank that has no room.
+      if (net.minecraftforge.fluids.FluidUtil.getFluidContained(held.copyWithCount(1)).isPresent()) return InteractionResult.CONSUME;
     }
     return super.use(state, level, pos, player, hand, hit);
   }

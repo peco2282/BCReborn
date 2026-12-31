@@ -71,6 +71,8 @@ public class PumpBlock extends BuildCraftBlock {
     if (!held.isEmpty()) {
       Item equipped = held.getItem();
       if (com.peco2282.bcreborn.common.utils.Wrenches.asWrench(held) instanceof IToolWrench wrench && wrench.canWrench(player, pos)) {
+        // Original BlockPump: forget the fluid of the tank and look for the pool again.
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof PumpBlockEntity pump) pump.restart();
         wrench.wrenchUsed(player, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
       }

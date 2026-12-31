@@ -273,4 +273,59 @@ public class TransportExtrasGameTests {
       "A map location records the clicked side of the pipe, got " + marked.getTag());
     helper.succeed();
   }
+
+  /** Original {@code onBlockActivated()} of the machines that take fluid containers, pipes and the wrench. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void itemsInTheHandReachTheMachinesLikeTheOriginal(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    FakePlayer player = FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "MachineTest"));
+    player.getAbilities().instabuild = false;
+    Vec3 side = new Vec3(0, 0, -0.5);
+    ItemStack pipe = new ItemStack(TransportBlocks.get(PipeType.ITEM, PipeMaterial.COBBLESTONE).get());
+    ItemStack water = new ItemStack(net.minecraft.world.item.Items.WATER_BUCKET);
+
+    // A pipe goes next to the machine instead of opening its screen.
+    for (net.minecraft.world.level.block.Block machine : new net.minecraft.world.level.block.Block[]{
+      com.peco2282.bcreborn.energy.EnergyBlocks.STONE_ENGINE.get(), com.peco2282.bcreborn.energy.EnergyBlocks.IRON_ENGINE.get(),
+      com.peco2282.bcreborn.factory.FactoryBlocks.HOPPER.get(), com.peco2282.bcreborn.factory.FactoryBlocks.AUTO_WORKBENCH.get()}) {
+      helper.setBlock(pos.north(), Blocks.AIR);
+      helper.setBlock(pos, machine);
+      rightClick(helper, player, pipe.copy(), side, Direction.NORTH, false);
+      check(helper, helper.getBlockState(pos.north()).getBlock() instanceof com.peco2282.bcreborn.transport.block.PipeBlock,
+        "A pipe must be placed next to " + machine);
+    }
+    helper.setBlock(pos.north(), Blocks.AIR);
+
+    var builders = com.peco2282.bcreborn.builders.BuildersBlock.BUILDER.get();
+    helper.setBlock(pos, builders);
+    rightClick(helper, player, water.copy(), side, Direction.NORTH, false);
+    var tank = TestBlocks.be(helper, pos, com.peco2282.bcreborn.builders.block.entity.BuilderBlockEntity.class).getFluidTanks().get(0);
+    check(helper, tank.getFluidAmount() == 1000, "A water bucket fills the builder, has " + tank.getFluidAmount());
+    check(helper, player.getMainHandItem().is(net.minecraft.world.item.Items.BUCKET), "The bucket is empty then");
+
+    helper.setBlock(pos, com.peco2282.bcreborn.energy.EnergyBlocks.IRON_ENGINE.get());
+    var engine = TestBlocks.be(helper, pos, com.peco2282.bcreborn.energy.block.entity.IronEngineBlockEntity.class);
+    var execute = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+    engine.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), execute);
+    check(helper, engine.drain(1000, execute).isEmpty(), "The coolant does not come out unasked");
+    engine.fill(new net.minecraftforge.fluids.FluidStack(com.peco2282.bcreborn.energy.EnergyFluids.OIL_SOURCE.get(), 1000), execute);
+    rightClick(helper, player, new ItemStack(net.minecraft.world.item.Items.BUCKET), side, Direction.NORTH, false);
+    check(helper, player.getMainHandItem().is(com.peco2282.bcreborn.energy.EnergyFluids.OIL_BUCKET.get()), "An empty bucket takes the fuel out, has "
+      + player.getMainHandItem());
+
+    helper.setBlock(pos, com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get());
+    var fluidTank = TestBlocks.be(helper, pos, com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    fluidTank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000), execute);
+    rightClick(helper, player, water.copy(), side, Direction.NORTH, false);
+    check(helper, helper.getBlockState(pos.north()).isAir(), "A bucket that the tank refuses is not emptied next to it");
+
+    helper.setBlock(pos, com.peco2282.bcreborn.factory.FactoryBlocks.PUMP.get());
+    var pump = TestBlocks.be(helper, pos, com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
+    var single = (com.peco2282.bcreborn.energy.fluids.SingleUseTank) pump.tank;
+    single.setAcceptedFluid(net.minecraft.world.level.material.Fluids.LAVA);
+    rightClick(helper, player, new ItemStack(com.peco2282.bcreborn.core.CoreItems.WRENCH.get()), side, Direction.NORTH, false);
+    check(helper, single.getAcceptedFluid() == null, "The wrench lets the pump take another fluid");
+    helper.succeed();
+  }
 }

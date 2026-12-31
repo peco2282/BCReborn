@@ -356,7 +356,8 @@ public class IronEngineBlockEntity extends EngineBlockEntityContainer<IronEngine
 
   @Override
   public FluidStack drain(int maxDrain, FluidAction action) {
-    return tankManager.drain(maxDrain, action);
+    // Original: without a fluid named, only fuel comes out.
+    return tankManager.get(TANK_FUEL).drain(maxDrain, action);
   }
 
   @Override

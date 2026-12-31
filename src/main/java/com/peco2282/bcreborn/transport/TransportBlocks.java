@@ -41,7 +41,7 @@ public class TransportBlocks {
     Arrays.stream(PipeType.values()).toList(),
     Arrays.stream(PipeMaterial.values()).toList(),
     (type, material) -> "pipe_" + material.getSerializedName() + "_" + type.getSerializedName(),
-    REGISTRY::registerBlockItem,
+    (name, block) -> REGISTRY.registerBlockItem(name, com.peco2282.bcreborn.transport.item.PipeBlockItem::new, block),
     (type, material) -> new PipeBlock(type, material, BlockBehaviour.Properties.of().noOcclusion()),
     PipeType::supports
   );

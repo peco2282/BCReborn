@@ -70,6 +70,9 @@ public class BuilderBlock extends BuildCraftBlock {
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    if (player.isShiftKeyDown()) {
+      return InteractionResult.PASS;
+    }
     ItemStack equipped = player.getItemInHand(hand);
     if (equipped.getItem() instanceof ConstructionMarkerBlockItem) {
       if (ConstructionMarkerBlockItem.linkStarted(equipped)) {
@@ -81,6 +84,11 @@ public class BuilderBlock extends BuildCraftBlock {
     if (!level.isClientSide) {
       BlockEntity entity = level.getBlockEntity(pos);
       if (entity instanceof BuilderBlockEntity builder) {
+        // Original: a held fluid container fills the tanks for the fluids of the blueprint.
+        if (builder.getCapability(net.minecraftforge.common.capabilities.ForgeCapabilities.FLUID_HANDLER)
+          .map(tanks -> com.peco2282.bcreborn.energy.fluids.TankUtils.handleRightClick(tanks, hit.getDirection(), player, true, false)).orElse(false)) {
+          return InteractionResult.SUCCESS;
+        }
         NetworkHooks.openScreen((ServerPlayer) player, builder, buf -> buf.writeBlockPos(pos));
         return InteractionResult.SUCCESS;
       }
