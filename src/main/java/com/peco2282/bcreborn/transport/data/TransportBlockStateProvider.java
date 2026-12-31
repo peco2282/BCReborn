@@ -19,6 +19,7 @@ import com.peco2282.bcreborn.transport.pipe.PipeType;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 import net.minecraftforge.client.model.generators.BlockStateProvider;
 import net.minecraftforge.client.model.generators.MultiPartBlockStateBuilder;
@@ -41,7 +42,16 @@ public class TransportBlockStateProvider extends BlockStateProvider {
     TransportBlocks.pipesForEach((type, material, block) -> generatePipeBlockState(material, type, block));
     simpleBlockWithItem(TransportBlocks.FILTERED_BUFFER.get(), models().cubeAll("filtered_buffer", modLoc("block/filtered_buffer_block/default")));
     itemModels().getBuilder("facade")
-      .parent(new net.minecraftforge.client.model.generators.ModelFile.UncheckedModelFile(mcLoc("builtin/entity")));
+      .parent(new net.minecraftforge.client.model.generators.ModelFile.UncheckedModelFile(mcLoc("builtin/entity")))
+      // Turned like a block; in the inventory moved to the middle, as the original FacadeItemRenderer does.
+      .transforms()
+      .transform(ItemDisplayContext.GUI).rotation(30, 225, 0).translation(3.1F, 1.4F, 0).scale(0.6875F).end()
+      .transform(ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.25F).end()
+      .transform(ItemDisplayContext.FIXED).scale(0.5F).end()
+      .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).rotation(75, 45, 0).translation(0, 2.5F, 0).scale(0.375F).end()
+      .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).rotation(0, 45, 0).scale(0.4F).end()
+      .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).rotation(0, 225, 0).scale(0.4F).end()
+      .end();
   }
 
   private void generatePipeBlockState(PipeMaterial material, PipeType type, RegistryObject<PipeBlock> block) {

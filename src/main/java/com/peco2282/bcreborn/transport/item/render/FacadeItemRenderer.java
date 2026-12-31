@@ -12,20 +12,35 @@
 package com.peco2282.bcreborn.transport.item.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.peco2282.bcreborn.api.facades.IFacadeItem;
+import com.peco2282.bcreborn.BCRebornTransport;
+import com.peco2282.bcreborn.transport.block.render.BoxQuads;
+import com.peco2282.bcreborn.transport.block.render.CroppedBlockRenderer;
+import com.peco2282.bcreborn.transport.item.FacadeItem;
+import com.peco2282.bcreborn.transport.pipe.pluggable.FacadePluggable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.model.data.ModelData;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
-import java.util.List;
-
+/**
+ * Original {@code FacadeItemRenderer}: the panel as it sits on the east side of a pipe, with a piece of structure pipe
+ * behind it. A phased facade shows its states in turn, one per second.
+ */
+@OnlyIn(Dist.CLIENT)
 public class FacadeItemRenderer extends BlockEntityWithoutLevelRenderer {
   public static final FacadeItemRenderer INSTANCE = new FacadeItemRenderer();
+  private static final ResourceLocation STRUCTURE_PIPE = BCRebornTransport.location("block/pipes/pipe_structure_cobblestone");
+  private static final ResourceLocation TRANSPARENT = BCRebornTransport.location("block/pipes/transparent_facade");
+  private static final float INNER = (float) (1 - FacadePluggable.THICKNESS);
 
   private FacadeItemRenderer() {
     super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
@@ -33,64 +48,26 @@ public class FacadeItemRenderer extends BlockEntityWithoutLevelRenderer {
 
   @Override
   public void renderByItem(ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-    if (!(stack.getItem() instanceof IFacadeItem facadeItem)) {
+    FacadeItem.FacadeState[] states = FacadeItem.getStates(stack);
+    if (states.length == 0) return;
+    var active = states[(int) (System.currentTimeMillis() / 1000 % 12) % states.length];
+    var state = active.state();
+    if (state == null) {
+      box(TRANSPARENT, INNER, 0, 1, 1, poseStack, buffer, packedLight);
       return;
     }
-
-    List<BlockState> states = facadeItem.getBlockStatesForFacade(stack);
-    if (states.isEmpty()) {
-      return;
+    for (AABB box : new FacadePluggable(state, active.hollow()).getBoxes(Direction.EAST)) {
+      CroppedBlockRenderer.render(state, box, null, null, poseStack, buffer, packedLight, packedOverlay);
     }
-
-    BlockState state = states.get(0);
-    BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
-
-    poseStack.pushPose();
-
-    float thickness = 1.0f / 16.0f;
-    boolean hollow = stack.hasTag() && stack.getOrCreateTag().getBoolean("hollow");
-
-    // アイテムとして見やすいように中央付近に配置
-    poseStack.translate(0.0, 0.0, 0.5 - thickness / 2.0);
-    poseStack.scale(1.0f, 1.0f, thickness);
-
-    if (hollow) {
-      renderHollow(state, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    } else {
-      dispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, net.minecraft.client.renderer.RenderType.cutout());
+    if (!active.hollow() && state.canOcclude()) {
+      box(STRUCTURE_PIPE, 0.5f, 0.25f, INNER, 0.75f, poseStack, buffer, packedLight);
     }
-
-    poseStack.popPose();
   }
 
-  private void renderHollow(BlockState state, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, BlockRenderDispatcher dispatcher) {
-    float holeMin = 4.0f / 16.0f;
-    float holeMax = 12.0f / 16.0f;
-
-    // 1. 上
-    poseStack.pushPose();
-    renderSection(state, 0, holeMax, 1.0f, 1.0f, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 2. 下
-    poseStack.pushPose();
-    renderSection(state, 0, 0, 1.0f, holeMin, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 3. 左
-    poseStack.pushPose();
-    renderSection(state, 0, holeMin, holeMin, holeMax, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-
-    // 4. 右
-    poseStack.pushPose();
-    renderSection(state, holeMax, holeMin, 1.0f, holeMax, poseStack, buffer, packedLight, packedOverlay, dispatcher);
-    poseStack.popPose();
-  }
-
-  private void renderSection(BlockState state, float xMin, float yMin, float xMax, float yMax, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay, BlockRenderDispatcher dispatcher) {
-    poseStack.translate(xMin, yMin, 0);
-    poseStack.scale(xMax - xMin, yMax - yMin, 1.0f);
-    dispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay, ModelData.EMPTY, net.minecraft.client.renderer.RenderType.cutout());
+  /** A box from x0 to x1 that spans lo to hi on the two other axes. */
+  private static void box(ResourceLocation texture, float x0, float lo, float x1, float hi, PoseStack poseStack, MultiBufferSource buffer, int light) {
+    TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(texture);
+    BoxQuads.box(poseStack.last(), buffer.getBuffer(RenderType.cutout()), sprite, x0, lo, lo, x1, hi, hi,
+      1.0f, 1.0f, 1.0f, 1.0f, light, BoxQuads.ALL_FACES);
   }
 }
