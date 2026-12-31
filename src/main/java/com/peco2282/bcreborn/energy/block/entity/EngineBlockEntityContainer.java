@@ -53,11 +53,27 @@ public abstract class EngineBlockEntityContainer<E extends EngineBlockEntityCont
     for (int i = 0; i < invSize; i++) {
       defaultSlotArray[i] = i;
     }
+    inv.addListener(this);
   }
 
   @Override
   public Component getName() {
     return Component.literal(inv.getName());
+  }
+
+  /** Original {@code TileEngineWithInventory}: the fuel is saved with the engine. */
+  @Override
+  public void load(net.minecraft.nbt.CompoundTag data) {
+    super.load(data);
+    inv.readTag(data.getCompound("inventory"));
+  }
+
+  @Override
+  public void saveAdditional(net.minecraft.nbt.CompoundTag data) {
+    super.saveAdditional(data);
+    net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+    inv.writeTag(tag);
+    data.put("inventory", tag);
   }
 
   // Container
@@ -89,6 +105,7 @@ public abstract class EngineBlockEntityContainer<E extends EngineBlockEntityCont
   @Override
   public void setItem(int p_18944_, ItemStack p_18945_) {
     inv.setItem(p_18944_, p_18945_);
+    setChanged();
   }
 
   @Override

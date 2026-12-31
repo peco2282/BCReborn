@@ -44,6 +44,12 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 public abstract class EngineBlock extends BuildCraftBlock {
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
+  /** The fuel in the slot; engines without an inventory drop nothing. */
+  @Override
+  protected boolean dropsContainerOnRemove() {
+    return true;
+  }
+
   // Original BlockEngineBase boxes: a half-block base and the trunk towards the output. They are the outline, what the
   // player aims at and the collision (addCollisionBoxesToList), so only the face behind the base is solid.
   public static final VoxelShape SHAPE_UP =
