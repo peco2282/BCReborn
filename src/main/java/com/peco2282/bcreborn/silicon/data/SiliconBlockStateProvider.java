@@ -28,7 +28,8 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
   @Override
   protected void registerStatesAndModels() {
     // Laser
-    simpleBlockWithItem(SiliconBlocks.LASER.get(), models()
+    // Original RenderLaserBlock: the head points away from the block the laser was put on.
+    var laser = models()
       .getBuilder("laser")
       .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("bottom", modLoc("block/laser_block/bottom"))
@@ -59,8 +60,9 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(.3F, .3F, .3F).end()
       .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND).scale(.3F, .3F, .3F).end()
       .transform(ItemDisplayContext.GUI).rotation(22.5F, 45, 0).scale(.6F, .6F, .6F).end()
-      .end()
-    );
+      .end();
+    directionalBlock(SiliconBlocks.LASER.get(), laser);
+    simpleBlockItem(SiliconBlocks.LASER.get(), laser);
 
     // Assembly Table
     simpleBlockWithItem(SiliconBlocks.ASSEMBLY_TABLE.get(), models()
@@ -203,7 +205,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.WEST).uvs(3, 1, 4, 1.5F).texture("#default").end()
       .face(Direction.UP).uvs(1, 0, 2, 1).texture("#default").end()
       .end()
-      .element().from(0, 3, 0).to(5, 7, 16)
+      .element().from(0, 3, 0).to(5, 8, 16)
       .face(Direction.NORTH).uvs(4, 4, 5.25F, 5.25F).texture("#default").end()
       .face(Direction.EAST).uvs(5.25F, 4, 9.25F, 5.25F).texture("#default").end()
       .face(Direction.SOUTH).uvs(9.25F, 4, 10.5F, 5.25F).texture("#default").end()
@@ -211,7 +213,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.UP).uvs(4, 0, 5.25F, 4).texture("#default").end()
       .face(Direction.DOWN).uvs(5.25F, 0, 6.5F, 4).texture("#default").end()
       .end()
-      .element().from(5, 3, 0).to(11, 7, 5)
+      .element().from(5, 3, 0).to(11, 8, 5)
       .face(Direction.NORTH).uvs(11.75F, 3.75F, 13.25F, 5).texture("#default").end()
       .face(Direction.EAST).uvs(13.25F, 3.75F, 14.5F, 5).texture("#default").end()
       .face(Direction.SOUTH).uvs(14.5F, 3.75F, 16, 5).texture("#default").end()
@@ -219,7 +221,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.UP).uvs(11.75F, 2.5F, 13.25F, 3.75F).texture("#default").end()
       .face(Direction.DOWN).uvs(13.25F, 2.5F, 14.75F, 3.75F).texture("#default").end()
       .end()
-      .element().from(11, 3, 0).to(16, 7, 16)
+      .element().from(11, 3, 0).to(16, 8, 16)
       .face(Direction.NORTH).uvs(9.5F, 14.75F, 10.75F, 16).texture("#default").end()
       .face(Direction.EAST).uvs(5.5F, 14.75F, 9.5F, 16).texture("#default").end()
       .face(Direction.SOUTH).uvs(14.75F, 14.75F, 16, 16).texture("#default").end()
@@ -227,7 +229,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.UP).uvs(9.5F, 10.75F, 10.75F, 14.75F).texture("#default").end()
       .face(Direction.DOWN).uvs(10.75F, 10.75F, 12, 14.75F).texture("#default").end()
       .end()
-      .element().from(5, 3, 11).to(11, 7, 16)
+      .element().from(5, 3, 11).to(11, 8, 16)
       .face(Direction.NORTH).uvs(11.75F, 1.25F, 13.25F, 2.5F).texture("#default").end()
       .face(Direction.EAST).uvs(13.25F, 1.25F, 14.5F, 2.5F).texture("#default").end()
       .face(Direction.SOUTH).uvs(14.5F, 1.25F, 16, 2.5F).texture("#default").end()
@@ -235,7 +237,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.UP).uvs(11.75F, 0, 13.25F, 1.25F).texture("#default").end()
       .face(Direction.DOWN).uvs(13.25F, 0, 14.75F, 1.25F).texture("#default").end()
       .end()
-      .element().from(5, 3, 5).to(11, 6, 11)
+      .element().from(5, 3, 5).to(11, 7, 11)
       .face(Direction.NORTH).uvs(3, 11, 4.5F, 12).texture("#default").end()
       .face(Direction.EAST).uvs(4.5F, 11, 6, 12).texture("#default").end()
       .face(Direction.SOUTH).uvs(0, 11, 1.5F, 12).texture("#default").end()
@@ -292,7 +294,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.WEST).uvs(0.75F, 2.25F, 1.5F, 3.5F).texture("#default").end()
       .face(Direction.DOWN).uvs(1.5F, 1.5F, 2.25F, 2.25F).texture("#default").end()
       .end()
-      .element().from(2, 0, 2).to(14, 5, 14)
+      .element().from(1, 0, 1).to(15, 5, 15)
       .face(Direction.NORTH).uvs(0, 8.25F, 3.5F, 9.5F).texture("#default").end()
       .face(Direction.EAST).uvs(3.5F, 8.25F, 7, 9.5F).texture("#default").end()
       .face(Direction.SOUTH).uvs(7, 8.25F, 10.5F, 9.5F).texture("#default").end()
@@ -312,6 +314,8 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .parent(models().getExistingFile(mcLoc("block/block")))
       .texture("default", modLoc("block/programming_table/default"))
       .texture("particle", modLoc("block/programming_table/default"))
+      // Original RenderLaserTable: the glass over the panel is drawn in the alpha pass, its top face only.
+      .renderType("translucent")
       .element().from(0, 3, 0).to(4, 8, 16)
       .face(Direction.NORTH).uvs(4, 4.5F, 5, 5.75F).texture("#default").end()
       .face(Direction.EAST).uvs(5, 4.5F, 9, 5.75F).texture("#default").end()
@@ -393,12 +397,7 @@ public class SiliconBlockStateProvider extends BlockStateProvider {
       .face(Direction.DOWN).uvs(3, 10, 4.5F, 11.5F).texture("#default").end()
       .end()
       .element().from(4, 7, 4).to(12, 8, 12)
-      .face(Direction.NORTH).uvs(0, 14, 2, 14.25F).texture("#default").end()
-      .face(Direction.EAST).uvs(2, 14, 4, 14.25F).texture("#default").end()
-      .face(Direction.SOUTH).uvs(4, 14, 6, 14.25F).texture("#default").end()
-      .face(Direction.WEST).uvs(6, 14, 8, 14.25F).texture("#default").end()
       .face(Direction.UP).uvs(2, 12, 4, 14).texture("#default").end()
-      .face(Direction.DOWN).uvs(4, 12, 6, 14).texture("#default").end()
       .end()
       .transforms()
       .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND).scale(.3F, .3F, .3F).end()

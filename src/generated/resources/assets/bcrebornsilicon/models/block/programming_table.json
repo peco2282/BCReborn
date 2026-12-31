@@ -711,42 +711,6 @@
     },
     {
       "faces": {
-        "down": {
-          "texture": "#default",
-          "uv": [
-            4.0,
-            12.0,
-            6.0,
-            14.0
-          ]
-        },
-        "east": {
-          "texture": "#default",
-          "uv": [
-            2.0,
-            14.0,
-            4.0,
-            14.25
-          ]
-        },
-        "north": {
-          "texture": "#default",
-          "uv": [
-            0.0,
-            14.0,
-            2.0,
-            14.25
-          ]
-        },
-        "south": {
-          "texture": "#default",
-          "uv": [
-            4.0,
-            14.0,
-            6.0,
-            14.25
-          ]
-        },
         "up": {
           "texture": "#default",
           "uv": [
@@ -754,15 +718,6 @@
             12.0,
             4.0,
             14.0
-          ]
-        },
-        "west": {
-          "texture": "#default",
-          "uv": [
-            6.0,
-            14.0,
-            8.0,
-            14.25
           ]
         }
       },
@@ -778,6 +733,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:translucent",
   "textures": {
     "default": "bcrebornsilicon:block/programming_table/default",
     "particle": "bcrebornsilicon:block/programming_table/default"
