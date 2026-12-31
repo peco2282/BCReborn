@@ -108,10 +108,22 @@ public abstract class MarkerBlock extends BuildCraftBlock {
   // Neighbor change — drop if support is gone
   // -----------------------------------------------------------------------
 
+  /** Original {@code onBlockAdded()}: a marker put where it cannot stay (a command, a structure) drops at once. */
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    super.onPlace(state, level, pos, oldState, isMoving);
+    if (!level.isClientSide) dropIfUnsupported(state, level, pos);
+  }
+
   @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
   @Override
   public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
-    if (!state.canSurvive(level, pos)) {
+    dropIfUnsupported(state, level, pos);
+  }
+
+  private void dropIfUnsupported(BlockState state, Level level, BlockPos pos) {
+    if (!state.canSurvive(level, pos) && level.getBlockState(pos).is(this)) {
       dropResources(state, level, pos);
       level.removeBlock(pos, false);
     }

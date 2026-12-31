@@ -127,8 +127,8 @@ public class FactoryCraftingGameTests {
   @PrefixGameTestTemplate(false)
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
   public void pathMarkersLinkWhenClicked(GameTestHelper helper) {
-    helper.setBlock(new BlockPos(0, 1, 0), com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
-    helper.setBlock(new BlockPos(2, 1, 2), com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
+    placePathMarker(helper, new BlockPos(0, 1, 0));
+    placePathMarker(helper, new BlockPos(2, 1, 2));
     var first = TestBlocks.be(helper, new BlockPos(0, 1, 0), com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
     var second = TestBlocks.be(helper, new BlockPos(2, 1, 2), com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
     helper.runAfterDelay(2, first::tryConnection);
@@ -231,8 +231,8 @@ public class FactoryCraftingGameTests {
   public void pathMarkersDropWhenTheirPathIsTaken(GameTestHelper helper) {
     BlockPos a = new BlockPos(0, 1, 0);
     BlockPos b = new BlockPos(2, 1, 2);
-    helper.setBlock(a, com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
-    helper.setBlock(b, com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get());
+    placePathMarker(helper, a);
+    placePathMarker(helper, b);
     var first = TestBlocks.be(helper, a, com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class);
     first.createAndConnect(TestBlocks.be(helper, b, com.peco2282.bcreborn.core.block.entity.PathMarkerBlockEntity.class));
     first.removeFromWorld();
@@ -279,4 +279,10 @@ public class FactoryCraftingGameTests {
     helper.succeed();
   }
 
+  /** A path marker standing on a stone: without support it drops at once. */
+  private static void placePathMarker(GameTestHelper helper, BlockPos pos) {
+    helper.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE);
+    helper.setBlock(pos, com.peco2282.bcreborn.core.CoreBlocks.PATH_MARKER.get().defaultBlockState()
+      .setValue(com.peco2282.bcreborn.common.block.BuildCraftBlock.FACING, net.minecraft.core.Direction.UP));
+  }
 }

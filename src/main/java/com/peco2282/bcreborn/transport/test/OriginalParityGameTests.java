@@ -193,7 +193,9 @@ public class OriginalParityGameTests {
   @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 40)
   public void constructionMarkerKeepsAndReturnsItsBlueprint(GameTestHelper helper) {
     clearItems(helper, CENTER);
-    helper.setBlock(CENTER, BuildersBlock.CONSTRUCTION_MARKER.get().defaultBlockState());
+    helper.setBlock(CENTER.below(), Blocks.STONE);
+    helper.setBlock(CENTER, BuildersBlock.CONSTRUCTION_MARKER.get().defaultBlockState()
+      .setValue(com.peco2282.bcreborn.common.block.BuildCraftBlock.FACING, Direction.UP));
     ConstructionMarkerBlockEntity marker = TestBlocks.be(helper, CENTER, ConstructionMarkerBlockEntity.class);
     Player player = helper.makeMockPlayer();
     BlockState state = helper.getBlockState(CENTER);
@@ -704,6 +706,22 @@ public class OriginalParityGameTests {
       "An empty slot whose filter refuses dirt is no space for dirt");
     check(!DefaultTriggerProvider.triggerInventoryBelow75.isTriggerActive(buffer, Direction.UP, null, cobble),
       "48 of 64 cobblestone in the only cobblestone slot are not below 75%");
+    helper.succeed();
+  }
+
+  /** Original {@code BlockMarker.onBlockAdded()}: a marker without support (put by a command) drops at once. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void markersWithoutSupportDropWhenTheyArePut(GameTestHelper helper) {
+    BlockPos high = CENTER.above();
+    BlockState marker = com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get().defaultBlockState()
+      .setValue(com.peco2282.bcreborn.common.block.BuildCraftBlock.FACING, Direction.UP);
+    helper.setBlock(high, marker);
+    helper.assertBlockPresent(Blocks.AIR, high);
+    helper.assertItemEntityPresent(com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get().asItem(), high, 1.5);
+    helper.setBlock(CENTER, Blocks.STONE);
+    helper.setBlock(high, marker);
+    helper.assertBlockPresent(com.peco2282.bcreborn.core.CoreBlocks.BLUE_MARKER.get(), high);
     helper.succeed();
   }
 
