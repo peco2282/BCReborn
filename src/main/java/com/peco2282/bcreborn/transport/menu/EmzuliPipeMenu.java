@@ -121,7 +121,7 @@ public class EmzuliPipeMenu extends BuildCraftMenu<EmzuliPipeMenu> {
   }
 
   /**
-   * Original {@code PaintWidget.onRelease()} + {@code readGuiData()}: left click next colour, right click previous,
+   * Original {@code PaintWidget.onRelease()} + {@code readGuiData()}: left click previous colour (none to white), right click next,
    * middle click none.
    */
   @Override
@@ -131,7 +131,7 @@ public class EmzuliPipeMenu extends BuildCraftMenu<EmzuliPipeMenu> {
     if (pipe == null || slot < 0 || slot >= EmzuliState.SLOTS) return false;
     EmzuliState state = pipe.getEmzuliState();
     if (state == null) return false;
-    DyeColor color = button == BUTTON_MIDDLE ? null : EmzuliState.cycle(state.getSlotColor(slot), button == BUTTON_LEFT);
+    DyeColor color = button == BUTTON_MIDDLE ? null : EmzuliState.cycle(state.getSlotColor(slot), button == BUTTON_RIGHT);
     state.setSlotColor(slot, color);
     pipe.setChanged();
     return true;

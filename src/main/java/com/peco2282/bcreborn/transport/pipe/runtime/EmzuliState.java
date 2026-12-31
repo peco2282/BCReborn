@@ -95,7 +95,7 @@ public final class EmzuliState {
 
   /**
    * The original GUI cycles through {@code [none, BLACK, RED, GREEN, ..., WHITE]} (EnumColor order, i.e. DyeColor
-   * ids 15 down to 0). Left click moves forward, right click backward.
+   * ids 15 down to 0). Its left click ({@code RevolvingList.rotateLeft()}) moves backward, the right click forward.
    */
   @Nullable
   public static DyeColor cycle(@Nullable DyeColor color, boolean forward) {

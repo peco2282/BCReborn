@@ -272,8 +272,8 @@ public class ColorPipeGameTests {
     server.clickMenuButton(player, EmzuliPipeMenu.buttonId(3, EmzuliPipeMenu.BUTTON_LEFT));
     server.clickMenuButton(player, EmzuliPipeMenu.buttonId(3, EmzuliPipeMenu.BUTTON_MIDDLE));
     server.broadcastChanges();
-    check(helper, client.getSlotColor(2) == DyeColor.BLACK, "Left click from 'none' must give black (original list order), got " + client.getSlotColor(2));
-    check(helper, client.getSlotColor(0) == DyeColor.WHITE, "Right click from 'none' must wrap to white, got " + client.getSlotColor(0));
+    check(helper, client.getSlotColor(2) == DyeColor.WHITE, "Left click from 'none' must wrap to white (original rotateLeft), got " + client.getSlotColor(2));
+    check(helper, client.getSlotColor(0) == DyeColor.BLACK, "Right click from 'none' must give black, got " + client.getSlotColor(0));
     check(helper, client.getSlotColor(3) == null, "Middle click must clear the paint");
     check(helper, EmzuliState.cycle(DyeColor.WHITE, true) == null && EmzuliState.cycle(DyeColor.BLACK, true) == DyeColor.RED,
       "The paint list must be none, black, red, ... white");
@@ -283,7 +283,7 @@ public class ColorPipeGameTests {
     PipeBlockEntity restored = new PipeBlockEntity(emzuli.getBlockPos(), emzuli.getBlockState(), PipeType.ITEM, PipeMaterial.EMZULI);
     restored.load(saved);
     EmzuliState state = restored.getEmzuliState();
-    check(helper, TestBlocks.req(state).getSlotColor(0) == DyeColor.WHITE && TestBlocks.req(state).getSlotColor(2) == DyeColor.BLACK,
+    check(helper, TestBlocks.req(state).getSlotColor(0) == DyeColor.BLACK && TestBlocks.req(state).getSlotColor(2) == DyeColor.WHITE,
       "Slot colours must be saved (original slotColors[i])");
     check(helper, state.getFilters().getItem(1).is(Items.IRON_INGOT), "Filters must be saved");
     helper.succeed();
