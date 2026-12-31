@@ -569,7 +569,8 @@ public class RobotEntity extends RobotEntityBase implements
 
     if (mainAI.getDelegateAI() != board) {
       CompoundTag boardNBT = new CompoundTag();
-      board.writeSelfToNBT(boardNBT);
+      // With its name: loadAI() makes an empty robot of a board without one.
+      board.writeToNBT(boardNBT);
       nbt.put("board", boardNBT);
     }
 
