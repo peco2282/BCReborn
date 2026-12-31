@@ -328,4 +328,28 @@ public class TransportExtrasGameTests {
     check(helper, single.getAcceptedFluid() == null, "The wrench lets the pump take another fluid");
     helper.succeed();
   }
+
+  /** Original {@code TilePump}: the signal stops the pumping only, and a waterlogged block is not pumped away. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void poweredPumpStillEmptiesItsTank(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    var execute = net.minecraftforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE;
+    helper.setBlock(pos, com.peco2282.bcreborn.factory.FactoryBlocks.PUMP.get());
+    helper.setBlock(pos.east(), com.peco2282.bcreborn.factory.FactoryBlocks.TANK.get());
+    helper.setBlock(pos.above(), Blocks.REDSTONE_BLOCK);
+    var pump = TestBlocks.be(helper, pos, com.peco2282.bcreborn.factory.block.entity.PumpBlockEntity.class);
+    pump.tank.fill(new net.minecraftforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 1000), execute);
+    check(helper, !pump.hasWork(), "Nothing to pump is no work");
+
+    BlockPos stairs = helper.absolutePos(pos.west());
+    helper.getLevel().setBlock(stairs, Blocks.OAK_STAIRS.defaultBlockState()
+      .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true), 3);
+    check(helper, com.peco2282.bcreborn.common.utils.BlockUtils.drainBlock(helper.getLevel(), stairs, true).getAmount() == 1000, "The water comes out");
+    check(helper, helper.getLevel().getBlockState(stairs).is(Blocks.OAK_STAIRS) && helper.getLevel().getFluidState(stairs).isEmpty(), "The stairs stay");
+
+    var tank = TestBlocks.be(helper, pos.east(), com.peco2282.bcreborn.factory.block.entity.TankBlockEntity.class);
+    helper.succeedWhen(() -> helper.assertTrue(tank.tank.getFluidAmount() == 1000, "The powered pump must push its water out, tank has "
+      + tank.tank.getFluidAmount()));
+  }
 }

@@ -278,7 +278,11 @@ public final class BlockUtils {
       FluidState fluidState = world.getFluidState(pos);
       if (fluidState.isSource()) {
         Fluid fluid = fluidState.getType();
-        if (doDrain) {
+        if (!(block instanceof net.minecraft.world.level.block.LiquidBlock)) {
+          // A waterlogged block gives its water and stays; plants under water cannot be drained.
+          if (!(block instanceof net.minecraft.world.level.block.SimpleWaterloggedBlock waterlogged)) return FluidStack.EMPTY;
+          if (doDrain) waterlogged.pickupBlock(world, pos, world.getBlockState(pos));
+        } else if (doDrain) {
           world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         }
         return new FluidStack(fluid, FluidType.BUCKET_VOLUME);

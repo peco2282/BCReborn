@@ -81,6 +81,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
       pumpLayerQueues.clear();
       tubeY = Double.NaN;
       aimY = -1;
+      pushToConsumers(); // original: the signal stops the pumping, not the tank
       return;
     }
 
@@ -210,7 +211,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     }
 
     BlockPos tubePos = getBlockPos().atY(aimY);
-    Fluid pumpingFluid = getLevel().getFluidState(tubePos).getType();
+    Fluid pumpingFluid = fluidAt(tubePos);
 
     if (pumpingFluid == Fluids.EMPTY) {
       return;
@@ -261,7 +262,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
       }
 
       Block block = getLevel().getBlockState(pos).getBlock();
-      Fluid fluidAt = getLevel().getFluidState(pos).getType();
+      Fluid fluidAt = fluidAt(pos);
 
       if (fluidAt == pumpingFluid) {
         fluidsToExpand.add(pos);
@@ -274,9 +275,9 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
   }
 
   private boolean isPumpableFluid(BlockPos pos) {
-    Fluid fluid = getLevel().getFluidState(pos).getType();
+    Fluid fluid = fluidAt(pos);
 
-    if (fluid == Fluids.EMPTY) {
+    if (fluid == Fluids.EMPTY || !isFluidAllowed(fluid)) {
       return false;
     } else {
       if (tank instanceof SingleUseTank sut) {
@@ -286,7 +287,14 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
     }
   }
 
+  /** The fluid of a block as its source, so that flowing parts of a pool belong to it (one block each in 1.7.10). */
+  private Fluid fluidAt(BlockPos pos) {
+    Fluid fluid = getLevel().getFluidState(pos).getType();
+    return fluid instanceof net.minecraft.world.level.material.FlowingFluid flowing ? flowing.getSource() : fluid;
+  }
+
   private boolean canDrainBlock(Block block, BlockPos pos, Fluid fluid) {
+    if (!isFluidAllowed(fluid)) return false;
     FluidStack fluidStack = BlockUtils.drainBlock(block, getLevel(), pos, false);
 
     if (fluidStack.isEmpty() || fluidStack.getAmount() <= 0) {
@@ -362,7 +370,7 @@ public class PumpBlockEntity extends BuildCraftBlockEntity implements IHasWork, 
   @Override
   public boolean hasWork() {
     BlockPos next = getNextIndexToPump(false);
-    return isPumpableFluid(next);
+    return next != BlockPos.ZERO && isPumpableFluid(next);
   }
 
   @Override
