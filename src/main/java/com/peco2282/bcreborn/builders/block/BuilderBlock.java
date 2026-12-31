@@ -93,4 +93,10 @@ public class BuilderBlock extends BuildCraftBlock {
   protected boolean dropsContainerOnRemove() {
     return true;
   }
+
+  /** Original {@code isSideSolid()} is false on every side. */
+  @Override
+  protected boolean hasSolidSides() {
+    return false;
+  }
 }

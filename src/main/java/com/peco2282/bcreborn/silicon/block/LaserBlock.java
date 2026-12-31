@@ -95,4 +95,10 @@ public class LaserBlock extends BuildCraftBlock {
     var state = super.getStateForPlacement(context);
     return state == null ? null : state.setValue(FACING, context.getClickedFace());
   }
+
+  /** Original {@code isSideSolid()} is false on every side. */
+  @Override
+  protected boolean hasSolidSides() {
+    return false;
+  }
 }

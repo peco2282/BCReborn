@@ -128,4 +128,10 @@ public class QuarryBlock extends BuildCraftBlock {
     }
     return super.getDrops(state, builder);
   }
+
+  /** Original {@code isSideSolid()} is false on every side. */
+  @Override
+  protected boolean hasSolidSides() {
+    return false;
+  }
 }

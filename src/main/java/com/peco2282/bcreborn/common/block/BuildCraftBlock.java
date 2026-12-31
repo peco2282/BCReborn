@@ -35,6 +35,17 @@ public abstract class BuildCraftBlock extends BaseEntityBlock implements IRotata
     super(p_49795_);
   }
 
+  /** Original {@code isSideSolid()}: machines that answer false here hold no torches, levers and the like. */
+  protected boolean hasSolidSides() {
+    return true;
+  }
+
+  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
+  @Override
+  public net.minecraft.world.phys.shapes.VoxelShape getBlockSupportShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+    return hasSolidSides() ? super.getBlockSupportShape(state, level, pos) : net.minecraft.world.phys.shapes.Shapes.empty();
+  }
+
   public abstract void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> p_49915_);
 
   @Override

@@ -43,8 +43,8 @@ import net.minecraftforge.common.capabilities.ForgeCapabilities;
 public abstract class EngineBlock extends BuildCraftBlock {
   public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
 
-  // Original BlockEngineBase boxes (ICustomHighlight / collisionRayTrace): a half-block base and the trunk towards the
-  // output. They are the outline and what the player aims at; the collision stays a full block like the original.
+  // Original BlockEngineBase boxes: a half-block base and the trunk towards the output. They are the outline, what the
+  // player aims at and the collision (addCollisionBoxesToList), so only the face behind the base is solid.
   public static final VoxelShape SHAPE_UP =
     Shapes.or(box(0, 0, 0, 16, 8, 16), box(4, 8, 4, 12, 16, 12));
   public static final VoxelShape SHAPE_DOWN =
@@ -79,12 +79,6 @@ public abstract class EngineBlock extends BuildCraftBlock {
       case WEST -> SHAPE_WEST;
       case EAST -> SHAPE_EAST;
     };
-  }
-
-  @SuppressWarnings("deprecation") // overrides a vanilla method deprecated only for callers
-  @Override
-  public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-    return Shapes.block();
   }
 
   @Override

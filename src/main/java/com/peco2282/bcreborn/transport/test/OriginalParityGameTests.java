@@ -616,4 +616,29 @@ public class OriginalParityGameTests {
     }
     helper.succeed();
   }
+
+  /** Original {@code isSideSolid()} and {@code BlockEngineBase.addCollisionBoxesToList()}. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void onlyTheOriginalSidesAreSolid(GameTestHelper helper) {
+    BlockPos pos = helper.absolutePos(CENTER);
+    for (var block : List.of(BuildersBlock.ARCHITECT, BuildersBlock.BUILDER, BuildersBlock.FILLER, BuildersBlock.QUARRY,
+      com.peco2282.bcreborn.silicon.SiliconBlocks.LASER)) {
+      helper.setBlock(CENTER, block.get());
+      for (Direction side : Direction.values()) {
+        check(!helper.getBlockState(CENTER).isFaceSturdy(helper.getLevel(), pos, side), block.getId() + " must not be solid on " + side);
+      }
+    }
+    for (Direction facing : Direction.values()) {
+      BlockState engine = EnergyBlocks.CREATIVE_ENGINE.get().defaultBlockState().setValue(EngineBlock.FACING, facing);
+      check(engine.getCollisionShape(helper.getLevel(), pos).toAabbs().size() > 1, "An engine collides with its base and its trunk");
+      for (Direction side : Direction.values()) {
+        check(engine.isFaceSturdy(helper.getLevel(), pos, side) == (side == facing.getOpposite()),
+          "An engine facing " + facing + " must only be solid behind its base, wrong on " + side);
+      }
+    }
+    helper.setBlock(CENTER, com.peco2282.bcreborn.factory.FactoryBlocks.PUMP.get());
+    check(helper.getBlockState(CENTER).isFaceSturdy(helper.getLevel(), pos, Direction.NORTH), "A pump is a solid block");
+    helper.succeed();
+  }
 }
