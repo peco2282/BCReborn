@@ -12,8 +12,10 @@
 package com.peco2282.bcreborn.transport.stripes;
 
 import com.peco2282.bcreborn.api.transport.IStripesActivator;
+import com.peco2282.bcreborn.api.transport.PipeWire;
 import com.peco2282.bcreborn.transport.block.PipeBlock;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
+import com.peco2282.bcreborn.transport.pipe.PipeGlassColor;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
 import java.util.ArrayList;
@@ -123,10 +125,22 @@ public class PipeExtensionListener {
       BlockState behind = level.getBlockState(target);
       BlockEntity behindEntity = level.getBlockEntity(target);
       removed.addAll(Block.getDrops(behind, level, target, behindEntity));
+      if (behindEntity instanceof PipeBlockEntity old) {
+        // Original getDrops(): the items inside, the wires and the pluggables come back through the pipe too.
+        old.getTravelingItems().forEach(item -> removed.add(item.getStack().copy()));
+        for (PipeWire wire : PipeWire.VALUES) {
+          if (old.isWired(wire)) removed.add(wire.getStack());
+        }
+        removed.addAll(old.computeItemDrop());
+        removed.removeIf(ItemStack::isEmpty);
+        old.setDropsTaken();
+      }
       level.removeBlock(target, false);
     } else {
       PipeBlock pipe = Objects.requireNonNull(StripesHandlerPipes.pipeOf(stack));
       level.setBlock(pos, Block.updateFromNeighbourShapes(pipe.defaultBlockState(), level, pos), Block.UPDATE_ALL);
+      // The original places the item, which keeps its stained glass.
+      if (level.getBlockEntity(pos) instanceof PipeBlockEntity placed) placed.setGlassColor(PipeGlassColor.get(stack));
       stack.shrink(1);
     }
 
