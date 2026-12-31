@@ -520,4 +520,21 @@ public class RobotGameTests {
       return !AIRobotLoad.takeSingle(station, stack -> true, false).isEmpty();
     }
   }
+
+  /** The client only learns of the wearables of a robot that it starts to see through Forge's spawn packet. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void robotSpawnPacketCarriesItsWearables(GameTestHelper helper) {
+    RobotEntity robot = new RobotEntity(helper.getLevel(), RoboticsRedstoneRobots.ROBOT_LUMBERJACK.get());
+    robot.getWearables().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
+    check(helper, robot.getAddEntityPacket() instanceof net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket,
+      "The vanilla spawn packet drops the spawn data");
+    var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+    robot.writeSpawnData(buffer);
+    RobotEntity seen = new RobotEntity(com.peco2282.bcreborn.robotics.RoboticsEntityTypes.ROBOT.get(), helper.getLevel());
+    seen.readSpawnData(buffer);
+    check(helper, seen.getWearables().size() == 1 && seen.getWearables().get(0).is(net.minecraft.world.item.Items.IRON_HELMET),
+      "The client must see the helmet");
+    helper.succeed();
+  }
 }

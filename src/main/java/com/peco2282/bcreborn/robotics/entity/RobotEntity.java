@@ -86,6 +86,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidType;
@@ -420,6 +423,12 @@ public class RobotEntity extends RobotEntityBase implements
       BCLog.logger.info("Shutting down robot {} - {}", this, reason);
       mainAI.startDelegateAI(new AIRobotShutdown(this));
     }
+  }
+
+  /** The vanilla packet has no room for {@link #writeSpawnData}: without this a loaded robot shows no wearables. */
+  @Override
+  public Packet<ClientGamePacketListener> getAddEntityPacket() {
+    return NetworkHooks.getEntitySpawningPacket(this);
   }
 
   @Override
