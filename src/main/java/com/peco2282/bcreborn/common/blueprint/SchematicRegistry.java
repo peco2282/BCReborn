@@ -49,7 +49,9 @@ public final class SchematicRegistry implements ISchematicRegistry {
     ISchematicRegistry schemes = INSTANCE;
     schemes.registerSchematicBlock(Blocks.AIR, SchematicAir::new);
 
-    schemes.registerSchematicBlock(Blocks.SNOW, SchematicIgnore::new);
+    // 1.7.10 Blocks.snow is the full block; the layers (now Blocks.SNOW) are built.
+    schemes.registerSchematicBlock(Blocks.SNOW_BLOCK, SchematicIgnore::new);
+    schemes.registerSchematicBlock(Blocks.SNOW, SchematicSnowLayer::new);
     schemes.registerSchematicBlock(Blocks.TALL_GRASS, SchematicIgnore::new);
     schemes.registerSchematicBlock(Blocks.ICE, SchematicIgnore::new);
     schemes.registerSchematicBlock(Blocks.PISTON_HEAD, SchematicIgnore::new);
@@ -83,6 +85,15 @@ public final class SchematicRegistry implements ISchematicRegistry {
     schemes.registerSchematicBlock(Blocks.DIAMOND_ORE, SchematicStone::new);
     schemes.registerSchematicBlock(Blocks.REDSTONE_ORE, SchematicStone::new);
     schemes.registerSchematicBlock(Blocks.EMERALD_ORE, SchematicStone::new);
+    for (Block ore : java.util.List.of(Blocks.DEEPSLATE_COAL_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DEEPSLATE_DIAMOND_ORE,
+      Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.DEEPSLATE_EMERALD_ORE)) {
+      schemes.registerSchematicBlock(ore, () -> new SchematicStone(Blocks.DEEPSLATE));
+    }
+    // These ores dropped themselves in 1.7.10. They cost the ore, not the raw metal (which would multiply it).
+    for (Block ore : java.util.List.of(Blocks.IRON_ORE, Blocks.GOLD_ORE, Blocks.COPPER_ORE, Blocks.DEEPSLATE_IRON_ORE,
+      Blocks.DEEPSLATE_GOLD_ORE, Blocks.DEEPSLATE_COPPER_ORE)) {
+      schemes.registerSchematicBlock(ore, () -> new SchematicCustomStack(new ItemStack(ore)));
+    }
 
     schemes.registerSchematicBlock(Blocks.GRAVEL, SchematicGravel::new);
 

@@ -15,15 +15,26 @@ import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 import java.util.LinkedList;
 
 public class SchematicStone extends SchematicBlock {
+  private final Block stone;
+
+  public SchematicStone() {
+    this(Blocks.STONE);
+  }
+
+  /** @param stone what is built in place of the ore */
+  public SchematicStone(Block stone) {
+    this.stone = stone;
+  }
 
   @Override
   public void getRequirementsForPlacement(IBuilderContext context, LinkedList<ItemStack> requirements) {
-    requirements.add(new ItemStack(Blocks.STONE));
+    requirements.add(new ItemStack(stone));
   }
 
   @Override
@@ -33,11 +44,11 @@ public class SchematicStone extends SchematicBlock {
 
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    context.world().setBlock(new BlockPos(x, y, z), Blocks.STONE.defaultBlockState(), 3); // original setBlock(..., 0, 3): meta 0, flags 3
+    context.world().setBlock(new BlockPos(x, y, z), stone.defaultBlockState(), 3); // original setBlock(..., 0, 3): meta 0, flags 3
   }
 
   @Override
   public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
-    return isBlock(context, x, y, z, Blocks.STONE);
+    return isBlock(context, x, y, z, stone);
   }
 }
