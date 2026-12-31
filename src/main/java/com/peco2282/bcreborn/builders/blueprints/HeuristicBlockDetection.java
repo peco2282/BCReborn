@@ -63,6 +63,9 @@ public final class HeuristicBlockDetection {
           registry.registerSchematicBlock(block, SchematicBlockFloored::new);
         } else if (block instanceof LeverBlock || block instanceof TorchBlock || block instanceof ButtonBlock) {
           registry.registerSchematicBlock(block, SchematicWallSide::new);
+        } else if (block instanceof net.minecraft.world.level.block.CrossCollisionBlock
+          || block instanceof net.minecraft.world.level.block.WallBlock) {
+          registry.registerSchematicBlock(block, com.peco2282.bcreborn.builders.schematics.SchematicConnected::new);
         } else if (block instanceof StairBlock) {
           registry.registerSchematicBlock(block, SchematicStairs::new);
         } else {
