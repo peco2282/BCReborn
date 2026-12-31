@@ -452,4 +452,26 @@ public class MachineGuiGameTests {
     helper.succeed();
   }
 
+  /** Original {@code ContainerBC.transferStackInSlot()}: a stack the chute has no room for moves inside the inventory. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void chuteShiftClickFallsBackToTheInventory(GameTestHelper helper) {
+    helper.setBlock(POS, com.peco2282.bcreborn.factory.FactoryBlocks.HOPPER.get());
+    var chute = TestBlocks.be(helper, POS, com.peco2282.bcreborn.factory.block.entity.HopperBlockEntity.class);
+    FakePlayer player = player(helper, "ChuteShiftTest");
+    player.getInventory().clearContent();
+    var menu = new com.peco2282.bcreborn.factory.menu.HopperMenu(1, player.getInventory(), chute);
+    for (int slot = 0; slot < 3; slot++) {
+      chute.setItem(slot, new ItemStack(Items.STONE, 64));
+    }
+    player.getInventory().setItem(9, new ItemStack(Items.DIRT, 5));
+    menu.clicked(4, 0, ClickType.QUICK_MOVE, player);
+    check(helper, chute.getItem(3).is(Items.DIRT) && player.getInventory().getItem(9).isEmpty(), "A free slot of the chute takes the stack");
+    player.getInventory().setItem(9, new ItemStack(Items.APPLE, 5));
+    menu.clicked(4, 0, ClickType.QUICK_MOVE, player);
+    check(helper, player.getInventory().getItem(9).isEmpty() && player.getInventory().countItem(Items.APPLE) == 5,
+      "With a full chute the stack moves to the hotbar");
+    helper.succeed();
+  }
+
 }

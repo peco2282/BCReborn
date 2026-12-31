@@ -18,7 +18,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 public class HopperMenu extends BuildCraftMenu<HopperMenu> {
   private final HopperBlockEntity tile;
@@ -53,30 +52,5 @@ public class HopperMenu extends BuildCraftMenu<HopperMenu> {
   @Override
   public boolean stillValid(Player player) {
     return tile.stillValid(player);
-  }
-
-  @Override
-  public ItemStack quickMoveStack(Player player, int index) {
-    ItemStack itemstack = ItemStack.EMPTY;
-    Slot slot = this.slots.get(index);
-    if (slot.hasItem()) {
-      ItemStack itemstack1 = slot.getItem();
-      itemstack = itemstack1.copy();
-      if (index < 4) {
-        if (!this.moveItemStackTo(itemstack1, 4, this.slots.size(), true)) {
-          return ItemStack.EMPTY;
-        }
-      } else if (!this.moveItemStackTo(itemstack1, 0, 4, false)) {
-        return ItemStack.EMPTY;
-      }
-
-      if (itemstack1.isEmpty()) {
-        slot.setByPlayer(ItemStack.EMPTY);
-      } else {
-        slot.setChanged();
-      }
-    }
-
-    return itemstack;
   }
 }
