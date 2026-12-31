@@ -93,6 +93,7 @@ public class FillerBlockEntity extends AbstractBuilderBlockEntity implements Men
   @Override
   public void initialize() {
     super.initialize();
+    box.kind = Box.Kind.STRIPES;
     cache = BlockEntityBuffer.makeBuffer(getLevel(), worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), false);
     if (!box.isInitialized()) {
       // Original TileFiller.initialize(): take a landmark box that this filler touches.
