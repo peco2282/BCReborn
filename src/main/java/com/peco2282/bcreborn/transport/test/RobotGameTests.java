@@ -537,4 +537,22 @@ public class RobotGameTests {
       "The client must see the helmet");
     helper.succeed();
   }
+
+  /** A reservation of an unknown kind is skipped; the other reservations and the stations stay. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 20)
+  public void robotRegistrySurvivesAnUnreadableReservation(GameTestHelper helper) {
+    var block = new com.peco2282.bcreborn.api.robots.ResourceIdBlock(new net.minecraft.core.BlockPos(1, 2, 3));
+    var registry = new com.peco2282.bcreborn.robotics.registry.RobotRegistry();
+    registry.take(block, 5L);
+    var saved = registry.save(new net.minecraft.nbt.CompoundTag());
+    var unknown = saved.getList("resourceList", 10).getCompound(0).copy();
+    unknown.getCompound("resourceId").putString("resourceName", "bcreborntest:unknown");
+    saved.getList("resourceList", 10).add(0, unknown);
+    var loaded = com.peco2282.bcreborn.robotics.registry.RobotRegistry.load(saved);
+    // Asking the registry would release it, since no robot 5 is loaded: look at what it would save.
+    var kept = loaded.save(new net.minecraft.nbt.CompoundTag()).getList("resourceList", 10);
+    check(helper, kept.size() == 1 && kept.getCompound(0).getLong("robotId") == 5L, "Only the readable reservation must be loaded: " + kept);
+    helper.succeed();
+  }
 }

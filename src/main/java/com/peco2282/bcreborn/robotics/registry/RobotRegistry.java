@@ -316,18 +316,21 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
     ListTag resourceList = nbt.getList("resourceList", 10);
     for (int i = 0; i < resourceList.size(); ++i) {
       CompoundTag cpt = resourceList.getCompound(i);
-      ResourceId<?> resourceId = ResourceId.load(cpt.getCompound("resourceId"));
-      long robotId = cpt.getLong("robotId");
-      take(resourceId, robotId);
+      // One reservation or station that cannot be read must not take the others with it.
+      try {
+        ResourceId<?> resourceId = ResourceId.load(cpt.getCompound("resourceId"));
+        take(resourceId, cpt.getLong("robotId"));
+      } catch (Exception e) {
+        BCLog.logger.error("Could not load robot resource {}", cpt, e);
+      }
     }
 
     ListTag stationList = nbt.getList("stationList", 10);
     for (int i = 0; i < stationList.size(); ++i) {
       CompoundTag cpt = stationList.getCompound(i);
       String type = cpt.getString("stationType");
-      DockingStation<?> station = RobotManager.createDockingStation(type, cpt);
-
       try {
+        DockingStation<?> station = RobotManager.createDockingStation(type, cpt);
         registerStation(station);
         // Original: restore the robot -> station index so that the robot can release it later.
         if (station.linkedId() != RobotEntityBase.NULL_ROBOT_ID) {

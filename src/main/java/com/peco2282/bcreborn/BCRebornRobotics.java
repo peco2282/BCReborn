@@ -82,6 +82,8 @@ public class BCRebornRobotics implements BCReborn {
     BCRebornAPIRegistry.schematic(SchematicRegistry.INSTANCE);
     RobotManager.registry(RobotRegistryProvider.INSTANCE);
     RobotManager.setEmpty(RoboticsAIType.EMPTY);
+    // Registers the resource id types: the first world loaded reads them before anything else has used the class.
+    java.util.Objects.requireNonNull(com.peco2282.bcreborn.api.robots.ResourceIdType.BLOCK);
     event.enqueueWork(() -> {
       // Original BuildCraftRobotics.init(): robots with any board are one List "type".
       com.peco2282.bcreborn.api.lists.ListRegistry.itemClassAsType.add(com.peco2282.bcreborn.robotics.item.RobotItem.class);
