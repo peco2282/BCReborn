@@ -242,3 +242,34 @@ Commit under test: `0296e570` (branch `client-fixes`). Computer use on Windows 1
 | B-4 Obsidian pipe | PASS | Powered by a creative engine, it sucks 5 diamonds dropped two blocks from its open side; they arrive in the chest | `/data get` of the chest |
 
 **Paused on 2026-12-30.** Still to do: C-3 in the client, D, A-2 10 by hand. The list is in `docs/client-verification.md`, "次にやること".
+
+## Fifth pass (2026-12-31)
+
+Branch `unattended-work`, up to `a64d6249`. Computer use on Windows 11, "Use Item" bound to G, world "BCR verification 3", Japanese and English client. The commits after `a64d6249` only change documents.
+
+| Item | Result | Notes |
+|---|---|---|
+| C-3 Pipe direction action names | PASS | Japanese and English, on an Iron pipe |
+| Iron pipe in a rotated blueprint | PASS | The output direction turns with the blueprint in all four directions |
+| Laser beam | PASS | Red, yellow, green and blue by power (colours and thickness fixed in 6dc11994) |
+| Robots | FAIL → fixed and re-checked | Black boxes instead of the robot (1fc73220), missing wearables (9bd406c3), client crash on the energy particles (f1cff8ab). The light of a charging robot was not seen |
+| Fuel drip, lava glow | PASS | - |
+| Flow direction in fluid pipes | PARTIAL | The fluid arrives; the animation was compared on two images only |
+| Build Tool textures | PASS | Block and inventory. The Build Tool Box flying to a block was not seen |
+| Stacked tanks, filler pattern, builder lamp, architect waves, construction marker, engine smoke and dust | PASS | New in 62ccda16, 4234b1f2, 859c0405, c312dc79 |
+| Filler patterns | PASS | Flatten, Frame, Horizon, Pyramid, Stairs, Box |
+| Assembly Table | PASS | Dark red frame while a material is missing |
+| Builder | PASS | Box, blueprint with water, button that empties the tanks, building along path markers |
+| Facades | PASS | Phased facade with a transparent state; creative tab with `facadeShowAllInCreative` off |
+| Pipes | PASS | Lapis / Daizuli recolour, Power Adapter, arm behind a lens |
+| Gates | FAIL → fixed and re-checked | The front of the body was missing (1b2c0f9d). Lamps, wires and the direction parameter are right |
+| LEDs | FAIL → fixed and re-checked | Filler and Pump (e33a489f, 959ef654). The red LED of a working Architect was not seen |
+| Machine screens | FAIL → fixed and re-checked | Labels were not where the original has them (a2e84c02) |
+| Landmarks | FAIL → fixed and re-checked | The box was lost on reload, no beam when placed on power (bcde9bfc). The beam is blue now |
+| Quarry / Mining Well | FAIL → fixed and re-checked | Item hatch and front of the Mining Well (01e7e381) |
+| Engines and Chutes under a block | FAIL → fixed and re-checked | They were black (97d70267) |
+| Oil and fuel | FAIL → fixed and re-checked | Seven blocks wide, oil ten times slower (25418430); the textures were tinted twice, so oil was plain black (a64d6249) |
+| Plug on a Diamond pipe | FAIL → fixed and re-checked | Goes on without opening the screen, comes off with sneak + plug (0a779b24). Facade, wire, map and water bucket: GameTest only |
+| Hardness, tools, collision of engines, solid sides | not checked in the client | GameTest only (7f160ff4, 649f8e3b) |
+| Old wide map in `run/bcr-server-verification` | not checked | The old formats are covered by GameTest |
+| Right drag, Shift + left drag on the zone map | SKIPPED | Computer use cannot send them |
