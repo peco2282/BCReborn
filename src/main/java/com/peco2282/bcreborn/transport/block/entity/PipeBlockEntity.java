@@ -277,6 +277,17 @@ public class PipeBlockEntity extends BuildCraftBlockEntity implements IPipeBlock
   private Direction stripesActionDirection;
   /** Set while {@code PipeExtensionListener} moves this pipe, so removing it drops nothing. */
   private boolean moving;
+  /** Set right before a player in creative mode removes this pipe, so that nothing drops. */
+  private boolean brokenInCreative;
+
+  public boolean isBrokenInCreative() {
+    return brokenInCreative;
+  }
+
+  public void setBrokenInCreative() {
+    brokenInCreative = true;
+  }
+
   @Nullable
   public Direction getStripesActionDirection() {
     return stripesActionDirection;

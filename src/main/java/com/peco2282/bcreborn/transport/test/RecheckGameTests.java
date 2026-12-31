@@ -245,6 +245,24 @@ public class RecheckGameTests {
     helper.succeed();
   }
 
+  /** Original: wires and pluggables come from the drops of the pipe, which creative mode does not ask for. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void creativeModeDropsNothingFromPipes(GameTestHelper helper) {
+    var pipe = itemPipe(helper);
+    pipe.setPipePluggable(net.minecraft.core.Direction.NORTH, new com.peco2282.bcreborn.transport.pipe.pluggable.PlugPluggable());
+    pipe.addWire(com.peco2282.bcreborn.api.transport.PipeWire.RED);
+    BlockPos abs = helper.absolutePos(POS);
+    var player = helper.makeMockPlayer();
+    player.getAbilities().instabuild = true;
+    var state = helper.getBlockState(POS);
+    check(helper, player.isCreative(), "The player is in creative mode");
+    state.onDestroyedByPlayer(helper.getLevel(), abs, player, false, helper.getLevel().getFluidState(abs));
+    check(helper, helper.getBlockState(POS).isAir(), "The pipe is gone");
+    check(helper, drops(helper).isEmpty(), "Nothing drops in creative mode, got " + drops(helper));
+    helper.succeed();
+  }
+
   private static com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity itemPipe(GameTestHelper helper) {
     helper.setBlock(POS, com.peco2282.bcreborn.transport.TransportBlocks.get(com.peco2282.bcreborn.transport.pipe.PipeType.ITEM,
       com.peco2282.bcreborn.transport.pipe.PipeMaterial.STONE).get());

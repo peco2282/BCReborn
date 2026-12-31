@@ -593,7 +593,7 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
           }
         }
       }
-      if (blockEntity instanceof PipeBlockEntity pipeBE && !pipeBE.isMoving()) {
+      if (blockEntity instanceof PipeBlockEntity pipeBE && !pipeBE.isMoving() && !pipeBE.isBrokenInCreative()) {
         pipeBE.dropItems();
         // Original Pipe.computeItemDrop(): installed wires drop with the pipe.
         for (PipeWire wire : PipeWire.VALUES) {
@@ -671,6 +671,13 @@ public class PipeBlock extends BuildCraftBlock implements SimpleWaterloggedBlock
     if (!level.isClientSide && level.getBlockEntity(pos) instanceof PipeBlockEntity pipe && pipe.getGlassColor() != null) {
       pipe.refreshAllConnections();
     }
+  }
+
+  /** Original: contents, wires and pluggables come from the drops, and nothing drops in creative mode. */
+  @Override
+  public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+    if (player.isCreative() && level.getBlockEntity(pos) instanceof PipeBlockEntity pipe) pipe.setBrokenInCreative();
+    super.playerWillDestroy(level, pos, state, player);
   }
 
   /** Original {@code getPickBlock()}: the pluggable that was aimed at, otherwise the pipe with its glass colour. */
