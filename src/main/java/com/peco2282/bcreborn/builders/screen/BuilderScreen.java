@@ -22,6 +22,7 @@ import com.peco2282.bcreborn.common.packet.BCNetworkManager;
 import com.peco2282.bcreborn.common.screen.AdvancedInterfaceScreen;
 import com.peco2282.bcreborn.energy.fluids.Tank;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -37,6 +38,7 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
   private static final ResourceLocation REGULAR_TEXTURE = BCRebornBuilders.location("textures/gui/builder.png");
   private static final ResourceLocation BLUEPRINT_TEXTURE = BCRebornBuilders.location("textures/gui/builder_blueprint.png");
   private final BuilderBlockEntity builder;
+  private final Button[] eraseButtons = new Button[4];
 
   public BuilderScreen(BuilderMenu menu, Inventory inventory, Component title) {
     super(menu, inventory, title);
@@ -59,16 +61,24 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
   @Override
   protected void init() {
     super.init();
-    if (!builder.getInventory().getItem(0).isEmpty()) {
-      for (int i = 0; i < 4; i++) {
-        addRenderableWidget(new BuilderEraseButton(i, leftPos + 178 + 18 * i, topPos + 197));
-      }
+    for (int i = 0; i < eraseButtons.length; i++) {
+      eraseButtons[i] = addRenderableWidget(new BuilderEraseButton(i, leftPos + 178 + 18 * i, topPos + 197));
     }
+  }
+
+  /** The scrollbar of the needed items is on the blueprint half of the GUI. */
+  @Override
+  protected ResourceLocation getMenuTexture() {
+    return BLUEPRINT_TEXTURE;
   }
 
   @Override
   protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY) {
     boolean isBlueprint = !builder.getInventory().getItem(0).isEmpty();
+    // A blueprint can be put in or taken out while the screen is open.
+    for (Button button : eraseButtons) {
+      button.visible = isBlueprint;
+    }
 
     graphics.blit(REGULAR_TEXTURE, leftPos, topPos, 0, 0, 176, imageHeight);
     if (isBlueprint) {
@@ -140,9 +150,14 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
       graphics.drawString(this.font, Component.translatable("screen.needed"), 178, 7, 0x404040, false);
       graphics.drawString(this.font, Component.translatable("screen.building.fluids"), 178, 133, 0x404040, false);
     }
-    drawTooltips(graphics, mouseX, mouseY);
   }
 
+  /** The labels are drawn relative to the GUI corner, so the tooltips are drawn here, at the mouse. */
+  @Override
+  public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    super.render(graphics, mouseX, mouseY, partialTicks);
+    drawTooltips(graphics, mouseX, mouseY);
+  }
 
   private void drawTooltips(GuiGraphics graphics, int par1, int par2) {
     int top = topPos + 145;
@@ -198,22 +213,23 @@ public class BuilderScreen extends AdvancedInterfaceScreen<BuilderMenu> {
   }
 
   private class BuilderEraseButton extends Button {
+    private boolean pressed;
+
     public BuilderEraseButton(int id, int x, int y) {
       super(x, y, 18, 18, Component.empty(), b -> BCNetworkManager.sendEraseBuilderTank(builder.getBlockPos(), id), DEFAULT_NARRATION);
     }
 
     @Override
+    public void onPress() {
+      pressed = true;
+      super.onPress();
+    }
+
+    /** The texture has the three states below each other: normal, pressed, under the mouse. */
+    @Override
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-      if (!visible) {
-        return;
-      }
-      int u = 0;
-      if (isHoveredOrFocused()) {
-        u = 36; // 2 * 18
-      }
-      // Note: 1.7.10 also had a 'clicked' state (u=18), but vanilla Button 1.20.1
-      // doesn't expose it easily. Hover state is sufficient for visual feedback.
-      graphics.blit(BLUEPRINT_TEXTURE, getX(), getY(), u, 0, 18, 18);
+      pressed &= Minecraft.getInstance().mouseHandler.isLeftPressed();
+      graphics.blit(BLUEPRINT_TEXTURE, getX(), getY(), 0, (pressed ? 1 : isHovered() ? 2 : 0) * 18, 18, 18);
     }
   }
 }
