@@ -128,4 +128,68 @@ public class SchematicRegistrationGameTests {
     check(helper, head.doNotBuild(), "The head must not be built on its own");
     helper.succeed();
   }
+
+  private static BptContext context(GameTestHelper helper, BlockPos abs) {
+    return new BptContext(helper.getLevel(), new Box(abs, abs), new MappingRegistry());
+  }
+
+  private static SchematicBlock schematic(net.minecraft.world.level.block.state.BlockState state) {
+    SchematicBlock schematic = SchematicRegistry.INSTANCE.createSchematicBlock(state);
+    schematic.state = state;
+    return schematic;
+  }
+
+  /** Original SchematicDoor: the lower half costs the door and places both halves. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void doorSchematicPlacesBothHalves(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    BlockPos abs = helper.absolutePos(pos);
+    schematic(Blocks.BIRCH_DOOR.defaultBlockState()).placeInWorld(context(helper, abs), abs.getX(), abs.getY(), abs.getZ(), new LinkedList<>());
+    helper.assertBlockProperty(pos, net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER);
+    helper.assertBlockProperty(pos.above(), net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+    helper.succeed();
+  }
+
+  /** Original: seeds are planted young, and a block that changed its state on its own is not torn down again. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void changingBlocksCountAsBuilt(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    BlockPos abs = helper.absolutePos(pos);
+    BptContext context = context(helper, abs);
+    helper.setBlock(pos.below(), Blocks.FARMLAND);
+    var grown = Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE, 7);
+    SchematicBlock wheat = schematic(grown);
+    wheat.placeInWorld(context, abs.getX(), abs.getY(), abs.getZ(), new LinkedList<>());
+    check(helper, helper.getLevel().getBlockState(abs).getValue(net.minecraft.world.level.block.CropBlock.AGE) == 0, "Wheat must be planted young");
+    check(helper, wheat.isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "Young wheat counts as the recorded wheat");
+    helper.setBlock(pos.below(), Blocks.STONE);
+    var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+    helper.setBlock(pos, Blocks.FURNACE.defaultBlockState().setValue(lit, true));
+    check(helper, schematic(Blocks.FURNACE.defaultBlockState()).isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "A burning furnace is still the furnace");
+    check(helper, !wheat.isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "A furnace is no wheat");
+    helper.setBlock(pos, Blocks.REDSTONE_WIRE.defaultBlockState().setValue(net.minecraft.world.level.block.RedStoneWireBlock.POWER, 9));
+    check(helper, schematic(Blocks.REDSTONE_WIRE.defaultBlockState()).isAlreadyBuilt(context, abs.getX(), abs.getY(), abs.getZ()), "Powered redstone is still redstone");
+    helper.succeed();
+  }
+
+  /** A jukebox is a container in 1.20: its record must be asked for once. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void jukeboxSchematicAsksForOneRecord(GameTestHelper helper) {
+    BlockPos pos = new BlockPos(1, 1, 1);
+    BlockPos abs = helper.absolutePos(pos);
+    helper.setBlock(pos, Blocks.JUKEBOX);
+    TestBlocks.be(helper, pos, net.minecraft.world.level.block.entity.JukeboxBlockEntity.class).setItem(0, new ItemStack(Items.MUSIC_DISC_CAT));
+    BptContext context = context(helper, abs);
+    SchematicBlock jukebox = schematic(helper.getLevel().getBlockState(abs));
+    jukebox.initializeFromObjectAt(context, abs.getX(), abs.getY(), abs.getZ());
+    jukebox.storeRequirements(context, abs.getX(), abs.getY(), abs.getZ());
+    LinkedList<ItemStack> requirements = new LinkedList<>();
+    jukebox.getRequirementsForPlacement(context, requirements);
+    long records = requirements.stream().filter(s -> s.is(Items.MUSIC_DISC_CAT)).count();
+    check(helper, records == 1, "One record is needed, got " + requirements);
+    helper.succeed();
+  }
 }

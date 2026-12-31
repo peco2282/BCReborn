@@ -24,7 +24,9 @@ public class SchematicJukebox extends SchematicBlockEntity {
   @Override
   public void storeRequirements(IBuilderContext context, int x, int y, int z) {
     super.storeRequirements(context, x, y, z);
-    if (tileNBT != null && tileNBT.contains("RecordItem")) {
+    // A 1.20 jukebox is a container: SchematicBlockEntity already asked for its record.
+    if (!(context.world().getBlockEntity(new net.minecraft.core.BlockPos(x, y, z)) instanceof net.minecraft.world.Container)
+      && tileNBT != null && tileNBT.contains("RecordItem")) {
       ItemStack recordStack = ItemStack.of(tileNBT.getCompound("RecordItem"));
       storedRequirements = JavaTools.concat(storedRequirements, new ItemStack[]{recordStack});
     }

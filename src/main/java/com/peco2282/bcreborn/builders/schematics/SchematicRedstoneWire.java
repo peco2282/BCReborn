@@ -39,4 +39,10 @@ public class SchematicRedstoneWire extends SchematicBlockFloored {
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
     context.world().setBlock(new BlockPos(x, y, z), state, 3);
   }
+
+  /** Original: any state of the block counts as built; its state changes on its own (connections and power). */
+  @Override
+  public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
+    return isBlock(context, x, y, z, state.getBlock());
+  }
 }

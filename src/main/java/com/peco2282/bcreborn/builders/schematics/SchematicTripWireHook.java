@@ -11,7 +11,14 @@
  */
 package com.peco2282.bcreborn.builders.schematics;
 
+import com.peco2282.bcreborn.api.blueprints.IBuilderContext;
 import com.peco2282.bcreborn.api.blueprints.SchematicBlock;
 
 public class SchematicTripWireHook extends SchematicBlock {
+
+  /** Original: any state of the block counts as built; its state changes on its own (attached and powered). */
+  @Override
+  public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
+    return isBlock(context, x, y, z, state.getBlock());
+  }
 }

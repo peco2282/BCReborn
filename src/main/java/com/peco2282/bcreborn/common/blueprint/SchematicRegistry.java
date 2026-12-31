@@ -204,7 +204,9 @@ public final class SchematicRegistry implements ISchematicRegistry {
         // Original SchematicMetadataMask: the type is kept, the decay / growth state is not compared.
         schemes.registerSchematicBlock(block, () -> new com.peco2282.bcreborn.builders.schematics.SchematicMetadataMask(3));
       } else if (block instanceof net.minecraft.world.level.block.ChestBlock || block instanceof net.minecraft.world.level.block.AbstractFurnaceBlock
-        || block instanceof net.minecraft.world.level.block.DispenserBlock || block instanceof net.minecraft.world.level.block.HopperBlock) {
+        || block instanceof net.minecraft.world.level.block.DispenserBlock || block instanceof net.minecraft.world.level.block.HopperBlock
+        || block instanceof net.minecraft.world.level.block.FenceGateBlock || block instanceof net.minecraft.world.level.block.TrapDoorBlock
+        || block instanceof net.minecraft.world.level.block.AnvilBlock || block instanceof net.minecraft.world.level.block.VineBlock) {
         // Original SchematicRotateMeta (a SchematicTile): turned, with the contents as requirements.
         schemes.registerSchematicBlock(block, SchematicRotateMeta::new);
       }

@@ -55,6 +55,8 @@ public class SchematicDoor extends SchematicBlockFloored {
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
     context.world().setBlock(new BlockPos(x, y, z), state, 3);
+    // Original: the lower half places the upper one, which is never built on its own.
+    context.world().setBlock(new BlockPos(x, y + 1, z), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
   }
 
 }

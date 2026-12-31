@@ -34,4 +34,10 @@ public class SchematicGlassPane extends SchematicBlock {
   public BuildingStage getBuildStage() {
     return BuildingStage.STANDALONE;
   }
+
+  /** Original: any state of the block counts as built; its state changes on its own (connections). */
+  @Override
+  public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
+    return isBlock(context, x, y, z, state.getBlock());
+  }
 }

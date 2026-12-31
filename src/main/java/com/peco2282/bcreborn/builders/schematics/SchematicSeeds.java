@@ -38,6 +38,12 @@ public class SchematicSeeds extends SchematicBlockFloored {
 
   @Override
   public void placeInWorld(IBuilderContext context, int x, int y, int z, LinkedList<ItemStack> stacks) {
-    context.world().setBlock(new BlockPos(x, y, z), state, 3);
+    context.world().setBlock(new BlockPos(x, y, z), state.getBlock().defaultBlockState(), 3);
+  }
+
+  /** Original: any state of the block counts as built; its state changes on its own (age). */
+  @Override
+  public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
+    return isBlock(context, x, y, z, state.getBlock());
   }
 }

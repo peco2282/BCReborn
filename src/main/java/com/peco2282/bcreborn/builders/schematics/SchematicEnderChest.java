@@ -36,4 +36,9 @@ public class SchematicEnderChest extends SchematicRotateMeta {
     // cancel requirements reading
   }
 
+  /** Original: any state of the block counts as built; its state changes on its own (facing). */
+  @Override
+  public boolean isAlreadyBuilt(IBuilderContext context, int x, int y, int z) {
+    return isBlock(context, x, y, z, state.getBlock());
+  }
 }
