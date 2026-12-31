@@ -100,8 +100,7 @@ public class OilWellFeature extends Feature<NoneFeatureConfiguration> {
     if (surfaceDeviation(level, x, groundLevel, z, 8) > 0.45) return false;
 
     if (type == GenType.LAKE) {
-      // Original: a surface lake only where the ground is the biome's top block; here, any solid ground.
-      if (level.getBlockState(new BlockPos(x, groundLevel, z)).isAir()) return false;
+      if (!isLakeGround(level.getBlockState(new BlockPos(x, groundLevel, z)))) return false;
       generateSurfaceDeposit(level, area, rand, x, groundLevel, z, area.fit(x, z, 5 + rand.nextInt(10)));
       return true;
     }
@@ -263,6 +262,14 @@ public class OilWellFeature extends Feature<NoneFeatureConfiguration> {
       if (isReplaceableFluid(level, x, y - d, z) || !level.getBlockState(belowSupport).isFaceSturdy(level, belowSupport, Direction.UP)) return;
       level.setBlock(below, oil(), 2);
     }
+  }
+
+  /**
+   * Original: a surface lake only where the ground is the biome's top block. {@code getTopBlock()} gives the block below
+   * the surface, which is sand in a desert, but dirt in a taiga and water at sea: there are no lakes there.
+   */
+  public static boolean isLakeGround(BlockState ground) {
+    return ground.is(net.minecraft.tags.BlockTags.SAND) || ground.is(Blocks.GRASS_BLOCK);
   }
 
   /** Original {@code getTopBlock()}: the surface, skipping plants and non-solid blocks; fluid counts as surface. */

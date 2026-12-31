@@ -216,4 +216,16 @@ public class WorldgenGameTests {
     check(helper, swapped > 0, "Some desert or ocean must have been repainted in the sampled area");
     helper.succeed();
   }
+
+  /** Original: surface lakes need the biome's top block one below the surface, so only sandy ground has them. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void oilLakesNeedSandyGround(GameTestHelper helper) {
+    check(helper, OilWellFeature.isLakeGround(net.minecraft.world.level.block.Blocks.SAND.defaultBlockState()), "Deserts have oil lakes");
+    for (var block : new net.minecraft.world.level.block.Block[]{net.minecraft.world.level.block.Blocks.DIRT,
+      net.minecraft.world.level.block.Blocks.WATER, net.minecraft.world.level.block.Blocks.STONE, net.minecraft.world.level.block.Blocks.AIR}) {
+      check(helper, !OilWellFeature.isLakeGround(block.defaultBlockState()), "No oil lake on " + block);
+    }
+    helper.succeed();
+  }
 }
