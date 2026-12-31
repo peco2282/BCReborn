@@ -18,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class SchematicMetadataMask extends SchematicBlock {
 
@@ -28,6 +29,14 @@ public class SchematicMetadataMask extends SchematicBlock {
   public void storeRequirements(IBuilderContext context, int x, int y, int z) {
     storedRequirements = new ItemStack[1];
     storedRequirements[0] = new ItemStack(state.getBlock());
+  }
+
+  /** Original {@code meta &= 3} clears the decay bit: the leaves stay, also where the trunk is not built (yet). */
+  @Override
+  protected void setBlockInWorld(IBuilderContext context, int x, int y, int z) {
+    BlockState placed = state.hasProperty(BlockStateProperties.PERSISTENT)
+      ? state.setValue(BlockStateProperties.PERSISTENT, true) : state;
+    context.world().setBlock(new BlockPos(x, y, z), placed, 3);
   }
 
   @Override
