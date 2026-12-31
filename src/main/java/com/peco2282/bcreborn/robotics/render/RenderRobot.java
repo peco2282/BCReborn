@@ -87,7 +87,7 @@ public class RenderRobot extends EntityRenderer<RobotEntity> {
     renderLaser(robot, partialTicks, poseStack, bufferSource);
     poseStack.pushPose();
 
-    float robotYaw = Mth.lerp(partialTicks, robot.yRotO, robot.getYRot());
+    float robotYaw = Mth.rotLerp(partialTicks, robot.yRotO, robot.getYRot());
     poseStack.mulPose(Axis.YP.rotationDegrees(-robotYaw));
 
     // Items in slots
