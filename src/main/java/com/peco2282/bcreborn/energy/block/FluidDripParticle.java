@@ -15,6 +15,9 @@ import com.peco2282.bcreborn.common.render.ParticleSprites;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -78,6 +81,12 @@ public class FluidDripParticle extends TextureSheetParticle {
       sprite("drip_land");
       this.xd *= 0.7D;
       this.zd *= 0.7D;
+    }
+    // Original: a drop ends at the surface of a mod fluid.
+    BlockPos pos = BlockPos.containing(this.x, this.y, this.z);
+    FluidState fluid = this.level.getFluidState(pos);
+    if (fluid.getType() instanceof ForgeFlowingFluid && this.y < pos.getY() + fluid.getHeight(this.level, pos)) {
+      this.remove();
     }
   }
 }
