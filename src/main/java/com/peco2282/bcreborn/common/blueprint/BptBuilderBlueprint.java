@@ -481,6 +481,7 @@ public class BptBuilderBlueprint extends BptBuilderBase {
       LinkedList<ItemStack> req = new LinkedList<>();
 
       slot.getRequirementsForPlacement(context, req);
+      if (slot instanceof SchematicBlock block) block.getContentRequirements(context, req);
 
       for (ItemStack stk : req) {
         if (stk != null) {

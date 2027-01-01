@@ -94,6 +94,15 @@ public class SchematicBlock extends SchematicBlockBase {
     }
   }
 
+  /**
+   * Adds what the block holds in its state ({@link BlockStateContents}). Kept apart from
+   * {@link #getRequirementsForPlacement}, which many schematics replace, and not stored in the blueprint, so older
+   * blueprints ask for it too.
+   */
+  public void getContentRequirements(IBuilderContext context, LinkedList<ItemStack> requirements) {
+    requirements.addAll(BlockStateContents.get(state));
+  }
+
   @Override
   public void initializeFromObjectAt(IBuilderContext context, int x, int y, int z) {
     super.initializeFromObjectAt(context, x, y, z);

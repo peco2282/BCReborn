@@ -23,6 +23,10 @@ public class SchematicFree extends SchematicBlock {
   }
 
   @Override
+  public void getContentRequirements(IBuilderContext context, LinkedList<ItemStack> requirements) {
+  }
+
+  @Override
   public void storeRequirements(IBuilderContext context, int x, int y, int z) {
   }
 

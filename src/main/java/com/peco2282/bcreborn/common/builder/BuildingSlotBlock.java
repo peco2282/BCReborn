@@ -148,6 +148,7 @@ public class BuildingSlotBlock extends BuildingSlot {
     LinkedList<ItemStack> req = new LinkedList<>();
     if (mode == Mode.Build) {
       getSchematic().getRequirementsForPlacement(context, req);
+      if (getSchematic() instanceof SchematicBlock block) block.getContentRequirements(context, req);
     }
     return req;
   }
