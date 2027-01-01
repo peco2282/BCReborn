@@ -381,8 +381,9 @@ public class BptBuilderBlueprint extends BptBuilderBase {
             if (BuildCraftAPI.isSoftBlock(world, slot.x, slot.y,
               slot.z)
               || isBlockBreakCanceled(world, slot.x, slot.y, slot.z)) {
+              // The original marks the location as used here and below. The block is still to be built, so a world
+              // saved during the work would load a blueprint that is done without it.
               iterator.remove();
-              markLocationUsed(slot.x, slot.y, slot.z);
             } else if (builder == null) {
               // Original: only reserved here; the robot breaks the block itself.
               createDestroyItems(slot);
@@ -393,7 +394,6 @@ public class BptBuilderBlueprint extends BptBuilderBase {
                 createDestroyItems(slot);
 
                 iterator.remove();
-                markLocationUsed(slot.x, slot.y, slot.z);
                 return slot;
               }
             }
