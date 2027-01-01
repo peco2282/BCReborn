@@ -444,3 +444,17 @@ On 471b52d2.
 | Box of the Builder | PASS | Drawn after reopening the world. A second player who joins later was not tried |
 
 Covered by GameTest only: a library entry over 1 MB stays in its slot, the 400 mB limit of the pump, containers with fluid never drain a tank (d80c01ba), the blueprint deployer of the API (3561f394), capability data of items in pipes (e9f27154).
+
+### While filming the preview (2027-01-01)
+
+On 3e14d732, in a new creative world with natural terrain. Everything was placed, filled and switched on by hand, without `/tp` or `/setblock`. Jade, JEI and the other mods of the development client were loaded.
+
+| Item | Result | Notes |
+|---|---|---|
+| Item pipes | PASS | Chest, wooden, two cobblestone and a golden pipe, chest; a Redstone Engine switched on by a lever. Iron travels through the pipes and arrives in the second chest |
+| Land Marks | PASS | Four of them, one on a column, joined by one right click: red lasers on all three axes |
+| Filler | PASS | Takes the box of the Land Marks (they drop as items) and draws it with stripes. "Pyramid" chosen in its screen, 128 stone bricks, 320 RF/t: a 7x7 pyramid of four layers is built |
+| Creative Engine | PASS | Turns to the machine beside it; the wrench raises the output from 40 to 1280 RF/t, with a message each time |
+| Quarry | PASS | Default area in front of it, frame, drill, digging, and the blocks go into the chest on top of it |
+
+The changes of 878cd9fd, 8a7f26b0, 8c6ef5da, 580ceb21 and 269cf0ea were not part of this and are covered by GameTest only.
