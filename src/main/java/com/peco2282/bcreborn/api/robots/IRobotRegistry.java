@@ -117,6 +117,26 @@ public interface IRobotRegistry {
   void releaseResources(Object robot);
 
   /**
+   * Tells the robots that the block at a position cannot be broken. They leave it alone for a few minutes, or until
+   * the block there changes. Other mods may call it too; a block no robot should ever break belongs into the block
+   * tag {@code bcreborn:robots_ignore} instead.
+   *
+   * @param pos The block position.
+   */
+  default void markUnbreakable(BlockPos pos) {
+  }
+
+  /**
+   * Checks if a robot could not break the block at a position a short time ago.
+   *
+   * @param pos The block position.
+   * @return {@code true} if robots should not try it now.
+   */
+  default boolean isUnbreakable(BlockPos pos) {
+    return false;
+  }
+
+  /**
    * Returns the docking station at the specified position and side.
    *
    * @param pos  The block position.

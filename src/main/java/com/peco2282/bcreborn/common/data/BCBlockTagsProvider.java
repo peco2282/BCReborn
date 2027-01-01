@@ -43,6 +43,7 @@ public class BCBlockTagsProvider extends BlockTagsProvider {
     pipeTag();
     laserTableTag();
     fuelTag();
+    tag(CommonBlockTags.ROBOTS_IGNORE);
 
     tag(CommonBlockTags.BUILDERS).add(BuildersBlock.ARCHITECT.get(), BuildersBlock.BUILDER.get(), BuildersBlock.FRAME.get(), BuildersBlock.CONSTRUCTION_MARKER.get(), BuildersBlock.BLUEPRINT_LIBRARY.get(), BuildersBlock.QUARRY.get(), BuildersBlock.FILLER.get());
     tag(CommonBlockTags.CORE)

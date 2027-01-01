@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.boards;
 
+import com.peco2282.bcreborn.common.data.tag.CommonBlockTags;
 import com.peco2282.bcreborn.api.boards.RedstoneBoardRobot;
 import com.peco2282.bcreborn.api.robots.AIRobot;
 import com.peco2282.bcreborn.api.robots.AIRobotType;
@@ -54,7 +55,9 @@ public abstract class BoardRobotGenericSearchBlock<T extends BoardRobotGenericSe
 
     startDelegateAI(new AIRobotSearchAndGotoBlock(robot, false, (world, pos) -> {
       if (isExpectedBlock(world, pos.getX(), pos.getY(), pos.getZ())
-        && !robot.getRegistry().isTaken(new ResourceIdBlock(pos))) {
+        && !robot.getRegistry().isTaken(new ResourceIdBlock(pos))
+        && !robot.getRegistry().isUnbreakable(pos)
+        && !world.getBlockState(pos).is(CommonBlockTags.ROBOTS_IGNORE)) {
         return matchesGateFilter(world, pos);
       } else {
         return false;
@@ -85,7 +88,8 @@ public abstract class BoardRobotGenericSearchBlock<T extends BoardRobotGenericSe
 
   protected void releaseBlockFound(boolean success) {
     if (blockFound != null) {
-      // TODO: if !ai.success() -> can't break block, blacklist it
+      // The original has a TODO here: without it the robot takes the same block again and again.
+      if (!success && !robot.level().getBlockState(blockFound).isAir()) robot.getRegistry().markUnbreakable(blockFound);
       robot.getRegistry().release(new ResourceIdBlock(blockFound));
       blockFound = null;
     }

@@ -39,6 +39,9 @@ public class CommonBlockTags {
 
   public static final TagKey<Block> LASER_TABLE = create("laser_table");
 
+  /** Blocks that robots never try to break; empty, for data packs and other mods. */
+  public static final TagKey<Block> ROBOTS_IGNORE = create("robots_ignore");
+
   private static TagKey<Block> create(String name) {
     return BlockTags.create(ResourceLocation.fromNamespaceAndPath(MODID, name));
   }

@@ -1049,4 +1049,36 @@ public class RobotBoardGameTests {
     check(helper, robot.getItem(0).getCount() == 2 && !second.success(), "Nothing was taken, so nothing was delivered");
     helper.succeed();
   }
+
+  /** A block that a protection mod keeps is tried once; after that the robot goes on to the next ore. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = TEMPLATE, templateNamespace = BCRebornTransport.MODID, timeoutTicks = TIMEOUT)
+  public void minerLeavesProtectedOreAlone(GameTestHelper helper) {
+    stand(helper, JOB);
+    helper.setBlock(JOB, Blocks.IRON_ORE.defaultBlockState());
+    BlockPos far = new BlockPos(11, 2, 11);
+    stand(helper, far);
+    helper.setBlock(far, Blocks.IRON_ORE.defaultBlockState());
+    BlockPos protectedPos = helper.absolutePos(JOB);
+    java.util.function.Consumer<net.minecraftforge.event.level.BlockEvent.BreakEvent> protection = event -> {
+      if (event.getPos().equals(protectedPos)) event.setCanceled(true);
+    };
+    net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false,
+      net.minecraftforge.event.level.BlockEvent.BreakEvent.class, protection);
+    helper.runAfterDelay(TIMEOUT - 5, () -> net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(protection));
+    // The miner learns what its pickaxe can mine when it takes it from the station.
+    helper.setBlock(HOME.south(), Blocks.CHEST.defaultBlockState());
+    (TestBlocks.be(helper, HOME.south(), Container.class)).setItem(0, new ItemStack(Items.IRON_PICKAXE));
+    DockingStation<?> home = placeStation(helper, HOME, PipeType.ITEM, PipeMaterial.WOOD, RoboticsStatements.actionStationProvideItems);
+
+    runBoard(helper, home, RoboticsRedstoneRobots.ROBOT_MINER.get(), ItemStack.EMPTY, robot -> {
+      assertThat(helper, robot, helper.getBlockState(far).isAir(), () -> "The miner must mine the ore it may break");
+      assertThat(helper, robot, helper.getBlockState(JOB).is(Blocks.IRON_ORE), () -> "The protected ore must stay");
+      assertThat(helper, robot, robot.getRegistry().isUnbreakable(protectedPos), () -> "The protected ore must be remembered");
+      // Another block at the same place is a new chance.
+      helper.setBlock(JOB, Blocks.GOLD_ORE.defaultBlockState());
+      assertThat(helper, robot, !robot.getRegistry().isUnbreakable(protectedPos), () -> "A changed block must be tried again");
+      net.minecraftforge.common.MinecraftForge.EVENT_BUS.unregister(protection);
+    });
+  }
 }

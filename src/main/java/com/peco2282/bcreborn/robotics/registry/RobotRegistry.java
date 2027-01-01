@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -37,6 +38,13 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
   private final Long2ObjectOpenHashMap<HashSet<StationIndex>> stationsTakenByRobot = new Long2ObjectOpenHashMap<>();
   protected Level level;
   private long nextRobotID = Long.MIN_VALUE;
+  /** How long robots leave a block alone that one of them could not break: five minutes. */
+  private static final int UNBREAKABLE_TICKS = 5 * 60 * 20;
+  /** Not saved: after a restart a robot may try once more. */
+  private final HashMap<BlockPos, UnbreakableBlock> unbreakable = new HashMap<>();
+
+  private record UnbreakableBlock(BlockState state, long until) {
+  }
 
   public RobotRegistry() {
   }
@@ -45,6 +53,22 @@ public class RobotRegistry extends SavedData implements IRobotRegistry {
     RobotRegistry registry = new RobotRegistry();
     registry.readFromNBT(nbt);
     return registry;
+  }
+
+  @Override
+  public synchronized void markUnbreakable(BlockPos pos) {
+    if (level == null) return;
+    unbreakable.values().removeIf(block -> block.until() < level.getGameTime());
+    unbreakable.put(pos.immutable(), new UnbreakableBlock(level.getBlockState(pos), level.getGameTime() + UNBREAKABLE_TICKS));
+  }
+
+  @Override
+  public synchronized boolean isUnbreakable(BlockPos pos) {
+    UnbreakableBlock block = unbreakable.get(pos);
+    if (block == null || level == null) return false;
+    if (level.getGameTime() <= block.until() && level.getBlockState(pos) == block.state()) return true;
+    unbreakable.remove(pos);
+    return false;
   }
 
   @Override
