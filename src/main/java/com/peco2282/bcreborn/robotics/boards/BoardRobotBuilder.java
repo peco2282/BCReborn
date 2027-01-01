@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.boards;
 
+import com.peco2282.bcreborn.common.blueprint.BptBuilderBlueprint;
 import com.peco2282.bcreborn.api.boards.RedstoneBoardRobot;
 import com.peco2282.bcreborn.api.boards.RedstoneBoardRobotNBT;
 import com.peco2282.bcreborn.api.core.IZone;
@@ -93,7 +94,7 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
       GameType gameType = server.getForcedGameType() == null ? server.getDefaultGameType() : server.getForcedGameType();
 
       // Original: outside creative the robot fetches what the slot needs; in creative it needs nothing.
-      if (!gameType.isCreative()) {
+      if (currentBuildingSlot.stackConsumed == null && !gameType.isCreative()) {
         requirementsToLookFor = currentBuildingSlot.getRequirements(markerToBuild
           .getContext());
       } else {
@@ -129,8 +130,6 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
           (int) currentBuildingSlot.getDestination().z,
           8));
       }
-      // TODO: take into account cases where the robot can't reach the
-      // destination - go to work on another block
     }
   }
 
@@ -145,6 +144,15 @@ public class BoardRobotBuilder extends RedstoneBoardRobot<BoardRobotBuilder> {
     } else if (ai instanceof AIRobotGotoBlock) {
       if (markerToBuild == null || markerToBuild.bluePrintBuilder == null) {
         // defensive code, in case of a wrong load from NBT
+        return;
+      }
+
+      if (!ai.success() && !currentBuildingSlot.postponed && markerToBuild.bluePrintBuilder instanceof BptBuilderBlueprint builder) {
+        // The original has a TODO here and builds from wherever the robot is. Other blocks go first now, which may
+        // also open a way; a block that stays out of reach is then built as in the original.
+        builder.postponeSlot(currentBuildingSlot);
+        currentBuildingSlot = null;
+        requirementsToLookFor = null;
         return;
       }
 

@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.builders.block;
 
+import com.peco2282.bcreborn.common.blueprint.BptBuilderBlueprint;
 import com.peco2282.bcreborn.api.IToolWrench;
 import com.peco2282.bcreborn.builders.BuildersBlockEntityTypes;
 import com.peco2282.bcreborn.builders.block.entity.ConstructionMarkerBlockEntity;
@@ -130,6 +131,9 @@ public class ConstructionMarkerBlock extends MarkerBlock {
       if (be instanceof ConstructionMarkerBlockEntity marker && !level.isClientSide) {
         if (marker.hasBlueprint()) {
           Block.popResource(level, pos, marker.removeBlueprint());
+        }
+        if (marker.bluePrintBuilder instanceof BptBuilderBlueprint builder) {
+          builder.removePaidMaterials().forEach(stack -> Block.popResource(level, pos, stack));
         }
       }
       super.onRemove(state, level, pos, newState, isMoving);

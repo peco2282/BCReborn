@@ -31,6 +31,9 @@ public abstract class BuildingSlot {
 
   public boolean built = false;
 
+  /** A robot could not reach it once; the second time it builds from where it is, as in the original. */
+  public boolean postponed = false;
+
   public boolean writeToWorld(IBuilderContext context) {
     return false;
   }

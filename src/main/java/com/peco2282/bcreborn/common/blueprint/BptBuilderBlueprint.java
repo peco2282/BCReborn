@@ -27,6 +27,8 @@ import com.peco2282.bcreborn.common.utils.BlockUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -47,6 +49,8 @@ public class BptBuilderBlueprint extends BptBuilderBase {
   private final LinkedList<BuildingSlot> postProcessing = new LinkedList<>();
   private final IndexRequirementMap requirementMap = new IndexRequirementMap();
   protected HashSet<Integer> builtEntities = new HashSet<>();
+  /** The materials of slots a robot paid for but could not reach ({@link #postponeSlot}). */
+  private final HashMap<BlockPos, LinkedList<ItemStack>> paidSlots = new HashMap<>();
   protected HashMap<BuilderItemMetaPair, List<BuildingSlotBlock>> buildList = new HashMap<>();
   protected int[] buildStageOccurences;
   private BuildingSlotMapIterator iterator;
@@ -253,12 +257,37 @@ public class BptBuilderBlueprint extends BptBuilderBase {
 
       if (slot != null) {
         slot.reserved = true;
+        if (slot instanceof BuildingSlotBlock block && block.mode == Mode.Build) {
+          LinkedList<ItemStack> paid = paidSlots.remove(new BlockPos(block.x, block.y, block.z));
+          if (paid != null) slot.stackConsumed = paid;
+        }
       }
 
       return slot;
     }
 
     return null;
+  }
+
+  /**
+   * Gives a reserved slot back so that the other slots come first. Its materials are kept for whoever takes it next.
+   */
+  public void postponeSlot(BuildingSlot slot) {
+    slot.postponed = true;
+    slot.reserved = false;
+    if (slot instanceof BuildingSlotBlock block && block.mode == Mode.Build && block.stackConsumed != null) {
+      paidSlots.put(new BlockPos(block.x, block.y, block.z), block.stackConsumed);
+    } else {
+      slot.stackConsumed = null; // the tools of a block to clear are put in again when it is reserved
+    }
+  }
+
+  /** Takes the materials of the postponed slots, for a marker that is broken before they are built. */
+  public List<ItemStack> removePaidMaterials() {
+    List<ItemStack> stacks = new ArrayList<>();
+    paidSlots.values().forEach(stacks::addAll);
+    paidSlots.clear();
+    return stacks;
   }
 
   private void addToBuildList(BuildingSlotBlock b) {
@@ -804,6 +833,17 @@ public class BptBuilderBlueprint extends BptBuilderBase {
     }
 
     nbt.putIntArray("builtEntities", entitiesBuiltArr);
+
+    ListTag paid = new ListTag();
+    paidSlots.forEach((pos, stacks) -> {
+      CompoundTag slot = new CompoundTag();
+      slot.putLong("pos", pos.asLong());
+      ListTag items = new ListTag();
+      for (ItemStack stack : stacks) items.add(stack.save(new CompoundTag()));
+      slot.put("items", items);
+      paid.add(slot);
+    });
+    if (!paid.isEmpty()) nbt.put("paidSlots", paid);
   }
 
   @Override
@@ -814,6 +854,13 @@ public class BptBuilderBlueprint extends BptBuilderBase {
 
     for (int i : entitiesBuiltArr) {
       builtEntities.add(i);
+    }
+
+    ListTag paid = nbt.getList("paidSlots", Tag.TAG_COMPOUND);
+    for (int i = 0; i < paid.size(); i++) {
+      LinkedList<ItemStack> stacks = new LinkedList<>();
+      for (Tag item : paid.getCompound(i).getList("items", Tag.TAG_COMPOUND)) stacks.add(ItemStack.of((CompoundTag) item));
+      paidSlots.put(BlockPos.of(paid.getCompound(i).getLong("pos")), stacks);
     }
   }
 }

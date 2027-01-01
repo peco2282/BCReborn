@@ -183,4 +183,91 @@ public class BlueprintComparisonGameTests {
     check(cost.size() == 1 && cost.get(0).is(Items.SNOW) && cost.get(0).getCount() == 3, "Three layers cost three, got " + cost);
     helper.succeed();
   }
+
+  /** The lava of a cauldron is a material of its own: without the bucket nothing is built. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "quarry_13x8x13", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 900)
+  public void builderNeedsTheLavaOfACauldron(GameTestHelper helper) {
+    build(helper, "gametest_lava_cauldron", new ItemStack(Items.CAULDRON), Blocks.STONE_BRICKS.defaultBlockState(), BlockPos.ZERO,
+      Blocks.LAVA_CAULDRON.defaultBlockState(), BlockPos.ZERO.above());
+    BlockPos target = new BlockPos(3, 3, 3);
+    helper.runAfterDelay(300, () -> {
+      helper.assertBlockPresent(Blocks.STONE_BRICKS, target.below());
+      helper.assertBlockNotPresent(Blocks.LAVA_CAULDRON, target);
+      BuilderBlockEntity builder = TestBlocks.be(helper, new BlockPos(1, 2, 1), BuilderBlockEntity.class);
+      builder.getBattery().setEnergy(builder.getBattery().getMaxEnergyStored());
+      builder.setItem(3, new ItemStack(Items.LAVA_BUCKET));
+    });
+ }
+
+  /** What the state of a block holds is asked for, also where the schematic has its own list of materials. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID)
+  public void contentsOfBlockStatesAreMaterials(GameTestHelper helper) {
+    BlockState stairs = Blocks.OAK_STAIRS.defaultBlockState();
+    expect(helper, stairs);
+    expect(helper, stairs.setValue(BlockStateProperties.WATERLOGGED, true), new ItemStack(Items.WATER_BUCKET));
+    expect(helper, Blocks.WATER.defaultBlockState());
+    expect(helper, Blocks.CAULDRON.defaultBlockState());
+    expect(helper, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState(), new ItemStack(Items.POWDER_SNOW_BUCKET));
+    expect(helper, Blocks.TURTLE_EGG.defaultBlockState());
+    expect(helper, Blocks.TURTLE_EGG.defaultBlockState().setValue(BlockStateProperties.EGGS, 4), new ItemStack(Items.TURTLE_EGG, 3));
+    expect(helper, Blocks.RESPAWN_ANCHOR.defaultBlockState().setValue(BlockStateProperties.RESPAWN_ANCHOR_CHARGES, 2), new ItemStack(Items.GLOWSTONE, 2));
+    expect(helper, Blocks.CANDLE_CAKE.defaultBlockState(), new ItemStack(Items.CAKE));
+
+    com.peco2282.bcreborn.common.builder.BuildingSlotBlock slot = new com.peco2282.bcreborn.common.builder.BuildingSlotBlock();
+    slot.schematic = schematic(stairs.setValue(BlockStateProperties.WATERLOGGED, true));
+    var needed = slot.getRequirements(context(helper, helper.absolutePos(new BlockPos(1, 2, 1))));
+    helper.assertTrue(needed.size() == 2 && needed.get(0).is(Items.OAK_STAIRS) && needed.get(1).is(Items.WATER_BUCKET),
+      "Waterlogged stairs need stairs and water, got " + needed);
+    helper.succeed();
+  }
+
+  private static void expect(GameTestHelper helper, BlockState state, ItemStack... contents) {
+    var found = com.peco2282.bcreborn.api.blueprints.BlockStateContents.get(state);
+    boolean same = found.size() == contents.length;
+    for (int i = 0; same && i < contents.length; i++) same = ItemStack.matches(found.get(i), contents[i]);
+    helper.assertTrue(same, state + " must hold " + java.util.Arrays.toString(contents) + ", got " + found);
+  }
+
+  /** A slot a robot cannot reach is given back: the others come first, and its materials survive a save. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "quarry_13x8x13", templateNamespace = BCRebornTransport.MODID)
+  public void unreachableSlotsComeLast(GameTestHelper helper) {
+    BlockPos source = new BlockPos(8, 2, 8);
+    helper.setBlock(source, Blocks.GOLD_BLOCK);
+    helper.setBlock(source.east(), Blocks.GOLD_BLOCK);
+    BlockPos min = helper.absolutePos(source);
+    helper.setBlock(new BlockPos(1, 2, 1), BuildersBlock.BUILDER.get());
+    BuilderBlockEntity builder = TestBlocks.be(helper, new BlockPos(1, 2, 1), BuilderBlockEntity.class);
+    Blueprint bpt = new Blueprint(2, 1, 1);
+    BptContext context = bpt.getContext(helper.getLevel(), new Box(min, min.east()));
+    bpt.readFromWorld(context, builder, min.getX(), min.getY(), min.getZ());
+    bpt.readFromWorld(context, builder, min.getX() + 1, min.getY(), min.getZ());
+    BlockPos to = helper.absolutePos(new BlockPos(3, 2, 3));
+    var first = new com.peco2282.bcreborn.common.blueprint.BptBuilderBlueprint(bpt, helper.getLevel(), to.getX(), to.getY(), to.getZ());
+    var slot = TestBlocks.req(first.reserveNextSlot(helper.getLevel()));
+    slot.addStackConsumed(new ItemStack(Items.GOLD_BLOCK));
+    first.postponeSlot(slot);
+    var next = TestBlocks.req(first.reserveNextSlot(helper.getLevel()));
+    helper.assertTrue(next != slot, "Another slot must come first");
+    // The end of the list gives null once, then it starts over.
+    var again = first.reserveNextSlot(helper.getLevel());
+    if (again == null) again = first.reserveNextSlot(helper.getLevel());
+    helper.assertTrue(again == slot, "The postponed slot comes after it");
+    helper.assertTrue(slot.postponed && slot.stackConsumed.size() == 1, "It must still be paid for");
+
+    first.postponeSlot(slot);
+    net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
+    first.saveBuildStateToNBT(saved, builder);
+    var loaded = new com.peco2282.bcreborn.common.blueprint.BptBuilderBlueprint(bpt, helper.getLevel(), to.getX(), to.getY(), to.getZ());
+    loaded.loadBuildStateToNBT(saved, builder);
+    int paid = 0;
+    for (int i = 0; i < 5; i++) {
+      var reserved = loaded.reserveNextSlot(helper.getLevel());
+      if (reserved != null && reserved.stackConsumed != null) paid++;
+    }
+    helper.assertTrue(paid == 1, "One slot must be paid for after loading, found " + paid);
+    helper.succeed();
+  }
 }
