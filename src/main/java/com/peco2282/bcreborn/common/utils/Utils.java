@@ -95,7 +95,7 @@ public final class Utils {
       BlockPos neighbor = pos.relative(orientation);
 
       BlockEntity tileInventory = BlockUtils.getTileEntity(world, neighbor);
-      ITransactor transactor = Transactor.getTransactorFor(tileInventory);
+      ITransactor transactor = Transactor.getTransactorFor(tileInventory, orientation.getOpposite());
       if (transactor != null && !(tileInventory instanceof IEngine) && !(tileInventory instanceof ILaserTarget)) {
         ItemStack added = transactor.add(stack, orientation.getOpposite(), true);
         if (!added.isEmpty()) {

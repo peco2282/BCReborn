@@ -11,6 +11,7 @@
  */
 package com.peco2282.bcreborn.robotics.station;
 
+import com.peco2282.bcreborn.common.inventory.ItemHandlerContainer;
 import com.peco2282.bcreborn.transport.pipe.behaviour.impl.WoodPipeLogic;
 import com.peco2282.bcreborn.api.gates.IGate;
 import com.peco2282.bcreborn.api.robots.RobotEntityBase;
@@ -128,8 +129,7 @@ public class DockingStationPipe extends DockingStation<DockingStationPipe> imple
     if (dir == null) {
       return null;
     }
-    BlockEntity connected = world.getBlockEntity(pos().relative(dir));
-    return connected instanceof Container container ? container : null;
+    return ItemHandlerContainer.find(world.getBlockEntity(pos().relative(dir)), dir.getOpposite());
   }
 
   @Override

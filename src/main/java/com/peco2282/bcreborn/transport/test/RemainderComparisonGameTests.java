@@ -30,6 +30,12 @@ import com.peco2282.bcreborn.transport.TransportBlocks;
 import com.peco2282.bcreborn.transport.block.entity.PipeBlockEntity;
 import com.peco2282.bcreborn.transport.pipe.PipeMaterial;
 import com.peco2282.bcreborn.transport.pipe.PipeType;
+import com.peco2282.bcreborn.common.inventory.ItemHandlerContainer;
+import com.peco2282.bcreborn.common.utils.Utils;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
 import com.peco2282.bcreborn.BCRebornBuilders;
 import com.peco2282.bcreborn.api.blueprints.BlueprintDeployer;
@@ -48,7 +54,6 @@ import com.peco2282.bcreborn.transport.pipe.TravelingItem;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.InteractionHand;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ICapabilitySerializable;
@@ -493,6 +498,42 @@ public class RemainderComparisonGameTests {
       tank.drain(800, FluidAction.EXECUTE);
       check(TankUtils.handleRightClick(tank, Direction.UP, player, true, false), "A tank with room is filled");
       check(tank.getFluidAmount() == 700, "The 500 mB of the container must arrive, now: " + tank.getFluidAmount());
+    } finally {
+      MinecraftForge.EVENT_BUS.unregister(listener);
+    }
+    helper.succeed();
+  }
+
+  /** Machines and robots use a storage block that only has the Forge item capability. */
+  @PrefixGameTestTemplate(false)
+  @GameTest(template = "empty_3x3", templateNamespace = BCRebornTransport.MODID, timeoutTicks = 100)
+  public void machinesFillInventoriesWithOnlyACapability(GameTestHelper helper) {
+    ResourceLocation id = BCRebornTransport.location("gametest_storage");
+    BlockPos at = helper.absolutePos(CENTER.east());
+    ItemStackHandler storage = new ItemStackHandler(2);
+    java.util.function.Consumer<AttachCapabilitiesEvent<BlockEntity>> listener = event -> {
+      if (!event.getObject().getBlockPos().equals(at)) return;
+      event.addCapability(id, new ICapabilityProvider() {
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+          return ForgeCapabilities.ITEM_HANDLER.orEmpty(cap, LazyOptional.of(() -> storage));
+        }
+      });
+    };
+    MinecraftForge.EVENT_BUS.addGenericListener(BlockEntity.class, listener);
+    try {
+      helper.setBlock(CENTER.east(), Blocks.BELL);
+      int added = Utils.addToRandomInventoryAround(helper.getLevel(), helper.absolutePos(CENTER), new ItemStack(Items.COBBLESTONE, 64));
+      check(added == 64 && storage.getStackInSlot(0).getCount() == 64, "The storage must take the stack, took " + added);
+      added = Utils.addToRandomInventoryAround(helper.getLevel(), helper.absolutePos(CENTER), new ItemStack(Items.DIRT, 10));
+      check(added == 10, "The second slot must take the dirt");
+      added = Utils.addToRandomInventoryAround(helper.getLevel(), helper.absolutePos(CENTER), new ItemStack(Items.SAND));
+      check(added == 0, "A full storage takes nothing");
+      // A wooden pipe of a robot station takes items out the same way.
+      net.minecraft.world.Container container = TestBlocks.req(ItemHandlerContainer.find(helper.getLevel().getBlockEntity(at), Direction.WEST));
+      check(container.removeItem(1, 4).getCount() == 4 && storage.getStackInSlot(1).getCount() == 6, "Four dirt must come out");
+      // A pipe is filled as a pipe, never as a storage.
+      check(ItemHandlerContainer.find(pipe(helper, CENTER.above(), PipeType.ITEM, PipeMaterial.STONE), Direction.DOWN) == null, "A pipe is no storage");
     } finally {
       MinecraftForge.EVENT_BUS.unregister(listener);
     }
