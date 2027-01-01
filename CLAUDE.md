@@ -43,13 +43,13 @@ Tests use the **Forge GameTest** framework, not JUnit directly.
 
 | Mod ID | Package suffix | Responsibility |
 |---|---|---|
-| `bcreborncore` | `core` / `common` / `api` | Shared API, registries, utilities, base classes |
+| `bcreborncore` | `core` / `common` / `api` | Shared API, registries, utilities, base classes, markers, List |
 | `bcreborntransport` | `transport` | Pipe system (item/fluid/energy/structure), gates, facades, plugs, lenses |
 | `bcrebornenergy` | `energy` | Engines (Wood/Stone/Iron/Creative), fuel, FE power |
-| `bcrebornbuilders` | `builders` | Quarry, Filler, Architect Table, schematics |
-| `bcrebornfactory` | `factory` | Mining Well and future advanced machinery |
-| `bcrebornsilicon` | `silicon` | Assembly Table, Integration Table, chips |
-| `bcrebornrobotics` | `robotics` | Robot entities, AI boards, stations |
+| `bcrebornbuilders` | `builders` | Quarry, Filler, Builder, Architect Table, Electronic Library, schematics |
+| `bcrebornfactory` | `factory` | Mining Well, Pump, Flood Gate, Tank, Refinery, Auto Workbench, Chute |
+| `bcrebornsilicon` | `silicon` | Laser, laser tables, Packager, chipsets |
+| `bcrebornrobotics` | `robotics` | Robot entities, AI boards, stations, Requester, Zone Planner |
 
 Each module has its own entry point class (`BCReborn<Module>.java`), registries, event handlers, and data generators. All module coordinates are defined in `gradle.properties`.
 
@@ -111,10 +111,10 @@ After adding blocks, items, or recipes, run `gradlew.bat runData` to regenerate 
 - Package root: `com.peco2282.bcreborn.<module>`.
 - Public API under `api/` should remain stable.
 
-## Current Focus Areas
+## Current State and Notes
 
-See `ROADMAP.md` for full status (including the client-side verification checklist). Active work (as of last update):
-- **Client verification**: GUIs and rendering were checked in a real client on 2026-12-31 (`docs/client-verification-results.md`, "Fifth pass"). What is left is in `docs/client-verification.md`, "次にやること".
+Every feature of the original is implemented except those left out on purpose, and every class was compared with the original. `ROADMAP.md` (Japanese) has the state of each feature, the intended differences (§10) and what is left to check. Update it with a change of behaviour; do not add dated work logs, git has them.
+- **Client verification**: screens and rendering cannot be tested by GameTests. Steps are in `docs/client-verification.md` (Japanese), results in `docs/client-verification-results.md` (English). Do not call rendering checked before it was seen in the client. Left: the block sounds, a second player who joins late, and the changes of 2027-01-01 (ROADMAP §10, GameTest only).
 - **Client-only code**: `ColoredPipeModel` picks the Lapis / Daizuli texture by colour (`PipeBlockEntity.PIPE_COLOR` model data), `StainedPipeModel` draws the stained glass of every pipe behind its bars (`PipeBlockEntity.GLASS_COLOR`; the glass colour is not the Lapis colour), and `PipeModel` / `TwoWayModel` add the inner faces of pipes and frames. Colours come from `PipeGlassColor.rgb`, not from the dye. Keep lambdas over client classes out of `BCRebornBuildersEvent` (the dedicated server links it; see `FrameModelHandler`). The Electronic Library's list lives on the client (`BCRebornBuilders.getClientDB()`, the game folder's `blueprints`); `BlueprintLibraryClient` is its client half.
 - **Clicks in tests**: `BlockState.use` skips `Item.doesSneakBypassUse()`. A test of sneaking with an item must go through `ServerPlayerGameMode.useItemOn` (see `TransportExtrasGameTests.rightClick`).
 - **Chunk unloading**: 1.20 does not call `Entity.remove()` for it, only `setRemoved()`; use Forge's `onRemovedFromWorld()`.

@@ -22,7 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** The original crafting machines of the factory and silicon modules (ROADMAP 8-3 items 6 to 8). */
+/** The original crafting machines of the factory and silicon modules. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class FactoryCraftingGameTests {
   private static final BlockPos POS = new BlockPos(1, 1, 1);

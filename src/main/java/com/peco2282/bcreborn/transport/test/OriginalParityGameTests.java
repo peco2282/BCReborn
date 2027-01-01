@@ -67,7 +67,7 @@ import com.peco2282.bcreborn.transport.statements.TriggerPipeContents.PipeConten
 import java.util.List;
 
 /**
- * Regression tests for the differences from the original 7.1.x listed in {@code docs/original-comparison.md}.
+ * Regression tests for the differences from the original 7.1.x.
  */
 @GameTestHolder(BCRebornTransport.MODID)
 public class OriginalParityGameTests {

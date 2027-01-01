@@ -1,5 +1,13 @@
 # Client verification results
 
+Log of the checks in a real client, oldest first. A later section replaces what an earlier one says about the same item, so PARTIAL and FAIL entries of the first passes are mostly settled further down. Open as of 2027-01-01:
+
+- the block sounds by material (to be heard by a person)
+- the landmark frame and flying building items for a player who joins late (needs two players)
+- the changes of 878cd9fd, 8a7f26b0, 8c6ef5da, 580ceb21 and 269cf0ea (GameTest only)
+
+## First pass (2026-12-08)
+
 - Date: 2026-12-08, computer-use run on Windows 11, `gradlew.bat runClient` (Forge 47.4.8, JEI present)
 - World: `BCR verification` (Creative, cheats, Superflat), language ja_jp unless noted
 - `F3`+`P` (pause on lost focus) could not be sent by computer use; the game window was kept in front instead.
@@ -241,7 +249,7 @@ Commit under test: `0296e570` (branch `client-fixes`). Computer use on Windows 1
 | B-3 robot with a blocked way | SKIPPED | Hard to reproduce by hand; covered by GameTest | - |
 | B-4 Obsidian pipe | PASS | Powered by a creative engine, it sucks 5 diamonds dropped two blocks from its open side; they arrive in the chest | `/data get` of the chest |
 
-**Paused on 2026-12-30.** Still to do: C-3 in the client, D, A-2 10 by hand. The list is in `docs/client-verification.md`, "次にやること".
+**Paused on 2026-12-30.** C-3, D and A-2 10 were done on 2026-12-31 (below).
 
 ## Fifth pass (2026-12-31)
 

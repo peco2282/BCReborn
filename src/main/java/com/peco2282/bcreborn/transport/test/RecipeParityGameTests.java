@@ -38,7 +38,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** The crafting recipes of the original 7.1.x {@code loadRecipes()} methods (docs/original-comparison.md P1). */
+/** The crafting recipes of the original 7.1.x {@code loadRecipes()} methods. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class RecipeParityGameTests {
   private static final ItemLike _0 = Items.AIR;

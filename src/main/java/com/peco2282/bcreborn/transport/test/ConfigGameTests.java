@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** The config keys that were defined but never read (ROADMAP 8-3 item 10), at their default values. */
+/** The config keys that were defined but never read, at their default values. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class ConfigGameTests {
 

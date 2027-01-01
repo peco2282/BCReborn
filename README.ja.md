@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-BuildCraft 1.7.10 のパイプ・エンジン・Builders 機能を Minecraft 1.20.1 / Forge 47.x 向けに再実装した非公式 Mod です。
+BuildCraft 1.7.10 のパイプ・エンジン・建築機械・ロボットなどを Minecraft 1.20.1 / Forge 47.x 向けに再実装した非公式 Mod です。
 
 ---
 
@@ -10,10 +10,12 @@ BuildCraft 1.7.10 のパイプ・エンジン・Builders 機能を Minecraft 1.2
 
 BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forge 環境で再現することを目標としています。
 
-- **パイプシステム** — アイテム・液体・エネルギーの搬送
-- **エンジンシステム** — 木材・石・鉄エンジンによる MJ/FE 発電
-- **Builders モジュール** — Quarry・Filler・Architect Table などの自動建築・採掘
-- **Silicon モジュール** — Assembly Table・Gate などのオートメーション拡張
+- **パイプ** — アイテム・液体・エネルギーの搬送、ゲート、ワイヤー、ファサード
+- **エンジン** — レッドストーン・スターリング・燃焼エンジンによる発電 (Forge Energy)
+- **建築と採掘** — Quarry・Filler・Builder・Architect Table
+- **工場** — Pump・Refinery・Tank・Auto Workbench など
+- **シリコン** — レーザー、Assembly Table、Integration Table など
+- **ロボット** — ボードで仕事が変わるロボットとステーション
 
 ---
 
@@ -32,39 +34,48 @@ BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forg
 
 | Mod ID | 名称 | 内容 |
 |--------|------|------|
-| `bcreborncore` | BCReborn-Core | 共通 API・レジストリ・ユーティリティ |
-| `bcrebornenergy` | BCReborn-Energy | エンジン・エネルギー管理 |
-| `bcrebornbuilders` | BCReborn-Builders | Quarry・Filler・Architect Table |
-| `bcreborntransport` | BCReborn-Transport | パイプ搬送システム |
+| `bcreborncore` | BCReborn-Core | 共通 API・レジストリ・ユーティリティ、歯車・レンチ・マーカー・List |
+| `bcreborntransport` | BCReborn-Transport | パイプ・ゲート・ワイヤー・ファサード・プラグ・レンズ |
+| `bcrebornenergy` | BCReborn-Energy | エンジン・燃料・油田 |
+| `bcrebornbuilders` | BCReborn-Builders | Quarry・Filler・Builder・Architect Table・設計図 |
+| `bcrebornfactory` | BCReborn-Factory | Mining Well・Pump・Flood Gate・Tank・Refinery・Auto Workbench・Chute |
+| `bcrebornsilicon` | BCReborn-Silicon | Laser、各種レーザーテーブル、Packager、チップセット |
+| `bcrebornrobotics` | BCReborn-Robotics | ロボット・ボード・Requester・Zone Planner |
+
+7 つのモジュールは 1 つの JAR に入っています。
 
 ---
 
 ## 主な実装済み機能
 
-### パイプシステム
+### パイプ
 
-- **アイテムパイプ** — Wood / Stone / Cobblestone / Iron / Golden / Diamond / Emerald / Obsidian / Void など全 16 種の Behaviour 実装
-- **液体パイプ** — Wood / Stone / Iron / Diamond など主要種の Behaviour 実装
-- **エネルギーパイプ** — Wood / Stone / Iron / Golden / Diamond など主要種の Behaviour 実装
-- **ゲート** — 条件（パイプの中身・ワイヤー信号・レッドストーンなど）とアクション（レッドストーン出力・機械の Off/On/Loop・Iron の出力方向・Valve・Lapis の色・電力制限など）
-- **パイプワイヤー** — 4色、ゲート間の信号伝達
-- `ItemTransportModule` による TravelingItem ライフサイクル管理
-- `RoutingHelper` / `MovementHelper` / `SpeedHelper` による搬送ロジック
+- **アイテムパイプ** 16 種、**液体パイプ** 11 種、**エネルギーパイプ** 9 種、構造パイプ
+- **ゲート** — 条件と動作を組み合わせて機械やパイプを制御。Timer・Pulsar などの拡張
+- **パイプワイヤー** — 4 色、ゲート間の信号伝達
+- **ファサード・プラグ・レンズ / フィルター・Power Adapter・ロボットステーション**
+- 16 色のガラスによる塗り分け
 
-### エンジンシステム
+### エンジン
 
-- **Wood Engine** — 基本動作
-- **Stone Engine** — 燃料・PI 制御・過熱・冷却・爆発
-- **Iron Engine** — 液体燃料・冷却液対応
-- **Creative Engine** — 無限エネルギー供給 (開発用)
+- **Redstone Engine** (木) — 燃料不要の低出力
+- **Stirling Engine** (石) — かまどの燃料
+- **Combustion Engine** (鉄) — 液体燃料と冷却液。過熱すると爆発する
+- **Creative Engine** — レンチで出力を切り替える、クリエイティブ用
 
-### Builders モジュール
+### 建築と採掘
 
-- **Landmark** — Quarry・Filler・Architect Table の範囲指定
-- **Quarry** — 自動採掘
-- **Filler** — 各種パターンによる自動建築
-- **Architect Table** — 建築スキャン
-- **Builder** — スキーマティクスによる自動建築
+- **Land Mark** — 範囲の指定
+- **Quarry** — 枠を組んで範囲を掘る
+- **Filler** — 9 種のパターンで充填・整地
+- **Architect Table / Builder** — 建物を設計図に記録し、別の場所に建てる
+- **Mining Well・Pump・Flood Gate** — 縦穴掘り、液体の汲み上げと放出
+
+### シリコンとロボット
+
+- **Assembly / Advanced Crafting / Integration / Charging / Programming / Stamping Table** — Laser のエネルギーで動く作業台
+- **ロボット** — 採掘・伐採・農業・運搬・配達・戦闘・建築などのボード
+- **Requester・Zone Planner** — 配達の要求と、ロボットの作業範囲の指定
 
 ---
 
@@ -72,7 +83,7 @@ BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forg
 
 ### 前提条件
 
-- JDK 17
+- JDK 17 (Gradle 自体も Java 17 か 21 で動かす。Java 25 では動きません)
 - インターネット接続 (Gradle が依存関係を自動ダウンロード)
 
 ### ビルド手順
@@ -87,7 +98,7 @@ BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forg
 ### 開発環境セットアップ
 
 ```powershell
-# IntelliJ IDEA 用プロジェクト生成
+# IntelliJ IDEA の実行構成を生成
 ./gradlew.bat genIntellijRuns
 ```
 
@@ -97,7 +108,7 @@ BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forg
 ./gradlew.bat runData
 ```
 
-生成されたリソースは `src/generated/resources/` に出力されます。
+生成されたリソースは `src/generated/resources/` に出力されます。変更と一緒にコミットしてください。
 
 ### GameTest 実行
 
@@ -112,23 +123,26 @@ BCReborn は、往年の BuildCraft が持つ以下の機能群を現代の Forg
 ```
 com.peco2282.bcreborn
 ├── api/            — 公開 API (安定インターフェース)
-├── common/         — 共通レジストリ・ユーティリティ
-├── energy/         — エンジン・エネルギーモジュール
-├── builder/        — Builders モジュール
-└── transport/      — パイプ搬送モジュール
-    ├── block/      — PipeBlock / PipeBlockEntity
-    └── pipe/       — Behaviour・Transport・Extraction
+├── common/         — 共通レジストリ・基底クラス・ユーティリティ
+├── core/           — bcreborncore
+├── transport/      — bcreborntransport
+│   └── test/       — 全モジュールの GameTest
+├── energy/         — bcrebornenergy
+├── builders/       — bcrebornbuilders
+├── factory/        — bcrebornfactory
+├── silicon/        — bcrebornsilicon
+└── robotics/       — bcrebornrobotics
 ```
 
 ---
 
 ## 開発状況
 
-詳細な進捗状況と今後の計画については、[ROADMAP.md](ROADMAP.md)（日本語）を参照してください。
+原作 BuildCraft 7.1.x の機能は、移植しないと決めたものを除いてすべて実装済みです。挙動は約 500 件の GameTest で、画面と描画は実際のクライアントで確かめています。
 
-### 🚀 現在の注力タスク
-- **実機確認**: 実装済みの GUI・描画を実際のクライアントで確認する（チェックリストは ROADMAP.md）
-- **色付きパイプの描画**: Lapis / Daizuli の色ごとのテクスチャ、塗られたアイテムの色表示
+- [ROADMAP.md](ROADMAP.md) — 機能ごとの状態、原作との違い、残っている確認
+- [docs/client-verification.md](docs/client-verification.md) — 実機で確かめるときの手順と合格の基準
+- [docs/client-verification-results.md](docs/client-verification-results.md) — 実機で確かめた結果（英語）
 
 ---
 

@@ -39,7 +39,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Behaviour and values of the original 7.1.x (docs/original-comparison.md P2). */
+/** Behaviour and values of the original 7.1.x. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class OriginalBehaviourGameTests {
   private static final BlockPos CENTER = new BlockPos(1, 1, 1);

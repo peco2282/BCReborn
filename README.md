@@ -10,10 +10,12 @@ An unofficial mod that reimplements the pipes, engines and Builders features of 
 
 BCReborn aims to bring back the following features of classic BuildCraft on a modern Forge environment.
 
-- **Pipe system** — transport of items, fluids and energy
-- **Engine system** — MJ/FE generation with wood, stone and iron engines
-- **Builders module** — automated building and mining with the Quarry, Filler, Architect Table and more
-- **Silicon module** — automation extensions such as the Assembly Table and gates
+- **Pipes** — transport of items, fluids and energy, with gates, wires and facades
+- **Engines** — power (Forge Energy) from Redstone, Stirling and Combustion Engines
+- **Building and mining** — Quarry, Filler, Builder, Architect Table
+- **Factory** — Pump, Refinery, Tank, Auto Workbench and more
+- **Silicon** — lasers, Assembly Table, Integration Table and more
+- **Robots** — robots whose board decides their work, and their stations
 
 ---
 
@@ -32,39 +34,48 @@ BCReborn aims to bring back the following features of classic BuildCraft on a mo
 
 | Mod ID | Name | Contents |
 |--------|------|----------|
-| `bcreborncore` | BCReborn-Core | Shared API, registries and utilities |
-| `bcrebornenergy` | BCReborn-Energy | Engines and energy management |
-| `bcrebornbuilders` | BCReborn-Builders | Quarry, Filler, Architect Table |
-| `bcreborntransport` | BCReborn-Transport | Pipe transport system |
+| `bcreborncore` | BCReborn-Core | Shared API, registries and utilities; gears, wrench, markers, List |
+| `bcreborntransport` | BCReborn-Transport | Pipes, gates, wires, facades, plugs, lenses |
+| `bcrebornenergy` | BCReborn-Energy | Engines, fuels, oil fields |
+| `bcrebornbuilders` | BCReborn-Builders | Quarry, Filler, Builder, Architect Table, blueprints |
+| `bcrebornfactory` | BCReborn-Factory | Mining Well, Pump, Flood Gate, Tank, Refinery, Auto Workbench, Chute |
+| `bcrebornsilicon` | BCReborn-Silicon | Laser, the laser tables, Packager, chipsets |
+| `bcrebornrobotics` | BCReborn-Robotics | Robots, boards, Requester, Zone Planner |
+
+All seven modules ship in a single JAR.
 
 ---
 
 ## Implemented Features
 
-### Pipe system
+### Pipes
 
-- **Item pipes** — behaviours for all 16 kinds, including Wood / Stone / Cobblestone / Iron / Golden / Diamond / Emerald / Obsidian / Void
-- **Fluid pipes** — behaviours for the main kinds, including Wood / Stone / Iron / Diamond
-- **Energy pipes** — behaviours for the main kinds, including Wood / Stone / Iron / Golden / Diamond
-- **Gates** — triggers (pipe contents, wire signals, redstone, ...) and actions (redstone output, machine Off/On/Loop, iron pipe output direction, valve, lapis colour, power limiter, ...)
+- 16 **item pipes**, 11 **fluid pipes**, 9 **energy pipes** and the structure pipe
+- **Gates** — triggers and actions that control machines and pipes, with expansions such as Timer and Pulsar
 - **Pipe wires** — four colours, carrying signals between gates
-- `TravelingItem` lifecycle managed by `ItemTransportModule`
-- Transport logic in `RoutingHelper` / `MovementHelper` / `SpeedHelper`
+- **Facades, plugs, lenses / filters, Power Adapter, robot stations**
+- Stained glass in 16 colours to keep lines of pipes apart
 
-### Engine system
+### Engines
 
-- **Wood Engine** — basic operation
-- **Stone Engine** — fuel, PI control, overheating, cooling, explosion
-- **Iron Engine** — liquid fuels and coolants
-- **Creative Engine** — unlimited energy (for development)
+- **Redstone Engine** (wood) — low power without fuel
+- **Stirling Engine** (stone) — furnace fuel
+- **Combustion Engine** (iron) — liquid fuels and coolants; explodes when it overheats
+- **Creative Engine** — output chosen with a wrench, for creative mode
 
-### Builders module
+### Building and mining
 
-- **Landmark** — marks the area for the Quarry, Filler and Architect Table
-- **Quarry** — automated mining
-- **Filler** — automated building with various patterns
-- **Architect Table** — scans structures
-- **Builder** — automated building from schematics
+- **Land Mark** — marks an area
+- **Quarry** — builds a frame and digs out the area
+- **Filler** — fills or clears an area with nine patterns
+- **Architect Table / Builder** — record a building as a blueprint and build it elsewhere
+- **Mining Well, Pump, Flood Gate** — dig a shaft, pump fluids up, pour them out
+
+### Silicon and robots
+
+- **Assembly / Advanced Crafting / Integration / Charging / Programming / Stamping Table** — tables powered by lasers
+- **Robots** — boards for mining, woodcutting, farming, carrying, delivery, fighting, building and more
+- **Requester, Zone Planner** — request deliveries and set the work area of robots
 
 ---
 
@@ -72,7 +83,7 @@ BCReborn aims to bring back the following features of classic BuildCraft on a mo
 
 ### Prerequisites
 
-- JDK 17
+- JDK 17 (Gradle itself must run on Java 17 or 21; Java 25 does not work)
 - An internet connection (Gradle downloads the dependencies)
 
 ### Build
@@ -97,7 +108,7 @@ The output is written to `build/libs/`.
 ./gradlew.bat runData
 ```
 
-Generated resources are written to `src/generated/resources/`.
+Generated resources are written to `src/generated/resources/`. Commit them with the change.
 
 ### Running GameTests
 
@@ -112,23 +123,26 @@ Generated resources are written to `src/generated/resources/`.
 ```
 com.peco2282.bcreborn
 ├── api/            — public API (stable interfaces)
-├── common/         — shared registries and utilities
-├── energy/         — engine and energy module
-├── builder/        — Builders module
-└── transport/      — pipe transport module
-    ├── block/      — PipeBlock / PipeBlockEntity
-    └── pipe/       — behaviours, transport, extraction
+├── common/         — shared registries, base classes and utilities
+├── core/           — bcreborncore
+├── transport/      — bcreborntransport
+│   └── test/       — GameTests of every module
+├── energy/         — bcrebornenergy
+├── builders/       — bcrebornbuilders
+├── factory/        — bcrebornfactory
+├── silicon/        — bcrebornsilicon
+└── robotics/       — bcrebornrobotics
 ```
 
 ---
 
 ## Development Status
 
-See [ROADMAP.md](ROADMAP.md) (in Japanese) for detailed progress and plans.
+Every feature of the original BuildCraft 7.1.x is implemented, except the few that are deliberately left out. Behaviour is covered by about 500 GameTests; screens and rendering were checked in a real client.
 
-### 🚀 Current focus
-- **Client verification**: check the implemented GUIs and rendering in a real client (the checklist is in ROADMAP.md)
-- **Colour pipe visuals**: per-colour Lapis / Daizuli textures and painted items
+- [ROADMAP.md](ROADMAP.md) (Japanese) — state of each feature, differences from the original, what is left to check
+- [docs/client-verification.md](docs/client-verification.md) (Japanese) — steps and pass criteria for checks in the client
+- [docs/client-verification-results.md](docs/client-verification-results.md) — results of those checks
 
 ---
 

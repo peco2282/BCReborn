@@ -34,7 +34,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** The classes ROADMAP 8-3 item 12 re-checked against the original. */
+/** Classes that were much shorter than the original ones and were re-checked against them. */
 @GameTestHolder(BCRebornTransport.MODID)
 public class RecheckGameTests {
   private static final BlockPos POS = new BlockPos(1, 1, 1);
